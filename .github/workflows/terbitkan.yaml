@@ -6,10 +6,9 @@ on:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
 jobs:
-  pages:
+  rakit:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    environment: { name: github-pages, url: "${{ steps.terbit.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v5
         with: { ref: "${{ github.event.workflow_run.head_sha || github.sha }}" }
@@ -22,5 +21,10 @@ jobs:
         with: { enablement: true }
       - uses: actions/upload-pages-artifact@v4
         with: { path: dist }
+  terbit:
+    needs: rakit
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.terbit.outputs.page_url }}" }
+    steps:
       - id: terbit
         uses: actions/deploy-pages@v4
