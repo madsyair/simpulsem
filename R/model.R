@@ -1,0 +1,124 @@
+#' Menyusun spesifikasi model
+#'
+#' Memeriksa daftar konstruk dan jalur, lalu mengubahnya menjadi matriks yang
+#' dipakai semua algoritma. Kesalahan model dilaporkan dengan nama konstruk
+#' atau indikator yang bermasalah.
+#'
+#' @param constructs Daftar konstruk. Setiap unsur adalah `list` berisi `name`,
+#'   `mode` (`"reflective"` atau `"formative"`), dan `indicators`.
+#' @param paths Daftar pasangan `c(dari, ke)`.
+#' @return Objek kelas `pls_model`.
+#' @examples
+#' pls_model(
+#'   constructs = list(
+#'     list(name = "Citra", mode = "reflective", indicators = c("c1", "c2")),
+#'     list(name = "Loyal", mode = "reflective", indicators = c("l1", "l2"))
+#'   ),
+#'   paths = list(c("Citra", "Loyal"))
+#' )
+#' @export
+pls_model <- function(constructs, paths) {
+  if (length(constructs) < 2) stop_user("Model memerlukan paling sedikit dua konstruk.")
+  names <- vapply(constructs, function(k) as_text(k$name), "")
+  check_construct_names(names)
+  modes <- vapply(constructs, function(k) as_text(k$mode), "")
+  bad_mode <- !modes %in% c("reflective", "formative")
+  if (any(bad_mode)) {
+    stop_user("Jenis pengukuran tidak dikenal pada konstruk: ", quote_list(names[bad_mode]))
+  }
+  indicators <- lapply(constructs, function(k) as.character(unlist(k$indicators)))
+  check_indicators(names, indicators)
+
+  inner <- path_matrix(names, paths)
+  item <- unlist(indicators)
+  block <- rep(seq_along(names), lengths(indicators))
+  outer <- matrix(0, length(item), length(names), dimnames = list(item, names))
+  outer[cbind(seq_along(item), block)] <- 1
+
+  structure(
+    list(
+      constructs = names,
+      mode = stats::setNames(modes, names),
+      indicators = stats::setNames(indicators, names),
+      item = item,
+      block = split(seq_along(item), factor(block, seq_along(names), names)),
+      outer = outer,
+      inner = inner,
+      order = causal_order(inner),
+      endogenous = names[colSums(inner) > 0],
+      exogenous = names[colSums(inner) == 0],
+      routes = indirect_routes(inner)
+    ),
+    class = "pls_model"
+  )
+}
+
+check_construct_names <- function(names) {
+  if (any(!nzchar(names))) stop_user("Setiap konstruk harus punya nama.")
+  if (anyDuplicated(names)) {
+    stop_user("Nama konstruk harus unik: ", quote_list(unique(names[duplicated(names)])))
+  }
+}
+
+check_indicators <- function(names, indicators) {
+  empty <- names[lengths(indicators) == 0]
+  if (length(empty)) stop_user("Konstruk belum punya indikator: ", quote_list(empty))
+  all_items <- unlist(indicators)
+  if (anyDuplicated(all_items)) {
+    stop_user(
+      "Satu indikator hanya boleh dipakai oleh satu konstruk: ",
+      quote_list(unique(all_items[duplicated(all_items)]))
+    )
+  }
+}
+
+# Matriks jalur: baris = asal, kolom = tujuan.
+path_matrix <- function(names, paths) {
+  inner <- matrix(0, length(names), length(names), dimnames = list(names, names))
+  for (path in paths) {
+    path <- as.character(unlist(path))
+    if (length(path) != 2 || !all(path %in% names)) {
+      stop_user("Jalur merujuk ke konstruk yang tidak ada: ", quote_list(path))
+    }
+    if (path[1] == path[2]) stop_user("Konstruk tidak boleh menunjuk dirinya sendiri: ", path[1])
+    inner[path[1], path[2]] <- 1
+  }
+  isolated <- names[rowSums(inner) + colSums(inner) == 0]
+  if (length(isolated)) {
+    stop_user("Konstruk belum terhubung dengan jalur apa pun: ", quote_list(isolated))
+  }
+  inner
+}
+
+# Pengurutan topologis; gagal bila ada putaran, karena PLS-SEM memerlukan
+# model rekursif.
+causal_order <- function(inner) {
+  remaining <- rownames(inner)
+  ordered <- character(0)
+  while (length(remaining)) {
+    incoming <- colSums(inner[remaining, remaining, drop = FALSE])
+    ready <- remaining[incoming == 0]
+    if (!length(ready)) {
+      stop_user("Jalur membentuk putaran di antara: ", quote_list(remaining),
+                ". Hapus salah satu jalurnya.")
+    }
+    ordered <- c(ordered, ready)
+    remaining <- setdiff(remaining, ready)
+  }
+  ordered
+}
+
+# Semua rute berarah yang melewati paling sedikit satu mediator.
+indirect_routes <- function(inner) {
+  routes <- list()
+  walk <- function(route) {
+    last <- route[length(route)]
+    for (target in colnames(inner)[inner[last, ] > 0]) {
+      extended <- c(route, target)
+      if (length(extended) > 2) routes[[length(routes) + 1]] <<- extended
+      walk(extended)
+    }
+  }
+  for (start in rownames(inner)) walk(start)
+  routes
+}

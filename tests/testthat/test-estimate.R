@@ -1,0 +1,107 @@
+# FR-003 FR-004 FR-005 FR-006; F-01 F-02 F-03 F-04 F-05 F-08
+test_that("FR-003 F-01 F-02: koefisien sama dengan yang diterbitkan Hair dkk. (2022, bab 6)", {
+  case <- reputation()
+  fit <- estimate_pls(case$data, case$model)
+  published <- c(
+    "QUAL -> COMP" = 0.430, "PERF -> COMP" = 0.295, "CSOR -> COMP" = 0.059, "ATTR -> COMP" = 0.086,
+    "QUAL -> LIKE" = 0.380, "PERF -> LIKE" = 0.117, "CSOR -> LIKE" = 0.178, "ATTR -> LIKE" = 0.167,
+    "COMP -> CUSA" = 0.146, "LIKE -> CUSA" = 0.436, "COMP -> CUSL" = 0.006, "LIKE -> CUSL" = 0.344,
+    "CUSA -> CUSL" = 0.505
+  )
+  # Buku mencetak tiga desimal, jadi toleransinya setengah satuan terakhir.
+  expect_lt(max(abs(parameter_groups(fit)$paths[names(published)] - published)), 5.1e-4)
+  expect_lt(max(abs(fit$r2 - c(COMP = 0.631, LIKE = 0.558, CUSA = 0.292, CUSL = 0.562))), 5.1e-4)
+})
+
+test_that("F-01 F-05: semua skema dan PLSc sama dengan cSEM", {
+  skip_if_not_installed("cSEM")
+  case <- reputation()
+  for (scheme in c("path", "factor", "centroid")) {
+    for (consistent in c(FALSE, TRUE)) {
+      check <- crosscheck_csem(estimate_pls(case$data, case$model, scheme, consistent))
+      expect_equal(check$status, "match")
+      expect_lt(check$max_difference, 1e-8)
+    }
+  }
+})
+
+test_that("FR-005 FR-006 F-03 F-04 F-08: ukuran mutu sama dengan seminr dan cSEM", {
+  skip_if_not_installed("seminr")
+  skip_if_not_installed("cSEM")
+  example <- example_survey()
+  fit <- estimate_pls(example$data, example$model)
+  measurement <- do.call(seminr::constructs, lapply(example$model$constructs, function(name) {
+    seminr::composite(name, example$model$indicators[[name]])
+  }))
+  structure <- seminr::relationships(
+    seminr::paths(from = c("Kualitas", "Citra"), to = "Kepuasan"),
+    seminr::paths(from = "Kepuasan", to = "Loyalitas")
+  )
+  reference <- suppressMessages(seminr::estimate_pls(example$data, measurement, structure))
+  summary <- summary(reference)
+  names <- rownames(fit$reliability)
+  expect_equal(unname(fit$reliability[, "alpha"]), unname(summary$reliability[names, "alpha"]), tolerance = 1e-6)
+  expect_equal(unname(fit$reliability[, "rho_a"]), unname(summary$reliability[names, "rhoA"]), tolerance = 1e-5)
+  expect_equal(unname(fit$reliability[, "rho_c"]), unname(summary$reliability[names, "rhoC"]), tolerance = 1e-5)
+  expect_equal(unname(fit$reliability[, "ave"]), unname(summary$reliability[names, "AVE"]), tolerance = 1e-5)
+
+  htmt <- summary$validity$htmt
+  ours <- htmt_matrix(fit$r, example$model)[names, names]
+  theirs <- unclass(htmt)[names, names]
+  expect_equal(ours[lower.tri(ours)], as.numeric(theirs[lower.tri(theirs)]), tolerance = 1e-6)
+  # seminr menghitung f2 dengan mengestimasi ulang bobot tanpa prediktornya, jadi
+  # acuan yang definisinya sama (skor konstruk tetap) adalah cSEM.
+  syntax <- csem_syntax(example$model)
+  data <- stats::setNames(as.data.frame(fit$z), syntax$iv)
+  csem <- cSEM::csem(data, syntax$text, .disattenuate = FALSE)
+  f2 <- cSEM::assess(csem, "f2")$F2
+  expect_equal(fit$f2["Kualitas", "Kepuasan"], f2["lv3", "lv1"], tolerance = 1e-4)
+  expect_equal(fit$f2["Kepuasan", "Loyalitas"], f2["lv4", "lv3"], tolerance = 1e-4)
+})
+
+test_that("FR-006 F-02: pengaruh total = langsung + semua rute tidak langsung", {
+  case <- reputation()
+  fit <- estimate_pls(case$data, case$model)
+  groups <- parameter_groups(fit)
+  from_qual <- groups$specific[grepl("^QUAL .*CUSL$", names(groups$specific))]
+  expect_length(from_qual, 4)
+  expect_equal(groups$total[["QUAL -> CUSL"]], sum(from_qual))
+  # Buku mencetak pengaruh total QUAL -> CUSL 0,248.
+  expect_lt(abs(groups$total[["QUAL -> CUSL"]] - 0.248), 5.1e-4)
+})
+
+test_that("F-08: SRMR nol bila model menghasilkan korelasi data persis", {
+  loadings <- matrix(c(0.8, 0.7, 0, 0, 0, 0, 0.9, 0.6), 4)
+  correlation <- matrix(c(1, 0.5, 0.5, 1), 2)
+  r <- loadings %*% correlation %*% t(loadings)
+  diag(r) <- 1
+  model <- list(mode = c("reflective", "reflective"), block = list(1:2, 3:4))
+  expect_equal(srmr_saturated(r, loadings, correlation, model), 0)
+  r[1, 2] <- r[2, 1] <- r[1, 2] + 0.1
+  expect_equal(srmr_saturated(r, loadings, correlation, model), sqrt(0.1^2 / 10))
+})
+
+test_that("FR-004 F-05: PLSc memulihkan koefisien populasi pada sampel besar", {
+  example <- example_survey(20000, seed = 1)
+  fit <- estimate_pls(example$data, example$model, consistent = TRUE)
+  # Data dibulatkan ke skala 1-7, jadi toleransi mencakup galat pembulatan.
+  expect_equal(fit$paths["Kualitas", "Kepuasan"], 0.5, tolerance = 0.05)
+  expect_equal(fit$paths["Kepuasan", "Loyalitas"], 0.6, tolerance = 0.05)
+  plain <- estimate_pls(example$data, example$model)
+  expect_lt(plain$paths["Kepuasan", "Loyalitas"], 0.55)
+})
+
+test_that("FR-003: hasil tidak berubah oleh satuan ukur dan urutan baris", {
+  example <- example_survey(100)
+  fit <- estimate_pls(example$data, example$model)
+  scaled <- estimate_pls(example$data[100:1, ] * 10 + 3, example$model)
+  expect_equal(fit$paths, scaled$paths, tolerance = 1e-8)
+  expect_output(print(fit), "Konvergen")
+})
+
+test_that("FR-009: pemeriksaan silang mendeteksi hasil yang diubah", {
+  skip_if_not_installed("cSEM")
+  fit <- example_fit()
+  fit$paths["Kepuasan", "Loyalitas"] <- fit$paths["Kepuasan", "Loyalitas"] + 0.01
+  expect_equal(crosscheck_csem(fit)$status, "mismatch")
+})

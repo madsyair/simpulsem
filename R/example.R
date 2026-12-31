@@ -1,0 +1,53 @@
+#' Data contoh simulasi
+#'
+#' Data buatan untuk belajar dan menguji pemasangan; bukan data penelitian.
+#' Koefisien populasi: Kualitas ke Kepuasan 0,5; Citra ke Kepuasan 0,3;
+#' Kepuasan ke Loyalitas 0,6. Muatan faktor semuanya 0,8.
+#'
+#' @param n Banyaknya responden.
+#' @param seed Benih acak.
+#' @return `list` berisi `data` dan `model`.
+#' @examples
+#' str(example_survey(50)$data)
+#' @export
+example_survey <- function(n = 250, seed = 2027) {
+  with_seed(seed, {
+    quality <- stats::rnorm(n)
+    image <- 0.4 * quality + sqrt(1 - 0.4^2) * stats::rnorm(n)
+    explained <- 0.5^2 + 0.3^2 + 2 * 0.5 * 0.3 * 0.4
+    satisfaction <- 0.5 * quality + 0.3 * image + sqrt(1 - explained) * stats::rnorm(n)
+    loyalty <- 0.6 * satisfaction + sqrt(1 - 0.6^2) * stats::rnorm(n)
+    scores <- list(KUA = quality, CIT = image, PUAS = satisfaction, LOY = loyalty)
+    items <- lapply(names(scores), function(prefix) {
+      block <- replicate(3, likert(0.8 * scores[[prefix]] + 0.6 * stats::rnorm(n)))
+      colnames(block) <- paste0(prefix, 1:3)
+      block
+    })
+    data <- as.data.frame(do.call(cbind, items))
+  })
+  construct <- function(name, prefix) {
+    list(name = name, mode = "reflective", indicators = paste0(prefix, 1:3))
+  }
+  model <- pls_model(
+    list(construct("Kualitas", "KUA"), construct("Citra", "CIT"),
+         construct("Kepuasan", "PUAS"), construct("Loyalitas", "LOY")),
+    list(c("Kualitas", "Kepuasan"), c("Citra", "Kepuasan"), c("Kepuasan", "Loyalitas"))
+  )
+  list(data = data, model = model)
+}
+
+# Mengubah skor kontinu menjadi jawaban Likert 1-7.
+likert <- function(x) pmin(7, pmax(1, round(4 + 1.3 * x)))
+
+# Menjalankan kode dengan benih tetap tanpa mengubah keadaan acak pengguna.
+with_seed <- function(seed, code) {
+  had_seed <- exists(".Random.seed", globalenv(), inherits = FALSE)
+  if (had_seed) {
+    old <- get(".Random.seed", globalenv())
+    on.exit(assign(".Random.seed", old, globalenv()))
+  } else {
+    on.exit(rm(".Random.seed", envir = globalenv()))
+  }
+  set.seed(seed)
+  force(code)
+}

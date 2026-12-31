@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="jalurpls-token" content="__TOKEN__">
+<title>JalurPLS</title>
+<link rel="icon" href="/assets/icon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top">
+  <img src="/assets/icon.svg" alt="" width="28" height="28">
+  <h1>JalurPLS</h1>
+  <nav aria-label="Langkah">
+    <button type="button" id="tab-model" aria-pressed="true">Data dan model</button>
+    <button type="button" id="tab-results" aria-pressed="false" disabled>Hasil</button>
+  </nav>
+  <div class="file-actions">
+    <button type="button" id="open-project">Buka proyek</button>
+    <button type="button" id="save-project">Simpan proyek</button>
+    <button type="button" id="help">Bantuan</button>
+  </div>
+</header>
+
+<main id="view-model">
+  <aside aria-label="Data">
+    <section>
+      <h2>Data</h2>
+      <p id="data-summary">Belum ada data.</p>
+      <div class="row">
+        <button type="button" id="load-csv" class="primary">Buka CSV</button>
+        <button type="button" id="load-example">Pakai data contoh</button>
+      </div>
+      <label class="field">Kode jawaban kosong, misalnya -99
+        <input id="missing-codes" inputmode="text" autocomplete="off">
+      </label>
+    </section>
+    <section id="indicator-section" hidden>
+      <h2>Indikator</h2>
+      <p class="hint">Centang butir yang mengukur konsep yang sama, lalu buat konstruk.</p>
+      <div id="indicator-list"></div>
+      <div class="row">
+        <button type="button" id="create-construct" disabled>Buat konstruk</button>
+        <button type="button" id="create-auto">Buat otomatis dari awalan nama</button>
+      </div>
+    </section>
+  </aside>
+
+  <section class="canvas" aria-label="Kanvas model">
+    <div class="canvas-tools">
+      <button type="button" id="undo" disabled>Urungkan</button>
+      <button type="button" id="arrange">Rapikan</button>
+      <button type="button" id="fit">Tampilkan semua</button>
+      <button type="button" id="save-image">Simpan gambar</button>
+    </div>
+    <svg id="board" role="group" aria-label="Diagram model"></svg>
+    <p id="canvas-hint"></p>
+  </section>
+
+  <aside aria-label="Pengaturan">
+    <section id="editor"></section>
+    <section>
+      <h2>Analisis</h2>
+      <label class="field">Metode
+        <select id="consistent">
+          <option value="false">PLS-SEM</option>
+          <option value="true">PLS konsisten (PLSc)</option>
+        </select>
+      </label>
+      <label class="field">Sampel bootstrap
+        <select id="bootstrap">
+          <option value="0">Tanpa bootstrap</option>
+          <option value="500">500 (coba cepat)</option>
+          <option value="5000" selected>5.000 (untuk laporan)</option>
+          <option value="10000">10.000</option>
+        </select>
+      </label>
+      <details>
+        <summary>Pengaturan lanjutan</summary>
+        <label class="field">Skema bobot
+          <select id="scheme">
+            <option value="path">Path (disarankan)</option>
+            <option value="factor">Factor</option>
+            <option value="centroid">Centroid</option>
+          </select>
+        </label>
+        <label class="field">Jawaban kosong
+          <select id="missing">
+            <option value="mean">Ganti dengan rerata</option>
+            <option value="casewise">Buang responden</option>
+          </select>
+        </label>
+        <label class="field">Tingkat kepercayaan
+          <select id="level">
+            <option value="0.9">90%</option>
+            <option value="0.95" selected>95%</option>
+            <option value="0.99">99%</option>
+          </select>
+        </label>
+        <label class="field">Benih acak
+          <input id="seed" type="number" min="0" max="1000000000" step="1" value="123">
+        </label>
+      </details>
+      <button type="button" id="run" class="primary wide" disabled>Hitung</button>
+      <div id="progress" hidden>
+        <progress max="1" value="0" aria-label="Kemajuan perhitungan"></progress>
+        <p id="progress-text" role="status"></p>
+        <button type="button" id="cancel">Batalkan</button>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<main id="view-results" hidden></main>
+
+<div id="toast" role="alert" hidden></div>
+<dialog id="help-dialog" aria-labelledby="help-title">
+  <h2 id="help-title">Cara memakai JalurPLS</h2>
+  <ol>
+    <li><b>Buka data CSV.</b> Baris pertama berisi nama kolom, setiap baris berikutnya satu responden. Dari Excel, pilih Simpan Sebagai lalu CSV.</li>
+    <li><b>Buat konstruk.</b> Konstruk adalah konsep yang tidak terukur langsung, misalnya Kepuasan. Centang butir kuesionernya, lalu tekan Buat konstruk.</li>
+    <li><b>Hubungkan konstruk.</b> Tarik garis dari titik kecil di tepi lingkaran ke konstruk tujuan, atau pakai isian Tambah jalur ke.</li>
+    <li><b>Tekan Hitung.</b> Bagian Penilaian menjelaskan arti hasilnya dan apa yang perlu ditinjau.</li>
+  </ol>
+  <h3>Reflektif atau formatif?</h3>
+  <p><b>Reflektif:</b> butir adalah gejala dari konsep. Bila kepuasan naik, semua butirnya ikut naik. <b>Formatif:</b> butir adalah penyusun konsep. Pendidikan dan pendapatan menyusun status ekonomi, tetapi tidak harus naik bersama.</p>
+  <button type="button" id="help-close" class="primary">Tutup</button>
+</dialog>
+<input type="file" id="csv-input" accept=".csv,.txt,.tsv,text/csv" hidden>
+<input type="file" id="project-input" accept=".json,application/json" hidden>
+<script type="module" src="/assets/js/main.js"></script>
+</body>
+</html>

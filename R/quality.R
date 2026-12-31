@@ -1,0 +1,75 @@
+# Ukuran mutu pengukuran dan struktural (F-02 sampai F-05, F-08).
+
+rho_a <- function(weights, s) {
+  products <- tcrossprod(weights)
+  off_diagonal <- function(m) sum(weights * (m %*% weights)) - sum(weights^2 * diag(m))
+  sum(weights^2)^2 * off_diagonal(s) / off_diagonal(products)
+}
+
+cronbach_alpha <- function(s) {
+  k <- nrow(s)
+  k / (k - 1) * (1 - sum(diag(s)) / sum(s))
+}
+
+composite_reliability <- function(loadings) {
+  sum(loadings)^2 / (sum(loadings)^2 + sum(1 - loadings^2))
+}
+
+# Rasio heterotrait-monotrait dari korelasi mutlak (Henseler dkk., 2015).
+# Konstruk satu indikator memakai korelasi monotrait = 1.
+htmt_matrix <- function(r, model) {
+  k <- lengths(model$block)
+  between <- crossprod(model$outer, abs(r) %*% model$outer) / tcrossprod(k)
+  within <- ifelse(k > 1, (diag(between) * k^2 - k) / (k * pmax(k - 1, 1)), 1)
+  ratio <- between / sqrt(tcrossprod(within))
+  diag(ratio) <- NA
+  formative <- model$mode == "formative"
+  ratio[formative, ] <- NA
+  ratio[, formative] <- NA
+  dimnames(ratio) <- list(model$constructs, model$constructs)
+  ratio
+}
+
+structural_model <- function(correlation, inner) {
+  empty <- inner * NA
+  coefficients <- inner * 0
+  f2 <- vif <- empty
+  endogenous <- colnames(inner)[colSums(inner) > 0]
+  r2 <- stats::setNames(numeric(length(endogenous)), endogenous)
+  for (target in endogenous) {
+    source <- rownames(inner)[inner[, target] > 0]
+    inverse <- solve_user(
+      correlation[source, source, drop = FALSE], diag(length(source)),
+      paste0("Prediktor konstruk \"", target, "\" kolinear sempurna.")
+    )
+    beta <- drop(inverse %*% correlation[source, target])
+    r2[target] <- sum(beta * correlation[source, target])
+    coefficients[source, target] <- beta
+    f2[source, target] <- (beta^2 / diag(inverse)) / (1 - r2[target])
+    vif[source, target] <- diag(inverse)
+  }
+  identity <- diag(nrow(inner))
+  total <- solve(identity - coefficients) - identity
+  dimnames(total) <- dimnames(inner)
+  list(paths = coefficients, r2 = r2, f2 = f2, vif = vif, total = total)
+}
+
+outer_vif <- function(r, model) {
+  values <- lapply(model$block, function(rows) {
+    if (length(rows) == 1) return(1)
+    tryCatch(diag(solve(r[rows, rows])), error = function(e) rep(Inf, length(rows)))
+  })
+  stats::setNames(unlist(values), model$item)
+}
+
+# SRMR model jenuh: semua konstruk boleh berkorelasi bebas. Blok reflektif
+# mengikuti model faktor bersama, blok formatif model komposit.
+srmr_saturated <- function(r, loadings, correlation, model) {
+  implied <- loadings %*% correlation %*% t(loadings)
+  for (j in which(model$mode == "formative")) {
+    rows <- model$block[[j]]
+    implied[rows, rows] <- r[rows, rows]
+  }
+  diag(implied) <- 1
+  sqrt(mean((r - implied)[lower.tri(r, diag = TRUE)]^2))
+}

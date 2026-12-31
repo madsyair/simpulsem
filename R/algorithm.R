@@ -1,0 +1,60 @@
+# Algoritma PLS pada matriks korelasi indikator (F-01).
+# Dikembangkan dari engine/core.R milik PLS Studio (Nicholas Martin, GPL-3).
+# Bekerja pada matriks korelasi membuat bootstrap ribuan kali tetap cepat.
+
+unit_variance <- function(weights, r) {
+  scale_columns(weights, 1 / sqrt(colSums(weights * (r %*% weights))))
+}
+
+# Bobot dalam (inner weights) untuk ketiga skema baku.
+inner_weights <- function(correlation, inner, scheme) {
+  adjacent <- inner + t(inner)
+  if (scheme == "factor") return(correlation * adjacent)
+  if (scheme == "centroid") return(sign(correlation) * adjacent)
+  weights <- correlation * t(inner)
+  for (target in which(colSums(inner) > 0)) {
+    source <- which(inner[, target] > 0)
+    weights[source, target] <- solve_user(
+      correlation[source, source, drop = FALSE], correlation[source, target],
+      paste0("Prediktor konstruk \"", colnames(inner)[target], "\" kolinear sempurna.")
+    )
+  }
+  weights
+}
+
+solve_user <- function(a, b, message) {
+  tryCatch(solve(a, b), error = function(e) stop_user(message))
+}
+
+outer_weights <- function(r, model, scheme, max_iterations, tolerance) {
+  formative <- which(model$mode == "formative")
+  weights <- unit_variance(model$outer, r)
+  converged <- FALSE
+  iteration <- 0
+  while (!converged && iteration < max_iterations) {
+    iteration <- iteration + 1
+    cross <- r %*% weights
+    inner <- inner_weights(crossprod(weights, cross), model$inner, scheme)
+    updated <- (cross %*% inner) * model$outer
+    for (j in formative) {
+      rows <- model$block[[j]]
+      updated[rows, j] <- solve_user(
+        r[rows, rows, drop = FALSE], updated[rows, j],
+        paste0("Indikator konstruk \"", model$constructs[j], "\" kolinear sempurna.")
+      )
+    }
+    updated <- unit_variance(updated, r)
+    change <- max(abs(updated - weights))
+    if (!is.finite(change)) stop_user("Algoritma PLS gagal secara numerik pada data ini.")
+    weights <- updated
+    converged <- change < tolerance
+  }
+  list(weights = orient(weights, r, model$outer), iterations = iteration, converged = converged)
+}
+
+# Tanda konstruk tidak teridentifikasi; arahkan ke mayoritas indikatornya.
+orient <- function(weights, r, outer) {
+  direction <- sign(colSums(outer * (r %*% weights)))
+  direction[direction == 0] <- 1
+  scale_columns(weights, direction)
+}

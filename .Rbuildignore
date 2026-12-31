@@ -1,0 +1,7 @@
+^harness$
+^desktop$
+^\.lintr$
+^docs$
+^e2e$
+^LICENSE\.md$
+^tests/js$
