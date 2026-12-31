@@ -1,5 +1,5 @@
 // Menghubungkan ketiga tahap (Data, Model, Hasil), baris panduan, dan tombol.
-import { calculate, presentAgain } from './calculation.js';
+import { calculate, completeDiagram, presentAgain } from './calculation.js';
 import { respondents } from './data.js';
 import { applyCodesText, openCsv, openExample, openSuspects, renderDataView } from './data-view.js';
 import { byId, download, element, guarded, toast } from './dom.js';
@@ -20,6 +20,7 @@ const partText = (part) => ({ data: 'data', model: 'model', settings: t('setting
 function render() {
   renderDataView();
   renderModelView();
+  completeDiagram();
   renderGuide();
   if (state.view === 'results') renderResults();
 }

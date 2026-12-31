@@ -134,7 +134,14 @@ test('interaksi: main effect dibuat, ganti nama ikut, dan hapus jalur menghapusn
 });
 
 test('higher-order construct: jalur komponen pindah dan komponen tidak bisa dihubungkan', () => {
-  let model = edit.addHigher(base(), ['A', 'B'], { x: 0, y: 0 }, 'H');
+  const moderated = edit.addInteraction(edit.addInteraction(base(), 'A', 'C', 'D'), 'A', 'B', 'D');
+  const joined = edit.addHigher(moderated, ['A', 'B'], { x: 0, y: 0 }, 'H');
+  assert.deepEqual(joined.model.interactions, [['H', 'C', 'D']]);
+  assert.deepEqual(joined.dropped, ['A × B → D']);
+  const loop = edit.addHigher({ ...base(), paths: [['A', 'C'], ['C', 'B'], ['B', 'D']] }, ['A', 'B'], { x: 0, y: 0 }, 'H');
+  assert.deepEqual(loop.dropped, ['C → B']);
+  assert.equal(edit.problem(edit.renameConstruct(edit.addHigher(base(), ['A', 'B'], { x: 0, y: 0 }, 'H').model, 'A', 'B1')).kind, 'clash');
+  let { model } = edit.addHigher(base(), ['A', 'B'], { x: 0, y: 0 }, 'H');
   assert.deepEqual(model.paths, [['H', 'D'], ['C', 'D']]);
   assert.match(edit.pathProblem(model, 'A', 'C'), /component/);
   assert.equal(edit.problem(model), null);

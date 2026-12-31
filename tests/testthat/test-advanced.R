@@ -170,3 +170,86 @@ test_that("skrip R unduhan membangun model yang sama", {
   rebuilt <- eval(assignment[[1]][[3]])
   expect_equal(rebuilt, model)
 })
+
+local_model <- function(interactions = NULL, mediated = TRUE) {
+  one <- function(name) list(name = name, mode = "reflective", indicators = tolower(name))
+  pls_model(lapply(c("X", "W", "M", "Y"), one), list(c("X", "M"), c("W", "M"), c("M", "Y"), c("X", "Y")), interactions)
+}
+local_people <- function(n = 400, share = 0.5) {
+  set.seed(11)
+  x <- rnorm(n)
+  w <- if (share == 0.5) rnorm(n) else rbinom(n, 1, share)
+  m <- 0.7 * x * w + rnorm(n, sd = 0.6)
+  data.frame(x, w, m, y = 0.6 * m + 0.5 * m^2 + rnorm(n, sd = 0.6))
+}
+
+test_that("F-10 komponen tidak boleh bernama sama dengan indikator", {
+  set_language("en")
+  on.exit(set_language("id"))
+  parts <- list(
+    list(name = "A", mode = "reflective", indicators = c("A", "a2")), list(name = "B", mode = "reflective", indicators = c("b1", "b2")),
+    list(name = "Y", mode = "reflective", indicators = "y1"), list(name = "H", mode = "reflective", components = c("A", "B"))
+  )
+  expect_error(pls_model(parts, list(c("H", "Y"))), "indicator", class = "simpulsem_user_error")
+})
+
+test_that("F-09 nama istilah yang melebur dan komponen sebagai moderator ditolak", {
+  set_language("en")
+  on.exit(set_language("id"))
+  names <- c("A", "B \u00d7 C", "A \u00d7 B", "C", "Y")
+  constructs <- Map(function(name, item) list(name = name, mode = "reflective", indicators = item), names, letters[1:5])
+  paths <- lapply(names[1:4], function(name) c(name, "Y"))
+  expect_error(pls_model(constructs, paths, list(c(names[1:2], "Y"), c(names[3:4], "Y"))), "same name", class = "simpulsem_user_error")
+})
+
+test_that("F-07 F-09 PLSpredict tidak bias bila anggota istilah nonlinear endogen", {
+  set_language("en")
+  on.exit(set_language("id"))
+  data <- local_people()
+  fit <- estimate_pls(data, local_model(list(c("M", "M", "Y"))))
+  train <- 1:300
+  predicted <- predict_fold(as.matrix(data[train, ]), as.matrix(data[-train, ]), fit$model, fit$settings, c("x", "w"), "y")
+  # Bias rancangan lama sekitar -0,4; galat baku rerata 100 responden sekitar 0,12.
+  expect_lt(abs(mean(data$y[-train] - predicted$pls)), 0.3)
+  expect_lt(abs(mean(predicted$pls) - mean(data$y[train])), 0.15)
+})
+
+test_that("F-09 mediasi dan kalimat main effect yang bersyarat diberi tahu", {
+  set_language("en")
+  on.exit(set_language("id"))
+  result <- run_analysis(local_people(), local_model(list(c("X", "W", "M"))), list(bootstrap = 200, seed = 1))
+  expect_match(result$tables$indirect$type[1], "interaction")
+  titles <- vapply(result$findings, function(f) f$title, "")
+  expect_true(any(grepl("depends on an interaction", titles)))
+  expect_true(any(grepl("X is related to M at the average level of \"W\"", result$sentences) |
+                    grepl("X was .* related to M at the average level of \"W\"", result$sentences)))
+})
+
+test_that("F-09 moderator dua nilai: slope kedua kelompok sama dengan regresi per kelompok", {
+  set_language("en")
+  on.exit(set_language("id"))
+  data <- local_people(share = 0.1)
+  model <- local_model(list(c("X", "W", "M")))
+  fit <- estimate_pls(data, model)
+  z <- as.data.frame(scale(data))
+  slopes <- vapply(split(z, data$w), function(part) coef(lm(m ~ x, part))[["x"]], 0)
+  row <- model$interactions[1, ]
+  text <- group_text(fit, row)
+  for (slope in slopes) expect_match(text, number_text(slope), fixed = TRUE)
+})
+
+test_that("F-09 arah perubahan slope disebut benar bila semua slope negatif", {
+  set_language("en")
+  on.exit(set_language("id"))
+  row <- data.frame(predictor = "X", moderator = "W", target = "Y")
+  expect_match(moderation_text(row, "negative", TRUE), "more negative")
+  expect_match(moderation_text(row, "negative", FALSE), "less positive")
+  expect_match(moderation_text(row, "positive", TRUE), "less negative")
+})
+
+test_that("F-10 FR-008 higher-order construct endogen dijelaskan di PLSpredict", {
+  set_language("en")
+  on.exit(set_language("id"))
+  fit <- list(model = list(endogenous = "H", indicators = list(H = c("A", "B")), measured = list(parts = c("A", "B"))))
+  expect_match(judge_prediction(fit, NULL)[[1]]$text, "Higher-order")
+})

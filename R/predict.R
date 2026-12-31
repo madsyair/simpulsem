@@ -23,7 +23,7 @@ predict_pls <- function(fit, folds = 10, repetitions = 10, seed = 123) {
   x <- fit$raw
   source <- if (is.null(model$lower)) unlist(model$indicators[model$exogenous]) else unlist(model$lower$indicators[model$lower$exogenous])
   # Skor komponen tidak teramati, jadi higher-order construct tidak diprediksi.
-  observed <- !vapply(model$indicators, function(items) any(items %in% model$measured$parts), NA)
+  observed <- !is_higher(model)
   target <- unlist(model$indicators[intersect(model$order, model$endogenous[observed[model$endogenous]])], use.names = FALSE)
   if (!length(target)) stop_user(say("There is no observed indicator to predict.", "Tidak ada indikator teramati yang dapat diprediksi."))
   squared <- absolute <- list(pls = 0, lm = 0, mean = 0)
@@ -55,11 +55,15 @@ predict_fold <- function(train, test, model, settings, source, target) {
   average <- colMeans(train, na.rm = TRUE)
   train <- impute_mean(train, average)
   test <- impute_mean(test, average)
-  scores <- project_scores(fit, test)
+  # Baris latih ikut diproyeksikan karena rerata hasil kali skor *prediksi*
+  # berbeda dari rerata hasil kali skor teramati bila anggotanya endogen.
+  scores <- project_scores(fit, rbind(train, test))
+  training <- seq_len(nrow(train))
   for (name in intersect(model$order, model$endogenous)) {
     predictor <- names(which(model$inner[, name] > 0))
-    scores[, name] <- scores[, predictor, drop = FALSE] %*% fit$paths[predictor, name] + interaction_part(fit, scores, name)
+    scores[, name] <- scores[, predictor, drop = FALSE] %*% fit$paths[predictor, name] + interaction_part(fit, scores, name, training)
   }
+  scores <- scores[-training, , drop = FALSE]
   standardized <- scores %*% t(fit$loadings)
   pls <- scale_columns(standardized, fit$scaling$sd) + rep(fit$scaling$mean, each = nrow(test))
   average <- matrix(average[target], nrow(test), length(target), byrow = TRUE)
@@ -71,6 +75,9 @@ predict_fold <- function(train, test, model, settings, source, target) {
        mean = average)
 }
 
+# Konstruk yang indikatornya adalah skor komponen.
+is_higher <- function(model) vapply(model$indicators, function(items) any(items %in% model$measured$parts), NA)
+
 # Skor konstruk untuk responden baru, dengan bobot dan skala data latih.
 project_scores <- function(fit, x) {
   if (!is.null(fit$lower)) x <- cbind(x, project_scores(fit$lower, x))
@@ -79,12 +86,12 @@ project_scores <- function(fit, x) {
 }
 
 # Bagian prediksi dari istilah interaksi, dipusatkan pada rerata data latih.
-interaction_part <- function(fit, scores, target) {
+interaction_part <- function(fit, scores, target, training) {
   table <- fit$model$interactions
   part <- 0
   for (k in which(table$target == target)) {
     product <- scores[, table$predictor[k]] * scores[, table$moderator[k]]
-    part <- part + (product - fit$product_mean[[table$term[k]]]) * fit$paths[table$term[k], target]
+    part <- part + (product - mean(product[training])) * fit$paths[table$term[k], target]
   }
   part
 }

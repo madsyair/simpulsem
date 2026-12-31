@@ -7,6 +7,7 @@ mediation_types <- function(fit, bootstrap) {
   paths <- bootstrap$tables$paths
   vapply(seq_along(model$routes), function(k) {
     route <- model$routes[[k]]
+    if (is_conditional(model, route)) return("conditional")
     direct <- match(path_label(route[1], route[length(route)]), paths$parameter)
     if (includes_zero(indirect[k, ])) return("unsupported")
     if (is.na(direct)) return("unclassified")
@@ -15,8 +16,16 @@ mediation_types <- function(fit, bootstrap) {
   }, "")
 }
 
+# Rute bersyarat: salah satu jalurnya, atau jalur langsungnya, punya interaksi.
+is_conditional <- function(model, route) {
+  from <- c(route[-length(route)], route[1])
+  to <- c(route[-1], route[length(route)])
+  any(lengths(Map(function(a, b) conditioned_on(model, a, b), from, to)) > 0)
+}
+
 mediation_text <- function(types) {
   texts <- c(
+    conditional = say("not classified; depends on an interaction", "tidak diklasifikasikan; bergantung pada interaksi"),
     unsupported = say("not significant", "tidak signifikan"),
     unclassified = say("significant; type unknown without a direct path", "signifikan; jenisnya tidak dapat ditentukan tanpa jalur langsung"),
     full = say("indirect-only; the direct path is not significant", "indirect-only; jalur langsungnya tidak signifikan"),
@@ -29,17 +38,29 @@ mediation_text <- function(types) {
 judge_mediation <- function(fit, bootstrap) {
   if (is.null(bootstrap) || !length(fit$model$routes)) return(list())
   types <- mediation_types(fit, bootstrap)
-  supported <- types != "unsupported"
+  conditional <- if (any(types == "conditional")) {
+    finding("info", say("Mediation that depends on an interaction", "Mediasi yang bergantung pada interaksi"), say(
+      paste("These indirect effects include a path with an interaction or quadratic effect: %s.",
+            "The numbers in the table hold only at the average of the interacting constructs. The effect can be weaker, stronger, or opposite at other levels."),
+      paste("Indirect effect ini memuat jalur dengan interaksi atau quadratic effect: %s.",
+            "Angka di tabel hanya berlaku pada rerata konstruk yang berinteraksi. Pada tingkat lain, efeknya bisa lebih lemah, lebih kuat, atau berlawanan arah."),
+      quote_list(fit$model$index$labels$specific[types == "conditional"])
+    ), "indirect")
+  }
+  supported <- !types %in% c("unsupported", "conditional")
+  if (all(types == "conditional")) return(list(conditional))
   if (!any(supported)) {
-    return(list(finding("info", say("No significant mediation", "Tidak ada mediasi yang signifikan"), say(
+    return(with_conditional(conditional, finding("info", say("No significant mediation", "Tidak ada mediasi yang signifikan"), if (is.null(conditional)) say(
       "The intervals of all indirect effects include zero.", "Interval semua indirect effect memuat nol."
-    ), "indirect")))
+    ) else say("The intervals of the other indirect effects include zero.", "Interval indirect effect lainnya memuat nol."), "indirect")))
   }
   routes <- split(fit$model$index$labels$specific[supported], mediation_text(types[supported]))
   text <- paste0(names(routes), ": ", vapply(routes, quote_list, ""), ".")
   substr(text, 1, 1) <- toupper(substr(text, 1, 1))
-  list(finding("info", say("Significant mediation", "Mediasi yang signifikan"), paste(text, collapse = " "), "indirect"))
+  with_conditional(conditional, finding("info", say("Significant mediation", "Mediasi yang signifikan"), paste(text, collapse = " "), "indirect"))
 }
+
+with_conditional <- function(conditional, main) Filter(Negate(is.null), list(main, conditional))
 
 mediation_module <- function() {
   module(

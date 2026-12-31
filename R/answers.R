@@ -30,12 +30,16 @@ example_sentences <- function(fit, bootstrap, answers) {
                  number_text(answers$estimate), percent_text(bootstrap$level),
                  number_text(answers$lower), number_text(answers$upper), number_text(fit$f2[edges]))
   relation <- c(
-    unsupported = say("There was not enough evidence that %s is related to %s %s.",
-                      "Tidak ditemukan bukti yang cukup bahwa %s berhubungan dengan %s %s."),
-    positive = say("%s was positively related to %s %s.", "%s berhubungan positif dengan %s %s."),
-    negative = say("%s was negatively related to %s %s.", "%s berhubungan negatif dengan %s %s.")
+    unsupported = say("There was not enough evidence that %s is related to %s%s %s.",
+                      "Tidak ditemukan bukti yang cukup bahwa %s berhubungan dengan %s%s %s."),
+    positive = say("%s was positively related to %s%s %s.", "%s berhubungan positif dengan %s%s %s."),
+    negative = say("%s was negatively related to %s%s %s.", "%s berhubungan negatif dengan %s%s %s.")
   )[answers$code]
-  sentences <- sprintf(relation, names[edges[, 1]], names[edges[, 2]], numbers)
+  condition <- vapply(seq_len(nrow(edges)), function(k) {
+    others <- conditioned_on(fit$model, names[edges[k, 1]], names[edges[k, 2]])
+    if (length(others)) say(" at the average level of %s", " pada rerata %s", quote_list(others)) else ""
+  }, "")
+  sentences <- sprintf(relation, names[edges[, 1]], names[edges[, 2]], condition, numbers)
   names(sentences) <- path_label(names[edges[, 1]], names[edges[, 2]])
   interactions <- interaction_sentences(fit$model, answers$code, numbers)
   sentences[names(interactions)] <- interactions

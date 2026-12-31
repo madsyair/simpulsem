@@ -50,29 +50,43 @@ function dateStyles(styles) {
   return new Set((formats ? all(formats, 'xf') : []).flatMap((node, k) => (isDate(node.getAttribute('numFmtId')) ? [String(k)] : [])));
 }
 
-const dateText = (serial) => new Date(Math.round((serial - 25569) * DAY)).toISOString().slice(0, 16).replace('T', ' ');
+// Angka di luar rentang tanggal Excel, misalnya nomor telepon yang selnya
+// berformat tanggal, dibiarkan apa adanya.
+const LAST_DAY = 2958465;
+const dateText = (value, shift) => {
+  const serial = Number(value) + shift;
+  return serial >= 0 && serial <= LAST_DAY ? new Date(Math.round((serial - 25569) * DAY)).toISOString().slice(0, 16).replace('T', ' ') : value;
+};
 
+/** @returns {{csv, sheet, sheets, uncomputed}} isi sheet pertama yang terlihat, namanya, banyaknya sheet, dan banyaknya formula tanpa hasil */
 export async function workbookToCsv(bytes) {
   let rows;
+  let info;
   try {
     const entries = zipEntries(bytes);
     const read = async (name) => (entries.has(name) ? new DOMParser().parseFromString(await unpack(entries.get(name)), 'application/xml') : null);
-    const [first] = all(await read('xl/workbook.xml'), 'sheet');
-    const id = first.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') ?? first.getAttribute('r:id');
-    const link = all(await read('xl/_rels/workbook.xml.rels'), 'Relationship').find((node) => node.getAttribute('Id') === id).getAttribute('Target');
+    const book = await read('xl/workbook.xml');
+    const relations = new Map(all(await read('xl/_rels/workbook.xml.rels'), 'Relationship').map((node) => [node.getAttribute('Id'), node]));
+    const relationOf = (node) => relations.get(node.getAttribute('r:id') ?? [...node.attributes].find((a) => a.localName === 'id').value);
+    // Lembar grafik dan lembar tersembunyi dilewati.
+    const sheets = all(book, 'sheet').filter((node) => relationOf(node).getAttribute('Type').endsWith('/worksheet') && !/hidden/i.test(node.getAttribute('state') ?? ''));
+    const link = relationOf(sheets[0]).getAttribute('Target');
+    const shift = /^(1|true)$/.test(all(book, 'workbookPr')[0]?.getAttribute('date1904') ?? '') ? 1462 : 0;
     const sheet = await read(link.startsWith('/') ? link.slice(1) : `xl/${link}`);
     const strings = await read('xl/sharedStrings.xml');
     // Teks fonetik (rPh) bukan bagian isi sel.
     const plain = (node) => all(node, 't').filter((part) => part.parentNode.localName !== 'rPh').map((part) => part.textContent).join('');
     const shared = strings ? all(strings, 'si').map(plain) : [];
+    const uncomputed = all(sheet, 'c').filter((cell) => all(cell, 'f').length && !all(cell, 'v').length).length;
+    info = { sheet: sheets[0].getAttribute('name'), sheets: sheets.length, uncomputed };
     const dates = dateStyles(await read('xl/styles.xml'));
     rows = all(sheet, 'row').map((row) => {
       const cells = [];
       all(row, 'c').forEach((cell, k) => {
         const type = cell.getAttribute('t');
         const value = all(cell, 'v')[0]?.textContent ?? '';
-        const text = { s: () => shared[Number(value)], inlineStr: () => plain(cell), str: () => value, b: () => (value === '1' ? 'TRUE' : 'FALSE'), e: () => '' }[type]
-          ?? (() => (value !== '' && dates.has(cell.getAttribute('s')) ? dateText(Number(value)) : value));
+        const text = { s: () => shared[Number(value)], inlineStr: () => plain(cell), str: () => value, b: () => (value === '1' ? 'TRUE' : 'FALSE'), e: () => '', d: () => value.slice(0, 16).replace('T', ' ') }[type]
+          ?? (() => (value !== '' && dates.has(cell.getAttribute('s')) ? dateText(value, shift) : value));
         cells[cell.hasAttribute('r') ? columnOf(cell.getAttribute('r')) : k] = text() ?? '';
       });
       return Array.from(cells, (value) => value ?? '');
@@ -82,10 +96,10 @@ export async function workbookToCsv(bytes) {
     throw damaged();
   }
   const filled = rows.filter((row) => row.some((value) => value.trim() !== ''));
-  if (filled.length < 2) throw new Error(t('The first sheet is empty. Move your data to the first sheet.', 'Sheet pertama kosong. Pindahkan data ke sheet pertama.'));
-  const width = Math.max(...filled.map((row) => row.length));
+  if (filled.length < 2) throw new Error(t(`Sheet "${info.sheet}" is empty. Move your data to the first sheet.`, `Sheet "${info.sheet}" kosong. Pindahkan data ke sheet pertama.`));
+  const width = filled.reduce((most, row) => Math.max(most, row.length), 0);
   const quote = (value) => `"${value.replaceAll('"', '""').replace(/\s*[\r\n]+\s*/g, ' ')}"`;
   // Tanda kutip hanya untuk teks, supaya angka tetap dibaca sebagai angka.
   const csv = filled.map((row) => Array.from({ length: width }, (_, k) => row[k] ?? '').map((value) => (/^-?[\d.]*(E[-+]?\d+)?$/i.test(value) ? value : quote(value))).join(',')).join('\n');
-  return new TextEncoder().encode(csv);
+  return { csv: new TextEncoder().encode(csv), ...info };
 }

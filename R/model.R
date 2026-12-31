@@ -29,6 +29,7 @@ pls_model <- function(constructs, paths, interactions = NULL) {
   higher <- lengths(parts) > 0
   indicators <- lapply(constructs, function(k) as.character(unlist(k$indicators)))
   check_indicators(names[!higher], indicators[!higher])
+  check_part_names(unlist(parts), unlist(indicators[!higher]))
   indicators[higher] <- parts[higher]
   modes <- vapply(constructs, function(k) as_text(k$mode), "")
   check_modes(names, modes)
@@ -106,6 +107,10 @@ add_interactions <- function(model, interactions) {
   first <- match(key, key)
   table$term <- interaction_name(table$predictor, table$moderator)[first]
   terms <- unique(table$term)
+  if (length(terms) < length(unique(key))) {
+    stop_user(say("Two different interactions would get the same name. Rename one of the constructs.",
+                  "Dua interaksi yang berbeda akan bernama sama. Ganti nama salah satu konstruknya."))
+  }
   taken <- intersect(terms, model$constructs)
   if (length(taken)) {
     stop_user(say("Rename this construct, its name is used by an interaction: ",
@@ -122,6 +127,11 @@ add_interactions <- function(model, interactions) {
 }
 
 check_interaction <- function(model, part) {
+  component <- intersect(part, setdiff(model$lower$constructs, model$constructs))
+  if (length(component)) {
+    stop_user(say("Use the higher-order construct instead of its component in an interaction: ",
+                  "Dalam interaksi, pakai higher-order construct-nya, bukan komponennya: "), quote_list(component))
+  }
   if (length(part) != 3 || !all(part %in% model$constructs)) {
     stop_user(say("An interaction refers to a construct that does not exist: ", "Interaksi merujuk ke konstruk yang tidak ada: "), quote_list(part))
   }
@@ -132,6 +142,15 @@ check_interaction <- function(model, part) {
       "Interaksi memerlukan main effect-nya juga. Tambahkan jalur dari %s ke \"%s\".",
       quote_list(sources[model$inner[sources, part[3]] == 0]), part[3]
     ))
+  }
+}
+
+# Skor komponen disimpan bersama indikator menurut nama, jadi namanya harus beda.
+check_part_names <- function(parts, items) {
+  clash <- intersect(parts, items)
+  if (length(clash)) {
+    stop_user(say("A component cannot have the same name as an indicator. Rename the construct: ",
+                  "Nama komponen tidak boleh sama dengan nama indikator. Ganti nama konstruk: "), quote_list(clash))
   }
 }
 
@@ -244,6 +263,14 @@ causal_order <- function(inner) {
     remaining <- setdiff(remaining, ready)
   }
   ordered
+}
+
+# Tabel istilah interaksi yang membuat jalur `from` ke `to` hanya berlaku pada
+# rerata variabel lain. Hasilnya nama variabel itu; kosong bila tidak bersyarat.
+conditioned_on <- function(model, from, to) {
+  table <- model$interactions
+  rows <- table[table$target == to & (table$predictor == from | table$moderator == from), ]
+  unique(ifelse(rows$predictor == from, rows$moderator, rows$predictor))
 }
 
 # Semua rute berarah yang melewati paling sedikit satu mediator.

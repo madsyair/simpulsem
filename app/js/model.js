@@ -122,6 +122,7 @@ export function validModel(model, data) {
     if (!known || pathProblem(clean, ...path)) return null;
     clean = addPath(clean, ...path);
   }
+  if (model.interactions !== undefined && !Array.isArray(model.interactions)) return null;
   for (const interaction of model.interactions ?? []) {
     if (!Array.isArray(interaction) || interaction.length !== 3 || interactionProblem(clean, ...interaction)) return null;
     clean = addInteraction(clean, ...interaction);
@@ -137,7 +138,7 @@ export const removePath = (model, from, to) =>
   });
 
 // ---- Interaksi ----
-export const interactionKey = (interaction) => interaction.join('\u0001');
+export const interactionKey = (interaction) => JSON.stringify(interaction);
 export const findInteraction = (model, key) => model.interactions.find((i) => interactionKey(i) === key);
 const samePair = ([a, b], [c, d]) => (a === c && b === d) || (a === d && b === c);
 
@@ -172,17 +173,28 @@ export function targetOfEdge(model, from, to) {
 }
 
 // ---- Higher-order construct ----
-/** Menggabungkan konstruk menjadi higher-order construct; jalur komponennya dipindahkan ke sana. */
+/**
+ * Menggabungkan konstruk menjadi higher-order construct; jalur dan interaksi
+ * komponennya dipindahkan ke sana. `dropped` berisi yang tidak bisa dipindahkan.
+ */
 export function addHigher(model, components, position, name) {
   if (components.length < 2) throw new Error(t('Tick at least two constructs to combine.', 'Centang paling sedikit dua konstruk untuk digabung.'));
   const higher = { name: uniqueName(model, name), mode: 'reflective', indicators: [], components: [...components], ...position };
   const swap = (n) => (components.includes(n) ? higher.name : n);
   let next = { ...model, constructs: [...model.constructs, higher], paths: [], interactions: [] };
-  for (const path of model.paths.map((p) => p.map(swap))) if (!pathProblem(next, ...path)) next = addPath(next, ...path);
-  for (const interaction of model.interactions) {
-    if (!interaction.some((n) => components.includes(n)) && !interactionProblem(next, ...interaction)) next = addInteraction(next, ...interaction);
+  const dropped = [];
+  for (const path of model.paths) {
+    const [from, to] = path.map(swap);
+    if (next.paths.some((p) => p[0] === from && p[1] === to)) continue; // jalur sama dari komponen lain
+    if (pathProblem(next, from, to)) dropped.push(path.join(' → ')); else next = addPath(next, from, to);
   }
-  return next;
+  for (const interaction of model.interactions) {
+    const [x, m, y] = interaction.map(swap);
+    if (next.interactions.some((i) => i[2] === y && samePair(i, [x, m]))) continue;
+    const merged = x === m && interaction[0] !== interaction[1]; // hasil kali dua komponen bukan quadratic effect
+    if (merged || interactionProblem(next, x, m, y)) dropped.push(`${termName(model, interaction)} → ${interaction[2]}`); else next = addInteraction(next, x, m, y);
+  }
+  return { model: next, dropped };
 }
 
 export const releaseComponent = (model, higher, component) =>
@@ -212,6 +224,9 @@ export function problem(model) {
   }
   const thin = model.constructs.find((c) => isHigher(c) && c.components.length < 2);
   if (thin) return { kind: 'thin', construct: thin.name, message: t(`"${thin.name}" needs at least two components. Remove it or combine again.`, `"${thin.name}" memerlukan paling sedikit dua komponen. Hapus atau gabungkan lagi.`) };
+  const items = new Set(model.constructs.flatMap((c) => c.indicators));
+  const clash = model.constructs.find((c) => isComponent(model, c.name) && items.has(c.name));
+  if (clash) return { kind: 'clash', construct: clash.name, message: t(`Rename the component "${clash.name}". An indicator has the same name.`, `Ganti nama komponen "${clash.name}". Ada indikator dengan nama yang sama.`) };
   const empty = model.constructs.find((c) => !isHigher(c) && !c.indicators.length);
   if (empty) return { kind: 'empty', construct: empty.name, message: t(`"${empty.name}" has no indicators. Drag indicators onto it.`, `"${empty.name}" belum punya indikator. Drag indikator ke sana.`) };
   if (mainConstructs(model).length < 2) return { kind: 'few', message: t('A higher-order construct must be connected to another construct. Create one more.', 'Higher-order construct harus terhubung ke konstruk lain. Buat satu konstruk lagi.') };

@@ -1,10 +1,15 @@
 // Bilah kecil di atas objek terpilih.
 import { sameTarget } from './canvas.js';
-import { byId, element, guarded } from './dom.js';
+import { byId, element, guarded, toast } from './dom.js';
 import { currentLanguage, plural, t } from './language.js';
 import * as edit from './model.js';
-import { canvas, changeStructure, removeTarget } from './model-view.js';
-import { app, changeModel, label, model, state } from './state.js';
+import { app, changeModel, label, model, state, undoAction } from './state.js';
+
+// Diisi model-view.js, supaya kedua berkas tidak saling mengimpor.
+let canvas;
+let changeStructure;
+let removeTarget;
+export const connectToolbar = (view) => { ({ canvas, changeStructure, removeTarget } = view); };
 
 let toolbarFor = null;
 // Perhitungan dan penyimpanan menunggu nama yang baru diketik diterapkan.
@@ -27,7 +32,13 @@ function toolbarContent(selection, construct) {
   const button = (text, run, extra = {}) => element('button', { type: 'button', onclick: guarded(run), ...extra }, text);
   const remove = button(selection.type === 'indicator' ? t('Remove from construct', 'Lepas dari konstruk') : t('Remove', 'Hapus'), () => removeTarget(selection));
   if (selection.type === 'path') {
-    const reverse = () => { changeStructure(edit.reversePath(model(), selection.from, selection.to)); state.selection = { type: 'path', from: selection.to, to: selection.from }; app.render(); };
+    const reverse = () => {
+      const before = model().interactions.length;
+      changeStructure(edit.reversePath(model(), selection.from, selection.to));
+      state.selection = { type: 'path', from: selection.to, to: selection.from };
+      app.render();
+      if (model().interactions.length < before) toast(t('The interaction on this path was removed.', 'Interaksi pada jalur ini dihapus.'), { action: undoAction });
+    };
     return [button(t('Reverse', 'Balik arah'), reverse), moderatorSelect(selection), remove];
   }
   if (selection.type === 'interaction') return [element('span', {}, `${edit.termName(model(), construct)} → ${construct[2]}`), remove];

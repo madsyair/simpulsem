@@ -6,7 +6,7 @@ import { arrange, bottomOf } from './layout.js';
 import * as edit from './model.js';
 import { dashedNote } from './report.js';
 import { app, changeModel, changesSince, commit, label, model, modelIsFresh, state, undoAction } from './state.js';
-import { placeToolbar, renderToolbar } from './toolbar.js';
+import { connectToolbar, placeToolbar, renderToolbar } from './toolbar.js';
 
 // Di bawah perbesaran ini tulisan indikator terlalu kecil untuk dibaca.
 const READABLE_ZOOM = 0.72;
@@ -26,6 +26,8 @@ export const canvas = new Canvas(byId('board'), {
   dropIndicators: guarded(dropIndicators),
   viewChanged: placeToolbar,
 });
+
+connectToolbar({ canvas, changeStructure, removeTarget });
 
 /** Perubahan yang menambah atau mengurangi objek; ditata otomatis selama pengguna belum menata sendiri. */
 export function changeStructure(next) {
@@ -166,12 +168,13 @@ export function createHigher(event) {
   const name = byId('higher-name').value.trim();
   if (!name) { byId('higher-name').focus(); throw new Error(t('Type a name for the higher-order construct.', 'Isi nama higher-order construct.')); }
   if (edit.findConstruct(model(), name)) throw new Error(t(`The name "${name}" is already used.`, `Nama "${name}" sudah dipakai.`));
-  const next = arrange(edit.addHigher(model(), chosen, nextPosition(), name), byId('show-indicators').checked);
+  const { model: next, dropped } = edit.addHigher(model(), chosen, nextPosition(), name);
   state.selection = { type: 'construct', name };
   changeStructure(next);
   byId('higher-name').value = '';
   byId('higher').open = false;
   canvas.fit();
+  if (dropped.length) toast(t(`Not moved to "${name}": ${dropped.join(', ')}.`, `Tidak dipindahkan ke "${name}": ${dropped.join(', ')}.`), { action: undoAction });
 }
 
 /** Awal dan tujuan jalur tidak boleh sama; yang disesuaikan adalah `id`. */

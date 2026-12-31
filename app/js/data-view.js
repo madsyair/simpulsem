@@ -16,7 +16,14 @@ export const forgetFile = () => { csvBytes = null; };
 export async function openCsv(file) {
   if (file.size > 30 * 1024 ** 2) throw new Error(t('The file is larger than 30 MB. Keep only the columns you need.', 'File lebih dari 30 MB. Simpan hanya kolom yang diperlukan.'));
   const bytes = new Uint8Array(await file.arrayBuffer());
-  await importData(isWorkbook(bytes) ? await workbookToCsv(bytes) : bytes, {});
+  if (!isWorkbook(bytes)) return importData(bytes, {});
+  const { csv, sheet, sheets, uncomputed } = await workbookToCsv(bytes);
+  await importData(csv, {});
+  if (uncomputed) {
+    toast(t(`${plural(uncomputed, 'formula')} in this file have no saved result and were read as missing. Open the file in Excel, save it, and choose it again.`,
+      `${uncomputed} formula di file ini belum punya hasil tersimpan dan dibaca sebagai missing value. Buka file itu di Excel, simpan, lalu pilih lagi.`), { isError: true });
+  } else if (sheets > 1) toast(t(`Data taken from sheet "${sheet}".`, `Data diambil dari sheet "${sheet}".`));
+  return undefined;
 }
 
 async function importData(bytes, answers) {

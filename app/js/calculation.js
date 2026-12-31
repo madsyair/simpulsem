@@ -30,9 +30,7 @@ export async function calculate() {
       app.renderGuide();
     }, controller.signal));
     if (!output) return;
-    state.snapshot = { output, signature: signed, labels: resultLabels(output), source: { codes: request.codes, answers: request.answers }, language: currentLanguage() };
-    if (modelIsFresh()) state.snapshot.diagram = pictureOfModel();
-    state.snapshot.diagram ??= '';
+    state.snapshot = { output, signature: signed, labels: resultLabels(output), diagram: '', source: { codes: request.codes, answers: request.answers }, language: currentLanguage() };
   } finally {
     state.running = null;
     app.render();
@@ -60,6 +58,11 @@ export async function presentAgain() {
   const output = withCodes(await engine.present(snapshot.source));
   if (state.snapshot !== snapshot) return;
   state.snapshot = { ...snapshot, output, labels: resultLabels(output), language };
-  if (modelIsFresh()) state.snapshot.diagram = pictureOfModel();
+  if (modelIsFresh()) state.snapshot.diagram = '';
   app.render();
+}
+
+/** Diagram laporan digambar begitu model di kanvas sama dengan model hasil. */
+export function completeDiagram() {
+  if (modelIsFresh() && !state.snapshot.diagram) state.snapshot.diagram = pictureOfModel();
 }

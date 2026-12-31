@@ -336,6 +336,14 @@ test('moderasi dan quadratic effect: dibuat dari jalur, dihitung, dan digambar',
   assert.match(report, /M \+1 SD/);
 });
 
+test('PNG dan SVG dari model dengan interaksi sah', async () => {
+  await page.click('nav [data-view=model]');
+  const png = await saved(() => page.click('#save-image'), null);
+  assert.equal(png.subarray(1, 4).toString(), 'PNG');
+  const picture = await saved(() => page.click('#save-svg'));
+  assert.equal(await page.evaluate((text) => new DOMParser().parseFromString(text, 'image/svg+xml').querySelector('parsererror'), picture), null);
+});
+
 test('higher-order construct: digabung dari komponen, jalurnya pindah, dan dihitung', async () => {
   const raw = survey();
   await openProject({ format: 1, raw: { ...raw, Z1: raw.Y1.map((v, i) => v + raw.Y2[(i + 7) % 300] * 0.5) }, codes: '', settings: { scheme: 'path', consistent: false, missing: 'mean', bootstrap: 500, level: 0.95, seed: 1 },
@@ -362,6 +370,7 @@ test('higher-order construct: digabung dari komponen, jalurnya pindah, dan dihit
 test('file Excel dibuka langsung, dan gambar diunduh sebagai PNG', async () => {
   await page.setInputFiles('#csv-input', path.join(import.meta.dirname, 'survey.xlsx'));
   await page.waitForFunction(() => /30 respondents, 4 numeric columns, 1 missing/.test(document.querySelector('#data-summary').textContent));
+  assert.match(await page.textContent('#toast'), /Data taken from sheet "Sheet"/);
   assert.match(await page.textContent('#data-notices'), /Tanggal: row 2 contains "2026-11-02/);
   await page.click('nav [data-view=model]');
   const png = await saved(() => page.click('#save-image'), null);

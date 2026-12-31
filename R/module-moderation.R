@@ -30,31 +30,52 @@ judge_moderation <- function(fit, bootstrap) {
   paths <- bootstrap$tables$paths
   row <- match(path_label(table$term, table$target), paths$parameter)
   code <- ifelse(includes_zero(paths[row, ]), "unsupported", ifelse(paths$estimate[row] > 0, "positive", "negative"))
-  text <- paste(vapply(seq_along(code), function(k) moderation_text(table[k, ], code[k]), ""), collapse = " ")
+  slopes <- matrix(simple_slopes(fit), nrow = length(SLOPE_LEVELS))
+  text <- paste(vapply(seq_along(code), function(k) {
+    paste0(moderation_text(table[k, ], code[k], all(slopes[, k] < 0)), group_text(fit, table[k, ]))
+  }, ""), collapse = " ")
   list(finding("info", say("Moderation and quadratic effects", "Moderasi dan quadratic effect"), paste(text, say(
-    "When there is an interaction, a main effect holds only at the average of the other variable. Read the simple slopes instead.",
-    "Bila ada interaksi, main effect hanya berlaku pada rerata variabel lainnya. Baca simple slope-nya."
+    "When there is an interaction, main effects, indirect effects, and total effects hold only at the average of the other variable. Read the simple slopes instead.",
+    "Bila ada interaksi, main effect, indirect effect, dan total effect hanya berlaku pada rerata variabel lainnya. Baca simple slope-nya."
   )), "slopes"))
 }
 
-moderation_text <- function(row, code) {
+# Moderator dengan dua nilai (misalnya 0/1): -1 SD dan +1 SD bukan kelompok yang
+# ada, jadi slope kedua kelompoknya disebutkan.
+group_text <- function(fit, row) {
+  scores <- construct_scores(fit)[, row$moderator]
+  values <- sort(unique(round(scores, 8)))
+  if (is_quadratic(row) || length(values) != 2) return("")
+  slope <- fit$paths[row$predictor, row$target] + values * fit$paths[row$term, row$target]
+  say(" %s has only two values, so read these instead of \u22121 SD and +1 SD: the coefficient is %s in the lower group and %s in the higher group.",
+      " %s hanya punya dua nilai, jadi bacalah ini sebagai ganti \u22121 SD dan +1 SD: koefisiennya %s di kelompok bernilai rendah dan %s di kelompok bernilai tinggi.",
+      quote_list(row$moderator), number_text(slope[1]), number_text(slope[2]))
+}
+
+# `below`: slope negatif di semua tingkat, jadi "makin kurang positif" keliru.
+moderation_text <- function(row, code, below) {
+  change <- if (code == "positive") {
+    if (below) say("less negative", "makin kurang negatif") else say("more positive", "makin positif")
+  } else {
+    if (below) say("more negative", "makin negatif") else say("less positive", "makin kurang positif")
+  }
   texts <- if (is_quadratic(row)) {
     c(unsupported = say("There is no significant sign of a curve from %1$s to %3$s.",
                         "Tidak ada tanda signifikan bahwa hubungan %1$s dengan %3$s melengkung."),
-      positive = say("The relationship from %1$s to %3$s curves upward: it becomes more positive as %1$s increases.",
-                     "Hubungan %1$s dengan %3$s melengkung ke atas: makin tinggi %1$s, makin positif hubungannya."),
-      negative = say("The relationship from %1$s to %3$s curves downward: it becomes less positive as %1$s increases.",
-                     "Hubungan %1$s dengan %3$s melengkung ke bawah: makin tinggi %1$s, makin berkurang hubungan positifnya."))
+      positive = say("The relationship from %1$s to %3$s curves upward: it becomes %4$s as %1$s increases.",
+                     "Hubungan %1$s dengan %3$s melengkung ke atas: makin tinggi %1$s, %4$s hubungannya."),
+      negative = say("The relationship from %1$s to %3$s curves downward: it becomes %4$s as %1$s increases.",
+                     "Hubungan %1$s dengan %3$s melengkung ke bawah: makin tinggi %1$s, %4$s hubungannya."))
   } else {
     c(unsupported = say("There is not enough evidence that %2$s changes the relationship from %1$s to %3$s.",
                         "Tidak cukup bukti bahwa %2$s mengubah hubungan %1$s dengan %3$s."),
-      positive = say("The higher %2$s is, the more positive the relationship from %1$s to %3$s.",
-                     "Makin tinggi %2$s, makin positif hubungan %1$s dengan %3$s."),
-      negative = say("The higher %2$s is, the less positive the relationship from %1$s to %3$s.",
-                     "Makin tinggi %2$s, makin berkurang hubungan positif %1$s dengan %3$s."))
+      positive = say("The higher %2$s is, the %4$s the relationship from %1$s to %3$s.",
+                     "Makin tinggi %2$s, %4$s hubungan %1$s dengan %3$s."),
+      negative = say("The higher %2$s is, the %4$s the relationship from %1$s to %3$s.",
+                     "Makin tinggi %2$s, %4$s hubungan %1$s dengan %3$s."))
   }
   # sprintf() mengeluhkan argumen yang tidak dipakai pada kalimat quadratic.
-  suppressWarnings(sprintf(texts[[code]], quote_list(row$predictor), quote_list(row$moderator), quote_list(row$target)))
+  suppressWarnings(sprintf(texts[[code]], quote_list(row$predictor), quote_list(row$moderator), quote_list(row$target), change))
 }
 
 # Contoh kalimat laporan, bernama menurut jalurnya.

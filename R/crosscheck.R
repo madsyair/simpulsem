@@ -34,14 +34,22 @@ crosscheck_csem <- function(fit) {
     return(crosscheck_result("unavailable", NA, paste(say("cSEM cannot estimate this model:", "cSEM tidak dapat menghitung model ini:"),
                                                       conditionMessage(reference))))
   }
-  difference <- max(vapply(names(reference), function(name) {
+  difference <- vapply(names(reference), function(name) {
     if (!identical(is.na(as.vector(reference[[name]])), is.na(as.vector(fit[[name]])))) return(Inf)
     max(abs(reference[[name]] - fit[[name]]), 0, na.rm = TRUE)
-  }, 0))
-  tolerance <- CROSSCHECK_TOLERANCE + if (is.null(fit$model$interactions)) 0 else INTERACTION_TOLERANCE / fit$n
-  if (is.finite(difference) && difference < tolerance) {
+  }, 0)
+  # Interaksi hanya mengubah regresi struktural, bukan weight dan loading.
+  loose <- !is.null(fit$model$interactions) & names(reference) %in% c("paths", "r2")
+  matches <- all(is.finite(difference) & difference < CROSSCHECK_TOLERANCE + loose * INTERACTION_TOLERANCE / fit$n)
+  difference <- max(difference)
+  if (matches) {
     crosscheck_result("match", difference, paste(
-      say("Weights, loadings, paths, R\u00b2, and f\u00b2 match package cSEM", "Weight, loading, path, R\u00b2, dan f\u00b2 sama dengan package cSEM"),
+      if (is.null(reference$f2)) {
+        say("Weights, loadings, paths, and R\u00b2 (f\u00b2 not compared) match package cSEM",
+            "Weight, loading, path, dan R\u00b2 (f\u00b2 tidak dibandingkan) sama dengan package cSEM")
+      } else {
+        say("Weights, loadings, paths, R\u00b2, and f\u00b2 match package cSEM", "Weight, loading, path, R\u00b2, dan f\u00b2 sama dengan package cSEM")
+      },
       as.character(utils::packageVersion("cSEM"))
     ))
   } else {

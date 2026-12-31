@@ -490,6 +490,7 @@ export class Canvas {
       node.classList.remove('selected', 'highlight', 'dimmed');
       node.removeAttribute('tabindex');
       node.removeAttribute('role');
+      for (const key of Object.keys(node.dataset)) delete node.dataset[key];
     }
     const [x, y, width, height] = [box.x - 20, box.y - 20, box.width + 40, box.height + 40];
     const picture = svg('svg', { xmlns: NS, width, height, viewBox: `${x} ${y} ${width} ${height}` }, this.definitions(), scene);
