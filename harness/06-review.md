@@ -21,4 +21,6 @@ Perbaikan putaran 3 dibuktikan dengan uji otomatis, tetapi belum diverifikasi ul
 - S22: kebijakan keamanan pekerja ditegakkan oleh kode, bukan oleh header.
 
 ## Putusan
-Putusan: APPROVED (dengan catatan di atas)
+Putusan: CHANGES-REQUESTED
+
+Itu putusan terakhir pemeriksa independen (putaran 3). Temuannya sudah diperbaiki dan diuji otomatis oleh pengembang, tetapi pengembang tidak menilai pekerjaannya sendiri; G6 baru lolos setelah verifikasi independen berikutnya.
