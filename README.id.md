@@ -21,14 +21,14 @@ Jawaban teks seperti "Sangat setuju" atau singkatan Anda sendiri dapat diubah me
 
 ## Desktop
 
-- **Cara termudah:** buka alamat di atas dengan Chrome atau Edge, lalu pilih *Instal SimpulSEM* di address bar. Aplikasi muncul di menu Start dan berjalan offline.
-- **Aplikasi desktop:** download ZIP dari halaman [Releases](https://github.com/madsyair/simpulsem/releases), extract semua isinya, lalu buka `SimpulSEM.exe` (Windows), `SimpulSEM.app` (macOS), atau `SimpulSEM` (Linux). Program ini belum ditandatangani, jadi Windows menampilkan peringatan SmartScreen dan macOS perlu izin lewat Pengaturan Privasi & Keamanan.
+- **Cara termudah:** buka alamat di atas dengan Chrome atau Edge, lalu pilih *Instal SimpulSEM* di address bar. Aplikasi berjalan offline.
+- **Aplikasi desktop:** download ZIP dari halaman [Releases](https://github.com/madsyair/simpulsem/releases), extract semua isinya, lalu buka `SimpulSEM.exe` (Windows), `SimpulSEM.app` (macOS), atau `SimpulSEM` (Linux). Aplikasi ini belum punya tanda tangan digital (code signing), jadi Windows menampilkan peringatan SmartScreen dan macOS perlu izin lewat Pengaturan Privasi & Keamanan.
 
 ## Yang sudah dan belum ada
 
 | Sudah | Belum |
 |---|---|
-| PLS dan PLSc; skema path, factor, centroid | Moderasi dan quadratic effect |
+| PLS dan PLSc; weighting scheme path, factor, centroid | Moderasi dan quadratic effect |
 | Konstruk reflektif dan formatif | Higher-order construct |
 | Percentile bootstrap paralel | MGA dan MICOM |
 | Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF | IPMA dan NCA |
@@ -39,8 +39,8 @@ Jawaban teks seperti "Sangat setuju" atau singkatan Anda sendiri dapat diubah me
 ## Akurasi
 
 - Koefisien jalur dan R² model reputasi perusahaan sama dengan yang diterbitkan Hair dkk. (2022) sampai tiga desimal.
-- Weight, loading, path, R², f², dan SRMR dibandingkan otomatis dengan paket R [cSEM](https://github.com/FloSchuberth/cSEM); reliabilitas dan HTMT dengan [seminr](https://github.com/sem-in-r/seminr).
-- Hasil di browser sama dengan hasil di R untuk random seed yang sama, berapa pun banyaknya inti prosesor.
+- Weight, loading, path, R², f², dan SRMR dibandingkan otomatis dengan package R [cSEM](https://github.com/FloSchuberth/cSEM); reliabilitas dan HTMT dengan [seminr](https://github.com/sem-in-r/seminr).
+- Hasil di browser sama dengan hasil di R untuk random seed yang sama, berapa pun banyaknya core CPU.
 - Belum dibandingkan langsung dengan SmartPLS.
 
 Sebelum melaporkan hasil penting, download R script dari halaman Hasil. Script itu mengulang analisis dan memeriksanya dengan cSEM.
@@ -60,24 +60,24 @@ hasil$answers
 
 | Folder | Isi |
 |---|---|
-| `R/`, `tests/testthat/` | Engine statistik dan ujinya (paket R tanpa dependensi luar) |
-| `app/`, `tests/js/`, `e2e/` | Antarmuka browser dan ujinya |
-| `desktop/`, `scripts/` | Pembungkus desktop dan perakitan |
+| `R/`, `tests/testthat/` | Engine statistik beserta test-nya (package R tanpa dependensi luar) |
+| `app/`, `tests/js/`, `e2e/` | Antarmuka browser beserta test-nya |
+| `desktop/`, `scripts/` | Wrapper desktop dan script build |
 | `harness/` | Kebutuhan, verifikasi rumus, keputusan rancangan, dan tinjauan |
 
 ```sh
 npm ci
 npm run build && npm run serve          # http://127.0.0.1:8123
-Rscript -e 'testthat::test_local(".")'  # mesin
+Rscript -e 'testthat::test_local(".")'  # engine
 npm test && npm run test:browser        # antarmuka
-npm run desktop -- win32 x64            # kemasan desktop
+npm run desktop -- win32 x64            # paket desktop
 ```
 
-Menambah tabel hasil cukup di `R/tables.R`; layar, laporan, dan CSV mengikutinya.
+Menambah tabel hasil cukup di `R/tables.R`; layar, laporan, dan CSV mengikutinya. Teks ditulis berdampingan dalam dua bahasa: `say("English", "Indonesia")` di R dan `t('English', 'Indonesia')` di JavaScript.
 
 ## Memasang di server kampus
 
-Copy isi `dist/` ke web server apa pun yang memakai HTTPS. Server hanya membagikan file statis (sekitar 27 MB per pengguna baru), tidak menghitung dan tidak menyimpan data.
+Copy isi `dist/` ke web server apa pun yang memakai HTTPS. Server hanya membagikan file statis (sekitar 27 MB per pengguna baru), tidak menghitung dan tidak menyimpan data. Project yang tersimpan otomatis berada di browser dan dapat dibaca halaman lain pada alamat yang sama, jadi untuk data rahasia beri aplikasi ini alamat sendiri atau pakai versi desktop.
 
 ## Lisensi
 

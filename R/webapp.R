@@ -17,13 +17,16 @@ web_import <- function(file, texts = NULL, numbers = NULL) {
     if (!length(survey$data) && !nrow(survey$answers)) no_numeric_columns(survey$ignored)
     list(columns = as.list(names(survey$data)), values = unname(as.list(survey$data)),
          ignored = rows_of(survey$ignored),
-         coded = as.list(survey$coded), answers = rows_of(survey$answers), suspects = as.list(suspect_codes(survey$data)))
+         coded = as.list(survey$coded), answers = rows_of(survey$answers), suspects = as.list(suspect_codes(survey$data)), thousands = as.list(survey$thousands))
   })
 }
 
 rows_of <- function(table) lapply(seq_len(nrow(table)), function(k) as.list(table[k, ]))
 
-answer_codes <- function(texts, numbers) if (length(texts)) stats::setNames(as.numeric(numbers), texts)
+# WebR mengirim null dari JavaScript sebagai NA.
+answer_codes <- function(texts, numbers) {
+  if (!all(is.na(texts))) stats::setNames(as.numeric(numbers), texts)
+}
 
 web_example <- function() {
   web_reply({

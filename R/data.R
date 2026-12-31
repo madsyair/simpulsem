@@ -25,7 +25,8 @@ LIKERT_CODES <- c(
 #'   otomatis di atas.
 #' @return `list` berisi `data` (kolom angka), `ignored` (`data.frame` kolom
 #'   yang tidak dipakai beserta contoh isinya), `coded` (kolom jawaban teks
-#'   yang dikodekan), `answers` (jawaban teks yang belum dikodekan), dan
+#'   yang dikodekan), `answers` (jawaban teks yang belum dikodekan),
+#'   `thousands` (kolom yang titiknya dibaca sebagai pemisah ribuan), dan
 #'   `n_missing` (banyaknya sel kosong).
 #' @examples
 #' f <- tempfile(fileext = ".csv")
@@ -52,16 +53,22 @@ parse_survey <- function(file, missing_codes = NULL, answer_codes = NULL) {
   codes <- parse_codes(missing_codes)
   raw <- read_text_table(decode_lines(file))
   decimal_comma <- attr(raw, "separator") != ","
-  parsed <- lapply(raw, parse_number, decimal_comma = decimal_comma)
+  thousands <- decimal_comma && dots_mark_thousands(unlist(raw, use.names = FALSE))
+  parsed <- lapply(raw, parse_number, decimal_comma = decimal_comma, thousands = thousands)
   is_text <- vapply(parsed, is.null, NA)
-  likert <- if (is.null(answer_codes)) likert_columns(raw[is_text]) else code_answers(raw[is_text], answer_codes)
+  likert <- likert_columns(raw[is_text])
+  if (!is.null(answer_codes)) {
+    chosen <- code_answers(raw[is_text], answer_codes)
+    likert[names(chosen)] <- chosen
+  }
   parsed[names(likert)] <- likert
   numeric <- !vapply(parsed, is.null, NA)
-  ignored <- describe_ignored(raw[!numeric], decimal_comma)
+  ignored <- describe_ignored(raw[!numeric], decimal_comma, thousands)
   data <- as.data.frame(lapply(parsed[numeric], function(v) replace(v, v %in% codes, NA)),
                         optional = TRUE)
   names(data) <- names(raw)[numeric]
-  list(data = data, ignored = ignored, coded = names(likert), answers = open_answers(raw[!numeric]), n_missing = sum(is.na(data)))
+  list(data = data, ignored = ignored, coded = names(likert), answers = open_answers(raw[!numeric]),
+       thousands = if (thousands) names(raw)[numeric & vapply(raw, function(x) any(grepl(".", x, fixed = TRUE)), NA)], n_missing = sum(is.na(data)))
 }
 
 # Mengenali UTF-8, UTF-16 (dari Excel "Unicode Text"), dan Windows-1252.
@@ -155,23 +162,28 @@ guess_separator <- function(header) {
   if (max(counts) == 0) "," else candidates[which.max(counts)]
 }
 
-# Pada file dengan desimal koma, titik yang selalu diikuti tepat tiga angka
-# adalah pemisah ribuan (1.500 berarti seribu lima ratus).
+# Pada file dengan desimal koma, titik adalah pemisah ribuan (1.500 berarti
+# seribu lima ratus) bila di seluruh file selalu diikuti tepat tiga angka.
+# Satu saja titik desimal yang jelas, misalnya 0.5, membatalkannya.
 THOUSANDS <- "^-?[1-9][0-9]{0,2}(\\.[0-9]{3})+(,[0-9]+)?$"
 
-to_number <- function(x, decimal_comma) {
+dots_mark_thousands <- function(x) {
+  dotted <- x[grepl("^-?[0-9.]*\\.[0-9.]*(,[0-9]+)?$", x) & grepl("[0-9]", x)]
+  length(dotted) > 0 && all(grepl(THOUSANDS, dotted))
+}
+
+to_number <- function(x, decimal_comma, thousands = FALSE) {
   x <- sub("^\u2212", "-", x)
   if (decimal_comma) {
-    dotted <- grepl(".", x, fixed = TRUE) & !is.na(x)
-    if (any(dotted) && all(grepl(THOUSANDS, x[dotted]))) x <- gsub(".", "", x, fixed = TRUE)
+    if (thousands) x <- gsub(".", "", x, fixed = TRUE)
     x <- sub(",", ".", x, fixed = TRUE)
   }
   suppressWarnings(as.numeric(x))
 }
 
 # NULL bila kolom memuat teks yang bukan angka.
-parse_number <- function(x, decimal_comma) {
-  value <- to_number(x, decimal_comma)
+parse_number <- function(x, decimal_comma, thousands) {
+  value <- to_number(x, decimal_comma, thousands)
   if (any(is.na(value) & !is.na(x))) NULL else value
 }
 
@@ -220,9 +232,9 @@ open_answers <- function(columns) {
 
 # Menunjukkan sel yang membuat kolom tidak dapat dibaca. Pada kolom jawaban
 # kuesioner yang ditunjuk adalah jawaban yang menyimpang, misalnya salah ketik.
-describe_ignored <- function(columns, decimal_comma) {
+describe_ignored <- function(columns, decimal_comma, thousands) {
   known <- is_answer(columns)
-  text <- lapply(columns, function(x) is.na(to_number(x, decimal_comma)) & !is.na(x))
+  text <- lapply(columns, function(x) is.na(to_number(x, decimal_comma, thousands)) & !is.na(x))
   answered <- mapply(function(is_known, is_text) any(is_known & is_text), known, text)
   odd <- Map(function(is_known, is_text) which(is_text & !is_known), known, text)
   strays <- as.logical(answered) & lengths(odd) > 0

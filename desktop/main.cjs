@@ -6,9 +6,9 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, 'dist');
 const ORIGIN = 'simpulsem://app';
-const SOURCE = 'https://github.com/madsyair/simpulsem';
+const SOURCE = 'https://github.com/madsyair';
 const TYPES = {
-  '.md': 'text/plain; charset=utf-8',
+  '.md': 'text/plain; charset=utf-8', '.jpg': 'image/jpeg', '.csv': 'text/csv',
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.wasm': 'application/wasm', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
 };
@@ -36,7 +36,7 @@ function createWindow() {
   });
   window.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith(SOURCE)) shell.openExternal(url);
-    return { action: url.startsWith(`${ORIGIN}/LICENSE`) ? 'allow' : 'deny' };
+    return { action: ['LICENSE', 'manual/'].some((page) => url.startsWith(`${ORIGIN}/${page}`)) ? 'allow' : 'deny' };
   });
   window.webContents.on('will-navigate', (event, url) => { if (!url.startsWith(ORIGIN)) event.preventDefault(); });
   // Halaman menahan penutupan bila perubahan terakhir belum disimpan. Beri

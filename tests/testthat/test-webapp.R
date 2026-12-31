@@ -76,3 +76,11 @@ test_that("R14: perhitungan yang dibatalkan tidak mengubah hasil sebelumnya", {
   run_web(example, list(bootstrap = 100, consistent = TRUE))
   expect_identical(web_present(), before)
 })
+
+test_that("T1: skrip R unduhan selalu dapat dibaca R", {
+  settings <- complete_settings(list())
+  model <- example_survey(20)$model
+  for (answers in list(NULL, answer_codes(NA, NA), c("Sangat \"baik\"" = 5, STS = 1))) {
+    expect_type(parse(text = report_script(model, settings, "", answers)), "expression")
+  }
+})

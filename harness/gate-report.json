@@ -1,0 +1,274 @@
+{
+  "generated": "2026-12-31T12:15:00",
+  "gates": [
+    {
+      "gate": "G1",
+      "title": "Kebutuhan",
+      "checks": [
+        {
+          "name": "Ada kebutuhan FR/NFR",
+          "ok": true,
+          "detail": "19 ID"
+        },
+        {
+          "name": "Setiap FR/NFR punya kriteria penerimaan",
+          "ok": true,
+          "detail": "lengkap"
+        },
+        {
+          "name": "Tidak ada TODO",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Bagian 'Di luar cakupan' ada",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "skipped": false,
+      "passed": true
+    },
+    {
+      "gate": "G2",
+      "title": "Verifikasi matematis",
+      "checks": [
+        {
+          "name": "F-01: status kelas A",
+          "ok": true,
+          "detail": "CITED-VERIFIED"
+        },
+        {
+          "name": "F-01: skrip verifikasi tersimpan",
+          "ok": false,
+          "detail": "tidak ada scripts/F-01_*"
+        },
+        {
+          "name": "F-01: uji yang diturunkan",
+          "ok": true,
+          "detail": "1 butir"
+        },
+        {
+          "name": "F-02: status kelas A",
+          "ok": true,
+          "detail": "CITED-VERIFIED"
+        },
+        {
+          "name": "F-02: skrip verifikasi tersimpan",
+          "ok": false,
+          "detail": "tidak ada scripts/F-02_*"
+        },
+        {
+          "name": "F-02: uji yang diturunkan",
+          "ok": true,
+          "detail": "1 butir"
+        },
+        {
+          "name": "F-05: status kelas A",
+          "ok": true,
+          "detail": "CITED-VERIFIED"
+        },
+        {
+          "name": "F-05: skrip verifikasi tersimpan",
+          "ok": false,
+          "detail": "tidak ada scripts/F-05_*"
+        },
+        {
+          "name": "F-05: uji yang diturunkan",
+          "ok": true,
+          "detail": "1 butir"
+        },
+        {
+          "name": "F-03: status kelas A",
+          "ok": true,
+          "detail": "CITED-VERIFIED"
+        },
+        {
+          "name": "F-03: skrip verifikasi tersimpan",
+          "ok": false,
+          "detail": "tidak ada scripts/F-03_*"
+        },
+        {
+          "name": "F-03: uji yang diturunkan",
+          "ok": true,
+          "detail": "1 butir"
+        },
+        {
+          "name": "F-04: status kelas A",
+          "ok": true,
+          "detail": "CITED-VERIFIED"
+        },
+        {
+          "name": "F-04: skrip verifikasi tersimpan",
+          "ok": false,
+          "detail": "tidak ada scripts/F-04_*"
+        },
+        {
+          "name": "F-04: uji yang diturunkan",
+          "ok": true,
+          "detail": "1 butir"
+        },
+        {
+          "name": "F-08: status kelas A",
+          "ok": true,
+          "detail": "CITED-VERIFIED"
+        },
+        {
+          "name": "F-08: skrip verifikasi tersimpan",
+          "ok": false,
+          "detail": "tidak ada scripts/F-08_*"
+        },
+        {
+          "name": "F-08: uji yang diturunkan",
+          "ok": true,
+          "detail": "1 butir"
+        },
+        {
+          "name": "F-06: status kelas A",
+          "ok": true,
+          "detail": "CITED-VERIFIED"
+        },
+        {
+          "name": "F-06: skrip verifikasi tersimpan",
+          "ok": false,
+          "detail": "tidak ada scripts/F-06_*"
+        },
+        {
+          "name": "F-06: uji yang diturunkan",
+          "ok": true,
+          "detail": "1 butir"
+        },
+        {
+          "name": "F-07: status kelas A",
+          "ok": true,
+          "detail": "CITED-VERIFIED"
+        },
+        {
+          "name": "F-07: skrip verifikasi tersimpan",
+          "ok": false,
+          "detail": "tidak ada scripts/F-07_*"
+        },
+        {
+          "name": "F-07: uji yang diturunkan",
+          "ok": true,
+          "detail": "1 butir"
+        }
+      ],
+      "skipped": false,
+      "passed": false
+    },
+    {
+      "gate": "G3",
+      "title": "Desain",
+      "checks": [
+        {
+          "name": "Setiap FR terpetakan di desain",
+          "ok": true,
+          "detail": "16 FR"
+        },
+        {
+          "name": "Ada ADR",
+          "ok": true,
+          "detail": "4 ADR"
+        },
+        {
+          "name": "Tidak ada TODO",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "skipped": false,
+      "passed": true
+    },
+    {
+      "gate": "G4",
+      "title": "Uji-dulu",
+      "checks": [
+        {
+          "name": "Ada berkas uji",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Setiap FR/NFR dilacak ke uji",
+          "ok": false,
+          "detail": "belum ada uji: FR-013, FR-014, FR-015, NFR-001, NFR-002, NFR-003"
+        },
+        {
+          "name": "Setiap F-xx dilacak ke uji",
+          "ok": true,
+          "detail": "8 formula"
+        },
+        {
+          "name": "Bukti merah tercatat",
+          "ok": true,
+          "detail": "putaran pertama gagal pada f2 (acuan seminr berbeda definisi), panjang kolom, da"
+        }
+      ],
+      "skipped": false,
+      "passed": false
+    },
+    {
+      "gate": "G5",
+      "title": "Build & uji",
+      "checks": [
+        {
+          "name": "Perintah dilewati",
+          "ok": true,
+          "detail": "--skip-commands"
+        }
+      ],
+      "skipped": true,
+      "passed": true
+    },
+    {
+      "gate": "G6",
+      "title": "Review",
+      "checks": [
+        {
+          "name": "Tidak ada temuan blocker/major terbuka",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Putusan APPROVE",
+          "ok": false,
+          "detail": "belum ada putusan"
+        }
+      ],
+      "skipped": false,
+      "passed": false
+    },
+    {
+      "gate": "G7",
+      "title": "Dokumentasi",
+      "checks": [
+        {
+          "name": "Perintah dilewati",
+          "ok": true,
+          "detail": "--skip-commands"
+        }
+      ],
+      "skipped": true,
+      "passed": true
+    },
+    {
+      "gate": "G8",
+      "title": "Rilis",
+      "checks": [
+        {
+          "name": "Gerbang G1–G7 lolos",
+          "ok": false,
+          "detail": "gagal: G2, G4, G6"
+        },
+        {
+          "name": "Perintah dilewati",
+          "ok": true,
+          "detail": "--skip-commands"
+        }
+      ],
+      "skipped": false,
+      "passed": false
+    }
+  ]
+}

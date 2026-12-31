@@ -101,3 +101,15 @@ test_that("N18: jawaban teks yang tidak dikenal ditunjuk dan dapat diberi angka"
   typo <- write_csv("a,b,c", "Setuju,Netral,Setju", "Tidak setuju,Setuju,Netral", "Netral,Setuju,Setuju")
   expect_equal(parse_survey(typo)$answers$code[parse_survey(typo)$answers$text == "Netral"], 3)
 })
+
+test_that("T1 T2 T4: jawaban pilihan pengguna melengkapi pengenalan otomatis; desimal titik tidak dikira ribuan", {
+  expect_null(answer_codes(NA, NA))
+  mixed <- write_csv("a1,a2,b1,b2,b3", "Setuju,Netral,STS,TS,S", "Tidak setuju,Setuju,TS,S,STS", "Netral,Netral,S,STS,TS")
+  expect_named(read_survey(mixed)$data, c("a1", "a2"))
+  coded <- read_survey(mixed, answer_codes = c(STS = 1, TS = 2, S = 3))
+  expect_named(coded$data, c("a1", "a2", "b1", "b2", "b3"))
+  expect_equal(coded$data$a1, c(4, 2, 3))
+  decimals <- read_survey(write_csv("x;y", "3.333;0.5", "4;1", "3.667;2"))
+  expect_equal(decimals$data$x, c(3.333, 4, 3.667))
+  expect_equal(read_survey(write_csv("x;y", "750;1,5", "1.500;2", "2.250;3"))$thousands, "x")
+})

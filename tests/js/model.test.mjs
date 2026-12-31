@@ -96,7 +96,7 @@ test('nomor versi sama di semua tempat', () => {
   assert.match(read('DESCRIPTION'), new RegExp(`^Version: ${version}$`, 'm'));
   assert.match(read('R/analysis.R'), new RegExp(`ENGINE_VERSION <- "${version}"`));
   assert.match(read('CITATION.cff'), new RegExp(`^version: "?${version}`, 'm'));
-  assert.equal(read('app/index.html').split(`SimpulSEM ${version}`).length, 3);
+  assert.equal(read('app/index.html').split(version).length, 4); // tajuk dan dua contoh sitasi
 });
 
 test('angka jalur tidak tercoret jalur lain', () => {

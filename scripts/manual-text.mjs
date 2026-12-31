@@ -1,0 +1,210 @@
+// Naskah manual. Setiap langkah: judul, isi HTML, nomor gambar, keterangan
+// gambar, dan arti setiap tanda bernomor pada gambar itu (lihat manual.mjs).
+const steps = [
+  {
+    title: ['Open SimpulSEM', 'Buka SimpulSEM'],
+    body: [
+      `<p>Open <a href="https://madsyair.github.io/simpulsem/">madsyair.github.io/simpulsem</a> in Chrome or Edge. There is nothing to install and no account to create. The first visit downloads about 20 MB. After that the app also works without internet.</p>
+       <p>To follow this manual, download the practice file <a href="survey.csv" download>survey.csv</a>. It has 200 made-up respondents and four topics: quality (QUA), image (IMA), satisfaction (SAT), and loyalty (LOY).</p>`,
+      `<p>Buka <a href="https://madsyair.github.io/simpulsem/">madsyair.github.io/simpulsem</a> di Chrome atau Edge. Tidak perlu instalasi dan tidak perlu akun. Kunjungan pertama men-download sekitar 20 MB. Setelah itu aplikasi juga berjalan tanpa internet.</p>
+       <p>Untuk mengikuti manual ini, download file latihan <a href="survey.csv" download>survey.csv</a>. Isinya 200 responden buatan dengan empat topik: kualitas (QUA), citra (IMA), kepuasan (SAT), dan loyalitas (LOY).</p>`,
+    ],
+    image: '01', alt: ['Start screen', 'Tampilan awal'],
+    marks: [
+      ['Choose your own CSV file, or the practice file.', 'Pilih file CSV Anda sendiri atau file latihan.'],
+      ['Or start with a finished example.', 'Atau mulai dari contoh yang sudah jadi.'],
+      ['Switch between English and Bahasa Indonesia at any time.', 'Ganti bahasa kapan saja.'],
+    ],
+  },
+  {
+    title: ['Prepare and check the data', 'Siapkan dan periksa data'],
+    body: [
+      `<p>In Excel choose <b>Save As → CSV</b>. In Google Sheets choose <b>File → Download → CSV</b>. The first row holds the column names, and each following row is one respondent.</p>
+       <p>After you open the file, SimpulSEM shows what it read. In the practice file, −99 means "no answer". Press <b>Yes, treat as missing</b>.</p>`,
+      `<p>Di Excel pilih <b>Save As → CSV</b>. Di Google Sheets pilih <b>File → Download → CSV</b>. Baris pertama berisi nama kolom, dan setiap baris berikutnya satu responden.</p>
+       <p>Setelah file dibuka, SimpulSEM menampilkan apa yang terbaca. Pada file latihan, −99 berarti "tidak menjawab". Tekan <b>Ya, jadikan missing value</b>.</p>`,
+    ],
+    image: '02', alt: ['Data check', 'Pemeriksaan data'],
+    marks: [
+      ['Check the number of respondents and columns.', 'Cocokkan jumlah responden dan kolom.'],
+      ['Decide whether an unusual number means "no answer".', 'Tentukan apakah angka yang janggal berarti "tidak menjawab".'],
+      ['Check that Min and Max fit your scale, e.g. 1 to 7.', 'Pastikan Min dan Max sesuai skala Anda, misalnya 1 sampai 7.'],
+      ['Columns with text, such as a timestamp, are not used.', 'Kolom berisi teks, misalnya timestamp, tidak dipakai.'],
+    ],
+  },
+  {
+    title: ['Turn text answers into numbers (only if needed)', 'Ubah jawaban teks menjadi angka (bila perlu)'],
+    body: [
+      `<p>Skip this step if your answers are already numbers. "Strongly disagree" to "Strongly agree" are converted automatically. For other wording or abbreviations, SimpulSEM asks you for the numbers.</p>`,
+      `<p>Lewati langkah ini bila jawaban di file Anda sudah berupa angka. "Sangat tidak setuju" sampai "Sangat setuju" diubah otomatis. Untuk kata lain atau singkatan, SimpulSEM meminta angkanya kepada Anda.</p>`,
+    ],
+    image: '12', alt: ['Numbers for text answers', 'Angka untuk jawaban teks'],
+    marks: [
+      ['Enter one number per answer. Give misspellings such as "Setju" the number they should have.', 'Isi satu angka untuk setiap jawaban. Salah ketik seperti "Setju" diberi angka yang seharusnya.'],
+      ['Press Apply. The file itself is not changed.', 'Tekan Terapkan. File aslinya tidak berubah.'],
+    ],
+  },
+  {
+    title: ['Create the constructs', 'Buat konstruk'],
+    body: [
+      `<p>A construct is a concept you cannot measure directly, such as satisfaction. Its indicators are the questions that measure it. Press <b>Continue to model</b>, then create the constructs in one of two ways.</p>`,
+      `<p>Konstruk adalah konsep yang tidak dapat diukur langsung, misalnya kepuasan. Indikator adalah pertanyaan yang mengukurnya. Tekan <b>Lanjut ke model</b>, lalu buat konstruk dengan salah satu dari dua cara.</p>`,
+    ],
+    image: '03', alt: ['Creating constructs', 'Membuat konstruk'],
+    marks: [
+      ['Quick way: columns with the same prefix (QUA1, QUA2, QUA3) become one construct.', 'Cara cepat: kolom dengan awalan sama (QUA1, QUA2, QUA3) menjadi satu konstruk.'],
+      ['Manual way: tick the indicators of one concept, or drag them onto the canvas.', 'Cara manual: centang indikator untuk satu konsep, atau drag ke kanvas.'],
+      ['Type a name, then press Create construct.', 'Isi namanya, lalu tekan Buat konstruk.'],
+    ],
+  },
+  {
+    title: ['Name each construct and choose its type', 'Beri nama dan pilih jenis konstruk'],
+    body: [
+      `<p>Click a construct to open its small toolbar. In the practice file, rename the four constructs to Quality, Image, Satisfaction, and Loyalty.</p>
+       <p><b>Reflective:</b> the indicators are symptoms of the concept and rise together. <b>Formative:</b> the indicators build the concept, as education and income build socioeconomic status. The choice comes from theory, not from the data. When in doubt, look at how earlier studies treated the scale.</p>`,
+      `<p>Klik konstruk untuk membuka toolbar kecilnya. Pada file latihan, ganti nama keempat konstruk menjadi Kualitas, Citra, Kepuasan, dan Loyalitas.</p>
+       <p><b>Reflektif:</b> indikator adalah gejala konsep dan naik bersama-sama. <b>Formatif:</b> indikator menyusun konsep, seperti pendidikan dan pendapatan menyusun status sosial ekonomi. Pilihan ini berasal dari teori, bukan dari data. Bila ragu, lihat bagaimana penelitian sebelumnya memperlakukan skala itu.</p>`,
+    ],
+    image: '04', alt: ['Construct toolbar', 'Toolbar konstruk'],
+    marks: [
+      ['Type the name and press Enter.', 'Ketik nama, lalu tekan Enter.'],
+      ['Reflective or formative.', 'Reflektif atau formatif.'],
+      ['The orange dot starts a path (next step).', 'Titik oranye untuk memulai jalur (langkah berikutnya).'],
+    ],
+  },
+  {
+    title: ['Draw the paths', 'Tarik jalur'],
+    body: [
+      `<p>Each path is one hypothesis: "Quality affects Satisfaction". In the practice file, draw Quality → Satisfaction, Image → Satisfaction, and Satisfaction → Loyalty. The diagram arranges itself. Made a mistake? Press <b>Undo</b>.</p>`,
+      `<p>Setiap jalur adalah satu hipotesis: "Kualitas memengaruhi Kepuasan". Pada file latihan, tarik Kualitas → Kepuasan, Citra → Kepuasan, dan Kepuasan → Loyalitas. Diagram tertata otomatis. Salah langkah? Tekan <b>Undo</b>.</p>`,
+    ],
+    image: '05', alt: ['Drawing a path', 'Menarik jalur'],
+    marks: [
+      ['Drag the orange dot of the first construct …', 'Drag titik oranye konstruk asal …'],
+      ['… and drop it on the second construct.', '… lalu lepaskan di konstruk tujuan.'],
+      ['Or choose From and To, then press Add path.', 'Atau pilih Dari dan Ke, lalu tekan Tambah jalur.'],
+    ],
+  },
+  {
+    title: ['Check the settings and calculate', 'Periksa pengaturan, lalu hitung'],
+    body: [
+      `<p>The defaults suit most studies. Choose <b>Consistent PLS (PLSc)</b> if all constructs are reflective and you want to correct for measurement error. Use 5000 bootstrap samples for your report.</p>`,
+      `<p>Pengaturan bawaan cocok untuk kebanyakan penelitian. Pilih <b>Consistent PLS (PLSc)</b> bila semua konstruk reflektif dan Anda ingin mengoreksi measurement error. Pakai 5000 bootstrap sample untuk laporan.</p>`,
+    ],
+    image: '06', alt: ['Settings', 'Pengaturan'],
+    marks: [
+      ['Method: PLS-SEM or PLSc.', 'Metode: PLS-SEM atau PLSc.'],
+      ['Number of bootstrap samples.', 'Jumlah bootstrap sample.'],
+      ['Press Calculate. This usually takes seconds to a minute.', 'Tekan Hitung. Biasanya selesai dalam hitungan detik sampai satu menit.'],
+    ],
+  },
+  {
+    title: ['See the numbers on the diagram', 'Lihat angka di diagram'],
+    body: [
+      `<p>Numbers on the arrows are path coefficients, numbers next to the indicators are loadings (weights for formative constructs), and R² is inside the construct. A dashed line is a path that is not significant.</p>`,
+      `<p>Angka di panah adalah koefisien jalur, angka di samping indikator adalah loading (weight untuk konstruk formatif), dan R² ada di dalam konstruk. Garis putus-putus adalah jalur yang tidak signifikan.</p>`,
+    ],
+    image: '07', alt: ['Diagram with results', 'Diagram dengan hasil'],
+    marks: [
+      ['Open the full results.', 'Buka hasil lengkap.'],
+      ['Choose which numbers to show.', 'Pilih angka yang ditampilkan.'],
+      ['Save the diagram as an image (SVG).', 'Simpan diagram sebagai gambar (SVG).'],
+    ],
+  },
+  {
+    title: ['Read the summary', 'Baca ringkasan'],
+    body: [
+      `<p>The first line gives the overall outcome. In the practice file all three paths are significant. If it says "Fix the measurement model first", do that before you read the paths.</p>`,
+      `<p>Baris pertama memberi hasil keseluruhan. Pada file latihan, ketiga jalur signifikan. Bila tertulis "Perbaiki model pengukuran dahulu", lakukan itu sebelum membaca jalurnya.</p>`,
+    ],
+    image: '08', alt: ['Results summary', 'Ringkasan hasil'],
+    marks: [
+      ['The overall outcome.', 'Hasil keseluruhan.'],
+      ['Contents. Tables marked "review" need attention.', 'Daftar isi. Tabel bertanda "perlu ditinjau" memerlukan perhatian.'],
+      ['The result for each path. The path is significant if its confidence interval does not contain zero.', 'Hasil setiap jalur. Jalur signifikan bila confidence interval-nya tidak memuat nol.'],
+    ],
+  },
+  {
+    title: ['Check the measurement first', 'Periksa pengukuran lebih dahulu'],
+    body: [
+      `<p>Each finding is marked <b>Good</b>, <b>Review</b>, <b>Fix</b>, or <b>Note</b>, with the reason and a link to the table. Common guidelines for reflective constructs:</p>
+       <table><tr><th>Measure</th><th>Guideline</th></tr><tr><td>Loading</td><td>0.708 or higher</td></tr><tr><td>rho_A and rho_C (CR)</td><td>0.70 or higher; above 0.95 is suspicious</td></tr><tr><td>AVE</td><td>0.50 or higher</td></tr><tr><td>HTMT</td><td>below 0.85, or below 0.90 for similar concepts</td></tr></table>
+       <p>For formative constructs, look at VIF (below 3 is ideal, 5 or more is a problem) and at the weights.</p>`,
+      `<p>Setiap temuan diberi tanda <b>Memadai</b>, <b>Tinjau</b>, <b>Perbaiki</b>, atau <b>Catatan</b>, lengkap dengan alasan dan tautan ke tabelnya. Pedoman umum untuk konstruk reflektif:</p>
+       <table><tr><th>Ukuran</th><th>Pedoman</th></tr><tr><td>Loading</td><td>0,708 atau lebih</td></tr><tr><td>rho_A dan rho_C (CR)</td><td>0,70 atau lebih; di atas 0,95 perlu dicurigai</td></tr><tr><td>AVE</td><td>0,50 atau lebih</td></tr><tr><td>HTMT</td><td>di bawah 0,85, atau di bawah 0,90 untuk konsep yang mirip</td></tr></table>
+       <p>Untuk konstruk formatif, lihat VIF (idealnya di bawah 3; 5 atau lebih bermasalah) dan weight-nya.</p>`,
+    ],
+    image: '09', alt: ['Measurement model', 'Model pengukuran'],
+    marks: [['Findings about the measurement, each with a See table button.', 'Temuan tentang pengukuran, masing-masing dengan tombol Lihat tabel.']],
+  },
+  {
+    title: ['Then read the structural model', 'Lalu baca model struktural'],
+    body: [
+      `<p>In the practice file, Quality → Satisfaction has a coefficient of 0.428 with a 95% confidence interval from 0.309 to 0.542. The interval does not contain zero, so the path is significant and positive. Its f² of 0.242 is a medium effect.</p>
+       <p>Further down you will find R², indirect effects (mediation), PLSpredict, and SRMR.</p>`,
+      `<p>Pada file latihan, Kualitas → Kepuasan punya koefisien 0,428 dengan confidence interval 95% dari 0,309 sampai 0,542. Interval itu tidak memuat nol, jadi jalurnya signifikan dan positif. f² sebesar 0,242 termasuk efek sedang.</p>
+       <p>Di bawahnya ada R², indirect effect (mediasi), PLSpredict, dan SRMR.</p>`,
+    ],
+    image: '10', alt: ['Path coefficients', 'Koefisien jalur'],
+    marks: [
+      ['Coefficient, standard error, p value, interval, f², and VIF.', 'Koefisien, standard error, p value, interval, f², dan VIF.'],
+      ['Copy the table and paste it into Excel or Word.', 'Copy tabel, lalu paste di Excel atau Word.'],
+    ],
+  },
+  {
+    title: ['Write and save your results', 'Tulis dan simpan hasil'],
+    body: [
+      `<p>Your work is saved automatically in this browser, on this computer only. To continue on another computer or to keep a backup, press <b>Save project</b> at the top. Open that file later with <b>Open project</b>.</p>
+       <p>Before you publish, run the R script. It repeats the analysis and cross-checks it with the cSEM package.</p>`,
+      `<p>Pekerjaan tersimpan otomatis di browser ini, hanya di komputer ini. Untuk melanjutkan di komputer lain atau membuat cadangan, tekan <b>Simpan project</b> di bagian atas. Buka lagi file itu dengan <b>Buka project</b>.</p>
+       <p>Sebelum publikasi, jalankan R script-nya. Script itu mengulang analisis dan memeriksanya dengan package cSEM.</p>`,
+    ],
+    image: '11', alt: ['Example sentences and downloads', 'Contoh kalimat dan download'],
+    marks: [
+      ['Example sentences. Adapt them to your hypotheses and theory.', 'Contoh kalimat. Sesuaikan dengan hipotesis dan teori Anda.'],
+      ['Download the report (HTML), all tables (CSV), or the R script.', 'Download laporan (HTML), semua tabel (CSV), atau R script.'],
+    ],
+  },
+];
+
+const problems = [
+  [['"This is an Excel file"', '"Ini file Excel"'], ['Save the sheet as CSV first (step 2).', 'Simpan dulu sebagai CSV (langkah 2).']],
+  [['A question is missing from the list', 'Ada pertanyaan yang tidak muncul di daftar'], ['It contains text. The Data step shows the row and the text. Fix that cell and choose Replace data; your model is kept.', 'Kolom itu berisi teks. Tahap Data menunjukkan baris dan isinya. Perbaiki sel itu, lalu pilih Ganti data; model Anda dipertahankan.']],
+  [['Negative loading', 'Loading negatif'], ['The question is probably negatively worded. Reverse its scores in the file (on a 1 to 5 scale: new score = 6 − old score).', 'Pernyataannya mungkin bernada negatif. Balik skornya di file (pada skala 1 sampai 5: skor baru = 6 − skor lama).']],
+  [['"The solution is inadmissible"', '"Solusi tidak layak (inadmissible)"'], ['This mostly happens with PLSc when two constructs are nearly the same or the sample is small. Check the indicators, or use standard PLS-SEM and explain why.', 'Biasanya terjadi pada PLSc bila dua konstruk hampir sama atau sampelnya kecil. Periksa indikatornya, atau pakai PLS-SEM standar dengan alasannya.']],
+  [['A path is not significant', 'Jalur tidak signifikan'], ['That is a legitimate result. Report it. Do not remove paths or respondents just to get significance.', 'Itu hasil yang sah. Laporkan apa adanya. Jangan menghapus jalur atau responden hanya supaya signifikan.']],
+  [['Calculation is slow', 'Perhitungan lambat'], ['Use 500 samples while you explore, and 5000 for the final result.', 'Pakai 500 sampel saat mencoba-coba, dan 5000 untuk hasil akhir.']],
+];
+
+const STYLE = `:root{color:#17242d;font:17px/1.6 system-ui,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:#f4f7f8}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1.25rem 4rem;background:#fff}header{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}header img{width:52px}header a{margin-left:auto}
+h1{font-size:1.8rem;line-height:1.2;margin:0;color:#14506b}h2{margin:2.6rem 0 .6rem;font-size:1.3rem;color:#14506b;line-height:1.3}h2 span{display:inline-block;min-width:2.1rem;margin-right:.5rem;padding:0 .4rem;border-radius:8px;background:#14506b;color:#fff;text-align:center}
+a{color:#14506b}figure{margin:1rem 0}figure img{display:block;width:100%;height:auto;border:1px solid #cdd7dd;border-radius:8px}
+ol.marks{list-style:none;margin:.8rem 0 0;padding:0}ol.marks li{display:flex;gap:.6rem;margin:.35rem 0}ol.marks b{flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:#c2185b;color:#fff;text-align:center;line-height:1.6rem;font-size:.9rem}
+table{border-collapse:collapse;margin:.8rem 0}th,td{padding:.35rem .9rem .35rem 0;border-bottom:1px solid #cdd7dd;text-align:left}dt{font-weight:700;margin-top:1rem}dd{margin:.15rem 0 0}
+nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@media print{@page{size:A4;margin:16mm}:root{font-size:11pt}figure img{width:74%}h1{font-size:1.5rem}nav ol{margin:.4rem 0}body,main{background:#fff;padding:0;max-width:none}section{break-inside:avoid}h2{break-after:avoid;margin-top:1.1rem}header a{display:none}}`;
+
+export function manualPage(language) {
+  const pick = ([en, id]) => (language === 'id' ? id : en);
+  const other = language === 'id' ? ['en', 'English'] : ['id', 'Bahasa Indonesia'];
+  const section = (step, k) => `<section id="step-${k + 1}">
+<h2><span>${k + 1}</span>${pick(step.title)}</h2>
+${pick(step.body)}
+<figure><img src="${language}/${step.image}.jpg" width="1280" height="720" loading="${k < 2 ? 'eager' : 'lazy'}" alt="${pick(step.alt)}">
+<ol class="marks">${step.marks.map((mark, m) => `<li><b>${m + 1}</b><span>${pick(mark)}</span></li>`).join('')}</ol></figure>
+</section>`;
+  return `<!DOCTYPE html>
+<html lang="${language}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${pick(['SimpulSEM manual', 'Manual SimpulSEM'])}</title><link rel="icon" href="../icon.svg"><style>${STYLE}</style></head>
+<body><main>
+<header><img src="../icon.svg" alt=""><h1>${pick(['SimpulSEM step by step', 'Memakai SimpulSEM langkah demi langkah'])}</h1><a href="${other[0]}.html">${other[1]}</a></header>
+<p>${pick(['This manual takes you from a survey file to a PLS-SEM report. The pictures come from the app itself; the pink numbers match the notes under each picture.', 'Manual ini memandu Anda dari file kuesioner sampai laporan PLS-SEM. Gambarnya diambil dari aplikasinya langsung; nomor merah muda sesuai dengan keterangan di bawah setiap gambar.'])}</p>
+<nav aria-label="${pick(['Steps', 'Langkah'])}"><ol>${steps.map((step, k) => `<li><a href="#step-${k + 1}">${pick(step.title)}</a></li>`).join('')}</ol></nav>
+${steps.map(section).join('\n')}
+<h2>${pick(['When something goes wrong', 'Bila ada masalah'])}</h2>
+<dl>${problems.map(([problem, answer]) => `<dt>${pick(problem)}</dt><dd>${pick(answer)}</dd>`).join('')}</dl>
+<h2>${pick(['What SimpulSEM cannot do yet', 'Yang belum tersedia'])}</h2>
+<p>${pick(['Moderation and quadratic effects, higher-order constructs, MGA and MICOM, IPMA, NCA, FIMIX and POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, and CB-SEM.', 'Moderasi dan quadratic effect, higher-order construct, MGA dan MICOM, IPMA, NCA, FIMIX dan POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, dan CB-SEM.'])}</p>
+</main></body></html>
+`;
+}

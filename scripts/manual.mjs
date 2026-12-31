@@ -1,0 +1,109 @@
+// Membuat manual bergambar dalam dua bahasa di app/manual/. Jalankan setelah
+// npm run build; gambarnya diambil dari aplikasi yang sungguhan, jadi manual
+// cukup dibuat ulang bila tampilannya berubah.
+import { spawn } from 'node:child_process';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { chromium } from 'playwright';
+
+const root = path.resolve(import.meta.dirname, '..');
+const target = path.join(root, 'app/manual');
+const PORT = '8125';
+
+/** Menandai bagian layar dengan nomor, lalu memotret. */
+async function capture(page, folder, name, marks = []) {
+  await page.evaluate((selectors) => {
+    selectors.forEach((selector, k) => {
+      const nodes = [...document.querySelectorAll(selector)].filter((node) => node.getBoundingClientRect().width);
+      const box = nodes[0].getBoundingClientRect();
+      const frame = document.createElement('div');
+      frame.className = 'manual-mark';
+      frame.style.cssText = `position:fixed;z-index:99;pointer-events:none;left:${box.left - 4}px;top:${box.top - 4}px;width:${box.width + 8}px;height:${box.height + 8}px;border:3px solid #c2185b;border-radius:9px`;
+      const badge = document.createElement('span');
+      badge.textContent = k + 1;
+      badge.style.cssText = 'position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:#c2185b;color:#fff;font:700 15px/26px system-ui;text-align:center';
+      frame.append(badge);
+      (document.querySelector('dialog[open]') ?? document.body).append(frame);
+    });
+  }, marks);
+  await page.screenshot({ path: path.join(target, folder, `${name}.jpg`), type: 'jpeg', quality: 82 });
+  await page.evaluate(() => document.querySelectorAll('.manual-mark').forEach((node) => node.remove()));
+}
+
+const hideToast = (page) => page.evaluate(() => { document.querySelector('#toast').hidden = true; });
+
+async function shoot(browser, language) {
+  const t = (en, id) => (language === 'id' ? id : en);
+  mkdirSync(path.join(target, language), { recursive: true });
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
+  await page.addInitScript((value) => localStorage.setItem('simpulsem.language', value), language);
+  await page.goto(`http://127.0.0.1:${PORT}`);
+  const take = async (name, marks) => { await hideToast(page); await capture(page, language, name, marks); };
+  const finished = () => page.waitForFunction(() => /finished|selesai/.test(document.querySelector('#guide-text').textContent), null, { timeout: 120000 });
+
+  await take('01', ['.choose-csv', '#load-example', '#language']);
+  await page.setInputFiles('#csv-input', path.join(target, 'survey.csv'));
+  await page.waitForSelector('#data-check:not([hidden])', { timeout: 60000 });
+  await take('02', ['#data-summary', '.notice.warn button', '#data-table', '.notice:not(.warn)']);
+  await page.click('.notice.warn button');
+  await page.click('#guide-action');
+  await take('03', ['#create-auto', '#indicator-list', '#construct-name']);
+  await page.click('#create-auto');
+  const names = { QUA: t('Quality', 'Kualitas'), IMA: t('Image', 'Citra'), SAT: t('Satisfaction', 'Kepuasan'), LOY: t('Loyalty', 'Loyalitas') };
+  for (const [code, name] of Object.entries(names)) {
+    await page.click(`.construct[data-name="${code}"] ellipse`);
+    if (code === 'QUA') await take('04', ['#toolbar input', '#toolbar button[aria-pressed=true]', '.construct.selected .handle']);
+    await page.fill('#toolbar input', name);
+    await page.press('#toolbar input', 'Enter');
+  }
+  const centre = async (selector) => { const box = await page.locator(selector).boundingBox(); return [box.x + box.width / 2, box.y + box.height / 2]; };
+  await page.keyboard.press('Escape');
+  await page.mouse.move(...await centre(`.construct[data-name="${names.QUA}"] .handle`));
+  await page.mouse.down();
+  await page.mouse.move(...await centre(`.construct[data-name="${names.SAT}"] ellipse`), { steps: 5 });
+  await take('05', [`.construct[data-name="${names.QUA}"] .handle`, `.construct[data-name="${names.SAT}"] ellipse`, '#path-form']);
+  await page.mouse.up();
+  for (const [from, to] of [[names.IMA, names.SAT], [names.SAT, names.LOY]]) {
+    await page.selectOption('#path-from', from);
+    await page.selectOption('#path-to', to);
+    await page.click('#path-form button');
+  }
+  await page.locator('#seed').evaluate((node) => { node.closest('details').open = true; node.scrollIntoView({ block: 'end' }); });
+  await take('06', ['#consistent', '#bootstrap', '#guide-action']);
+  await page.click('#guide-action');
+  await finished();
+  await take('07', ['#guide-action', '#result-labels', '#save-image']);
+  await page.click('#guide-action');
+  await take('08', ['.lead', '.results nav', '.results section .table-wrap']);
+  const scrollTo = (selector) => page.evaluate((q) => { document.querySelector(q).scrollIntoView({ block: 'start' }); }, selector);
+  await scrollTo('#stage-measurement');
+  await take('09', ['#stage-measurement .findings']);
+  await scrollTo('#table-paths');
+  await take('10', ['#table-paths .table-wrap', '#table-paths button']);
+  await scrollTo('#writing');
+  await take('11', ['#writing', '.contents .row']);
+
+  const rows = Array.from({ length: 40 }, (_, i) => [0, 1, 2, 3].map((k) => ['STS', 'TS', 'S', 'SS'][(i * (k + 1) + (i % 3) * k) % 4]).join(','));
+  rows[3] = 'STS,TS,Setju,S';
+  await page.setInputFiles('#csv-input', { name: 'sts.csv', mimeType: 'text/csv', buffer: Buffer.from(['KUA1,KUA2,PUAS1,PUAS2', ...rows].join('\n')) });
+  await page.waitForSelector('#answers-dialog[open]');
+  const values = { STS: 1, TS: 2, S: 3, SS: 4, Setju: 3 };
+  for (const [answer, value] of Object.entries(values)) await page.fill(`#answers-list input[aria-label="${answer}"]`, String(value));
+  await take('12', ['#answers-list', '#answers-form button']);
+  await page.close();
+}
+
+const { manualPage } = await import('./manual-text.mjs');
+for (const language of ['en', 'id']) rmSync(path.join(target, language), { recursive: true, force: true });
+const server = spawn(process.execPath, [path.join(root, 'scripts/serve.mjs'), path.join(root, 'dist')], { env: { ...process.env, PORT } });
+await new Promise((resolve) => { server.stdout.once('data', resolve); });
+const browser = await chromium.launch(process.env.SIMPULSEM_CHROME ? { executablePath: process.env.SIMPULSEM_CHROME } : {});
+try {
+  for (const language of ['en', 'id']) {
+    await shoot(browser, language);
+    writeFileSync(path.join(target, `${language}.html`), manualPage(language));
+  }
+} finally {
+  await browser.close();
+  server.kill();
+}

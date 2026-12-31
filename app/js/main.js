@@ -23,7 +23,7 @@ const constructLabels = () => ({ r2: 'R²', ave: 'AVE', rho_c: 'rho_C', none: t(
 
 // raw: data asli dari berkas; import: catatan pembacaan berkas; answers: angka
 // untuk jawaban teks; manual: pengguna sudah menata sendiri letak konstruk.
-const blankImport = () => ({ ignored: [], coded: [], suspects: [], open: [] });
+const blankImport = () => ({ ignored: [], coded: [], suspects: [], open: [], thousands: [] });
 const blankProject = () => ({ raw: null, codes: '', keptCodes: [], answers: {}, import: blankImport(), model: edit.emptyModel(), manual: false });
 const state = {
   project: blankProject(), settings: { ...DEFAULT_SETTINGS }, view: 'data', selection: null, highlight: null, undo: [],
@@ -60,10 +60,22 @@ const canvas = new Canvas(byId('board'), {
 // ---- Perubahan ----
 function commit(changes, before = state.project) {
   clearError();
+  const held = document.activeElement;
+  const area = held?.closest('#toolbar, #path-list, #construct-form')?.id;
   state.undo = [...state.undo, before].slice(-UNDO_LIMIT);
   state.project = { ...state.project, ...changes };
   scheduleSave();
   render();
+  if (area) keepFocus(held, area);
+}
+
+/** Bila tombol yang dipakai hilang saat digambar ulang, fokus pindah ke padanannya. */
+function keepFocus(held, area) {
+  if (held.isConnected && held.offsetParent) return;
+  const usable = (id) => [...byId(id).querySelectorAll('button, input, select')].filter((node) => node.offsetParent && !node.disabled);
+  const fallback = area === 'path-list' ? usable('path-form') : usable('construct-form');
+  const next = usable(area).find((node) => node.textContent === held.textContent) ?? usable(area)[0] ?? fallback[0];
+  next?.focus();
 }
 
 const changeModel = (next) => commit({ model: next });
@@ -129,20 +141,22 @@ let csvBytes = null; // untuk membaca ulang setelah jawaban teks diberi angka
 
 async function openCsv(file) {
   if (file.size > 30 * 1024 ** 2) throw new Error(t('The file is larger than 30 MB. Keep only the columns you need.', 'File lebih dari 30 MB. Simpan hanya kolom yang diperlukan.'));
-  csvBytes = new Uint8Array(await file.arrayBuffer());
-  await importData({});
+  await importData(new Uint8Array(await file.arrayBuffer()), {});
 }
 
-async function importData(answers) {
+async function importData(bytes, answers) {
+  const again = bytes === csvBytes; // file yang sama, hanya angka jawabannya yang berubah
   setGuide(t('Reading the file…', 'Membaca file…'));
   try {
-    const { data, ignored, coded, suspects, answers: open } = await engine.importCsv(csvBytes, answers);
-    if (!Object.keys(data).length) return askAnswers(open);
+    const { data, answers: open, ...notes } = await engine.importCsv(bytes, answers);
+    if (!Object.keys(data).length) return askAnswers(open, bytes, answers);
     const had = edit.usedIndicators(model()).size;
     const kept = edit.keepIndicators(model(), new Set(Object.keys(data)));
     const matches = edit.usedIndicators(kept).size;
     state.checked.clear();
-    commit({ raw: data, codes: '', keptCodes: [], answers, import: { ignored, coded, suspects, open }, ...(matches ? { model: kept } : { model: edit.emptyModel(), manual: false }) });
+    csvBytes = bytes;
+    const { codes, keptCodes } = again ? state.project : blankProject();
+    commit({ raw: data, codes, keptCodes, answers, import: { ...notes, open }, ...(matches ? { model: kept } : { model: edit.emptyModel(), manual: false }) });
     if (had) {
       toast(matches === had ? t('Data replaced; your model is kept.', 'Data diganti dan model dipertahankan.')
         : matches ? t(`Data replaced. Removed from the model because they are not in the new file: ${plural(had - matches, 'indicator')}.`, `Data diganti. ${had - matches} indikator tidak ada di file baru dan dilepas dari model.`)
@@ -155,12 +169,12 @@ async function importData(answers) {
 }
 
 /** Menanyakan angka untuk setiap jawaban teks, lalu membaca ulang file. */
-function askAnswers(open) {
+function askAnswers(open, bytes, known) {
   const inputs = open.map(({ text, code }) => element('input', { type: 'number', step: 'any', value: code ?? '', 'aria-label': text }));
   byId('answers-list').replaceChildren(...open.map(({ text }, k) => element('label', {}, element('span', {}, text), inputs[k])));
   byId('answers-form').onsubmit = guarded(async () => {
     const chosen = open.map(({ text }, k) => [text, inputs[k].value]).filter(([, value]) => value !== '');
-    if (chosen.length) await importData(Object.fromEntries(chosen.map(([text, value]) => [text, Number(value)])));
+    if (chosen.length) await importData(bytes, { ...known, ...Object.fromEntries(chosen.map(([text, value]) => [text, Number(value)])) });
   });
   byId('answers-dialog').showModal();
 }
@@ -367,8 +381,10 @@ function renderDataView() {
     ...openSuspects().map((code) => notice('warn', t(`${code} appears ${plural(countCode(raw, code), 'time')}, far outside the other answers. Does it mean "no answer"?`, `${code} muncul ${countCode(raw, code)} kali, jauh di luar jawaban lain. Apakah ini berarti "tidak menjawab"?`),
       button(t('Yes, treat as missing', 'Ya, jadikan missing value'), () => applyCodesText([codes, code].filter((c) => c !== '').join('; '))),
       button(t('No, it is an answer', 'Bukan, ini jawaban'), () => commit({ keptCodes: [...state.project.keptCodes, code] })))),
+    ...(notes.thousands.length ? [notice('warn', t(`Dots were read as thousands separators, so 1.500 means 1500, in: ${notes.thousands.join(', ')}. If they are decimals, save the file with decimal commas.`,
+      `Titik dibaca sebagai pemisah ribuan, jadi 1.500 berarti 1500, pada: ${notes.thousands.join(', ')}. Bila itu desimal, simpan ulang file dengan desimal koma.`))] : []),
     ...(notes.open.length ? [notice('warn', t('Some questions are not used because their text answers have no numbers yet.', 'Sebagian pertanyaan belum dipakai karena jawaban teksnya belum punya angka.'),
-      ...(csvBytes ? [button(t('Give the answers numbers', 'Beri angka pada jawaban'), () => askAnswers(notes.open))] : []))] : []),
+      ...(csvBytes ? [button(t('Give the answers numbers', 'Beri angka pada jawaban'), () => askAnswers(notes.open, csvBytes, state.project.answers))] : []))] : []),
     ...(notes.coded.length && Object.keys(state.project.answers).length ? [notice('', t(
       `Text answers converted to numbers in ${plural(notes.coded.length, 'column')}: ${answerText()}.`, `Jawaban teks diubah menjadi angka di ${notes.coded.length} kolom: ${answerText()}.`))] : []),
     ...(notes.coded.length && !Object.keys(state.project.answers).length ? [notice('', t(
@@ -520,9 +536,20 @@ function placeToolbar() {
   const box = canvas.screenBox(state.selection);
   const area = byId('board').getBoundingClientRect();
   if (!box) return;
-  const above = box.top - bar.offsetHeight - 14;
-  bar.style.left = `${Math.max(area.left + 6, Math.min((box.left + box.right - bar.offsetWidth) / 2, innerWidth - bar.offsetWidth - 6))}px`;
-  bar.style.top = `${above > area.top + 48 ? above : Math.min(box.bottom + 14, innerHeight - bar.offsetHeight - 6)}px`;
+  const { offsetWidth: width, offsetHeight: height } = bar;
+  const middle = { left: (box.left + box.right - width) / 2, top: (box.top + box.bottom - height) / 2 };
+  const places = [
+    { left: middle.left, top: box.top - height - 14 }, { left: box.right + 18, top: middle.top },
+    { left: box.left - width - 14, top: middle.top }, { left: middle.left, top: box.bottom + 14 },
+  ].map(({ left, top }) => ({
+    left: Math.max(area.left + 6, Math.min(left, innerWidth - width - 6)), top: Math.max(area.top + 48, Math.min(top, innerHeight - height - 6)),
+  }));
+  // Dipilih letak pertama yang menutupi paling sedikit konstruk.
+  const ovals = canvas.constructBoxes();
+  const covered = ({ left, top }) => ovals.filter((o) => left < o.right && left + width > o.left && top < o.bottom && top + height > o.top).length;
+  const best = places.reduce((a, b) => (covered(b) < covered(a) ? b : a));
+  bar.style.left = `${best.left}px`;
+  bar.style.top = `${best.top}px`;
 }
 
 // Mengganti isi bilah saat tetikus masih ditekan akan membatalkan kliknya.
@@ -723,6 +750,8 @@ function install() {
   onClick('cancel', () => { state.running?.controller.abort(); state.running.text = t('Cancelling…', 'Membatalkan…'); renderGuide(); });
   onClick('help', () => byId('help-dialog').showModal());
   onClick('help-close', () => byId('help-dialog').close());
+  onClick('about', () => byId('about-dialog').showModal());
+  onClick('about-close', () => byId('about-dialog').close());
   byId('show-indicators').addEventListener('change', () => {
     choseIndicators = true;
     if (!state.project.manual) state.project = { ...state.project, model: arrange(model(), byId('show-indicators').checked) };

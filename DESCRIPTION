@@ -1,11 +1,11 @@
 Package: simpulsem
 Title: Aplikasi PLS-SEM Terbuka Berbasis Antarmuka Grafis
-Version: 0.2.0
+Version: 0.1.0
 Authors@R: c(
-    person("Tim", "SimpulSEM", role = c("aut", "cre"), email = "simpulsem@example.org"),
+    person("madsyair", role = c("aut", "cre"), email = "madsyair@users.noreply.github.com"),
     person("Nicholas", "Martin", role = "cph", comment = "algoritma inti dari PLS Studio, GPL-3"))
 Description: Mesin statistik untuk partial least squares structural equation
-    modeling (PLS-SEM) beserta penilaian hasil berbahasa Indonesia. Mesin yang
+    modeling (PLS-SEM) beserta penilaian hasil dalam bahasa Inggris dan Indonesia. Mesin yang
     sama berjalan di dalam aplikasi SimpulSEM lewat WebAssembly, sehingga
     analisis di peramban dapat diulang persis dari R.
 License: GPL (>= 3)

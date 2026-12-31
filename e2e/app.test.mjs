@@ -259,4 +259,41 @@ test('jawaban teks yang tidak dikenal diberi angka lewat dialog', async () => {
   boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => assert.ok(a.bottom <= b.top || b.bottom <= a.top || a.right <= b.left || b.right <= a.left, 'konstruk bertumpuk')));
 });
 
+test('Likert otomatis tetap berlaku bersama angka pilihan; batal tidak mengganti data; kode kosong bertahan', async () => {
+  const scale = ['Sangat tidak setuju', 'Tidak setuju', 'Netral', 'Setuju', 'Sangat setuju'];
+  const short = ['STS', 'TS', 'S'];
+  const rows = Array.from({ length: 40 }, (_, i) => [scale[i % 5], scale[(i * 3) % 5], i % 9 ? (i % 4) + 1 : -99, short[i % 3], short[(i * 2) % 3], short[(i + 1) % 3]].join(','));
+  await page.setInputFiles('#csv-input', file('campur.csv', ['a1,a2,n1,b1,b2,b3', ...rows].join('\n')));
+  await page.waitForFunction(() => /3 numeric columns/.test(document.querySelector('#data-summary').textContent));
+  await page.click('text=Yes, treat as missing');
+  await page.setInputFiles('#csv-input', file('lain.csv', ['c1,c2,c3', ...rows.slice(0, 25).map((r) => r.split(',').slice(3).join(','))].join('\n')));
+  await page.waitForSelector('#answers-dialog[open]');
+  await page.click('#answers-cancel');
+  await page.click('text=Give the answers numbers');
+  for (const [k, answer] of short.entries()) await page.fill(`#answers-list input[aria-label="${answer}"]`, String(k + 1));
+  await page.click('#answers-form button[type=submit]');
+  await page.waitForFunction(() => /40 respondents, 6 numeric columns, 5 missing/.test(document.querySelector('#data-summary').textContent));
+});
+
+test('tombol yang hilang memindahkan fokus, dan Esc membatalkan seretan indikator', async () => {
+  await page.click('#guide-action');
+  await page.selectOption('#path-from', 'a');
+  await page.selectOption('#path-to', 'b');
+  await page.click('#path-form button');
+  await page.locator('#path-list button').focus();
+  await page.keyboard.press('Enter');
+  assert.notEqual(await page.evaluate(() => document.activeElement.tagName), 'BODY');
+  const box = await page.locator('#board .indicator rect').first().boundingBox();
+  await page.mouse.move(box.x + 10, box.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 80, box.y + 90, { steps: 4 });
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  assert.equal(await page.locator('.ghost').count(), 0);
+  await page.click('#about');
+  assert.match(await page.textContent('#about-dialog'), /Version 0\.1\.0/);
+  await shot('8-tentang');
+  await page.click('#about-close');
+});
+
 test('tidak ada galat di konsol', () => assert.deepEqual(problems, []));

@@ -271,8 +271,9 @@ export class Canvas {
       ghost.style.top = `${next.clientY + 8}px`;
     }, (last, dragged) => {
       ghost.remove();
+      if (!dragged) return;
       const inside = document.elementFromPoint(last.clientX, last.clientY)?.closest('#board');
-      if (dragged && inside) this.actions.dropIndicators(names, this.constructAt(last), this.toScene(last));
+      if (inside) this.actions.dropIndicators(names, this.constructAt(last), this.toScene(last));
     });
   }
 
@@ -418,8 +419,10 @@ export class Canvas {
       return { left: x, right: x, top: y - 12, bottom: y + 12 };
     }
     const node = [...this.scene.querySelectorAll('[data-type]')].find((n) => sameTarget(targetOf(n), target));
-    return (node?.querySelector('ellipse, rect') ?? node)?.getBoundingClientRect() ?? null;
+    return (node?.querySelector(target.type === 'construct' ? 'ellipse.outer' : 'rect') ?? node)?.getBoundingClientRect() ?? null;
   }
+
+  constructBoxes() { return [...this.scene.querySelectorAll('ellipse.outer')].map((node) => node.getBoundingClientRect()); }
 
   /** Menampilkan seluruh model; mengembalikan perbesarannya. */
   fit() {

@@ -45,13 +45,15 @@ cell_statuses <- function(fit, bootstrap = NULL) {
   per_item <- function(x) rep(x, lengths(model$block))
   groups <- parameter_groups(fit)
   quality <- fit$reliability
+  uncertain <- if (is.null(bootstrap)) "" else ifelse(includes_zero(bootstrap$tables$weights), "warn", "")
   list(
     indicators = list(
       loading = only(loading_status(groups$loadings), per_item(is_scale(model))),
+      weight = only(uncertain, per_item(model$mode == "formative")),
       vif = only(vif_status(outer_vif(fit$r, model)), per_item(model$mode == "formative"))
     ),
     reliability = list(
-      alpha = low_status(quality[, "alpha"], RELIABILITY_GOOD), rho_a = rho_status(quality[, "rho_a"], 1),
+      rho_a = rho_status(quality[, "rho_a"], 1),
       rho_c = rho_status(quality[, "rho_c"], RELIABILITY_REDUNDANT), ave = low_status(quality[, "ave"], AVE_GOOD)
     ),
     htmt = list(estimate = htmt_status(groups$htmt, bootstrap$tables$htmt$upper %||% groups$htmt)),

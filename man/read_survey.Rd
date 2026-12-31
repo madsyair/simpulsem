@@ -19,7 +19,8 @@ otomatis di atas.}
 \value{
 \code{list} berisi \code{data} (kolom angka), \code{ignored} (\code{data.frame} kolom
 yang tidak dipakai beserta contoh isinya), \code{coded} (kolom jawaban teks
-yang dikodekan), \code{answers} (jawaban teks yang belum dikodekan), dan
+yang dikodekan), \code{answers} (jawaban teks yang belum dikodekan),
+\code{thousands} (kolom yang titiknya dibaca sebagai pemisah ribuan), dan
 \code{n_missing} (banyaknya sel kosong).
 }
 \description{
