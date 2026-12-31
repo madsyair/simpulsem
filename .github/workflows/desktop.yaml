@@ -1,6 +1,7 @@
 name: Rilis desktop
 on:
   push: { tags: ["v*"] }
+  workflow_dispatch: # membangun dan menguji tanpa merilis
 permissions: { contents: write }
 jobs:
   kemas:
@@ -19,7 +20,8 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
       - run: npm ci
         env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1 }
       - run: npm run build && npm run desktop -- ${{ matrix.platform }} ${{ matrix.arch }}
@@ -35,5 +37,9 @@ jobs:
         run: cd dist-desktop && ditto -c -k --keepParent "$NAMA" "$NAMA.zip"
       - if: runner.os == 'Linux'
         run: cd dist-desktop && zip -qry "$NAMA.zip" "$NAMA"
-      - run: gh release create "$GITHUB_REF_NAME" --generate-notes || true
-      - run: gh release upload "$GITHUB_REF_NAME" "dist-desktop/$NAMA.zip" --clobber
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ env.NAMA }}", path: "dist-desktop/${{ env.NAMA }}.zip", retention-days: 7 }
+      - if: github.ref_type == 'tag'
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes || true
+      - if: github.ref_type == 'tag'
+        run: gh release upload "$GITHUB_REF_NAME" "dist-desktop/$NAMA.zip" --clobber
