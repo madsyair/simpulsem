@@ -8,7 +8,7 @@
 #' @param settings Daftar pengaturan: `scheme`, `consistent`, `missing`,
 #'   `bootstrap` (0 bila tidak dijalankan), `level`, dan `seed`.
 #' @param cores Banyaknya inti prosesor untuk bootstrap.
-#' @return `list` berisi `tables`, `findings`, `answers`, `sentences`,
+#' @return `list` berisi `tables`, `statuses` (tanda per sel), `findings`, `answers`, `sentences`,
 #'   `settings`, dan `sample`.
 #' @examples
 #' contoh <- example_survey(100)
@@ -20,27 +20,34 @@ run_analysis <- function(data, model, settings = list(), cores = 1) {
   fit <- estimate_pls(data, model, settings$scheme, settings$consistent, settings$missing)
   usable <- is_usable(fit)
   bootstrap <- if (usable && settings$bootstrap > 0) {
-    bootstrap_pls(fit, settings$bootstrap, settings$level, settings$seed, cores)
+    try_user(bootstrap_pls(fit, settings$bootstrap, settings$level, settings$seed, cores))
   }
   analysis_result(fit, settings, bootstrap)
 }
 
 is_usable <- function(fit) fit$converged && !length(inadmissible_reasons(fit))
 
+# NULL bila gagal karena data atau modelnya; galat program tetap terlihat.
+try_user <- function(result) tryCatch(result, simpulsem_user_error = function(e) NULL)
+
 # Fold kecil pada PLSc dapat gagal; hasil lain tetap berguna tanpa PLSpredict.
 try_prediction <- function(fit, seed) {
   if (!is_usable(fit)) return(NULL)
-  tryCatch(predict_pls(fit, folds = min(10, fit$n), seed = seed), simpulsem_user_error = function(e) NULL)
+  try_user(predict_pls(fit, folds = min(10, fit$n), seed = seed))
 }
 
 # Menyusun hasil dari estimasi dan bootstrap yang sudah selesai.
 analysis_result <- function(fit, settings, bootstrap = NULL, prediction = try_prediction(fit, settings$seed)) {
   findings <- interpret_pls(fit, bootstrap, prediction, settings$level)
+  if (is.null(bootstrap) && settings$bootstrap > 0 && is_usable(fit)) {
+    findings <- append(findings, in_stage("solution", list(failed_bootstrap())), 1)
+  }
   answers <- path_answers(fit, bootstrap, findings)
   list(
     settings = settings, sample = fit$sample, version = ENGINE_VERSION, findings = findings,
     answers = answers, sentences = example_sentences(fit, bootstrap, answers),
-    tables = result_tables(fit, bootstrap, prediction)
+    early = settings$bootstrap > 0 && settings$bootstrap < RECOMMENDED_SAMPLES,
+    tables = result_tables(fit, bootstrap, prediction), statuses = cell_statuses(fit, bootstrap)
   )
 }
 

@@ -1,18 +1,11 @@
 # Definisi tabel hasil. Layar, laporan, dan CSV memakai daftar ini, jadi
 # tabel baru cukup ditambahkan di sini dan di result_tables().
 # Jenis kolom: "text", "number", atau "p".
-column <- function(label, type = "number", flag = NULL) list(label = label, type = type, flag = flag)
-
-flag_below <- function(good, poor = -Inf) {
-  function(x) ifelse(is.na(x) | x >= good, "", ifelse(x < poor, "bad", "warn"))
-}
-flag_loading <- function(x) ifelse(x >= LOADING_GOOD, "", ifelse(x < LOADING_WEAK, "bad", "warn"))
-flag_vif <- function(x) sub("ok", "", ifelse(is.na(x), "", vif_status(x)))
-flag_htmt <- function(x) ifelse(is.na(x) | x < HTMT_STRICT, "", ifelse(x >= HTMT_LOOSE, "bad", "warn"))
+column <- function(label, type = "number") list(label = label, type = type)
 
 interval_columns <- function() {
   list(
-    se = column(say("Standard error", "Standard error")), t = column("t"), p = column(say("p value", "p value"), "p"),
+    se = column("Standard error (STDEV)"), t = column("t value"), p = column(say("p value", "p value"), "p"),
     lower = column(say("Lower bound", "Batas bawah")), upper = column(say("Upper bound", "Batas atas"))
   )
 }
@@ -28,14 +21,13 @@ table_definitions <- function() {
 }
 
 measurement_tables <- function(construct, indicator, lower, upper) {
-  reliability_flag <- flag_below(RELIABILITY_GOOD, RELIABILITY_POOR)
   list(
     indicators = list(
       title = "Outer loadings and weights", stage = "measurement",
       note = say("Read loadings for reflective constructs and weights for formative constructs.",
                  "Baca loading untuk konstruk reflektif dan weight untuk konstruk formatif."),
       columns = list(
-        indicator = indicator, construct = construct, loading = column("Loading", flag = flag_loading),
+        indicator = indicator, construct = construct, loading = column("Loading"),
         loading_lower = column(say("Loading: lower", "Loading: bawah")), loading_upper = column(say("Loading: upper", "Loading: atas")),
         weight = column("Weight"), weight_lower = column(say("Weight: lower", "Weight: bawah")),
         weight_upper = column(say("Weight: upper", "Weight: atas")), vif = column("VIF")
@@ -46,9 +38,9 @@ measurement_tables <- function(construct, indicator, lower, upper) {
       note = say("How consistently the indicators measure their construct. Reflective constructs with two or more indicators only.",
                  "Seberapa konsisten indikator mengukur konstruknya. Hanya untuk konstruk reflektif dengan dua indikator atau lebih."),
       columns = list(
-        construct = construct, alpha = column("Cronbach's alpha", flag = flag_below(RELIABILITY_GOOD)),
-        rho_a = column("rho_A", flag = reliability_flag), rho_c = column("rho_C (CR)", flag = reliability_flag),
-        ave = column("AVE", flag = flag_below(AVE_GOOD))
+        construct = construct, alpha = column("Cronbach's alpha"),
+        rho_a = column("rho_A"), rho_c = column("rho_C (CR)"),
+        ave = column("AVE")
       )
     ),
     htmt = list(
@@ -56,12 +48,17 @@ measurement_tables <- function(construct, indicator, lower, upper) {
       note = say("Whether two constructs are really different. The closer to 1, the harder to tell apart.",
                  "Apakah dua konstruk benar-benar berbeda. Makin mendekati 1, makin sulit dibedakan."),
       columns = list(parameter = column(say("Construct pair", "Pasangan konstruk"), "text"),
-                     estimate = column("HTMT", flag = flag_htmt), lower = lower, upper = upper)
+                     estimate = column("HTMT"), lower = lower, upper = upper)
     ),
     fornell_larcker = list(
       title = "Fornell-Larcker criterion", stage = "measurement",
       note = say("Square root of AVE on the diagonal, construct correlations below. HTMT is more sensitive and should come first.",
                  "Akar AVE di diagonal, korelasi antarkonstruk di bawahnya. HTMT lebih peka dan sebaiknya diutamakan.")
+    ),
+    cross_loadings = list(
+      title = "Cross loadings", stage = "measurement",
+      note = say("Correlation of each indicator with every construct. An indicator should be highest on its own construct.",
+                 "Korelasi setiap indikator dengan semua konstruk. Indikator seharusnya paling tinggi pada konstruknya sendiri.")
     )
   )
 }
@@ -78,7 +75,7 @@ structural_tables <- function(construct, indicator, parameter) {
       ),
       columns = c(
         list(from = column(say("From", "Dari"), "text"), to = column(say("To", "Ke"), "text"), estimate = column(say("Coefficient", "Koefisien"))),
-        interval_columns(), list(f2 = column("f\u00b2"), vif = column("VIF", flag = flag_vif))
+        interval_columns(), list(f2 = column("f\u00b2"), vif = column("VIF"))
       )
     ),
     r2 = list(
@@ -89,7 +86,12 @@ structural_tables <- function(construct, indicator, parameter) {
     ),
     indirect = list(
       title = "Specific indirect effects", stage = "structural",
-      note = say("Effects that run through a mediator.", "Pengaruh yang melewati mediator."),
+      note = say(
+        paste("Effects that run through a mediator. Complementary: the direct and indirect effects have the same sign.",
+              "Competitive: they have opposite signs. Indirect-only: the direct path is not supported (often called full mediation)."),
+        paste("Pengaruh yang melewati mediator. Complementary: direct dan indirect effect bertanda sama.",
+              "Competitive: tandanya berlawanan. Indirect-only: jalur langsungnya belum didukung data (sering disebut full mediation).")
+      ),
       columns = c(parameter, list(type = column(say("Type of mediation", "Jenis mediasi"), "text")))
     ),
     total = list(
@@ -145,6 +147,7 @@ result_tables <- function(fit, bootstrap = NULL, prediction = NULL) {
     reliability = data.frame(construct = as.character(rownames(fit$reliability)), fit$reliability, row.names = NULL),
     htmt = parameter_table("htmt")[c("parameter", "estimate", if (!is.null(bootstrap)) c("lower", "upper"))],
     fornell_larcker = fornell_larcker(fit),
+    cross_loadings = data.frame(indicator = model$item, fit$cross_loadings, row.names = NULL, check.names = FALSE),
     paths = cbind(
       data.frame(from = model$constructs[edges[, 1]], to = model$constructs[edges[, 2]]),
       parameter_table("paths")[-1], f2 = fit$f2[edges], vif = fit$vif[edges]
@@ -153,8 +156,7 @@ result_tables <- function(fit, bootstrap = NULL, prediction = NULL) {
     indirect = indirect, total = parameter_table("total"), prediction = prediction,
     fit = data.frame(measure = c("Saturated model", "Estimated model"), value = c(
       srmr(fit$r, fit$loadings, fit$correlation, model), srmr(fit$r, fit$loadings, implied, model)
-    )),
-    formative_items = which(model$mode[rep(model$constructs, lengths(model$block))] == "formative", useNames = FALSE)
+    ))
   )
 }
 
@@ -169,7 +171,7 @@ fornell_larcker <- function(fit) {
 
 # Bentuk siap tampil: setiap kolom membawa judul dan jenisnya sendiri, sehingga
 # nama konstruk tidak pernah tertukar dengan nama kolom.
-display_tables <- function(tables) {
+display_tables <- function(tables, statuses = list()) {
   definitions <- table_definitions()
   shown <- lapply(names(definitions), function(key) {
     data <- tables[[key]]
@@ -177,12 +179,10 @@ display_tables <- function(tables) {
     definition <- definitions[[key]]
     columns <- definition$columns[names(data)]
     if (is.null(definition$columns)) {
-      columns <- c(list(column(say("Construct", "Konstruk"), "text")), lapply(names(data)[-1], column))
+      first <- if (key == "cross_loadings") say("Indicator", "Indikator") else say("Construct", "Konstruk")
+      columns <- c(list(column(first, "text")), lapply(names(data)[-1], column))
     }
-    flags <- Map(function(values, col) {
-      if (is.null(col$flag)) rep("", length(values)) else col$flag(values)
-    }, unname(as.list(data)), unname(columns))
-    if (key == "indicators") flags[[3]][tables$formative_items] <- ""
+    flags <- lapply(names(data), function(name) unname(statuses[[key]][[name]]) %||% rep("", NROW(data)))
     list(
       key = key, title = definition$title, stage = definition$stage,
       note = definition$note, keys = names(data), labels = vapply(columns, function(col) col$label, "", USE.NAMES = FALSE),

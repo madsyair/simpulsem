@@ -23,8 +23,8 @@ Objek kelas \code{pls_bootstrap}.
 }
 \description{
 Responden diambil ulang dengan pengembalian dan model diestimasi ulang
-sepenuhnya, termasuk penggantian nilai kosong. Tanda konstruk disamakan
-dengan sampel asli. Interval kepercayaan memakai metode persentil; nilai p
+sepenuhnya, termasuk penggantian nilai kosong. Tanda konstruk
+ditentukan oleh jumlah indikatornya di setiap sampel. Interval kepercayaan memakai metode persentil; nilai p
 memakai pendekatan t dan karena itu dapat sedikit berbeda dari kesimpulan
 interval.
 }

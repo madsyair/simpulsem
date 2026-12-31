@@ -72,26 +72,35 @@ fit_correlation <- function(r, n, model, settings, reference = NULL) {
   )
 }
 
-# Alasan solusi tidak sah secara statistik; kosong bila sah. PLS baku selalu
-# sah karena korelasinya berasal dari skor nyata, sedangkan koreksi PLSc dapat
-# menghasilkan korelasi yang mustahil.
-inadmissible_reasons <- function(fit) {
+# Tanda bahwa solusi tidak sah secara statistik. PLS baku selalu sah karena
+# korelasinya berasal dari skor nyata, sedangkan koreksi PLSc dapat menghasilkan
+# korelasi yang mustahil. rho_A tidak dipakai dalam estimasi PLS baku.
+admissibility_checks <- function(fit) {
   slack <- 1e-8
   eigenvalues <- eigen(fit$correlation, symmetric = TRUE, only.values = TRUE)$values
-  checks <- c(
+  c(
     not_positive = min(eigenvalues) < -slack,
     correlation = any(abs(fit$correlation) > 1 + slack),
+    r2 = any(fit$r2 > 1 + slack | fit$r2 < -slack),
     loading = any(abs(fit$loadings) > 1 + slack),
-    rho_a = any(fit$rho_a > 1 + slack),
-    r2 = any(fit$r2 > 1 + slack | fit$r2 < -slack)
+    rho_a = fit$settings$consistent && any(fit$rho_a > 1 + slack)
   )
+}
+
+# Tanda yang membuat koefisien jalur sendiri mustahil. Sampel bootstrap hanya
+# dibuang karena ini: membuang juga sampel dengan loading atau rho_A di atas 1
+# akan mempersempit interval secara semu.
+IMPOSSIBLE <- c("not_positive", "correlation", "r2")
+
+inadmissible_reasons <- function(fit) {
+  checks <- admissibility_checks(fit)
   texts <- c(
     not_positive = say("the construct correlation matrix is not positive definite",
                        "matriks korelasi konstruk tidak positive definite"),
     correlation = say("a construct correlation exceeds 1", "ada korelasi konstruk di atas 1"),
+    r2 = say("an R-square is outside 0 to 1", "ada R-square di luar 0 sampai 1"),
     loading = say("a loading exceeds 1", "ada loading di atas 1"),
-    rho_a = say("a rho_A exceeds 1", "ada rho_A di atas 1"),
-    r2 = say("an R-square is outside 0 to 1", "ada R-square di luar 0 sampai 1")
+    rho_a = say("a rho_A exceeds 1", "ada rho_A di atas 1")
   )
   unname(texts[names(checks)[checks]])
 }

@@ -64,7 +64,7 @@ web_result <- function(draws = NULL, rows = 0) {
     fit <- web_state$pending$fit
     settings <- web_state$pending$settings
     bootstrap <- if (length(draws)) {
-      bootstrap_summary(fit, matrix(draws, nrow = rows, byrow = TRUE), settings$level, settings$seed)
+      try_user(bootstrap_summary(fit, matrix(draws, nrow = rows, byrow = TRUE), settings$level, settings$seed))
     }
     web_state$final <- list(fit = fit, settings = settings, bootstrap = bootstrap,
                             prediction = try_prediction(fit, settings$seed))
@@ -79,7 +79,8 @@ web_present <- function(codes = "") {
     final <- web_state$final
     fit <- final$fit
     result <- analysis_result(fit, final$settings, final$bootstrap, final$prediction)
-    result$tables <- display_tables(result$tables)
+    result$tables <- display_tables(result$tables, result$statuses)
+    result$statuses <- NULL
     result$sample$missing_share <- NULL
     edges <- fit$model$index$edges
     result$answers <- lapply(seq_len(nrow(edges)), function(k) {
@@ -104,7 +105,7 @@ report_script <- function(model, settings, codes = "") {
   paste(c(
     say("# Repeats the SimpulSEM analysis. Replace data.csv with your original data file.",
         "# Mengulang analisis SimpulSEM. Ganti data.csv dengan file data asli Anda."),
-    "# remotes::install_github(\"madsyair/simpulsem\")",
+    paste0("# remotes::install_github(\"madsyair/simpulsem@v", ENGINE_VERSION, "\")"),
     "library(simpulsem)", paste0("set_language(\"", current_language(), "\")"), "",
     paste0("data <- read_survey(\"data.csv\", missing_codes = ", text(codes), ")$data"), "",
     "model <- pls_model(", "  constructs = list(", paste(constructs, collapse = ",\n"), "  ),",

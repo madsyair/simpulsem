@@ -229,6 +229,9 @@ prepare_data <- function(data, model, missing = "mean") {
   share <- colMeans(is.na(x))
   empty <- colnames(x)[share == 1]
   if (length(empty)) stop_user(say("Indicators without any value: ", "Indikator tanpa nilai: "), quote_list(empty))
+  # Responden yang tidak mengisi satu pun indikator tidak memberi informasi.
+  x <- x[rowSums(!is.na(x)) > 0, , drop = FALSE]
+  share <- colMeans(is.na(x))
   n_missing <- sum(is.na(x))
   if (missing == "casewise") x <- x[stats::complete.cases(x), , drop = FALSE]
   if (nrow(x) < MIN_OBSERVATIONS) {
@@ -259,7 +262,7 @@ standardise <- function(x) {
   centre <- colMeans(x)
   z <- x - rep(centre, each = nrow(x))
   spread <- sqrt(colSums(z^2) / (nrow(x) - 1))
-  if (!all(spread > MIN_RELATIVE_SPREAD * abs(centre)) || !all(spread > 0)) {
+  if (!isTRUE(all(spread > MIN_RELATIVE_SPREAD * abs(centre) & spread > 0))) {
     stop_user(say("An indicator has no variance in this sample.", "Ada indikator tanpa varians pada sampel ini."))
   }
   list(z = scale_columns(z, 1 / spread), mean = centre, sd = spread)

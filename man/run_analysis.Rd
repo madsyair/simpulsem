@@ -17,7 +17,7 @@ run_analysis(data, model, settings = list(), cores = 1)
 \item{cores}{Banyaknya inti prosesor untuk bootstrap.}
 }
 \value{
-\code{list} berisi \code{tables}, \code{findings}, \code{answers}, \code{sentences},
+\code{list} berisi \code{tables}, \code{statuses} (tanda per sel), \code{findings}, \code{answers}, \code{sentences},
 \code{settings}, dan \code{sample}.
 }
 \description{

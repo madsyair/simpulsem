@@ -77,7 +77,7 @@ test_that("FR-010: HTMT, mediasi, dan prediksi memakai aturan yang benar", {
 
   prediction <- data.frame(construct = c("X", "X", "Z"), q2_predict = c(0.1, -0.1, -0.2),
                            rmse_pls = c(1, 1, 1), rmse_lm = c(2, 2, 2))
-  expect_match(judge_prediction(fit, prediction)[[1]]$text, "\"X\": sedang; \"Z\": tidak ada", fixed = TRUE)
+  expect_match(judge_prediction(fit, prediction)[[1]]$text, "\"X\": sedang .*0,10 sampai 0,10.*\"Z\": tidak ada")
 })
 
 test_that("FR-010: data kosong dan ukuran sampel", {
@@ -112,4 +112,36 @@ test_that("FR-011: pengaturan yang salah ditolak", {
   without <- run_analysis(example$data, example$model, list(bootstrap = 0))
   expect_equal(status_of(without$findings, "Ketepatan"), "info")
   expect_true(all(without$answers$code == "untested"))
+})
+
+test_that("P11: setiap temuan yang menunjuk tabel punya tanda di tabel itu", {
+  case <- reputation()
+  result <- run_analysis(case$data, case$model, list(bootstrap = 200))
+  for (f in Filter(function(f) f$status == "bad" && !is.null(f$table), result$findings)) {
+    expect_true("bad" %in% unlist(result$statuses[[f$table]]), label = f$title)
+  }
+  fit <- estimate_pls(case$data, case$model)
+  expect_equal(unname(vif_status(c(2, 3, 5, NA))), c("", "warn", "bad", ""))
+  expect_equal(htmt_status(c(0.8, 0.8, 0.86, 0.91), c(0.85, 0.92, 0.88, 0.95)), c("", "warn", "warn", "bad"))
+  expect_true(all(cell_statuses(fit)$indicators$loading[1:21] == ""))
+})
+
+test_that("N3 N4: prediktor yang tumpang tindih menahan jalur dan mediasi", {
+  fit <- example_fit(250)
+  bootstrap <- bootstrap_pls(fit, 200)
+  fit$vif["Image", "Satisfaction"] <- 6
+  findings <- interpret_pls(fit, bootstrap)
+  expect_true(is.na(status_of(findings, "Jalur yang didukung")))
+  expect_true(is.na(status_of(findings, "Mediasi")))
+  expect_true(is.na(status_of(findings, "Benahi")))
+})
+
+test_that("U4: responden kosong dan casewise deletion dilaporkan apa adanya", {
+  example <- example_survey(100)
+  example$data[1:3, ] <- NA
+  example$data$QUA1[4:20] <- NA
+  mean_fit <- estimate_pls(example$data, example$model)
+  expect_equal(mean_fit$sample$n_used, 97)
+  casewise <- estimate_pls(example$data, example$model, missing = "casewise")
+  expect_match(judge_missing(casewise)[[1]]$text, "20 dari 100")
 })

@@ -6,12 +6,13 @@ CHUNK_SIZE <- 100
 DRAW_OK <- 0
 DRAW_FAILED <- 1
 DRAW_INADMISSIBLE <- 2
+DRAW_IMPROPER <- 3 # dipakai, tetapi loading atau rho_A di atas 1
 
 #' Bootstrap model PLS-SEM
 #'
 #' Responden diambil ulang dengan pengembalian dan model diestimasi ulang
-#' sepenuhnya, termasuk penggantian nilai kosong. Tanda konstruk disamakan
-#' dengan sampel asli. Interval kepercayaan memakai metode persentil; nilai p
+#' sepenuhnya, termasuk penggantian nilai kosong. Tanda konstruk
+#' ditentukan oleh jumlah indikatornya di setiap sampel. Interval kepercayaan memakai metode persentil; nilai p
 #' memakai pendekatan t dan karena itu dapat sedikit berbeda dari kesimpulan
 #' interval.
 #'
@@ -78,15 +79,18 @@ bootstrap_draw <- function(fit, rows, width) {
     simpulsem_user_error = function(e) NULL
   )
   if (is.null(refit) || !refit$converged) return(c(DRAW_FAILED, rep(NA_real_, width)))
-  if (fit$settings$consistent && length(inadmissible_reasons(refit))) {
-    return(c(DRAW_INADMISSIBLE, rep(NA_real_, width)))
+  status <- DRAW_OK
+  if (fit$settings$consistent) {
+    checks <- admissibility_checks(refit)
+    if (any(checks[IMPOSSIBLE])) return(c(DRAW_INADMISSIBLE, rep(NA_real_, width)))
+    if (any(checks)) status <- DRAW_IMPROPER
   }
-  c(DRAW_OK, unlist(parameter_values(refit), use.names = FALSE))
+  c(status, unlist(parameter_values(refit), use.names = FALSE))
 }
 
 bootstrap_summary <- function(fit, draws, level, seed) {
   status <- draws[, 1]
-  usable <- draws[status == DRAW_OK, -1, drop = FALSE]
+  usable <- draws[status %in% c(DRAW_OK, DRAW_IMPROPER), -1, drop = FALSE]
   if (nrow(usable) < nrow(draws) / 2) {
     stop_user(say(
       "More than half of the bootstrap samples gave no admissible solution.",
@@ -95,9 +99,21 @@ bootstrap_summary <- function(fit, draws, level, seed) {
   }
   structure(
     list(tables = bootstrap_tables(fit, usable, level), samples = nrow(draws), level = level, seed = seed,
-         failed = sum(status == DRAW_FAILED), inadmissible = sum(status == DRAW_INADMISSIBLE)),
+         failed = sum(status == DRAW_FAILED), inadmissible = sum(status == DRAW_INADMISSIBLE),
+         improper = sum(status == DRAW_IMPROPER), flips = sign_flips(fit, usable)),
     class = "pls_bootstrap"
   )
+}
+
+# Bagian sampel yang arah skor konstruknya berlawanan dengan sampel asli.
+sign_flips <- function(fit, draws) {
+  model <- fit$model
+  labels <- model$index$labels
+  position <- which(rep(names(labels), lengths(labels)) == "weights")
+  original <- unname(parameter_values(fit)$weights)
+  vapply(stats::setNames(model$block, model$constructs), function(rows) {
+    mean(drop(draws[, position[rows], drop = FALSE] %*% original[rows]) < 0)
+  }, 0)
 }
 
 bootstrap_tables <- function(fit, draws, level) {

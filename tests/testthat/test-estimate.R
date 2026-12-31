@@ -143,3 +143,47 @@ test_that("FR-009: pemeriksaan silang mendeteksi hasil yang diubah", {
   fit$paths["Satisfaction", "Loyalty"] <- fit$paths["Satisfaction", "Loyalty"] + 0.01
   expect_equal(crosscheck_csem(fit)$status, "mismatch")
 })
+
+test_that("F-03 F-08: ukuran mutu mengikuti rumusnya", {
+  fit <- example_fit(150)
+  expect_equal(unname(adjusted_r2(fit)["Satisfaction"]), unname(1 - (1 - fit$r2["Satisfaction"]) * 149 / 147))
+  larcker <- fornell_larcker(fit)
+  expect_equal(larcker[2, "Image"], sqrt(fit$reliability["Image", "ave"]), ignore_attr = TRUE)
+  expect_equal(larcker[2, "Quality"], fit$correlation["Image", "Quality"])
+
+  # Konstruk satu indikator: korelasi monotrait 1, jadi HTMT = rerata korelasi
+  # mutlak dibagi akar rerata korelasi monotrait konstruk lain.
+  model <- pls_model(list(construct("A", "QUA1"), construct("B", c("SAT1", "SAT2"))), list(c("A", "B")))
+  r <- stats::cor(example_survey(150)$data)
+  small <- estimate_pls(example_survey(150)$data, model)
+  expect_equal(htmt_matrix(small$r, model)["B", "A"], mean(abs(r["QUA1", c("SAT1", "SAT2")])) / sqrt(r["SAT1", "SAT2"]))
+})
+
+test_that("F-08: korelasi dalam blok formatif tidak masuk SRMR dan model estimasi berbeda dari saturated", {
+  loadings <- matrix(c(0.8, 0.7, 0, 0, 0, 0, 0.9, 0.6), 4)
+  correlation <- matrix(c(1, 0.5, 0.5, 1), 2)
+  r <- loadings %*% correlation %*% t(loadings)
+  diag(r) <- 1
+  r[1, 2] <- r[2, 1] <- 0
+  model <- list(mode = c("formative", "reflective"), block = list(1:2, 3:4))
+  expect_equal(srmr(r, loadings, correlation, model), 0)
+  case <- example_survey(200)
+  wrong <- pls_model(lapply(c("Quality", "Image", "Satisfaction", "Loyalty"), function(n) construct(n, case$model$indicators[[n]])),
+                     list(c("Quality", "Satisfaction"), c("Image", "Loyalty")))
+  fit <- result_tables(estimate_pls(case$data, wrong))$fit$value
+  expect_gt(fit[2], fit[1] + 0.01)
+})
+
+test_that("F-05 N2: rho_A di atas 1 menggugurkan PLSc, tetapi hanya peringatan pada PLS standar", {
+  fit <- example_fit(consistent = TRUE)
+  fit$rho_a[1] <- 1.1
+  expect_match(inadmissible_reasons(fit), "rho_A")
+  fit$rho_a[1] <- 0.9
+  fit$loadings[1, 1] <- 1.1
+  expect_match(inadmissible_reasons(fit), "loading")
+  standard <- example_fit()
+  standard$rho_a[1] <- standard$reliability[1, "rho_a"] <- 1.1
+  expect_length(inadmissible_reasons(standard), 0)
+  expect_true(any(vapply(judge_reliability(standard), function(f) grepl("rho_A tidak", f$title), NA)))
+  expect_equal(unname(cell_statuses(standard)$reliability$rho_a[1]), "warn")
+})

@@ -4,6 +4,7 @@
 # konstanta ini supaya angka dan teks tidak pernah berbeda.
 LOADING_GOOD <- 0.708
 LOADING_WEAK <- 0.4
+LOADING_KEEP <- 0.5
 RELIABILITY_GOOD <- 0.7
 RELIABILITY_POOR <- 0.6
 RELIABILITY_REDUNDANT <- 0.95
@@ -18,7 +19,48 @@ F2_LARGE <- 0.35
 SRMR_GUIDE <- 0.08
 MISSING_SHARE <- 0.05
 BAD_DRAW_SHARE <- 0.05
+FLIP_SHARE <- 0.05
+RECOMMENDED_SAMPLES <- 5000
 POWER <- 0.8
+
+# Status satu nilai: "" (tidak perlu ditinjau), "warn", atau "bad". Kalimat
+# temuan dan tanda di sel tabel memakai fungsi yang sama, jadi tidak berbeda.
+low_status <- function(x, good, poor = -Inf) {
+  ifelse(is.na(x) | x >= good, "", ifelse(x < poor, "bad", "warn"))
+}
+loading_status <- function(x) low_status(x, LOADING_GOOD, LOADING_WEAK)
+rho_status <- function(x, limit) {
+  status <- low_status(x, RELIABILITY_GOOD, RELIABILITY_POOR)
+  ifelse(!is.na(x) & x > limit, "warn", status)
+}
+vif_status <- function(x) ifelse(is.na(x) | x < VIF_IDEAL, "", ifelse(x >= VIF_LIMIT, "bad", "warn"))
+htmt_status <- function(x, upper = x) {
+  ifelse(x >= HTMT_LOOSE, "bad", ifelse(x >= HTMT_STRICT | upper >= HTMT_LOOSE, "warn", ""))
+}
+
+# Status setiap sel yang dinilai, per tabel dan kolom (lihat result_tables()).
+cell_statuses <- function(fit, bootstrap = NULL) {
+  model <- fit$model
+  only <- function(status, kept) ifelse(kept, status, "")
+  per_item <- function(x) rep(x, lengths(model$block))
+  groups <- parameter_groups(fit)
+  quality <- fit$reliability
+  list(
+    indicators = list(
+      loading = only(loading_status(groups$loadings), per_item(is_scale(model))),
+      vif = only(vif_status(outer_vif(fit$r, model)), per_item(model$mode == "formative"))
+    ),
+    reliability = list(
+      alpha = low_status(quality[, "alpha"], RELIABILITY_GOOD), rho_a = rho_status(quality[, "rho_a"], 1),
+      rho_c = rho_status(quality[, "rho_c"], RELIABILITY_REDUNDANT), ave = low_status(quality[, "ave"], AVE_GOOD)
+    ),
+    htmt = list(estimate = htmt_status(groups$htmt, bootstrap$tables$htmt$upper %||% groups$htmt)),
+    paths = list(vif = vif_status(fit$vif[model$index$edges]))
+  )
+}
+
+# Konstruk reflektif dengan dua indikator atau lebih.
+is_scale <- function(model) model$mode == "reflective" & lengths(model$block) > 1
 
 finding <- function(status, title, text, table = NULL) {
   list(status = status, title = title, text = text, table = table)
@@ -48,18 +90,20 @@ interpret_pls <- function(fit, bootstrap = NULL, prediction = NULL, level = 0.95
 
   measurement <- c(judge_loadings(fit), judge_reliability(fit), judge_htmt(fit, bootstrap),
                    judge_formative(fit, bootstrap), judge_single_items(fit))
-  sound <- !any(vapply(measurement, function(f) f$status == "bad", NA))
-  blocker <- if (!sound) {
+  measured <- !any(vapply(measurement, function(f) f$status == "bad", NA))
+  # Jalur dan mediasi hanya dinilai bila pengukuran dan prediktornya layak.
+  sound <- measured && !any(cell_statuses(fit)$paths$vif == "bad")
+  blocker <- if (!measured) {
     list(finding("bad", say("Fix the measurement model first", "Benahi model pengukuran lebih dahulu"), say(
       "The measurement model has serious problems, so the numbers in this stage should not be interpreted yet.",
       "Ada masalah berat pada model pengukuran, jadi angka di tahap ini belum layak ditafsirkan."
     )))
   }
   c(
-    in_stage("solution", c(list(solution), judge_missing(fit), judge_draws(bootstrap))),
+    in_stage("solution", c(list(solution), judge_missing(fit), judge_draws(bootstrap), judge_flips(bootstrap))),
     in_stage("measurement", measurement),
     in_stage("structural", c(
-      blocker, judge_inner_vif(fit), judge_paths(fit, bootstrap, sound), judge_mediation(fit, bootstrap),
+      blocker, judge_inner_vif(fit), if (sound) c(judge_paths(bootstrap), judge_mediation(fit, bootstrap)),
       judge_effect_sizes(fit), judge_attenuation(fit), judge_sample(fit, level), judge_prediction(fit, prediction)
     )),
     in_stage("limits", list(finding("info", say("Association, not proof of causation", "Hubungan, bukan bukti sebab-akibat"), say(
@@ -89,11 +133,22 @@ judge_solution <- function(fit) {
     )))
   }
   finding("ok", say("The solution is admissible", "Solusi admissible"), say(
-    "The algorithm converged after %d iterations.", "Algoritma konvergen setelah %d iterasi.", as.integer(fit$iterations)
+    "The algorithm converged after %d iterations and every estimate is within its possible range.",
+    "Algoritma konvergen setelah %d iterasi dan semua estimasi berada dalam rentang yang mungkin.", as.integer(fit$iterations)
   ))
 }
 
 judge_missing <- function(fit) {
+  sample <- fit$sample
+  if (fit$settings$missing == "casewise") {
+    lost <- sample$n_total - sample$n_used
+    if (lost <= MISSING_SHARE * sample$n_total) return(list())
+    return(list(finding("warn", say("Many respondents were removed", "Banyak responden terbuang"), say(
+      "Casewise deletion removed %d of %d respondents. If they differ from the others, the results are biased. Compare with mean replacement.",
+      "Casewise deletion membuang %d dari %d responden. Bila mereka berbeda dari yang lain, hasilnya bias. Bandingkan dengan mean replacement.",
+      lost, sample$n_total
+    ))))
+  }
   share <- fit$sample$missing_share
   high <- share[share > MISSING_SHARE]
   if (!length(high)) return(list())
@@ -106,24 +161,51 @@ judge_missing <- function(fit) {
 
 judge_draws <- function(bootstrap) {
   dropped <- if (is.null(bootstrap)) 0 else bootstrap$failed + bootstrap$inadmissible
-  if (!dropped) return(list())
-  status <- if (dropped > BAD_DRAW_SHARE * bootstrap$samples) "warn" else "info"
-  list(finding(status, say("Some bootstrap samples were dropped", "Sebagian bootstrap sample dibuang"), say(
-    "%d of %d samples did not converge or were inadmissible. The more are dropped, the less you can trust the intervals.",
-    "%d dari %d sampel tidak konvergen atau tidak admissible. Makin banyak yang dibuang, makin tidak dapat dipercaya intervalnya.",
-    as.integer(dropped), as.integer(bootstrap$samples)
-  )))
+  improper <- bootstrap$improper %||% 0
+  status_of_share <- function(count) if (count > BAD_DRAW_SHARE * bootstrap$samples) "warn" else "info"
+  c(
+    if (dropped) list(finding(status_of_share(dropped), say("Some bootstrap samples were dropped", "Sebagian bootstrap sample dibuang"), say(
+      "%d of %d samples did not converge or were inadmissible. The more are dropped, the less you can trust the intervals.",
+      "%d dari %d sampel tidak konvergen atau tidak admissible. Makin banyak yang dibuang, makin tidak dapat dipercaya intervalnya.",
+      as.integer(dropped), as.integer(bootstrap$samples)
+    ))),
+    if (improper) list(finding(status_of_share(improper), say("Some bootstrap samples are improper", "Sebagian bootstrap sample tidak wajar"), say(
+      "In %d of %d samples a loading or rho_A exceeds 1. They are kept, because dropping them would make the intervals too narrow.",
+      "Pada %d dari %d sampel ada loading atau rho_A di atas 1. Sampel itu tetap dipakai, karena membuangnya membuat interval terlalu sempit.",
+      as.integer(improper), as.integer(bootstrap$samples)
+    )))
+  )
+}
+
+judge_flips <- function(bootstrap) {
+  flips <- bootstrap$flips[bootstrap$flips > FLIP_SHARE]
+  if (!length(flips)) return(list())
+  list(finding("warn", say("The direction of some constructs is unstable", "Arah sebagian konstruk tidak stabil"), say(
+    paste("The scores of %s change direction in more than %s of the bootstrap samples, which widens the intervals of their paths.",
+          "Their indicators may run in opposite directions or have little to do with the rest of the model."),
+    paste("Skor %s berbalik arah pada lebih dari %s bootstrap sample, sehingga interval jalurnya melebar.",
+          "Indikatornya mungkin berlawanan arah atau hampir tidak berkaitan dengan bagian lain dari model."),
+    quote_list(names(flips)), percent_text(FLIP_SHARE)
+  ), "paths"))
+}
+
+# Dipakai analysis_result() bila bootstrap diminta tetapi tidak dapat diringkas.
+failed_bootstrap <- function() {
+  finding("bad", say("Confidence intervals are not available", "Confidence interval tidak tersedia"), say(
+    "More than half of the bootstrap samples gave no admissible solution, so this model is too unstable for your sample. Simplify it or collect more data.",
+    "Lebih dari separuh bootstrap sample tidak menghasilkan solusi yang admissible, jadi model ini terlalu tidak stabil untuk sampel Anda. Sederhanakan model atau tambah data."
+  ))
 }
 
 judge_loadings <- function(fit) {
   model <- fit$model
-  reflective <- model$mode == "reflective" & lengths(model$block) > 1
-  rows <- unlist(model$block[reflective])
+  rows <- unlist(model$block[is_scale(model)])
   if (!length(rows)) return(list())
   values <- parameter_groups(fit)$loadings[rows]
   reversed <- names(values)[values <= -LOADING_WEAK]
-  weak <- names(values)[abs(values) < LOADING_WEAK]
-  middle <- names(values)[values >= LOADING_WEAK & values < LOADING_GOOD]
+  status <- loading_status(values)
+  weak <- setdiff(names(values)[status == "bad"], reversed)
+  middle <- names(values)[status == "warn"]
   good <- number_text(LOADING_GOOD)
   low <- number_text(LOADING_WEAK, 2)
   found <- c(
@@ -152,11 +234,12 @@ judge_reliability <- function(fit) {
   table <- fit$reliability
   if (!nrow(table)) return(list())
   good <- number_text(RELIABILITY_GOOD, 2)
-  weakest <- pmin(table[, "rho_a"], table[, "rho_c"])
-  poor <- rownames(table)[weakest < RELIABILITY_POOR]
-  low <- rownames(table)[weakest >= RELIABILITY_POOR & weakest < RELIABILITY_GOOD]
+  weakest <- low_status(pmin(table[, "rho_a"], table[, "rho_c"]), RELIABILITY_GOOD, RELIABILITY_POOR)
+  poor <- rownames(table)[weakest == "bad"]
+  low <- rownames(table)[weakest == "warn"]
   high <- rownames(table)[table[, "rho_c"] > RELIABILITY_REDUNDANT]
-  poor_ave <- rownames(table)[table[, "ave"] < AVE_GOOD]
+  improper <- rownames(table)[table[, "rho_a"] > 1]
+  poor_ave <- rownames(table)[low_status(table[, "ave"], AVE_GOOD) == "warn"]
   found <- c(
     if (length(poor)) list(finding("bad", say("Reliability is too low", "Reliabilitas terlalu rendah"), say(
       "rho_A or rho_C is below %s for %s: the indicators are not consistent with each other.",
@@ -172,6 +255,11 @@ judge_reliability <- function(fit) {
       "%s exceed %s. The indicators may ask the same thing in different words.",
       "%s di atas %s. Indikatornya mungkin menanyakan hal yang sama dengan kata berbeda.",
       quote_list(high), number_text(RELIABILITY_REDUNDANT, 2)
+    ), "reliability")),
+    if (length(improper)) list(finding("warn", say("rho_A cannot be used", "rho_A tidak dapat dipakai"), say(
+      "rho_A exceeds 1 for %s, which happens when indicators or relationships are weak. Standard PLS-SEM does not use rho_A, so the paths are not affected. Judge reliability by rho_C.",
+      "rho_A di atas 1 pada %s, yang terjadi bila indikator atau hubungannya lemah. PLS-SEM standar tidak memakai rho_A, jadi jalurnya tidak terpengaruh. Nilai reliabilitas dengan rho_C.",
+      quote_list(improper)
     ), "reliability")),
     if (length(poor_ave)) list(finding("warn", say("Convergent validity is not established", "Convergent validity belum terpenuhi"), say(
       "AVE is below %s for %s: the construct explains less than half of the variance of its indicators.",
@@ -192,8 +280,9 @@ judge_htmt <- function(fit, bootstrap) {
   if (!length(values)) return(list())
   tested <- !is.null(bootstrap)
   upper <- if (tested) bootstrap$tables$htmt$upper else values
-  severe <- values >= HTMT_LOOSE
-  uncertain <- !severe & (values >= HTMT_STRICT | upper >= HTMT_LOOSE)
+  status <- htmt_status(values, upper)
+  severe <- status == "bad"
+  uncertain <- status == "warn"
   strict <- number_text(HTMT_STRICT, 2)
   loose <- number_text(HTMT_LOOSE, 2)
   found <- c(
@@ -220,8 +309,6 @@ judge_htmt <- function(fit, bootstrap) {
   list(finding("ok", title, text, "htmt"))
 }
 
-vif_status <- function(vif) ifelse(vif >= VIF_LIMIT, "bad", ifelse(vif >= VIF_IDEAL, "warn", "ok"))
-
 judge_formative <- function(fit, bootstrap) {
   model <- fit$model
   formative <- which(model$mode == "formative")
@@ -230,7 +317,7 @@ judge_formative <- function(fit, bootstrap) {
   items <- model$item[position]
   vif <- outer_vif(fit$r, model)[position]
   status <- vif_status(max(vif))
-  collinearity <- if (status == "ok") {
+  collinearity <- if (status == "") {
     finding("ok", say("Formative indicators are not collinear", "Indikator formatif tidak collinear"), say(
       "All VIF values are below %d.", "Semua VIF di bawah %d.", VIF_IDEAL
     ), "indicators")
@@ -245,9 +332,9 @@ judge_formative <- function(fit, bootstrap) {
   c(
     list(collinearity),
     if (length(unsure)) list(finding("warn", say("Some formative weights are uncertain", "Sebagian weight formatif belum meyakinkan"), say(
-      "The intervals of %s include zero. Do not drop them right away: keep them if the loading is 0.50 or higher or the content matters.",
-      "Interval weight %s memuat nol. Jangan langsung dihapus: pertahankan bila loading-nya 0,50 atau lebih, atau bila isinya penting.",
-      quote_list(unsure)
+      "The intervals of %s include zero. Do not drop them right away: keep them if the loading is %s or higher or the content matters.",
+      "Interval weight %s memuat nol. Jangan langsung dihapus: pertahankan bila loading-nya %s atau lebih, atau bila isinya penting.",
+      quote_list(unsure), number_text(LOADING_KEEP, 2)
     ), "indicators")),
     list(finding("info", say("Formative constructs", "Konstruk formatif"), say(
       "Do not judge formative constructs by alpha, AVE, or HTMT. Convergent validity needs a redundancy analysis, which this app does not offer yet.",
@@ -268,7 +355,7 @@ judge_single_items <- function(fit) {
 judge_inner_vif <- function(fit) {
   worst <- max(fit$vif, na.rm = TRUE)
   status <- vif_status(worst)
-  if (status == "ok") {
+  if (status == "") {
     return(list(finding("ok", say("Predictors are not collinear", "Prediktor tidak collinear"), say(
       "All VIF values between predictors are below %d.", "Semua VIF antarprediktor di bawah %d.", VIF_IDEAL
     ), "paths")))
@@ -283,7 +370,7 @@ includes_zero <- function(table) table$lower <= 0 & table$upper >= 0
 
 # Keputusan memakai interval, bukan nilai p, karena interval persentil tidak
 # menganggap sebaran koefisien normal.
-judge_paths <- function(fit, bootstrap, sound) {
+judge_paths <- function(bootstrap) {
   if (is.null(bootstrap)) {
     return(list(finding("info", say("Precision has not been tested", "Ketepatan belum diuji"), say(
       "Run bootstrapping to find out whether the path coefficients differ from zero.",
@@ -294,7 +381,7 @@ judge_paths <- function(fit, bootstrap, sound) {
   uncertain <- includes_zero(table)
   level <- percent_text(bootstrap$level)
   c(
-    if (any(!uncertain)) list(finding(if (sound) "ok" else "warn", say("Paths supported by the data", "Jalur yang didukung data"), say(
+    if (any(!uncertain)) list(finding("ok", say("Paths supported by the data", "Jalur yang didukung data"), say(
       "The %s confidence interval excludes zero: %s.", "Confidence interval %s tidak memuat nol: %s.",
       level, quote_list(table$parameter[!uncertain])
     ), "paths")),
@@ -325,7 +412,7 @@ mediation_text <- function(types) {
   texts <- c(
     unsupported = say("not supported", "belum didukung data"),
     unclassified = say("supported; type unknown without a direct path", "didukung; jenisnya tidak dapat ditentukan tanpa jalur langsung"),
-    full = say("indirect-only (full)", "indirect-only (full mediation)"),
+    full = say("indirect-only; the direct path is not supported", "indirect-only; jalur langsungnya belum didukung data"),
     complementary = say("complementary (partial)", "complementary (partial mediation)"),
     competitive = say("competitive (partial)", "competitive (partial mediation)")
   )
@@ -341,9 +428,10 @@ judge_mediation <- function(fit, bootstrap) {
       "The intervals of all indirect effects include zero.", "Interval semua indirect effect memuat nol."
     ), "indirect")))
   }
-  labels <- fit$model$index$labels$specific[supported]
-  list(finding("info", say("Mediation supported by the data", "Mediasi yang didukung data"),
-               paste0(paste0("\"", labels, "\": ", mediation_text(types[supported]), collapse = "; "), "."), "indirect"))
+  routes <- split(fit$model$index$labels$specific[supported], mediation_text(types[supported]))
+  text <- paste0(names(routes), ": ", vapply(routes, quote_list, ""), ".")
+  substr(text, 1, 1) <- toupper(substr(text, 1, 1))
+  list(finding("info", say("Mediation supported by the data", "Mediasi yang didukung data"), paste(text, collapse = " "), "indirect"))
 }
 
 judge_effect_sizes <- function(fit) {
@@ -377,8 +465,8 @@ judge_sample <- function(fit, level) {
   detectable <- constant / sqrt(fit$n)
   small <- sum(abs(fit$paths[fit$model$index$edges]) < detectable)
   list(finding("info", say("Sample size", "Sample size"), paste0(
-    say("As a rough guide, %d respondents give %s power to detect a coefficient of %s or more.",
-        "Sebagai perkiraan kasar, %d responden memberi power %s untuk menemukan koefisien sebesar %s atau lebih.",
+    say("As a rough guide, %d respondents have a %s chance (power) of detecting a coefficient of %s or more.",
+        "Sebagai perkiraan kasar, %d responden punya peluang %s (power) untuk menemukan koefisien sebesar %s atau lebih.",
         fit$n, percent_text(POWER), number_text(detectable)),
     if (small) say(" %d path(s) in this model are smaller and easy to miss.", " Ada %d jalur yang lebih kecil dan mudah terlewat.", small),
     say(" Sample size is best decided before data collection.", " Sample size sebaiknya ditentukan sebelum pengumpulan data.")
@@ -402,10 +490,13 @@ judge_prediction <- function(fit, prediction) {
     if (better >= 0.5) return(say("medium", "sedang"))
     if (better > 0) say("low", "rendah") else say("weaker than linear regression", "lebih lemah daripada linear regression")
   }, "")
+  ranges <- vapply(blocks, function(rows) {
+    paste(unique(number_text(range(rows$q2_predict), 2)), collapse = say(" to ", " sampai "))
+  }, "")
   list(finding(if (all(none)) "warn" else "info", say("Predictive power (PLSpredict)", "Predictive power (PLSpredict)"), say(
     "%s. The rating uses RMSE and counts only indicators with Q\u00b2predict above zero.",
     "%s. Penilaian memakai RMSE dan hanya menghitung indikator dengan Q\u00b2predict di atas nol.",
-    paste0("\"", names(verdicts), "\": ", verdicts, collapse = "; ")
+    paste0("\"", names(verdicts), "\": ", verdicts, " (Q\u00b2predict ", ranges, ")", collapse = "; ")
   ), "prediction"))
 }
 

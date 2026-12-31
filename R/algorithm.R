@@ -38,9 +38,10 @@ solve_user <- function(a, b, message) {
   tryCatch(solve(a, b), error = function(e) stop_user(message))
 }
 
-# `reference` adalah bobot sampel asli. Bootstrap memakainya sebagai titik
-# awal, sehingga iterasinya lebih sedikit, dan untuk menyamakan tanda konstruk
-# antarsampel.
+# `reference` adalah bobot sampel asli, yang dipakai bootstrap sebagai titik
+# awal supaya iterasinya lebih sedikit. Bobot itu sengaja tidak dipakai untuk
+# menentukan tanda: menyamakan tanda dengan sampel asli membuat jalur yang
+# sebenarnya nol terlalu sering tampak didukung data (F-06).
 outer_weights <- function(r, model, scheme, max_iterations, tolerance, reference = NULL) {
   formative <- which(model$mode == "formative")
   weights <- unit_variance(reference %||% model$outer, r)
@@ -67,13 +68,13 @@ outer_weights <- function(r, model, scheme, max_iterations, tolerance, reference
     weights <- updated
     converged <- change < tolerance
   }
-  list(weights = orient(weights, r, reference %||% model$outer), iterations = iteration, converged = converged)
+  list(weights = orient(weights, r, model$outer), iterations = iteration, converged = converged)
 }
 
 # Tanda konstruk tidak teridentifikasi. Skor diarahkan agar berkorelasi positif
-# dengan skor acuan: jumlah indikatornya, atau bobot sampel asli.
-orient <- function(weights, r, reference) {
-  direction <- sign(colSums(reference * (r %*% weights)))
+# dengan jumlah indikatornya, baik pada sampel asli maupun pada bootstrap.
+orient <- function(weights, r, outer) {
+  direction <- sign(colSums(outer * (r %*% weights)))
   direction[direction == 0] <- 1
   scale_columns(weights, direction)
 }
