@@ -19,10 +19,34 @@ Semua perhitungan berlangsung di browser Anda dengan R versi WebAssembly. Data t
 
 Jawaban teks seperti "Sangat setuju" atau singkatan Anda sendiri dapat diubah menjadi angka di aplikasi.
 
-## Desktop
+## Cara memasang
 
-- **Cara termudah:** buka alamat di atas dengan Chrome atau Edge, lalu pilih *Instal SimpulSEM* di address bar. Aplikasi berjalan offline.
-- **Aplikasi desktop:** download ZIP dari halaman [Releases](https://github.com/madsyair/simpulsem/releases), extract semua isinya, lalu buka `SimpulSEM.exe` (Windows), `SimpulSEM.app` (macOS), atau `SimpulSEM` (Linux). Aplikasi ini belum punya tanda tangan digital (code signing), jadi Windows menampilkan peringatan SmartScreen dan macOS perlu izin lewat Pengaturan Privasi & Keamanan.
+SimpulSEM tersedia dalam tiga bentuk. Pilih yang paling cocok; ketiganya memberi angka yang sama.
+
+### 1. Di browser (tanpa instalasi)
+
+Buka https://madsyair.github.io/simpulsem/ dengan Chrome atau Edge. Kunjungan pertama mengunduh sekitar 20 MB; setelah itu aplikasi juga berjalan offline.
+
+### 2. Sebagai aplikasi desktop
+
+- **Instal dari browser (paling mudah):** buka alamat di atas dengan Chrome atau Edge, lalu pilih *Instal SimpulSEM* di address bar. Aplikasi mendapat ikon dan jendela sendiri serta berjalan offline.
+- **Aplikasi mandiri:** unduh ZIP untuk sistem Anda dari halaman [Releases](https://github.com/madsyair/simpulsem/releases):
+  - Windows: `SimpulSEM-win32-x64.zip`, lalu buka `SimpulSEM.exe`
+  - macOS (Apple silicon): `SimpulSEM-darwin-arm64.zip`; macOS (Intel): `SimpulSEM-darwin-x64.zip`, lalu buka `SimpulSEM.app`
+  - Linux: `SimpulSEM-linux-x64.zip`, lalu jalankan `SimpulSEM`
+
+  Ekstrak semua isinya sebelum membukanya. Aplikasi ini belum punya tanda tangan digital (code signing), jadi Windows menampilkan peringatan SmartScreen (pilih *More info* → *Run anyway*) dan macOS meminta izin lewat *System Settings → Privacy & Security*.
+
+### 3. Sebagai paket R
+
+Mesin statistiknya adalah paket R (R 4.1 atau lebih baru). Pasang dari GitHub:
+
+```r
+install.packages("remotes")
+remotes::install_github("madsyair/simpulsem")
+```
+
+atau, dengan pak, `pak::pak("madsyair/simpulsem")`. Untuk memeriksa silang hasil dengan cSEM dan seminr, pasang juga kedua paket itu: `install.packages(c("cSEM", "seminr"))`.
 
 ## Yang sudah dan belum ada
 
@@ -47,8 +71,9 @@ Sebelum melaporkan hasil penting, download R script dari halaman Hasil. Script i
 
 ## Memakai engine-nya dari R
 
+Setelah [paket terpasang](#3-sebagai-paket-r):
+
 ```r
-remotes::install_github("madsyair/simpulsem")
 library(simpulsem)
 set_language("id")
 contoh <- example_survey()
