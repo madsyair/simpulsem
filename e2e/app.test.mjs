@@ -32,7 +32,7 @@ const file = (name, text) => { const target = path.join(tmpdir(), name); writeFi
 const guide = () => page.textContent('#guide-text');
 const waitGuide = (pattern) => page.waitForFunction((source) => new RegExp(source).test(document.querySelector('#guide-text').textContent), pattern.source, { timeout: 120000 });
 const construct = (name) => page.locator(`#board .construct[data-name="${name}"] ellipse.outer`);
-const saved = async (action) => { const [item] = await Promise.all([page.waitForEvent('download'), action()]); return readFileSync(await item.path(), 'utf8'); };
+const saved = async (action, encoding = 'utf8') => { const [item] = await Promise.all([page.waitForEvent('download'), action()]); return readFileSync(await item.path(), encoding); };
 const wave = (i, k) => Math.sin(i * k);
 const respondentsCsv = Array.from({ length: 90 }, (_, i) => {
   const quality = 2 * wave(i, 12.9898);
@@ -43,7 +43,7 @@ const respondentsCsv = Array.from({ length: 90 }, (_, i) => {
 const csv = ['Timestamp;Pelayanan petugas ramah;Pelayanan petugas cepat;Saya puas dengan layanan;Saya akan datang lagi', ...respondentsCsv].join('\r\n');
 
 test('keadaan awal memberi satu langkah yang jelas', async () => {
-  assert.match(await guide(), /Choose a CSV file/);
+  assert.match(await guide(), /Choose an Excel or CSV file/);
   await page.click('[data-view=model]');
   assert.match(await page.textContent('#toast'), /Open your data first/);
   await shot('1-awal');
@@ -291,9 +291,92 @@ test('tombol yang hilang memindahkan fokus, dan Esc membatalkan seretan indikato
   await page.mouse.up();
   assert.equal(await page.locator('.ghost').count(), 0);
   await page.click('#about');
-  assert.match(await page.textContent('#about-dialog'), /Version 0\.1\.0/);
+  assert.match(await page.textContent('#about-dialog'), /Version 0\.2\.0/);
   await shot('8-tentang');
   await page.click('#about-close');
+});
+
+const ellipse = (name) => page.locator(`#board .construct[data-name="${name}"] ellipse.outer`);
+const openProject = async (project) => {
+  await page.setInputFiles('#project-input', file('p.json', JSON.stringify(project)));
+  await page.waitForFunction(() => document.querySelector('#view-model').hidden === false);
+};
+const survey = () => {
+  let seed = 42;
+  const uniform = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const normal = () => Math.sqrt(-2 * Math.log(uniform())) * Math.cos(2 * Math.PI * uniform());
+  const people = Array.from({ length: 300 }, () => { const [x, m] = [normal(), normal()]; return { X: x, M: m, Y: 0.4 * x + 0.3 * m + 0.35 * x * m + 0.6 * normal() }; });
+  return Object.fromEntries(['X', 'M', 'Y'].flatMap((name) => [1, 2, 3].map((k) => [`${name}${k}`, people.map((p) => p[name] + 0.4 * normal())])));
+};
+const measured = (name, x, y) => ({ name, mode: 'reflective', indicators: [1, 2, 3].map((k) => `${name}${k}`), x, y });
+
+test('moderasi dan quadratic effect: dibuat dari jalur, dihitung, dan digambar', async () => {
+  await openProject({ format: 1, raw: survey(), codes: '', settings: { scheme: 'path', consistent: false, missing: 'mean', bootstrap: 500, level: 0.95, seed: 1 },
+    model: { constructs: [measured('X', 0, 0), measured('M', 0, 200), measured('Y', 300, 100)], paths: [['X', 'Y']] } });
+  await page.locator('#board .path .hit').first().dispatchEvent('pointerdown', { button: 0 });
+  await page.click('#toolbar summary');
+  await page.click('#toolbar button:has-text("Moderated by M")');
+  assert.match(await page.textContent('#path-list'), /X × M → Y/);
+  assert.match(await page.textContent('#path-list'), /M → Y/); // main effect moderator ikut dibuat
+  await page.locator('#board [aria-label^="Path from X to Y"] .hit').dispatchEvent('pointerdown', { button: 0 });
+  await page.click('#toolbar summary');
+  await page.click('#toolbar button:has-text("Quadratic effect of X")');
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+  await shot('9-moderasi');
+  await page.click('#guide-action');
+  const text = await page.textContent('#view-results');
+  assert.match(text, /The higher "M" is, the more positive the relationship from "X" to "Y"/);
+  assert.match(text, /X → X²|X² → Y/);
+  assert.equal(await page.locator('#table-slopes svg').count(), 2);
+  await page.locator('#table-slopes').scrollIntoViewIfNeeded();
+  await shot('10-slope');
+  await page.locator('#summary tr[data-from="X × M"]').click();
+  assert.match(await page.textContent('#toolbar'), /X × M → Y/);
+  const report = await saved(() => page.click('#toolbar button:has-text("Remove")').then(() => page.keyboard.press('Control+z')).then(() => page.click('nav [data-view=results]')).then(() => page.click('text=Download report')));
+  assert.match(report, /Simple slopes/);
+  assert.match(report, /M \+1 SD/);
+});
+
+test('PNG dan SVG dari model dengan interaksi sah', async () => {
+  await page.click('nav [data-view=model]');
+  const png = await saved(() => page.click('#save-image'), null);
+  assert.equal(png.subarray(1, 4).toString(), 'PNG');
+  const picture = await saved(() => page.click('#save-svg'));
+  assert.equal(await page.evaluate((text) => new DOMParser().parseFromString(text, 'image/svg+xml').querySelector('parsererror'), picture), null);
+});
+
+test('higher-order construct: digabung dari komponen, jalurnya pindah, dan dihitung', async () => {
+  const raw = survey();
+  await openProject({ format: 1, raw: { ...raw, Z1: raw.Y1.map((v, i) => v + raw.Y2[(i + 7) % 300] * 0.5) }, codes: '', settings: { scheme: 'path', consistent: false, missing: 'mean', bootstrap: 500, level: 0.95, seed: 1 },
+    model: { constructs: [measured('X', 0, 0), measured('M', 0, 200), measured('Y', 300, 100), { name: 'Z', mode: 'reflective', indicators: ['Z1'], x: 600, y: 100 }], paths: [['X', 'Y'], ['M', 'Y'], ['Y', 'Z']] } });
+  await page.click('#higher summary');
+  await page.check('#higher-list input[value="X"]');
+  await page.check('#higher-list input[value="M"]');
+  await page.fill('#higher-name', 'Driver');
+  await page.click('#higher-form button');
+  assert.match(await page.textContent('#path-list'), /Driver → Y/);
+  assert.equal(await page.locator('#board .component').count(), 2);
+  assert.equal(await page.locator('#board .handle').count(), 3); // komponen tidak punya titik jalur
+  await ellipse('Driver').click();
+  await page.click('#toolbar button:has-text("Formative")');
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+  await shot('11-higher');
+  await page.click('#guide-action');
+  assert.match(await page.textContent('#table-indicators'), /XDriver.*MDriver.*X1X/);
+  const script = await saved(() => page.click('text=Download R script'));
+  assert.match(script, /components = c\("X", "M"\)/);
+});
+
+test('file Excel dibuka langsung, dan gambar diunduh sebagai PNG', async () => {
+  await page.setInputFiles('#csv-input', path.join(import.meta.dirname, 'survey.xlsx'));
+  await page.waitForFunction(() => /30 respondents, 4 numeric columns, 1 missing/.test(document.querySelector('#data-summary').textContent));
+  assert.match(await page.textContent('#toast'), /Data taken from sheet "Sheet"/);
+  assert.match(await page.textContent('#data-notices'), /Tanggal: row 2 contains "2026-11-02/);
+  await page.click('nav [data-view=model]');
+  const png = await saved(() => page.click('#save-image'), null);
+  assert.equal(png.subarray(1, 4).toString(), 'PNG');
 });
 
 test('tidak ada galat di konsol', () => assert.deepEqual(problems, []));

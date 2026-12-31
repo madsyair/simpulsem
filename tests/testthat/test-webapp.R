@@ -4,8 +4,8 @@ reply <- function(json) jsonlite::fromJSON(json, simplifyVector = FALSE)
 run_web <- function(example, settings, values = unlist(example$data, use.names = FALSE)) {
   model <- example$model
   edges <- model$index$edges
-  reply(web_estimate(values, names(example$data), model$constructs, unname(model$mode), lengths(model$indicators),
-                     model$constructs[edges[, 1]], model$constructs[edges[, 2]], settings))
+  reply(web_estimate(values, names(example$data), names(example$data), model$constructs, unname(model$mode), lengths(model$indicators),
+                     FALSE, model$constructs[edges[, 1]], model$constructs[edges[, 2]], NA, settings))
 }
 
 test_that("FR-012: JSON sah untuk teks sulit dan angka kosong", {

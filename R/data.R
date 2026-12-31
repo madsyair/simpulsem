@@ -80,6 +80,12 @@ decode_lines <- function(file) {
       "Ini file Excel. Di Excel pilih Save As, lalu CSV, dan buka file CSV-nya."
     ))
   }
+  if (length(bytes) > 3 && identical(bytes[1:2], as.raw(c(0xd0, 0xcf)))) {
+    stop_user(say(
+      "This is an old Excel file (.xls). In Excel choose Save As, then Excel Workbook (.xlsx), and open that file.",
+      "Ini file Excel lama (.xls). Di Excel pilih Save As, lalu Excel Workbook (.xlsx), dan buka file itu."
+    ))
+  }
   utf16 <- length(bytes) > 1 && (identical(bytes[1:2], as.raw(c(0xff, 0xfe))) ||
                                    identical(bytes[1:2], as.raw(c(0xfe, 0xff))))
   if (utf16) {
@@ -276,13 +282,14 @@ parse_codes <- function(codes) {
 # Mengambil kolom yang dipakai model. Nilai kosong tetap NA; penggantiannya
 # dilakukan di setiap estimasi agar bootstrap dan PLSpredict tidak bocor.
 prepare_data <- function(data, model, missing = "mean") {
+  items <- model$raw_items
   check_choice(missing, say("Missing value treatment", "Penanganan missing value"), MISSING_METHODS)
-  absent <- setdiff(model$item, names(data))
+  absent <- setdiff(items, names(data))
   if (length(absent)) stop_user(say("Indicators not found in the data: ", "Indikator tidak ada di data: "), quote_list(absent))
-  text <- model$item[!vapply(data[model$item], is.numeric, NA)]
+  text <- items[!vapply(data[items], is.numeric, NA)]
   if (length(text)) stop_user(say("Indicators must be numeric: ", "Indikator harus berupa angka: "), quote_list(text))
 
-  x <- as.matrix(data[, model$item, drop = FALSE])
+  x <- as.matrix(data[, items, drop = FALSE])
   x[!is.finite(x)] <- NA
   share <- colMeans(is.na(x))
   empty <- colnames(x)[share == 1]

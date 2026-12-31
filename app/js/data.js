@@ -36,7 +36,8 @@ export const countCode = (raw, code) => Object.values(raw).reduce((sum, values) 
 /** Nama panjang, misalnya kalimat pertanyaan, ditampilkan sebagai P1, P2, ... menurut urutan kolom. */
 export function shortName(data, name) {
   if (name.length <= LONG_NAME) return name;
-  return `P${Object.keys(data).indexOf(name) + 1}`;
+  const column = Object.keys(data).indexOf(name);
+  return column < 0 ? name : `P${column + 1}`; // komponen bukan kolom data
 }
 
 export const isData = (data) => data && typeof data === 'object' && !Array.isArray(data) && Object.keys(data).length > 0

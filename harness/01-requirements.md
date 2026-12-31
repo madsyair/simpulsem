@@ -20,8 +20,12 @@ Pengguna: mahasiswa dan dosen yang belum tentu bisa R. Tujuan: pengganti SmartPL
 | FR-014 | Komputasi paralel (permintaan pengguna) | AC-FR-014.1 hasil identik berapa pun intinya |
 | FR-015 | GUI interaktif dan mudah (permintaan pengguna) | AC-FR-015.1 selalu ada satu langkah berikutnya; semua hapus bisa diurungkan; bisa dengan papan ketik |
 | FR-016 | Dwibahasa, bawaan Inggris; istilah teknis yang padanannya belum umum memakai istilah asli (permintaan pengguna) | AC-FR-016.1 kedua bahasa memberi putusan sama dan tidak tercampur; ganti bahasa tanpa menghitung ulang |
+| FR-017 | Moderasi dan quadratic effect (F-09) | AC-FR-017.1 sama dengan `lm()` pada skor; dibuat dari jalur di kanvas; simple slopes dalam tabel dan grafik |
+| FR-018 | Higher-order construct reflektif dan formatif (F-10) | AC-FR-018.1 cocok dengan seminr two-stage < 1e-5; jalur komponen dipindahkan otomatis |
+| FR-019 | Membaca Excel (.xlsx) dan menyimpan diagram sebagai PNG | AC-FR-019.1 sheet pertama terbaca termasuk tanggal dan sel kosong; PNG valid |
+| FR-020 | Modular (permintaan pengguna) | AC-FR-020.1 tabel baru cukup satu modul; project format 1 tetap terbuka |
 | NFR-001 | Bootstrap 5.000 model 8 konstruk < 60 detik | AC-NFR-001.1 diukur |
 | NFR-002 | Data tidak keluar dari perangkat pengguna | AC-NFR-002.1 kebijakan CSP dan uji luring |
 | NFR-003 | Beban server tidak bertambah dengan banyaknya analisis | AC-NFR-003.1 server hanya membagikan berkas statis |
 
-Di luar cakupan v0.2: moderasi, konstruk orde tinggi, MGA/MICOM, IPMA, NCA, FIMIX/POS, CTA, CVPAT, analisis redundansi, login pengguna.
+Di luar cakupan v0.2: PLSc untuk interaksi dan higher-order construct, interaksi tiga arah, MGA/MICOM, IPMA, NCA, FIMIX/POS, CTA, CVPAT, analisis redundansi, login pengguna.

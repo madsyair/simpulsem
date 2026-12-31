@@ -15,6 +15,7 @@
 | ID | Cakupan | FR | F-xx | Status |
 |---|---|---|---|---|
 | INC-01 | Mesin, aplikasi, desktop | semua | F-01 sampai F-08 | rilis 0.1.0 |
+| INC-02 | Moderasi, quadratic effect, higher-order construct, Excel, PNG, modularisasi | FR-017 sampai FR-020 | F-09, F-10 | siap digabung; rilis oleh pemilik |
 
 ## Log putaran
 | Waktu | Increment | Agen | Gerbang | Hasil | Putaran | Langkah berikutnya |
@@ -22,3 +23,5 @@
 | 2026-12-31 09:24 | INC-01 | A6 (8 pemeriksa) | G6 | CHANGES-REQUESTED: 6 blocker unik | 1/3 | mesin diperbaiki, server diganti WebAssembly, GUI disusun ulang oleh 3 perancang |
 | 2026-12-31 11:45 | INC-01 | A6 (10 pemeriksa: R, JS, algoritma, prinsip, SE, SEM-PLS, statistik, pemula, GUI, bahasa) | G6 | CHANGES-REQUESTED: 5 blocker (R14/K1, K2, K3, N1) | 2/3 | tanda konstruk, calon hasil, jawaban teks, tata letak otomatis, dan bahasa diperbaiki |
 | 2026-12-31 12:05 | INC-01 | A6 (verifikator independen) | G6 | CHANGES-REQUESTED: 1 blocker (T1), 4 major | 3/3 | semua diperbaiki disertai uji; anggaran putaran habis, jadi perbaikan putaran 3 hanya dibuktikan oleh uji otomatis, belum ditinjau ulang secara independen |
+| 2026-12-31 | INC-02 | A6 (statistik, JavaScript, GUI) | G6 | CHANGES-REQUESTED: 2 blocker | 1/3 | diperbaiki, lihat reviews/putaran-1-v0.2.md |
+| 2026-12-31 | INC-02 | A6 (verifikator) | G6 | CHANGES-REQUESTED: 1 major (V-1) | 2/3 | diperbaiki disertai uji |

@@ -12,7 +12,7 @@ All computation happens on your device, using R compiled to WebAssembly. Your da
 
 ## How to use it
 
-1. Save your survey data from Excel or Google Sheets as CSV: column names in the first row, then one respondent per row.
+1. Prepare your survey data as an Excel (.xlsx) or CSV file: column names in the first row, then one respondent per row.
 2. Open the app, choose the file, and check the columns.
 3. Group indicators into constructs and connect the constructs according to your hypotheses.
 4. Press **Calculate** and read the results from top to bottom: measurement first, then the relationships.
@@ -54,18 +54,19 @@ or, with pak, `pak::pak("madsyair/simpulsem")`. To cross-check results against c
 
 | Included | Not yet |
 |---|---|
-| PLS and PLSc; path, factor, centroid schemes | Moderation and quadratic effects |
-| Reflective and formative constructs | Higher-order constructs |
-| Parallel percentile bootstrapping | MGA and MICOM |
+| PLS and PLSc; path, factor, centroid schemes | PLSc with interactions or higher-order constructs |
+| Moderation with simple slopes, quadratic effects | Three-way interactions |
+| Reflective, formative, and higher-order constructs | MGA and MICOM |
 | Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF | IPMA and NCA |
 | R², f², SRMR (saturated and estimated), mediation | FIMIX, POS, CTA-PLS |
-| PLSpredict | CVPAT, redundancy analysis, Gaussian copula |
-| HTML report, CSV, R script; bilingual | CB-SEM |
+| PLSpredict; parallel percentile bootstrapping | CVPAT, redundancy analysis, Gaussian copula |
+| Opens Excel and CSV; HTML report, CSV, PNG, SVG, R script; bilingual | CB-SEM |
 
 ## Accuracy
 
 - Path coefficients and R² of the corporate reputation model match Hair et al. (2022) to three decimals.
 - Weights, loadings, paths, R², f², and SRMR are tested against the R package [cSEM](https://github.com/FloSchuberth/cSEM); reliability and HTMT against [seminr](https://github.com/sem-in-r/seminr).
+- Higher-order constructs match seminr's two-stage approach. Interactions equal a regression on the construct scores; the product term is not standardized again, so the coefficient is the change in slope per standard deviation of the moderator.
 - The browser gives the same numbers as R for the same random seed, whatever the number of CPU cores.
 - It has not been compared directly with SmartPLS.
 
@@ -99,7 +100,7 @@ npm test && npm run test:browser        # interface
 npm run desktop -- win32 x64            # desktop package
 ```
 
-To add a results table, edit only `R/tables.R`: the screen, the report, and the CSV follow. Text is written side by side in both languages: `say("English", "Indonesia")` in R and `t('English', 'Indonesia')` in JavaScript.
+To add a results table, add a `module()` in one `R/module-*.R` file: the screen, the report, and the CSV follow. Text is written side by side in both languages: `say("English", "Indonesia")` in R and `t('English', 'Indonesia')` in JavaScript.
 
 ## Hosting it on campus
 

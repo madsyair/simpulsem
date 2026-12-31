@@ -10,17 +10,17 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 <body><main>
 <header><img src="../icon.svg" alt=""><h1>SimpulSEM step by step</h1><a href="id.html">Bahasa Indonesia</a></header>
 <p>This manual takes you from a survey file to a PLS-SEM report. The pictures come from the app itself; the pink numbers match the notes under each picture.</p>
-<nav aria-label="Steps"><ol><li><a href="#step-1">Open SimpulSEM</a></li><li><a href="#step-2">Prepare and check the data</a></li><li><a href="#step-3">Turn text answers into numbers (only if needed)</a></li><li><a href="#step-4">Create the constructs</a></li><li><a href="#step-5">Name each construct and choose its type</a></li><li><a href="#step-6">Draw the paths</a></li><li><a href="#step-7">Check the settings and calculate</a></li><li><a href="#step-8">See the numbers on the diagram</a></li><li><a href="#step-9">Read the summary</a></li><li><a href="#step-10">Check the measurement first</a></li><li><a href="#step-11">Then read the structural model</a></li><li><a href="#step-12">Write and save your results</a></li></ol></nav>
+<nav aria-label="Steps"><ol><li><a href="#step-1">Open SimpulSEM</a></li><li><a href="#step-2">Prepare and check the data</a></li><li><a href="#step-3">Turn text answers into numbers (only if needed)</a></li><li><a href="#step-4">Create the constructs</a></li><li><a href="#step-5">Name each construct and choose its type</a></li><li><a href="#step-6">Draw the paths</a></li><li><a href="#step-7">Check the settings and calculate</a></li><li><a href="#step-8">See the numbers on the diagram</a></li><li><a href="#step-9">Read the summary</a></li><li><a href="#step-10">Check the measurement first</a></li><li><a href="#step-11">Then read the structural model</a></li><li><a href="#step-12">Write and save your results</a></li><li><a href="#step-13">Optional: add moderation</a></li><li><a href="#step-14">Optional: read the simple slopes</a></li><li><a href="#step-15">Optional: build a higher-order construct</a></li><li><a href="#step-16">Optional: choose its measurement type</a></li></ol></nav>
 <section id="step-1">
 <h2><span>1</span>Open SimpulSEM</h2>
 <p>Open <a href="https://madsyair.github.io/simpulsem/">madsyair.github.io/simpulsem</a> in Chrome or Edge. There is nothing to install and no account to create. The first visit downloads about 20 MB. After that the app also works without internet.</p>
        <p>To follow this manual, download the practice file <a href="survey.csv" download>survey.csv</a>. It has 200 made-up respondents and four topics: quality (QUA), image (IMA), satisfaction (SAT), and loyalty (LOY).</p>
 <figure><img src="en/01.jpg" width="1280" height="720" loading="eager" alt="Start screen">
-<ol class="marks"><li><b>1</b><span>Choose your own CSV file, or the practice file.</span></li><li><b>2</b><span>Or start with a finished example.</span></li><li><b>3</b><span>Switch between English and Bahasa Indonesia at any time.</span></li></ol></figure>
+<ol class="marks"><li><b>1</b><span>Choose your own Excel or CSV file, or the practice file.</span></li><li><b>2</b><span>Or start with a finished example.</span></li><li><b>3</b><span>Switch between English and Bahasa Indonesia at any time.</span></li></ol></figure>
 </section>
 <section id="step-2">
 <h2><span>2</span>Prepare and check the data</h2>
-<p>In Excel choose <b>Save As → CSV</b>. In Google Sheets choose <b>File → Download → CSV</b>. The first row holds the column names, and each following row is one respondent.</p>
+<p>Excel files (.xlsx) and CSV files open directly. From Google Sheets, choose <b>File → Download → Microsoft Excel</b>. Put the data on the first sheet. The first row holds the column names, and each following row is one respondent.</p>
        <p>After you open the file, SimpulSEM shows what it read. In the practice file, −99 means "no answer". Press <b>Yes, treat as missing</b>.</p>
 <figure><img src="en/02.jpg" width="1280" height="720" loading="eager" alt="Data check">
 <ol class="marks"><li><b>1</b><span>Check the number of respondents and columns.</span></li><li><b>2</b><span>Decide whether an unusual number means "no answer".</span></li><li><b>3</b><span>Check that Min and Max fit your scale, e.g. 1 to 7.</span></li><li><b>4</b><span>Columns with text, such as a timestamp, are not used.</span></li></ol></figure>
@@ -60,7 +60,7 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 <h2><span>8</span>See the numbers on the diagram</h2>
 <p>Numbers on the arrows are path coefficients, numbers next to the indicators are loadings (weights for formative constructs), and R² is inside the construct. A dashed line is a path that is not significant.</p>
 <figure><img src="en/07.jpg" width="1280" height="720" loading="lazy" alt="Diagram with results">
-<ol class="marks"><li><b>1</b><span>Open the full results.</span></li><li><b>2</b><span>Choose which numbers to show.</span></li><li><b>3</b><span>Save the diagram as an image (SVG).</span></li></ol></figure>
+<ol class="marks"><li><b>1</b><span>Open the full results.</span></li><li><b>2</b><span>Choose which numbers to show.</span></li><li><b>3</b><span>Save the diagram as an image (PNG or SVG).</span></li></ol></figure>
 </section>
 <section id="step-9">
 <h2><span>9</span>Read the summary</h2>
@@ -90,8 +90,33 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 <figure><img src="en/11.jpg" width="1280" height="720" loading="lazy" alt="Example sentences and downloads">
 <ol class="marks"><li><b>1</b><span>Example sentences. Adapt them to your hypotheses and theory.</span></li><li><b>2</b><span>Download the report (HTML), all tables (CSV), or the R script.</span></li></ol></figure>
 </section>
+<section id="step-13">
+<h2><span>13</span>Optional: add moderation</h2>
+<p>Moderation means that the strength of a relationship depends on another construct. Click the path, then open <b>Add moderation or quadratic effect</b> and choose the moderator. SimpulSEM adds the path from the moderator to the outcome too, because both are needed. Press <b>Calculate</b> again.</p>
+       <p>For a curved relationship, choose <b>Quadratic effect</b> from the same list.</p>
+<figure><img src="en/13.jpg" width="1280" height="720" loading="lazy" alt="A selected path with the moderation list">
+<ol class="marks"><li><b>1</b><span>Click the path whose strength may change.</span></li><li><b>2</b><span>Choose the moderator.</span></li></ol></figure>
+</section>
+<section id="step-14">
+<h2><span>14</span>Optional: read the simple slopes</h2>
+<p>The interaction coefficient tells how much the relationship changes when the moderator rises by one standard deviation (SD). The Simple slopes table and chart show the relationship when the moderator is low (−1 SD), average, and high (+1 SD). If the interval of the interaction contains zero, as in the practice file, do not claim moderation, even if the lines look different.</p>
+<figure><img src="en/14.jpg" width="1280" height="720" loading="lazy" alt="Simple slopes table and chart">
+<ol class="marks"><li><b>1</b><span>The relationship at three levels of the moderator.</span></li><li><b>2</b><span>The same numbers as lines. Lines that are almost parallel mean little moderation.</span></li></ol></figure>
+</section>
+<section id="step-15">
+<h2><span>15</span>Optional: build a higher-order construct</h2>
+<p>A higher-order construct is a broad concept made up of several constructs. Create the components first. Then open <b>Higher-order construct</b> under Paths, tick the components, and type a name. Press <b>Combine</b>. Their paths move to the new construct.</p>
+<figure><img src="en/15.jpg" width="1280" height="720" loading="lazy" alt="Form for a higher-order construct">
+<ol class="marks"><li><b>1</b><span>Tick at least two components.</span></li><li><b>2</b><span>Type a name for the broad concept.</span></li><li><b>3</b><span>Press Combine.</span></li></ol></figure>
+</section>
+<section id="step-16">
+<h2><span>16</span>Optional: choose its measurement type</h2>
+<p>Choose <b>Formative</b> if the components together make up the concept, or <b>Reflective</b> if they are manifestations of it. Then press <b>Calculate</b>. SimpulSEM uses the disjoint two-stage approach: the scores of the components become the indicators of the higher-order construct.</p>
+<figure><img src="en/16.jpg" width="1280" height="720" loading="lazy" alt="Higher-order construct on the canvas">
+<ol class="marks"><li><b>1</b><span>The new construct, linked to its components.</span></li><li><b>2</b><span>Choose Reflective or Formative.</span></li><li><b>3</b><span>See the components, or release one.</span></li></ol></figure>
+</section>
 <h2>When something goes wrong</h2>
-<dl><dt>"This is an Excel file"</dt><dd>Save the sheet as CSV first (step 2).</dd><dt>A question is missing from the list</dt><dd>It contains text. The Data step shows the row and the text. Fix that cell and choose Replace data; your model is kept.</dd><dt>Negative loading</dt><dd>The question is probably negatively worded. Reverse its scores in the file (on a 1 to 5 scale: new score = 6 − old score).</dd><dt>"The solution is inadmissible"</dt><dd>This mostly happens with PLSc when two constructs are nearly the same or the sample is small. Check the indicators, or use standard PLS-SEM and explain why.</dd><dt>A path is not significant</dt><dd>That is a legitimate result. Report it. Do not remove paths or respondents just to get significance.</dd><dt>Calculation is slow</dt><dd>Use 500 samples while you explore, and 5000 for the final result.</dd></dl>
+<dl><dt>"This is an old Excel file (.xls)"</dt><dd>In Excel choose Save As, then Excel Workbook (.xlsx).</dd><dt>A question is missing from the list</dt><dd>It contains text. The Data step shows the row and the text. Fix that cell and choose Replace data; your model is kept.</dd><dt>Negative loading</dt><dd>The question is probably negatively worded. Reverse its scores in the file (on a 1 to 5 scale: new score = 6 − old score).</dd><dt>"The solution is inadmissible"</dt><dd>This mostly happens with PLSc when two constructs are nearly the same or the sample is small. Check the indicators, or use standard PLS-SEM and explain why.</dd><dt>A path is not significant</dt><dd>That is a legitimate result. Report it. Do not remove paths or respondents just to get significance.</dd><dt>Calculation is slow</dt><dd>Use 500 samples while you explore, and 5000 for the final result.</dd></dl>
 <h2>What SimpulSEM cannot do yet</h2>
-<p>Moderation and quadratic effects, higher-order constructs, MGA and MICOM, IPMA, NCA, FIMIX and POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, and CB-SEM.</p>
+<p>PLSc with moderation or higher-order constructs, MGA and MICOM, IPMA, NCA, FIMIX and POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, and CB-SEM.</p>
 </main></body></html>

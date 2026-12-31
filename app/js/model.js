@@ -2,7 +2,15 @@
 
 import { t } from './language.js';
 
-export const emptyModel = () => ({ constructs: [], paths: [] });
+// Konstruk punya `indicators`, atau `components` bila higher-order construct.
+// Interaksi ditulis [prediktor, moderator, tujuan]; prediktor = moderator
+// berarti quadratic effect.
+export const emptyModel = () => ({ constructs: [], paths: [], interactions: [] });
+
+export const isHigher = (construct) => Array.isArray(construct?.components);
+export const isComponent = (model, name) => model.constructs.some((c) => c.components?.includes(name));
+/** Konstruk yang boleh punya jalur: semua kecuali komponen higher-order construct. */
+export const mainConstructs = (model) => model.constructs.filter((c) => !isComponent(model, c.name));
 
 export const findConstruct = (model, name) => model.constructs.find((c) => c.name === name);
 
@@ -28,14 +36,19 @@ export function renameConstruct(model, name, newName) {
   if (!clean) throw new Error(t('The construct needs a name.', 'Nama konstruk tidak boleh kosong.'));
   if (clean !== name && findConstruct(model, clean)) throw new Error(t(`The name "${clean}" is already used.`, `Nama "${clean}" sudah dipakai.`));
   const swap = (n) => (n === name ? clean : n);
-  return { ...updateConstruct(model, name, { name: clean }), paths: model.paths.map((p) => p.map(swap)) };
+  const renamed = updateConstruct(model, name, { name: clean });
+  return {
+    ...renamed,
+    constructs: renamed.constructs.map((c) => (isHigher(c) ? { ...c, components: c.components.map(swap) } : c)),
+    paths: model.paths.map((p) => p.map(swap)), interactions: model.interactions.map((i) => i.map(swap)),
+  };
 }
 
 export function removeConstruct(model, name) {
   return {
     ...model,
-    constructs: model.constructs.filter((c) => c.name !== name),
-    paths: model.paths.filter((p) => !p.includes(name)),
+    constructs: model.constructs.filter((c) => c.name !== name).map((c) => (isHigher(c) ? { ...c, components: c.components.filter((n) => n !== name) } : c)),
+    paths: model.paths.filter((p) => !p.includes(name)), interactions: model.interactions.filter((i) => !i.includes(name)),
   };
 }
 
@@ -50,6 +63,8 @@ function canReach(model, start, goal, seen = new Set()) {
 export function pathProblem(model, from, to) {
   const missing = [from, to].find((name) => !findConstruct(model, name));
   if (missing !== undefined) return t(`Construct "${missing}" no longer exists.`, `Konstruk "${missing}" sudah tidak ada.`);
+  const component = [from, to].find((name) => isComponent(model, name));
+  if (component !== undefined) return t(`"${component}" is a component. Draw the path to its higher-order construct instead.`, `"${component}" adalah komponen. Tarik jalurnya ke higher-order construct-nya.`);
   if (from === to) return t('A construct cannot point to itself.', 'Konstruk tidak bisa dihubungkan ke dirinya sendiri.');
   if (model.paths.some((p) => p[0] === from && p[1] === to)) return t(`The path ${from} → ${to} already exists.`, `Jalur ${from} → ${to} sudah ada.`);
   if (canReach(model, to, from)) {
@@ -88,26 +103,102 @@ export const keepIndicators = (model, available) => ({
 export function validModel(model, data) {
   const text = (v) => typeof v === 'string' && v.length > 0;
   if (!Array.isArray(model?.constructs) || !Array.isArray(model.paths)) return null;
+  const names = new Set(model.constructs.map((c) => c?.name));
   const sound = model.constructs.every((c) => text(c?.name) && ['reflective', 'formative'].includes(c.mode)
+    && (c.components === undefined || (Array.isArray(c.components) && c.components.every((n) => names.has(n) && n !== c.name)))
     && Array.isArray(c.indicators) && c.indicators.every((i) => text(i) && Object.hasOwn(data, i)));
   if (!sound || new Set(model.constructs.map((c) => c.name)).size !== model.constructs.length) return null;
   const items = model.constructs.flatMap((c) => c.indicators);
   if (new Set(items).size !== items.length) return null;
+  const components = model.constructs.flatMap((c) => c.components ?? []);
+  if (new Set(components).size !== components.length || model.constructs.some((c) => c.components && components.includes(c.name))) return null;
   let clean = {
-    constructs: model.constructs.map(({ name, mode, indicators, x, y }) =>
-      ({ name, mode, indicators, x: Number.isFinite(x) ? x : 0, y: Number.isFinite(y) ? y : 0 })),
-    paths: [],
+    ...emptyModel(),
+    constructs: model.constructs.map(({ name, mode, indicators, components: parts, x, y }) =>
+      ({ name, mode, indicators, ...(parts && { components: parts }), x: Number.isFinite(x) ? x : 0, y: Number.isFinite(y) ? y : 0 })),
   };
   for (const path of model.paths) {
     const known = Array.isArray(path) && path.length === 2 && path.every((n) => findConstruct(clean, n));
     if (!known || pathProblem(clean, ...path)) return null;
     clean = addPath(clean, ...path);
   }
+  if (model.interactions !== undefined && !Array.isArray(model.interactions)) return null;
+  for (const interaction of model.interactions ?? []) {
+    if (!Array.isArray(interaction) || interaction.length !== 3 || interactionProblem(clean, ...interaction)) return null;
+    clean = addInteraction(clean, ...interaction);
+  }
   return clean;
 }
 
 export const removePath = (model, from, to) =>
-  ({ ...model, paths: model.paths.filter((p) => !(p[0] === from && p[1] === to)) });
+  ({
+    ...model, paths: model.paths.filter((p) => !(p[0] === from && p[1] === to)),
+    // Interaksi memerlukan main effect-nya.
+    interactions: model.interactions.filter(([x, m, y]) => !(y === to && (x === from || m === from))),
+  });
+
+// ---- Interaksi ----
+export const interactionKey = (interaction) => JSON.stringify(interaction);
+export const findInteraction = (model, key) => model.interactions.find((i) => interactionKey(i) === key);
+const samePair = ([a, b], [c, d]) => (a === c && b === d) || (a === d && b === c);
+
+/** Nama istilah, sama dengan interaction_name() di R. */
+export function termName(model, [predictor, moderator]) {
+  if (predictor === moderator) return `${predictor}²`;
+  const [x, m] = model.interactions.find((i) => samePair(i, [predictor, moderator])) ?? [predictor, moderator];
+  return `${x} × ${m}`;
+}
+
+export function interactionProblem(model, predictor, moderator, target) {
+  if (!model.paths.some((p) => p[0] === predictor && p[1] === target)) return t(`Draw the path ${predictor} → ${target} first.`, `Tarik dulu jalur ${predictor} → ${target}.`);
+  if (model.interactions.some((i) => i[2] === target && samePair(i, [predictor, moderator]))) return t('This interaction already exists.', 'Interaksi ini sudah ada.');
+  if (model.paths.some((p) => p[0] === moderator && p[1] === target)) return null;
+  return pathProblem(model, moderator, target);
+}
+
+/** Moderator harus punya main effect juga, jadi jalurnya dibuat bila belum ada. */
+export function addInteraction(model, predictor, moderator, target) {
+  const reason = interactionProblem(model, predictor, moderator, target);
+  if (reason) throw new Error(reason);
+  const ready = model.paths.some((p) => p[0] === moderator && p[1] === target) ? model : addPath(model, moderator, target);
+  return { ...ready, interactions: [...ready.interactions, [predictor, moderator, target]] };
+}
+
+export const removeInteraction = (model, key) => ({ ...model, interactions: model.interactions.filter((i) => interactionKey(i) !== key) });
+
+/** Objek kanvas untuk satu baris hasil, yaitu jalur atau interaksi. */
+export function targetOfEdge(model, from, to) {
+  const interaction = model.interactions.find((i) => i[2] === to && termName(model, i) === from);
+  return interaction ? { type: 'interaction', name: interactionKey(interaction) } : { type: 'path', from, to };
+}
+
+// ---- Higher-order construct ----
+/**
+ * Menggabungkan konstruk menjadi higher-order construct; jalur dan interaksi
+ * komponennya dipindahkan ke sana. `dropped` berisi yang tidak bisa dipindahkan.
+ */
+export function addHigher(model, components, position, name) {
+  if (components.length < 2) throw new Error(t('Tick at least two constructs to combine.', 'Centang paling sedikit dua konstruk untuk digabung.'));
+  const higher = { name: uniqueName(model, name), mode: 'reflective', indicators: [], components: [...components], ...position };
+  const swap = (n) => (components.includes(n) ? higher.name : n);
+  let next = { ...model, constructs: [...model.constructs, higher], paths: [], interactions: [] };
+  const dropped = [];
+  for (const path of model.paths) {
+    const [from, to] = path.map(swap);
+    if (next.paths.some((p) => p[0] === from && p[1] === to)) continue; // jalur sama dari komponen lain
+    if (pathProblem(next, from, to)) dropped.push(path.join(' → ')); else next = addPath(next, from, to);
+  }
+  for (const interaction of model.interactions) {
+    const [x, m, y] = interaction.map(swap);
+    if (next.interactions.some((i) => i[2] === y && samePair(i, [x, m]))) continue;
+    const merged = x === m && interaction[0] !== interaction[1]; // hasil kali dua komponen bukan quadratic effect
+    if (merged || interactionProblem(next, x, m, y)) dropped.push(`${termName(model, interaction)} → ${interaction[2]}`); else next = addInteraction(next, x, m, y);
+  }
+  return { model: next, dropped };
+}
+
+export const releaseComponent = (model, higher, component) =>
+  updateConstruct(model, higher, { components: findConstruct(model, higher).components.filter((n) => n !== component) });
 
 /** Kelompok butir bernama KUA1, KUA2, ...; kunci peta adalah awalannya. */
 export function prefixGroups(indicators) {
@@ -131,17 +222,23 @@ export function problem(model) {
       : t('Tick the indicators that measure the same concept, then create a construct.', 'Centang indikator yang mengukur konsep yang sama, lalu buat konstruk.');
     return { kind: 'few', message };
   }
-  const empty = model.constructs.find((c) => !c.indicators.length);
+  const thin = model.constructs.find((c) => isHigher(c) && c.components.length < 2);
+  if (thin) return { kind: 'thin', construct: thin.name, message: t(`"${thin.name}" needs at least two components. Remove it or combine again.`, `"${thin.name}" memerlukan paling sedikit dua komponen. Hapus atau gabungkan lagi.`) };
+  const items = new Set(model.constructs.flatMap((c) => c.indicators));
+  const clash = model.constructs.find((c) => isComponent(model, c.name) && items.has(c.name));
+  if (clash) return { kind: 'clash', construct: clash.name, message: t(`Rename the component "${clash.name}". An indicator has the same name.`, `Ganti nama komponen "${clash.name}". Ada indikator dengan nama yang sama.`) };
+  const empty = model.constructs.find((c) => !isHigher(c) && !c.indicators.length);
   if (empty) return { kind: 'empty', construct: empty.name, message: t(`"${empty.name}" has no indicators. Drag indicators onto it.`, `"${empty.name}" belum punya indikator. Drag indikator ke sana.`) };
-  const isolated = model.constructs.find((c) => !model.paths.some((p) => p.includes(c.name)));
+  if (mainConstructs(model).length < 2) return { kind: 'few', message: t('A higher-order construct must be connected to another construct. Create one more.', 'Higher-order construct harus terhubung ke konstruk lain. Buat satu konstruk lagi.') };
+  const isolated = mainConstructs(model).find((c) => !model.paths.some((p) => p.includes(c.name)));
   if (isolated) return { kind: 'isolated', construct: isolated.name, message: t(`Connect "${isolated.name}" to another construct.`, `Hubungkan "${isolated.name}" dengan konstruk lain.`) };
   return null;
 }
 
 /** Bagian model yang memengaruhi hasil; letak di kanvas tidak termasuk. */
 export const structure = (model) => ({
-  constructs: model.constructs.map(({ name, mode, indicators }) => ({ name, mode, indicators })),
-  paths: model.paths,
+  constructs: model.constructs.map(({ name, mode, indicators, components }) => ({ name, mode, indicators, components })),
+  paths: model.paths, interactions: model.interactions,
 });
 
 export function reversePath(model, from, to) {
