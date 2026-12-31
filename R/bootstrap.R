@@ -67,7 +67,7 @@ bootstrap_chunk <- function(fit, chunk, size, seed) {
   with_seed(seed, kind = "L'Ecuyer-CMRG", {
     stream <- get(".Random.seed", globalenv())
     for (k in seq_len(chunk - 1)) stream <- parallel::nextRNGStream(stream)
-    assign(".Random.seed", stream, globalenv())
+    assign(".Random.seed", stream, globalenv()) # nolint: object_name_linter.
     for (b in seq_len(size)) draws[b, ] <- bootstrap_draw(fit, sample.int(fit$n, replace = TRUE), width)
   })
   draws

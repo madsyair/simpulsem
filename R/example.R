@@ -47,7 +47,7 @@ with_seed <- function(seed, code, kind = "Mersenne-Twister") {
   old_seed <- get0(".Random.seed", globalenv(), inherits = FALSE)
   on.exit({
     do.call(RNGkind, as.list(old_kind))
-    if (is.null(old_seed)) rm(".Random.seed", envir = globalenv()) else assign(".Random.seed", old_seed, globalenv())
+    if (is.null(old_seed)) rm(".Random.seed", envir = globalenv()) else assign(".Random.seed", old_seed, globalenv()) # nolint: object_name_linter.
   })
   set.seed(seed, kind, "Inversion", "Rejection")
   force(code)
