@@ -38,7 +38,7 @@ pls_model <- function(constructs, paths) {
   if (count_routes(inner) > MAX_ROUTES) {
     stop_user(say(
       "The model has more than %d indirect paths. Remove paths that theory does not support.",
-      "Model punya lebih dari %d indirect path. Kurangi jalur yang tidak didukung teori.", MAX_ROUTES
+      "Model punya lebih dari %d jalur tidak langsung. Kurangi jalur yang tidak didukung teori.", MAX_ROUTES
     ))
   }
   model <- structure(

@@ -23,7 +23,7 @@
   <button type="button" id="open-project" data-id="Buka project">Open project</button>
   <button type="button" id="save-project" data-id="Simpan project">Save project</button>
   <button type="button" id="help" data-id="Bantuan">Help</button>
-  <select id="language" aria-label="Language / Bahasa"><option value="en">English</option><option value="id">Indonesia</option></select>
+  <select id="language" aria-label="Language / Bahasa"><option value="en">English</option><option value="id">Bahasa Indonesia</option></select>
 </header>
 <div id="guide" class="guide" role="status">
   <p id="guide-text"></p>
@@ -68,7 +68,8 @@
       <form id="construct-form">
         <label class="field" for="construct-name" data-id="Nama konstruk">Construct name</label>
         <input id="construct-name" autocomplete="off" maxlength="60">
-        <div class="row"><button type="submit" id="create-construct" disabled></button></div>
+        <div class="row"><button type="submit" id="create-construct" disabled></button>
+          <select id="add-to" aria-label="Add the ticked indicators to a construct" data-id-aria-label="Tambahkan indikator yang dicentang ke konstruk" hidden></select></div>
       </form>
     </section>
     <section>
@@ -121,6 +122,14 @@
 <main id="view-results" hidden></main>
 
 <div id="toast" role="alert" hidden><span></span><button type="button" hidden></button></div>
+<dialog id="answers-dialog" aria-labelledby="answers-title">
+  <form id="answers-form" method="dialog">
+    <h2 id="answers-title" data-id="Beri angka pada jawaban teks">Give the text answers numbers</h2>
+    <p data-id="Isi angka untuk setiap jawaban sesuai skala kuesioner Anda, misalnya 1 untuk Sangat tidak setuju. Jawaban yang salah ketik diberi angka yang seharusnya. Yang dikosongkan tidak diubah.">Enter the number for each answer on your scale, e.g. 1 for Strongly disagree. Give misspelled answers the number they should have. Answers left blank are not converted.</p>
+    <div id="answers-list"></div>
+    <div class="row"><button type="submit" class="primary" data-id="Terapkan">Apply</button><button type="button" id="answers-cancel" data-id="Batal">Cancel</button></div>
+  </form>
+</dialog>
 <dialog id="help-dialog" aria-label="Help / Bantuan">
   <div data-language="en">
     <h2>How to use SimpulSEM</h2>
@@ -136,7 +145,9 @@
     <h3>Keyboard on the canvas</h3>
     <p>Arrow keys move between objects, Enter selects, F2 renames, J draws a path, Delete removes, Alt+arrow moves, Ctrl+Z undoes. Ctrl+wheel zooms.</p>
     <h3>Not available yet</h3>
-    <p>Moderation, higher-order constructs, MGA and MICOM, IPMA, NCA, FIMIX and POS, CTA-PLS, and redundancy analysis.</p>
+    <p>Moderation and quadratic effects, higher-order constructs, MGA and MICOM, IPMA, NCA, FIMIX and POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, and CB-SEM.</p>
+    <h3>About</h3>
+    <p>SimpulSEM 0.2.0 is free software under the <a href="LICENSE.md" target="_blank">GNU GPL version 3</a> or later. <a href="https://github.com/madsyair/simpulsem" target="_blank" rel="noopener">Source code</a>. The core algorithm was developed from PLS Studio by Nicholas Martin (GPL-3). The app bundles R and WebR (<a href="LICENSE-WebR.md" target="_blank">license</a>).</p>
   </div>
   <div data-language="id" hidden>
     <h2>Cara memakai SimpulSEM</h2>
@@ -152,7 +163,9 @@
     <h3>Keyboard di kanvas</h3>
     <p>Tombol panah berpindah antarobjek, Enter memilih, F2 mengganti nama, J menarik jalur, Delete menghapus, Alt+panah menggeser, Ctrl+Z untuk undo. Ctrl+scroll untuk zoom.</p>
     <h3>Belum tersedia</h3>
-    <p>Moderasi, higher-order construct, MGA dan MICOM, IPMA, NCA, FIMIX dan POS, CTA-PLS, dan redundancy analysis.</p>
+    <p>Moderasi dan quadratic effect, higher-order construct, MGA dan MICOM, IPMA, NCA, FIMIX dan POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, dan CB-SEM.</p>
+    <h3>Tentang</h3>
+    <p>SimpulSEM 0.2.0 adalah software bebas berlisensi <a href="LICENSE.md" target="_blank">GNU GPL versi 3</a> atau lebih baru. <a href="https://github.com/madsyair/simpulsem" target="_blank" rel="noopener">Source code</a>. Algoritma intinya dikembangkan dari PLS Studio karya Nicholas Martin (GPL-3). Aplikasi ini membawa R dan WebR (<a href="LICENSE-WebR.md" target="_blank">lisensi</a>).</p>
   </div>
   <button type="button" id="help-close" class="primary" data-id="Tutup">Close</button>
 </dialog>

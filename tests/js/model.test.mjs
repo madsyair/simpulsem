@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyCodes, countCode, isData, parseCodes, shortName, summarise } from '../../app/js/data.js';
 import { formatNumber, formatP } from '../../app/js/format.js';
-import { arrange, collisions, indicatorBoxes, obstaclesOf, routePaths, SIZE, wrapText } from '../../app/js/layout.js';
+import { arrange, collisions, indicatorBoxes, obstaclesOf, pointAt, routePaths, SIZE, wrapText } from '../../app/js/layout.js';
 import * as edit from '../../app/js/model.js';
 
 const at = { x: 0, y: 0 };
@@ -87,4 +88,28 @@ test('angka mengikuti bahasa; bawaannya Inggris', () => {
   assert.equal(formatNumber(-0.0001), '0.000');
   assert.equal(formatNumber(undefined), '–');
   assert.equal(formatP(0.0001), '< 0.001');
+});
+
+test('nomor versi sama di semua tempat', () => {
+  const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+  const { version } = JSON.parse(read('package.json'));
+  assert.match(read('DESCRIPTION'), new RegExp(`^Version: ${version}$`, 'm'));
+  assert.match(read('R/analysis.R'), new RegExp(`ENGINE_VERSION <- "${version}"`));
+  assert.match(read('CITATION.cff'), new RegExp(`^version: "?${version}`, 'm'));
+  assert.equal(read('app/index.html').split(`SimpulSEM ${version}`).length, 3);
+});
+
+test('angka jalur tidak tercoret jalur lain', () => {
+  const names = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const model = arrange({ constructs: names.map((name) => ({ name, mode: 'reflective', indicators: [`${name}1`], x: 0, y: 0 })),
+    paths: [['A', 'D'], ['B', 'D'], ['C', 'D'], ['A', 'E'], ['B', 'E'], ['C', 'E'], ['D', 'F'], ['E', 'F']] }, false);
+  const routes = routePaths(model, false);
+  for (const route of routes) {
+    for (const other of routes.filter((r) => r !== route)) {
+      for (let i = 0; i <= 80; i += 1) {
+        const p = pointAt(other, i / 80);
+        assert.ok(Math.abs(p.x - route.label.x) >= 20 || Math.abs(p.y - route.label.y) >= 9, `${other.from}-${other.to} mencoret ${route.from}-${route.to}`);
+      }
+    }
+  }
 });

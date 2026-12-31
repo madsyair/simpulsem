@@ -1,5 +1,5 @@
 # Galat yang aman ditampilkan apa adanya kepada pengguna. Galat lain dianggap
-# cacat program dan hanya dicatat di log server.
+# cacat program dan hanya muncul di konsol.
 stop_user <- function(...) {
   stop(structure(
     class = c("simpulsem_user_error", "error", "condition"),
@@ -28,7 +28,7 @@ check_number <- function(value, label, lower, upper, whole = FALSE) {
   if (valid) return(value)
   kind <- if (whole) say("a whole number", "bilangan bulat") else say("a number", "angka")
   stop_user(say("%s must be %s between %s and %s.", "%s harus berupa %s antara %s dan %s.",
-                label, kind, format(lower), format(upper)))
+                label, kind, format(lower, scientific = FALSE), format(upper, scientific = FALSE)))
 }
 
 SCHEMES <- c("path", "factor", "centroid")

@@ -40,7 +40,7 @@ test_that("FR-012: hasil lewat jembatan sama dengan run_analysis()", {
   # Ganti bahasa menyajikan ulang hasil yang sama tanpa menghitung lagi.
   withr::local_options(simpulsem.language = "en")
   english <- reply(web_present())$value
-  expect_equal(english$answers[[1]]$verdict, "Supported, positive")
+  expect_equal(english$answers[[1]]$verdict, "Significant, positive")
   expect_equal(english$answers[[1]]$estimate, result$answers[[1]]$estimate)
 })
 

@@ -2,10 +2,17 @@
 // sinkron untuk berkas yang sudah dibundel dari memori.
 {
   const bundle = __BUNDLE__;
+  // Kebijakan keamanan halaman tidak selalu berlaku di pekerja, jadi pekerja
+  // sendiri menolak menghubungi alamat selain asal aplikasi.
+  const local = (url) => new URL(url, self.location.href).origin === self.location.origin || /^(blob|data):/.test(url);
+  const nativeFetch = self.fetch;
+  self.fetch = (request, ...rest) => (local(request.url ?? String(request)) ? nativeFetch(request, ...rest) : Promise.reject(new TypeError('Alamat luar diblokir')));
+  self.WebSocket = undefined;
   const Native = self.XMLHttpRequest;
   self.XMLHttpRequest = class extends Native {
     open(method, url, ...rest) {
       const name = Object.keys(bundle).find((file) => String(url).split('?')[0].endsWith(`/webr/${file}`));
+      if (!name && !local(String(url))) throw new TypeError('Alamat luar diblokir');
       if (!name) return super.open(method, url, ...rest);
       this.bundled = Uint8Array.from(atob(bundle[name]), (c) => c.charCodeAt(0));
       return undefined;

@@ -28,6 +28,10 @@ function verticalExtent(model, construct, showIndicators) {
   return [half, half];
 }
 
+/** Batas bawah seluruh gambar, untuk menaruh konstruk baru di bawahnya. */
+export const bottomOf = (model, showIndicators) =>
+  Math.max(-100, ...model.constructs.map((c) => c.y + verticalExtent(model, c, showIndicators)[1]));
+
 function columnDepths(model) {
   const depth = new Map();
   const visit = (name) => {
@@ -128,16 +132,22 @@ export function routePaths(model, showIndicators = true) {
         if (!best || hits < best.hits) best = { ...curve, hits };
       }
     }
-    routed.push({ ...best, label: labelPoint(best, routed) });
+    routed.push(best);
   }
-  return routed;
+  const labelled = [];
+  for (const curve of routed) labelled.push({ ...curve, label: labelPoint(curve, labelled, routed) });
+  return labelled;
 }
 
-// Menggeser angka sepanjang jalur sampai tidak menimpa angka lain.
-function labelPoint(curve, routed) {
-  const free = (p) => routed.every((r) => Math.abs(r.label.x - p.x) > 56 || Math.abs(r.label.y - p.y) > 20);
-  const t = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74].find((k) => free(pointAt(curve, k))) ?? 0.5;
-  return pointAt(curve, t);
+// Menggeser angka sepanjang jalur sampai tidak menimpa angka atau jalur lain.
+const LABEL = { x: 28, y: 12 };
+function labelPoint(curve, labelled, curves) {
+  const samples = curves.filter((other) => other !== curve)
+    .flatMap((other) => Array.from({ length: 81 }, (_, i) => pointAt(other, i / 80)));
+  const conflicts = (p) => 3 * labelled.filter((r) => Math.abs(r.label.x - p.x) < 2 * LABEL.x && Math.abs(r.label.y - p.y) < 2 * LABEL.y).length
+    + (samples.some((s) => Math.abs(s.x - p.x) < LABEL.x && Math.abs(s.y - p.y) < LABEL.y) ? 1 : 0);
+  const points = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82].map((k) => pointAt(curve, k));
+  return points.reduce((best, p) => (conflicts(p) < conflicts(best) ? p : best));
 }
 
 /** Membagi nama panjang menjadi paling banyak dua baris. */

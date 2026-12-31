@@ -42,7 +42,7 @@ structural_model <- function(correlation, inner) {
       correlation[source, source, drop = FALSE], diag(length(source)),
       say(
         "The predictors of \"%s\" are perfectly collinear.",
-        "Prediktor konstruk \"%s\" mengalami perfect collinearity.", target
+        "Ada multikolinearitas sempurna antarprediktor konstruk \"%s\".", target
       )
     )
     beta <- drop(inverse %*% correlation[source, target])

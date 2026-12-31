@@ -19,9 +19,9 @@ function tableSection(table) {
 function writingSection(result) {
   if (!result.sentences.length) return [];
   const copy = async (text) => { await navigator.clipboard.writeText(text); toast(t('Sentence copied.', 'Kalimat sudah di-copy.')); };
-  const early = result.settings.bootstrap < 5000 ? [element('p', { className: 'notice warn' }, t('Recalculate with 5000 bootstrap samples before you write your report.', 'Hitung ulang dengan 5000 bootstrap sample sebelum menulis laporan.'))] : [];
+  const early = result.early ? [element('p', { className: 'notice warn' }, t('Recalculate with 5000 bootstrap samples before you write your report.', 'Hitung ulang dengan 5000 bootstrap sample sebelum menulis laporan.'))] : [];
   return [element('section', { id: 'writing' }, element('h2', {}, t('Example sentences for your report', 'Contoh kalimat untuk laporan')), ...early,
-    element('p', { className: 'muted' }, t('Adapt them to your hypotheses and theory. Report the unsupported paths too.', 'Sesuaikan dengan hipotesis dan teori Anda. Laporkan juga jalur yang belum didukung data.')),
+    element('p', { className: 'muted' }, t('Adapt them to your hypotheses and theory. Report the paths that are not significant too.', 'Sesuaikan dengan hipotesis dan teori Anda. Laporkan juga jalur yang tidak signifikan.')),
     ...result.sentences.map((text) => element('div', { className: 'heading' }, element('p', {}, text), element('button', { type: 'button', onclick: () => copy(text) }, 'Copy'))))];
 }
 
@@ -53,14 +53,16 @@ export function showResults(container, { output, diagram, changes }, actions) {
   const picture = element('div', { className: 'diagram' });
   picture.innerHTML = diagram; // SVG buatan kanvas sendiri
   const attention = findings.filter((f) => f.status === 'bad' || f.status === 'warn');
-  const stages = [...new Set([...findings, ...tables].map((x) => x.stage))].filter((s) => s !== 'limits');
+  const stages = report.stagesOf(output).filter((stage) => stage !== 'limits');
   const flagged = (table) => table.flags.flat().some(Boolean);
   const link = (id, text, isFlagged) => element('a', { href: `#${id}`, className: isFlagged ? 'flagged' : '' }, text);
   const answers = report.answersElement(output);
-  answers.addEventListener('click', (event) => {
+  const openPath = (event) => {
     const row = event.target.closest('tr[data-from]');
     if (row) actions.showPath(row.dataset.from, row.dataset.to);
-  });
+  };
+  answers.addEventListener('click', openPath);
+  answers.addEventListener('keydown', (event) => { if (event.key === 'Enter') openPath(event); });
   const stale = changes.length ? [element('div', { className: 'stale', role: 'status' },
     element('span', {}, t(`These results are older than your latest changes (${changes.join(', ')}).`, `Hasil ini belum mengikuti perubahan terakhir (${changes.join(', ')}).`)),
     element('button', { type: 'button', className: 'primary', onclick: actions.recalculate }, t('Recalculate', 'Hitung ulang')))] : [];
@@ -76,8 +78,8 @@ export function showResults(container, { output, diagram, changes }, actions) {
     element('div', {},
       element('section', { id: 'summary' }, element('p', { className: 'lead' }, report.leadSentence(output)),
         ...(attention.length ? [element('h2', {}, t('Needs your attention', 'Yang perlu ditinjau')), element('ul', { className: 'findings' }, ...attention.slice(0, 5).map((f) => report.findingElement(f, openTable)))] : []),
-        element('h2', {}, t('Answer for each path', 'Jawaban setiap jalur')), answers,
-        element('p', { className: 'muted' }, t('Compare the direction with your hypothesis. Click a row to see the path on the canvas.', 'Cocokkan arahnya dengan hipotesis Anda. Klik baris untuk melihat jalurnya di kanvas.')), picture),
+        element('h2', {}, t('Result for each path', 'Hasil setiap jalur')), answers,
+        element('p', { className: 'muted' }, t('Compare the direction with your hypothesis. Click a row to see the path on the canvas.', 'Cocokkan arahnya dengan hipotesis Anda. Klik baris untuk melihat jalurnya di kanvas.')), picture, element('p', { className: 'muted' }, report.dashedNote(output))),
       ...stages.map((stage) => element('section', { id: `stage-${stage}` }, element('h2', {}, report.stageText(stage)),
         element('ul', { className: 'findings' }, ...findings.filter((f) => f.stage === stage).map((f) => report.findingElement(f, openTable))),
         ...tables.filter((table) => table.stage === stage).map(tableSection))),

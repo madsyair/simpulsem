@@ -1,20 +1,23 @@
 name: Terbitkan ke GitHub Pages
+# Situs hanya terbit setelah semua pemeriksaan di main lulus.
 on:
-  push: { branches: [main] }
+  workflow_run: { workflows: [Periksa], types: [completed], branches: [main] }
   workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
 jobs:
   pages:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: "${{ steps.terbit.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v5
+        with: { ref: "${{ github.event.workflow_run.head_sha || github.sha }}" }
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
         env: { ELECTRON_SKIP_BINARY_DOWNLOAD: 1, PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1 }
-      - run: npm test && npm run build
+      - run: npm run build
       - uses: actions/configure-pages@v5
         with: { enablement: true }
       - uses: actions/upload-pages-artifact@v4

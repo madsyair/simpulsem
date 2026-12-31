@@ -14,6 +14,7 @@ rmSync(dist, { recursive: true, force: true });
 cpSync(path.join(root, 'app'), dist, { recursive: true });
 cpSync(webr, path.join(dist, 'webr'), { recursive: true, filter: (file) => !UNUSED.test(file.slice(webr.length)) });
 cpSync(path.join(root, 'LICENSE.md'), path.join(dist, 'LICENSE.md'));
+cpSync(path.join(webr, '..', 'LICENSE.md'), path.join(dist, 'LICENSE-WebR.md'));
 
 // crosscheck.R memerlukan cSEM, yang hanya tersedia di R biasa.
 const sources = readdirSync(path.join(root, 'R')).filter((file) => file.endsWith('.R') && file !== 'crosscheck.R');
@@ -33,12 +34,12 @@ const walk = (folder) => readdirSync(folder).flatMap((name) => {
   const file = path.join(folder, name);
   return statSync(file).isDirectory() ? walk(file) : [file];
 });
-const files = walk(dist).filter((file) => !file.endsWith('LICENSE.md')).sort();
-const hash = createHash('sha256');
-files.forEach((file) => hash.update(readFileSync(file)));
-const list = files.map((file) => path.relative(dist, file).replaceAll('\\', '/'));
+const files = walk(dist).sort();
+const sha256 = (content) => createHash('sha256').update(content).digest('hex');
+const hashes = Object.fromEntries(files.map((file) => [path.relative(dist, file).replaceAll('\\', '/'), sha256(readFileSync(file))]));
+hashes['./'] = hashes['index.html'];
 const worker = readFileSync(path.join(root, 'scripts/sw.template.js'), 'utf8')
-  .replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__FILES__', JSON.stringify(['./', ...list]));
+  .replace('__VERSION__', sha256(JSON.stringify(hashes)).slice(0, 12)).replace('__FILES__', JSON.stringify(hashes));
 writeFileSync(path.join(dist, 'sw.js'), worker);
 mkdirSync(dist, { recursive: true });
 const size = files.reduce((sum, file) => sum + statSync(file).size, 0) / 1024 ** 2;

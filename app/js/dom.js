@@ -35,6 +35,11 @@ export function toast(message, { isError = false, action } = {}) {
   toastTimer = setTimeout(() => { box.hidden = true; }, isError || action ? 9000 : 4500);
 }
 
+/** Pesan galat lama tidak berlaku lagi setelah tindakan berikutnya berhasil. */
+export function clearError() {
+  if (byId('toast').className === 'error') byId('toast').hidden = true;
+}
+
 /** Membungkus tindakan agar setiap kegagalan sampai ke pengguna. */
 export const guarded = (action) => async (...values) => {
   try {

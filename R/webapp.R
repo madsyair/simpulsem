@@ -1,5 +1,5 @@
 # Jembatan antara antarmuka peramban dan mesin statistik. Fungsi web_* dipanggil
-# oleh inst/app/js/engine.js di R versi WebAssembly. Masukan berupa vektor datar
+# oleh app/js/engine.js di R versi WebAssembly. Masukan berupa vektor datar
 # supaya tidak bergantung pada paket JSON; keluaran berupa teks JSON.
 web_state <- new.env(parent = emptyenv())
 
@@ -10,14 +10,20 @@ web_reply <- function(code) {
   }))
 }
 
-web_import <- function(file) {
+# `texts` dan `numbers` berisi angka pilihan pengguna untuk jawaban teks.
+web_import <- function(file, texts = NULL, numbers = NULL) {
   web_reply({
-    survey <- read_survey(file)
+    survey <- parse_survey(file, answer_codes = answer_codes(texts, numbers))
+    if (!length(survey$data) && !nrow(survey$answers)) no_numeric_columns(survey$ignored)
     list(columns = as.list(names(survey$data)), values = unname(as.list(survey$data)),
-         ignored = unname(split(survey$ignored, seq_len(nrow(survey$ignored)))),
-         coded = as.list(survey$coded), suspects = as.list(suspect_codes(survey$data)))
+         ignored = rows_of(survey$ignored),
+         coded = as.list(survey$coded), answers = rows_of(survey$answers), suspects = as.list(suspect_codes(survey$data)))
   })
 }
+
+rows_of <- function(table) lapply(seq_len(nrow(table)), function(k) as.list(table[k, ]))
+
+answer_codes <- function(texts, numbers) if (length(texts)) stats::setNames(as.numeric(numbers), texts)
 
 web_example <- function() {
   web_reply({
@@ -74,7 +80,7 @@ web_result <- function(draws = NULL, rows = 0) {
 
 # Menyajikan hasil terakhir. Dipanggil lagi saat bahasa diganti, tanpa
 # menghitung ulang.
-web_present <- function(codes = "") {
+web_present <- function(codes = "", texts = NULL, numbers = NULL) {
   web_reply({
     final <- web_state$final
     fit <- final$fit
@@ -87,13 +93,13 @@ web_present <- function(codes = "") {
       c(list(edge = fit$model$constructs[edges[k, ]]), as.list(result$answers[k, ]))
     })
     result$sentences <- as.list(result$sentences)
-    result$script <- report_script(fit$model, final$settings, codes)
+    result$script <- report_script(fit$model, final$settings, codes, answer_codes(texts, numbers))
     result
   })
 }
 
 # Skrip R yang menghitung ulang analisis dan memeriksanya dengan cSEM.
-report_script <- function(model, settings, codes = "") {
+report_script <- function(model, settings, codes = "", answers = NULL) {
   text <- function(x) encodeString(x, quote = "\"")
   constructs <- vapply(seq_along(model$constructs), function(j) {
     paste0("    list(name = ", text(model$constructs[j]), ", mode = ", text(model$mode[[j]]),
@@ -102,12 +108,15 @@ report_script <- function(model, settings, codes = "") {
   edges <- model$index$edges
   paths <- paste0("    c(", text(model$constructs[edges[, 1]]), ", ", text(model$constructs[edges[, 2]]), ")")
   values <- vapply(settings, function(v) deparse(v), "")
+  answer_argument <- if (length(answers)) {
+    paste0(",\n  answer_codes = c(", paste(text(names(answers)), "=", answers, collapse = ", "), ")")
+  }
   paste(c(
     say("# Repeats the SimpulSEM analysis. Replace data.csv with your original data file.",
         "# Mengulang analisis SimpulSEM. Ganti data.csv dengan file data asli Anda."),
     paste0("# remotes::install_github(\"madsyair/simpulsem@v", ENGINE_VERSION, "\")"),
     "library(simpulsem)", paste0("set_language(\"", current_language(), "\")"), "",
-    paste0("data <- read_survey(\"data.csv\", missing_codes = ", text(codes), ")$data"), "",
+    paste0("data <- read_survey(\"data.csv\", missing_codes = ", text(codes), answer_argument, ")$data"), "",
     "model <- pls_model(", "  constructs = list(", paste(constructs, collapse = ",\n"), "  ),",
     "  paths = list(", paste(paths, collapse = ",\n"), "  )", ")", "",
     paste0("settings <- list(", paste(names(settings), "=", values, collapse = ", "), ")"),

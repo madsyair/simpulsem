@@ -1,7 +1,7 @@
 // Menyajikan hasil: dipakai bersama oleh layar, CSV, dan laporan unduhan.
 import { element } from './dom.js';
 import { formatCount, formatNumber, formatP } from './format.js';
-import { currentLanguage, t } from './language.js';
+import { currentLanguage, plural, t } from './language.js';
 
 const statusText = (status) => ({ bad: t('Fix', 'Perbaiki'), warn: t('Review', 'Tinjau'), ok: t('Good', 'Memadai'), info: t('Note', 'Catatan') })[status];
 const stageText = (stage) => ({
@@ -49,6 +49,15 @@ export function toCsv(table, separator = t(',', ';')) {
   return [asList(table.labels), ...rows].map((row) => row.map(cell).join(separator)).join('\r\n');
 }
 
+/** Tahap yang punya temuan atau tabel, dengan batas kesimpulan di akhir. */
+export function stagesOf({ findings, tables }) {
+  const present = new Set([...findings, ...tables].map((part) => part.stage));
+  return ['solution', 'measurement', 'structural', 'limits'].filter((stage) => present.has(stage));
+}
+
+export const dashedNote = (result) => (result.answers.some((a) => a.code === 'unsupported')
+  ? t('Dashed lines: paths that are not significant.', 'Garis putus-putus: jalur yang tidak signifikan.') : '');
+
 export const allTablesCsv = (result) => result.tables.map((table) => `${table.title}\r\n${toCsv(table)}`).join('\r\n\r\n');
 
 export function findingElement({ status, title, text, table }, onOpen) {
@@ -60,16 +69,17 @@ export function findingElement({ status, title, text, table }, onOpen) {
 export function leadSentence(result) {
   const worst = result.findings.find((f) => f.status === 'bad');
   if (worst?.stage === 'solution') return t('These results cannot be used yet.', 'Hasil ini belum dapat dipakai.');
+  if (worst?.stage === 'structural') return t('Some predictors overlap too much, so the paths cannot be read yet.', 'Sebagian prediktor terlalu tumpang tindih, jadi jalurnya belum dapat dibaca.');
   if (worst) return t('Fix the measurement model first, then read the relationships.', 'Perbaiki model pengukuran dahulu, baru baca hubungan antarkonstruk.');
   const supported = result.answers.filter((a) => a.code === 'positive' || a.code === 'negative').length;
-  if (result.answers.every((a) => a.code === 'untested')) return t('The coefficients are ready, but their precision has not been tested.', 'Koefisien sudah ada, tetapi ketepatannya belum diuji.');
-  return t(`${supported} of ${result.answers.length} paths are supported by the data.`, `${supported} dari ${result.answers.length} jalur didukung data.`);
+  if (result.answers.every((a) => a.code === 'untested')) return t('The coefficients are ready, but their significance has not been tested.', 'Koefisien sudah ada, tetapi signifikansinya belum diuji.');
+  return t(`Significant paths: ${supported} of ${result.answers.length}.`, `Jalur yang signifikan: ${supported} dari ${result.answers.length}.`);
 }
 
 export function answersElement(result) {
   const interval = ({ lower, upper }) => (typeof lower === 'number' ? `${formatNumber(lower)} ${t('to', 'sampai')} ${formatNumber(upper)}` : '–');
   return element('div', { className: 'table-wrap' }, element('table', {},
-    element('thead', {}, element('tr', {}, ...[t('Path', 'Jalur'), t('Coefficient', 'Koefisien'), 'Interval', t('Answer', 'Jawaban')].map((text, k) => element('th', { scope: 'col', className: k === 1 || k === 2 ? 'number' : '' }, text)))),
+    element('thead', {}, element('tr', {}, ...[t('Path', 'Jalur'), t('Coefficient', 'Koefisien'), 'Confidence interval', t('Conclusion', 'Kesimpulan')].map((text, k) => element('th', { scope: 'col', className: k === 1 || k === 2 ? 'number' : '' }, text)))),
     element('tbody', {}, ...result.answers.map((answer) => {
       const [from, to] = answer.edge;
       return element('tr', { 'data-from': from, 'data-to': to, tabIndex: 0 },
@@ -83,13 +93,13 @@ export function methodLines({ settings, sample, version }) {
   const treatment = settings.missing === 'mean' ? 'mean replacement' : 'casewise deletion';
   const lines = [
     t(`${method}, ${settings.scheme} weighting scheme, standardized indicators.`, `${method}, weighting scheme ${settings.scheme}, indikator distandardisasi.`),
-    t(`${sample.n_used} of ${sample.n_total} respondents used; ${sample.n_missing} missing values, handled by ${treatment}.`,
+    t(`${sample.n_used} of ${sample.n_total} respondents used; ${plural(sample.n_missing, 'missing value')}, handled by ${treatment}.`,
       `${sample.n_used} dari ${sample.n_total} responden dipakai; ${sample.n_missing} missing value, ditangani dengan ${treatment}.`),
   ];
   if (settings.bootstrap) {
     const [samples, level] = [formatCount(settings.bootstrap), formatNumber(settings.level * 100, 0)];
-    lines.push(t(`Bootstrapping with ${samples} samples, ${level}% percentile intervals, construct signs aligned with the original sample, random seed ${settings.seed}.`,
-      `Bootstrapping ${samples} sampel, percentile interval ${level}%, tanda konstruk diselaraskan dengan sampel asli, random seed ${settings.seed}.`));
+    lines.push(t(`Bootstrapping with ${samples} samples, ${level}% percentile intervals, construct signs set by the sum of their indicators in every sample, random seed ${settings.seed}.`,
+      `Bootstrapping ${samples} sampel, percentile interval ${level}%, tanda konstruk ditentukan oleh jumlah indikatornya di setiap sampel, random seed ${settings.seed}.`));
   }
   lines.push(t(`Computed with SimpulSEM ${version}. This engine is tested against the R packages cSEM and seminr; the R script you can download repeats that check on your own data.`,
     `Dihitung dengan SimpulSEM ${version}. Engine ini diuji terhadap package R cSEM dan seminr; R script yang dapat di-download mengulang pemeriksaan itu pada data Anda.`));
@@ -110,11 +120,10 @@ export function reportHtml(result, diagram) {
   const picture = element('div');
   picture.innerHTML = diagram; // SVG buatan kanvas sendiri; semua teksnya sudah diloloskan
   const heading = (tag, text) => element(tag, {}, text);
-  const stages = [...new Set(result.findings.map((f) => f.stage))];
   page.body.append(
-    heading('h1', t('PLS-SEM report', 'Laporan PLS-SEM')), element('p', {}, element('b', {}, leadSentence(result))), picture, answersElement(result),
+    heading('h1', t('PLS-SEM report', 'Laporan PLS-SEM')), element('p', {}, element('b', {}, leadSentence(result))), picture, element('p', {}, dashedNote(result)), answersElement(result),
     heading('h2', t('Method', 'Metode')), element('ul', {}, ...methodLines(result).map((line) => element('li', {}, line))),
-    ...stages.flatMap((stage) => [
+    ...stagesOf(result).flatMap((stage) => [
       heading('h2', stageText(stage)),
       element('ul', { className: 'findings' }, ...result.findings.filter((f) => f.stage === stage).map((f) => findingElement(f))),
       ...result.tables.filter((table) => table.stage === stage).flatMap((table) => [

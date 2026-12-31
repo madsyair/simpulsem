@@ -47,7 +47,7 @@ test_that("FR-003: data yang tidak dapat dihitung ditolak", {
   twin$QUA2 <- twin$QUA1
   formative <- example$model
   formative$mode["Quality"] <- "formative"
-  expect_user_error(estimate_pls(twin, formative), "collinearity")
+  expect_user_error(estimate_pls(twin, formative), "multikolinearitas")
 })
 
 test_that("FR-001: pengodean huruf dan pemisah berlebih tidak menggeser kolom", {
@@ -86,4 +86,18 @@ test_that("R15 R18: pemisah ribuan dikenali dan skala tujuh tingkat tidak diteba
   expect_equal(read_survey(write_csv("x;y", "1.5;2", "2.25;3"))$data$x, c(1.5, 2.25))
   seven <- write_csv("a,b,c", "Agree,Slightly agree,1", "Neutral,Agree,2")
   expect_equal(names(read_survey(seven)$data), "c")
+})
+
+test_that("N18: jawaban teks yang tidak dikenal ditunjuk dan dapat diberi angka", {
+  file <- write_csv(
+    "Timestamp,q1,q2,q3", "1/2/2026 10:00,STS,TS,S", "1/2/2026 10:05,TS,STS,Setju", "1/2/2026 10:07,S,S,TS", "1/2/2026 10:09,S,TS,STS"
+  )
+  expect_user_error(read_survey(file), "Baris 3 kolom \"q3\" berisi \"Setju\"")
+  open <- parse_survey(file)$answers
+  expect_setequal(open$text, c("STS", "TS", "S", "Setju"))
+  coded <- read_survey(file, answer_codes = c(STS = 1, TS = 2, S = 4, Setju = 4))
+  expect_equal(coded$data$q3, c(4, 4, 2, 1))
+  expect_equal(coded$ignored$column, "Timestamp")
+  typo <- write_csv("a,b,c", "Setuju,Netral,Setju", "Tidak setuju,Setuju,Netral", "Netral,Setuju,Setuju")
+  expect_equal(parse_survey(typo)$answers$code[parse_survey(typo)$answers$text == "Netral"], 3)
 })

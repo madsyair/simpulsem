@@ -13,7 +13,7 @@ interval_columns <- function() {
 table_definitions <- function() {
   construct <- column(say("Construct", "Konstruk"), "text")
   indicator <- column(say("Indicator", "Indikator"), "text")
-  estimate <- column(say("Estimate", "Estimasi"))
+  estimate <- column(say("Coefficient", "Koefisien"))
   lower <- column(say("Lower bound", "Batas bawah"))
   upper <- column(say("Upper bound", "Batas atas"))
   parameter <- c(list(parameter = column(say("Path", "Jalur"), "text"), estimate = estimate), interval_columns())
@@ -28,9 +28,9 @@ measurement_tables <- function(construct, indicator, lower, upper) {
                  "Baca loading untuk konstruk reflektif dan weight untuk konstruk formatif."),
       columns = list(
         indicator = indicator, construct = construct, loading = column("Loading"),
-        loading_lower = column(say("Loading: lower", "Loading: bawah")), loading_upper = column(say("Loading: upper", "Loading: atas")),
-        weight = column("Weight"), weight_lower = column(say("Weight: lower", "Weight: bawah")),
-        weight_upper = column(say("Weight: upper", "Weight: atas")), vif = column("VIF")
+        loading_lower = column(say("Loading: lower bound", "Loading: batas bawah")), loading_upper = column(say("Loading: upper bound", "Loading: batas atas")),
+        weight = column("Weight"), weight_lower = column(say("Weight: lower bound", "Weight: batas bawah")),
+        weight_upper = column(say("Weight: upper bound", "Weight: batas atas")), vif = column("VIF")
       )
     ),
     reliability = list(
@@ -68,9 +68,9 @@ structural_tables <- function(construct, indicator, parameter) {
     paths = list(
       title = "Path coefficients", stage = "structural",
       note = say(
-        paste("If both bounds are on the same side of zero, the data support the relationship.",
+        paste("If both bounds are on the same side of zero, the relationship is significant.",
               "The p value uses a t approximation and may differ slightly; decisions here use the interval."),
-        paste("Bila batas bawah dan batas atas berada di sisi yang sama dari nol, hubungan itu didukung data.",
+        paste("Bila batas bawah dan batas atas berada di sisi yang sama dari nol, hubungan itu signifikan.",
               "p value memakai pendekatan t dan dapat sedikit berbeda; keputusan aplikasi memakai interval.")
       ),
       columns = c(
@@ -87,10 +87,10 @@ structural_tables <- function(construct, indicator, parameter) {
     indirect = list(
       title = "Specific indirect effects", stage = "structural",
       note = say(
-        paste("Effects that run through a mediator. Complementary: the direct and indirect effects have the same sign.",
-              "Competitive: they have opposite signs. Indirect-only: the direct path is not supported (often called full mediation)."),
-        paste("Pengaruh yang melewati mediator. Complementary: direct dan indirect effect bertanda sama.",
-              "Competitive: tandanya berlawanan. Indirect-only: jalur langsungnya belum didukung data (sering disebut full mediation).")
+        paste("Indirect effects that run through a mediator. Complementary: the direct and indirect effects have the same sign.",
+              "Competitive: they have opposite signs. Indirect-only: the direct path is not significant (often called full mediation)."),
+        paste("Indirect effect yang melewati mediator. Complementary: direct dan indirect effect bertanda sama.",
+              "Competitive: tandanya berlawanan. Indirect-only: jalur langsungnya tidak signifikan (sering disebut full mediation).")
       ),
       columns = c(parameter, list(type = column(say("Type of mediation", "Jenis mediasi"), "text")))
     ),
@@ -101,7 +101,7 @@ structural_tables <- function(construct, indicator, parameter) {
     prediction = list(
       title = "PLSpredict", stage = "structural",
       note = say("Error when predicting respondents who were not used to build the model. LM is the linear regression benchmark.",
-                 "Error saat memprediksi responden yang tidak dipakai membangun model. LM adalah linear regression sebagai benchmark."),
+                 "Error saat memprediksi responden yang tidak dipakai membangun model. LM adalah regresi linear sebagai pembanding (benchmark)."),
       columns = list(
         indicator = indicator, construct = construct, q2_predict = column("Q\u00b2predict"), rmse_pls = column("RMSE PLS"),
         rmse_lm = column("RMSE LM"), mae_pls = column("MAE PLS"), mae_lm = column("MAE LM")
@@ -111,9 +111,9 @@ structural_tables <- function(construct, indicator, parameter) {
       title = "Model fit (SRMR)", stage = "structural",
       note = say(
         paste("Difference between the observed and model-implied correlations. The saturated model tests only the measurement;",
-              "the estimated model also tests the arrows. The guideline of %s comes from CB-SEM and is debated for PLS-SEM."),
+              "the estimated model also tests the paths. The guideline of below %s comes from CB-SEM and is debated for PLS-SEM."),
         paste("Selisih korelasi data dan korelasi menurut model. Saturated model hanya menguji pengukuran,",
-              "estimated model ikut menguji panah. Pedoman di bawah %s berasal dari CB-SEM dan masih diperdebatkan untuk PLS-SEM."),
+              "estimated model ikut menguji jalur. Pedoman di bawah %s berasal dari CB-SEM dan masih diperdebatkan untuk PLS-SEM."),
         number_text(SRMR_GUIDE, 2)
       ),
       columns = list(measure = column("Model", "text"), value = column("SRMR"))

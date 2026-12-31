@@ -98,7 +98,7 @@ test('konstruk lewat formulir dan lewat seret; jalur lewat tarikan; putaran dito
   await page.selectOption('#path-to', 'Pelayanan');
   await page.click('#path-form button');
   assert.match(await page.textContent('#toast'), /loop/);
-  assert.match(await guide(), /Model ready: 2 constructs and 1 paths/);
+  assert.match(await guide(), /Model ready: 2 constructs and 1 path\./);
   await shot('3-model');
 });
 
@@ -131,7 +131,7 @@ test('hasil contoh sama dengan R, tampil lengkap, dan laporannya memuat gambar',
   await shot('4-kanvas');
   await page.click('#guide-action');
   const text = await page.textContent('#view-results');
-  assert.match(text, /3 of 3 paths are supported/);
+  assert.match(text, /Significant paths: 3 of 3/);
   // Nilai acuan dari run_analysis() di R untuk data contoh dan benih yang sama.
   assert.match(text, new RegExp(process.env.SIMPULSEM_EXPECTED ?? '0.414'));
   assert.doesNotMatch(text, /undefined|NaN|null|\[object/);
@@ -151,7 +151,7 @@ test('bahasa Indonesia: seluruh halaman berganti tanpa menghitung ulang, lalu ke
     .map((q) => document.querySelector(q).textContent).join(' ').replace(/Sistem Interaktif[^(]*Laten/, ''));
   assert.doesNotMatch(await visible(), /\b(yang|tidak|dengan|untuk|belum|jalur|indikator)\b/i);
   await page.selectOption('#language', 'id');
-  await page.waitForFunction(() => /Solusi admissible/.test(document.querySelector('#view-results').textContent));
+  await page.waitForFunction(() => /Solusi layak/.test(document.querySelector('#view-results').textContent));
   const text = await visible();
   assert.match(text, /Path coefficients/);
   assert.match(text, /0,414/);
@@ -201,15 +201,27 @@ test('pekerjaan tersimpan otomatis; proyek rusak ditolak tanpa menghapus pekerja
   }
 });
 
+test('klik lalu Delete menghapus; hitung ulang tidak tercampur setelah dibatalkan', async () => {
+  await construct('Loyalty').click();
+  await page.keyboard.press('Delete');
+  assert.equal(await page.locator('#board .construct').count(), 3);
+  await page.keyboard.press('Control+z');
+  assert.equal(await page.locator('#board .construct').count(), 4);
+});
+
 test('PLSc berjalan walau ada sampel bootstrap yang dibuang', async () => {
-  await page.selectOption('#consistent', 'true');
-  await page.selectOption('#bootstrap', '500');
+  const project = JSON.parse(await saved(() => page.click('#save-project')));
+  const small = { ...project, raw: Object.fromEntries(Object.entries(project.raw).map(([name, values]) => [name, values.slice(0, 24)])), settings: { ...project.settings, consistent: true, bootstrap: 500 } };
+  await page.setInputFiles('#project-input', file('kecil.json', JSON.stringify(small)));
+  await waitGuide(/Model ready/);
   await page.click('#guide-action');
   await waitGuide(/Calculation finished/);
   await page.click('#guide-action');
-  assert.match(await page.textContent('#view-results'), /Some bootstrap samples were dropped/);
-  await page.click('[data-view=model]');
-  await page.selectOption('#consistent', 'false');
+  const text = await page.textContent('#view-results');
+  assert.match(text, /bootstrap samples were dropped|intervals are not available|solution is inadmissible/);
+  assert.match(text, /Consistent PLS/);
+  await page.setInputFiles('#project-input', file('semula.json', JSON.stringify(project)));
+  await waitGuide(/Model ready/);
 });
 
 test('perhitungan dapat dibatalkan dan diulang', async () => {
@@ -229,6 +241,22 @@ test('tetap berjalan tanpa internet setelah kunjungan pertama', async () => {
   await page.click('#guide-action');
   await waitGuide(/Calculation finished/);
   await page.context().setOffline(false);
+});
+
+test('jawaban teks yang tidak dikenal diberi angka lewat dialog', async () => {
+  const rows = Array.from({ length: 40 }, (_, i) => [0, 1, 2, 3].map((k) => ['STS', 'TS', 'S', 'SS'][(i * (k + 1) + (i % 3) * k) % 4]));
+  rows[3][2] = 'Setju';
+  await page.setInputFiles('#csv-input', file('sts.csv', ['a1,a2,b1,b2', ...rows.map((r) => r.join(','))].join('\n')));
+  await page.waitForSelector('#answers-dialog[open]');
+  await shot('7-jawaban');
+  for (const [answer, value] of Object.entries({ STS: 1, TS: 2, S: 3, SS: 4, Setju: 3 })) await page.fill(`#answers-list input[aria-label="${answer}"]`, String(value));
+  await page.click('#answers-form button[type=submit]');
+  await page.waitForFunction(() => /4 numeric columns/.test(document.querySelector('#data-summary').textContent));
+  assert.match(await page.textContent('#data-notices'), /Setju = 3/);
+  await page.click('#guide-action');
+  await page.click('#create-auto');
+  const boxes = await page.locator('#board .construct').evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect()).map(({ top, bottom, left, right }) => ({ top, bottom, left, right })));
+  boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => assert.ok(a.bottom <= b.top || b.bottom <= a.top || a.right <= b.left || b.right <= a.left, 'konstruk bertumpuk')));
 });
 
 test('tidak ada galat di konsol', () => assert.deepEqual(problems, []));

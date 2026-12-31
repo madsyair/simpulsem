@@ -18,7 +18,7 @@
 #' @export
 predict_pls <- function(fit, folds = 10, repetitions = 10, seed = 123) {
   check_number(folds, say("The number of folds", "Jumlah fold"), 2, min(fit$n, 50), whole = TRUE)
-  check_number(repetitions, say("The number of repetitions", "Jumlah repetition"), 1, 50, whole = TRUE)
+  check_number(repetitions, say("The number of repetitions", "Jumlah pengulangan"), 1, 50, whole = TRUE)
   model <- fit$model
   x <- fit$raw
   source <- unlist(model$indicators[model$exogenous])

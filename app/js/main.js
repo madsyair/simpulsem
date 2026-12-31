@@ -2,24 +2,29 @@
 // bisa diurungkan lewat commit().
 import { Canvas, sameTarget } from './canvas.js';
 import { applyCodes, countCode, isData, parseCodes, respondents, shortName, summarise } from './data.js';
-import { byId, download, element, guarded, toast } from './dom.js';
+import { byId, clearError, download, element, guarded, toast } from './dom.js';
 import * as engine from './engine.js';
 import { formatCount, formatNumber, formatP } from './format.js';
-import { currentLanguage, setLanguage, t, translatePage } from './language.js';
-import { arrange } from './layout.js';
+import { currentLanguage, plural, setLanguage, t, translatePage } from './language.js';
+import { arrange, bottomOf } from './layout.js';
 import * as edit from './model.js';
+import { dashedNote } from './report.js';
 import { showResults } from './results.js';
 import * as store from './store.js';
 
 const UNDO_LIMIT = 100;
 const PROJECT_FORMAT = 1;
+// Di bawah perbesaran ini tulisan indikator terlalu kecil untuk dibaca.
+const READABLE_ZOOM = 0.72;
 const AUTOSAVE_DELAY = 1000;
 const DEFAULT_SETTINGS = { scheme: 'path', consistent: false, missing: 'mean', bootstrap: 5000, level: 0.95, seed: 123 };
 const pathLabels = () => ({ estimate: t('Coefficient', 'Koefisien'), both: t('Coefficient (p value)', 'Koefisien (p value)'), t: 't', f2: 'f²', none: t('None', 'Tanpa angka') });
 const constructLabels = () => ({ r2: 'R²', ave: 'AVE', rho_c: 'rho_C', none: t('None', 'Tanpa angka') });
 
-// raw: data asli dari berkas; import: catatan pembacaan berkas.
-const blankProject = () => ({ raw: null, codes: '', keptCodes: [], import: { ignored: [], coded: [], suspects: [] }, model: edit.emptyModel() });
+// raw: data asli dari berkas; import: catatan pembacaan berkas; answers: angka
+// untuk jawaban teks; manual: pengguna sudah menata sendiri letak konstruk.
+const blankImport = () => ({ ignored: [], coded: [], suspects: [], open: [] });
+const blankProject = () => ({ raw: null, codes: '', keptCodes: [], answers: {}, import: blankImport(), model: edit.emptyModel(), manual: false });
 const state = {
   project: blankProject(), settings: { ...DEFAULT_SETTINGS }, view: 'data', selection: null, highlight: null, undo: [],
   snapshot: null, running: null, checked: new Set(), pathLabel: 'estimate', constructLabel: 'r2', unsaved: false,
@@ -41,9 +46,9 @@ const canvas = new Canvas(byId('board'), {
   preview: (name, position) => { state.project = { ...state.project, model: edit.updateConstruct(model(), name, position) }; renderCanvas(); },
   move: (name, position, origin) => {
     const before = { ...state.project, model: edit.updateConstruct(model(), name, origin) };
-    commit({ model: edit.updateConstruct(model(), name, position) }, before);
+    commit({ model: edit.updateConstruct(model(), name, position), manual: true }, before);
   },
-  connect: guarded((from, to) => changeModel(edit.addPath(model(), from, to))),
+  connect: guarded((from, to) => changeStructure(edit.addPath(model(), from, to))),
   connecting: () => renderHint(),
   reason: (from, to) => edit.pathProblem(model(), from, to),
   open: (target) => { state.selection = target; render(); byId('toolbar').querySelector('input')?.select(); },
@@ -54,6 +59,7 @@ const canvas = new Canvas(byId('board'), {
 
 // ---- Perubahan ----
 function commit(changes, before = state.project) {
+  clearError();
   state.undo = [...state.undo, before].slice(-UNDO_LIMIT);
   state.project = { ...state.project, ...changes };
   scheduleSave();
@@ -61,6 +67,24 @@ function commit(changes, before = state.project) {
 }
 
 const changeModel = (next) => commit({ model: next });
+
+/** Perubahan yang menambah atau mengurangi objek; ditata otomatis selama pengguna belum menata sendiri. */
+function changeStructure(next) {
+  if (state.project.manual) return changeModel(next);
+  changeModel(arrange(next, byId('show-indicators').checked));
+  return fitCanvas();
+}
+
+let choseIndicators = false; // pengguna sudah memilih sendiri tampilan indikator
+function fitCanvas() {
+  const box = byId('show-indicators');
+  if (canvas.fit() >= READABLE_ZOOM || !box.checked || choseIndicators) return;
+  box.checked = false;
+  if (state.project.manual) renderCanvas();
+  else { state.project = { ...state.project, model: arrange(model(), false) }; renderCanvas(); }
+  canvas.fit();
+  toast(t('Indicators are hidden to keep the diagram readable. Tick Indicators to show them.', 'Indikator disembunyikan agar diagram terbaca. Centang Indikator untuk menampilkannya.'));
+}
 
 function undo() {
   const previous = state.undo.pop();
@@ -76,10 +100,10 @@ const undoAction = { label: 'Undo', run: undo };
 function removeTarget(target) {
   state.selection = null;
   if (target.type === 'path') {
-    changeModel(edit.removePath(model(), target.from, target.to));
+    changeStructure(edit.removePath(model(), target.from, target.to));
     toast(t(`Path ${target.from} → ${target.to} removed.`, `Jalur ${target.from} → ${target.to} dihapus.`), { action: undoAction });
   } else if (target.type === 'construct') {
-    changeModel(edit.removeConstruct(model(), target.name));
+    changeStructure(edit.removeConstruct(model(), target.name));
     toast(t(`Construct ${target.name} removed.`, `Konstruk ${target.name} dihapus.`), { action: undoAction });
   } else changeModel(edit.releaseIndicator(model(), target.name));
 }
@@ -95,31 +119,50 @@ function createConstruct(names, position, name) {
   const next = edit.addConstruct(edit.assignIndicators(model(), null, names), names, position, chosen);
   state.selection = { type: 'construct', name: next.constructs.at(-1).name };
   state.checked.clear();
-  changeModel(next);
+  if (name) changeStructure(next); else changeModel(next);
   const input = byId('toolbar').querySelector('input');
   if (!name) input?.select();
 }
 
 // ---- Data ----
+let csvBytes = null; // untuk membaca ulang setelah jawaban teks diberi angka
+
 async function openCsv(file) {
   if (file.size > 30 * 1024 ** 2) throw new Error(t('The file is larger than 30 MB. Keep only the columns you need.', 'File lebih dari 30 MB. Simpan hanya kolom yang diperlukan.'));
+  csvBytes = new Uint8Array(await file.arrayBuffer());
+  await importData({});
+}
+
+async function importData(answers) {
   setGuide(t('Reading the file…', 'Membaca file…'));
   try {
-    const { data, ignored, coded, suspects } = await engine.importCsv(new Uint8Array(await file.arrayBuffer()));
+    const { data, ignored, coded, suspects, answers: open } = await engine.importCsv(csvBytes, answers);
+    if (!Object.keys(data).length) return askAnswers(open);
     const had = edit.usedIndicators(model()).size;
     const kept = edit.keepIndicators(model(), new Set(Object.keys(data)));
     const matches = edit.usedIndicators(kept).size;
     state.checked.clear();
-    commit({ raw: data, codes: '', keptCodes: [], import: { ignored, coded, suspects }, model: matches ? kept : edit.emptyModel() });
+    commit({ raw: data, codes: '', keptCodes: [], answers, import: { ignored, coded, suspects, open }, ...(matches ? { model: kept } : { model: edit.emptyModel(), manual: false }) });
     if (had) {
       toast(matches === had ? t('Data replaced; your model is kept.', 'Data diganti dan model dipertahankan.')
-        : matches ? t(`Data replaced. ${had - matches} indicators are not in the new file and were removed from the model.`, `Data diganti. ${had - matches} indikator tidak ada di file baru dan dilepas dari model.`)
+        : matches ? t(`Data replaced. Removed from the model because they are not in the new file: ${plural(had - matches, 'indicator')}.`, `Data diganti. ${had - matches} indikator tidak ada di file baru dan dilepas dari model.`)
           : t('Data replaced. No indicators match, so the model was cleared.', 'Data diganti. Tidak ada indikator yang cocok, jadi model dikosongkan.'), { action: undoAction });
     }
-    showView('data');
+    return showView('data');
   } finally {
     render();
   }
+}
+
+/** Menanyakan angka untuk setiap jawaban teks, lalu membaca ulang file. */
+function askAnswers(open) {
+  const inputs = open.map(({ text, code }) => element('input', { type: 'number', step: 'any', value: code ?? '', 'aria-label': text }));
+  byId('answers-list').replaceChildren(...open.map(({ text }, k) => element('label', {}, element('span', {}, text), inputs[k])));
+  byId('answers-form').onsubmit = guarded(async () => {
+    const chosen = open.map(({ text }, k) => [text, inputs[k].value]).filter(([, value]) => value !== '');
+    if (chosen.length) await importData(Object.fromEntries(chosen.map(([text, value]) => [text, Number(value)])));
+  });
+  byId('answers-dialog').showModal();
 }
 
 async function openExample() {
@@ -127,6 +170,7 @@ async function openExample() {
   const { data, model: example } = await engine.loadExample();
   state.undo = [];
   commit({ ...blankProject(), raw: data, model: arrange(example) });
+  csvBytes = null;
   showView('model');
 }
 
@@ -162,31 +206,44 @@ const partText = (part) => ({ data: 'data', model: 'model', settings: t('setting
 async function calculate() {
   if (state.running) return;
   await pendingRename;
-  if (!Number.isInteger(state.settings.seed) || state.settings.seed < 0) throw new Error(t('The random seed must be a whole number, e.g. 123.', 'Random seed harus bilangan bulat, misalnya 123.'));
+  if (!Number.isInteger(state.settings.seed) || state.settings.seed < 0) throw new Error(t('The random seed must be a whole number of 0 or more, e.g. 123.', 'Random seed harus bilangan bulat 0 atau lebih, misalnya 123.'));
   const controller = new AbortController();
   const signed = signature();
-  const request = { data: currentData(), model: edit.structure(model()), settings: { ...state.settings }, codes: state.project.codes };
+  const request = { data: currentData(), model: edit.structure(model()), settings: { ...state.settings }, codes: state.project.codes, answers: state.project.answers };
   state.running = { controller, text: t('Estimating the coefficients…', 'Menghitung koefisien…'), share: 0 };
   render();
   try {
     const started = performance.now();
-    const output = await engine.analyse(request, (done, total, workers) => {
+    const output = withCodes(await engine.analyse(request, (done, total, workers) => {
       const left = ((performance.now() - started) / 1000 / done) * (total - done);
       state.running.share = done / total;
       state.running.text = t(
-        `Bootstrapping: ${formatCount(done)} of ${formatCount(total)} samples, about ${Math.ceil(left)} seconds left (${workers} parallel workers).`,
+        `Bootstrapping: ${formatCount(done)} of ${formatCount(total)} samples, about ${plural(Math.ceil(left), 'second')} left (${plural(workers, 'parallel worker')}).`,
         `Bootstrapping: ${formatCount(done)} dari ${formatCount(total)} sampel, sekitar ${Math.ceil(left)} detik lagi (${workers} parallel worker).`,
       );
       renderGuide();
-    }, controller.signal);
+    }, controller.signal));
     if (!output) return;
-    state.snapshot = { output, signature: signed, labels: resultLabels(output), codes: request.codes };
+    state.snapshot = { output, signature: signed, labels: resultLabels(output), source: { codes: request.codes, answers: request.answers }, language: currentLanguage() };
     if (!changesSince(state.snapshot).includes('model')) state.snapshot.diagram = pictureOfModel();
     state.snapshot.diagram ??= '';
   } finally {
     state.running = null;
     render();
   }
+  if (state.snapshot?.language !== currentLanguage()) await presentAgain();
+}
+
+/** Menambah kolom kode bila gambar memakai kode, misalnya P1 untuk pertanyaan panjang. */
+function withCodes(output) {
+  if (!output) return output;
+  const tables = output.tables.map((table) => {
+    if (table.keys[0] !== 'indicator') return table;
+    const codes = [table.values[0]].flat().map(label);
+    if (codes.every((code, k) => code === [table.values[0]].flat()[k])) return table;
+    return { ...table, keys: ['code', ...table.keys], labels: [t('Code', 'Kode'), ...table.labels], types: ['text', ...table.types], values: [codes, ...table.values], flags: [codes.map(() => ''), ...table.flags] };
+  });
+  return { ...output, tables };
 }
 
 /** Tabel hasil sebagai peta agar kanvas mudah mengambil angkanya. */
@@ -198,6 +255,7 @@ function resultLabels(output) {
     return new Map([...columns[by[0]].keys()].map((row) => [by.map((k) => columns[k][row]).join('\n'),
       Object.fromEntries(table.keys.map((k) => [k, columns[k][row]]))]));
   };
+  const uncertain = new Set(output.answers.filter((a) => a.code === 'unsupported').map((a) => a.edge.join('\n')));
   const paths = lookup('paths', ['from', 'to']);
   const r2 = lookup('r2', ['construct']);
   const reliability = lookup('reliability', ['construct']);
@@ -208,7 +266,7 @@ function resultLabels(output) {
       const row = paths.get(`${from}\n${to}`);
       if (!row) return null;
       const text = state.pathLabel === 'both' ? `${formatNumber(row.estimate)} (${formatP(row.p)})` : shown(row[state.pathLabel]);
-      return { text, uncertain: row.lower <= 0 && row.upper >= 0 };
+      return { text, uncertain: uncertain.has(`${from}\n${to}`) };
     },
     construct(name) {
       const value = shown((state.constructLabel === 'r2' ? r2 : reliability).get(name)?.[state.constructLabel]);
@@ -252,7 +310,9 @@ function showView(view) {
     else button.removeAttribute('aria-current');
   });
   render();
-  if (view === 'model') canvas.fit();
+  if (view === 'model') fitCanvas();
+  // Tombol yang baru ditekan bisa hilang; fokus jangan jatuh ke awal halaman.
+  if (document.activeElement === document.body || document.activeElement?.hidden) document.querySelector('.top nav [aria-current]').focus();
   return undefined;
 }
 
@@ -274,7 +334,7 @@ function renderGuide() {
   if (suspect !== undefined) {
     return setGuide(t(`Does ${suspect} mean "no answer"? Please decide in the Data step.`, `Apakah ${suspect} berarti "tidak menjawab"? Jawab dulu di tahap Data.`), state.view === 'data' ? null : { label: t('Open Data', 'Buka tahap Data'), run: () => showView('data') });
   }
-  if (state.view === 'data') return setGuide(t(`Data ready: ${respondents(state.project.raw)} respondents and ${Object.keys(state.project.raw).length} numeric columns.`, `Data siap: ${respondents(state.project.raw)} responden dan ${Object.keys(state.project.raw).length} kolom angka.`), { label: t('Continue to model', 'Lanjut ke model'), run: () => showView('model') });
+  if (state.view === 'data') return setGuide(t(`Data ready: ${plural(respondents(state.project.raw), 'respondent')} and ${plural(Object.keys(state.project.raw).length, 'numeric column')}.`, `Data siap: ${respondents(state.project.raw)} responden dan ${Object.keys(state.project.raw).length} kolom angka.`), { label: t('Continue to model', 'Lanjut ke model'), run: () => showView('model') });
   const problem = edit.problem(model());
   const toModel = { label: t('Open model', 'Buka model'), run: () => showView('model') };
   if (problem) {
@@ -287,7 +347,7 @@ function renderGuide() {
       : setGuide(t('Calculation finished.', 'Perhitungan selesai.'), { label: t('See results', 'Lihat hasil'), run: () => showView('results') });
   }
   const text = state.snapshot ? t('Something changed since the last calculation.', 'Ada perubahan sejak perhitungan terakhir.')
-    : t(`Model ready: ${model().constructs.length} constructs and ${model().paths.length} paths.`, `Model siap: ${model().constructs.length} konstruk dan ${model().paths.length} jalur.`);
+    : t(`Model ready: ${plural(model().constructs.length, 'construct')} and ${plural(model().paths.length, 'path')}.`, `Model siap: ${model().constructs.length} konstruk dan ${model().paths.length} jalur.`);
   return setGuide(text, { label: state.snapshot ? t('Recalculate', 'Hitung ulang') : t('Calculate', 'Hitung'), run: calculate });
 }
 
@@ -298,23 +358,27 @@ function renderDataView() {
   if (!raw || state.view !== 'data') return;
   const rows = summarise(currentData());
   const missing = rows.reduce((sum, r) => sum + r.missing, 0);
-  byId('data-summary').textContent = t(`${respondents(raw)} respondents, ${rows.length} numeric columns, ${missing} missing values.`, `${respondents(raw)} responden, ${rows.length} kolom angka, ${missing} missing value.`);
+  byId('data-summary').textContent = t(`${plural(respondents(raw), 'respondent')}, ${plural(rows.length, 'numeric column')}, ${plural(missing, 'missing value')}.`, `${respondents(raw)} responden, ${rows.length} kolom angka, ${missing} missing value.`);
   if (document.activeElement !== byId('missing-codes')) byId('missing-codes').value = codes;
 
   const notice = (kind, text, ...buttons) => element('div', { className: `notice ${kind}` }, element('p', {}, text), ...(buttons.length ? [element('div', { className: 'row' }, ...buttons)] : []));
   const button = (text, run) => element('button', { type: 'button', onclick: guarded(run) }, text);
   byId('data-notices').replaceChildren(
-    ...openSuspects().map((code) => notice('warn', t(`${code} appears ${countCode(raw, code)} times, far outside the other answers. Does it mean "no answer"?`, `${code} muncul ${countCode(raw, code)} kali, jauh di luar jawaban lain. Apakah ini tanda tidak menjawab?`),
+    ...openSuspects().map((code) => notice('warn', t(`${code} appears ${plural(countCode(raw, code), 'time')}, far outside the other answers. Does it mean "no answer"?`, `${code} muncul ${countCode(raw, code)} kali, jauh di luar jawaban lain. Apakah ini berarti "tidak menjawab"?`),
       button(t('Yes, treat as missing', 'Ya, jadikan missing value'), () => applyCodesText([codes, code].filter((c) => c !== '').join('; '))),
       button(t('No, it is an answer', 'Bukan, ini jawaban'), () => commit({ keptCodes: [...state.project.keptCodes, code] })))),
-    ...(notes.coded.length ? [notice('', t(
-      `${notes.coded.length} columns with text answers were turned into numbers: Strongly disagree = 1, Disagree = 2, Neutral = 3, Agree = 4, Strongly agree = 5.`,
-      `${notes.coded.length} kolom berisi jawaban teks diubah menjadi angka: Sangat tidak setuju = 1, Tidak setuju = 2, Netral atau Ragu-ragu = 3, Setuju = 4, Sangat setuju = 5.`,
+    ...(notes.open.length ? [notice('warn', t('Some questions are not used because their text answers have no numbers yet.', 'Sebagian pertanyaan belum dipakai karena jawaban teksnya belum punya angka.'),
+      ...(csvBytes ? [button(t('Give the answers numbers', 'Beri angka pada jawaban'), () => askAnswers(notes.open))] : []))] : []),
+    ...(notes.coded.length && Object.keys(state.project.answers).length ? [notice('', t(
+      `Text answers converted to numbers in ${plural(notes.coded.length, 'column')}: ${answerText()}.`, `Jawaban teks diubah menjadi angka di ${notes.coded.length} kolom: ${answerText()}.`))] : []),
+    ...(notes.coded.length && !Object.keys(state.project.answers).length ? [notice('', t(
+      `Text answers converted to numbers in ${plural(notes.coded.length, 'column')}: Strongly disagree = 1, Disagree = 2, Neutral = 3, Agree = 4, Strongly agree = 5.`,
+      `Jawaban teks diubah menjadi angka di ${notes.coded.length} kolom: Sangat tidak setuju = 1, Tidak setuju = 2, Netral atau Ragu-ragu = 3, Setuju = 4, Sangat setuju = 5.`,
     ))] : []),
-    ...(notes.ignored.length ? [element('details', { className: 'notice', open: notes.ignored.length < 4 },
-      element('summary', {}, t(`${notes.ignored.length} columns are not used because they contain text`, `${notes.ignored.length} kolom tidak dipakai karena berisi teks`)),
+    ...(notes.ignored.length ? [element('details', { className: 'notice', open: notes.ignored.length < 12 },
+      element('summary', {}, t(`Not used because of text values: ${plural(notes.ignored.length, 'column')}`, `${notes.ignored.length} kolom tidak dipakai karena berisi teks`)),
       element('ul', {}, ...notes.ignored.map((c) => element('li', {}, t(`${c.column}: row ${c.row} contains "${c.example}"`, `${c.column}: baris ${c.row} berisi "${c.example}"`)))),
-      element('p', { className: 'muted' }, t('If a column should be numeric, fix that cell in the original file and choose Replace data.', 'Bila seharusnya angka, perbaiki cell itu di file asal, lalu pilih Ganti data.')))] : []),
+      element('p', { className: 'muted' }, t('If a column should be numeric, fix that cell in the original file and choose Replace data.', 'Bila seharusnya angka, perbaiki sel itu di file asal, lalu pilih Ganti data.')))] : []),
   );
   const cell = (value, isNumber) => element('td', { className: isNumber ? 'number' : '' }, value);
   byId('data-table').replaceChildren(element('table', {},
@@ -336,8 +400,8 @@ function renderModelView() {
   list.scrollTop = scroll;
   if (focused) list.querySelector(`input[value="${CSS.escape(focused)}"]`)?.focus();
   const groups = edit.prefixGroups(free);
-  byId('group-offer').replaceChildren(...(groups.size > 1 ? [element('p', { className: 'muted' }, t(`Found ${groups.size} name groups: ${[...groups.keys()].join(', ')}.`, `Ditemukan ${groups.size} kelompok nama: ${[...groups.keys()].join(', ')}.`)),
-    element('button', { type: 'button', id: 'create-auto', onclick: createFromGroups }, t(`Create ${groups.size} constructs`, `Buat ${groups.size} konstruk`))] : []));
+  byId('group-offer').replaceChildren(...(groups.size > 1 ? [element('p', { className: 'muted' }, t(`Found ${plural(groups.size, 'name group')}: ${[...groups.keys()].join(', ')}.`, `Ditemukan ${groups.size} kelompok nama: ${[...groups.keys()].join(', ')}.`)),
+    element('button', { type: 'button', id: 'create-auto', onclick: createFromGroups }, t(`Create ${plural(groups.size, 'construct')}`, `Buat ${groups.size} konstruk`))] : []));
   renderCreateButton();
   renderPathForm();
   byId('undo').disabled = !state.undo.length;
@@ -362,7 +426,9 @@ function indicatorItem(name) {
 function renderCreateButton() {
   const count = state.checked.size;
   byId('create-construct').disabled = !count;
-  byId('create-construct').textContent = count ? t(`Create construct (${count} indicators)`, `Buat konstruk (${count} indikator)`) : t('Create construct', 'Buat konstruk');
+  byId('add-to').hidden = !count || !model().constructs.length;
+  byId('add-to').replaceChildren(element('option', { value: '' }, t('…or add to a construct', '…atau tambahkan ke konstruk')), ...model().constructs.map((c) => element('option', { value: c.name }, c.name)));
+  byId('create-construct').textContent = count ? t(`Create construct (${plural(count, 'indicator')})`, `Buat konstruk (${count} indikator)`) : t('Create construct', 'Buat konstruk');
 }
 
 function renderPathForm() {
@@ -373,10 +439,19 @@ function renderPathForm() {
     const select = byId(id);
     const chosen = select.value;
     select.replaceChildren(...constructs.map((c) => element('option', { value: c.name, selected: c.name === chosen }, c.name)));
-    if (id === 'path-to' && !chosen && constructs.length > 1) select.value = constructs[1].name;
   }
+  separatePathEnds('path-to');
   byId('path-form').hidden = constructs.length < 2;
 }
+
+/** Awal dan tujuan jalur tidak boleh sama; yang disesuaikan adalah `id`. */
+function separatePathEnds(id) {
+  const [from, to] = [byId('path-from'), byId('path-to')];
+  const other = model().constructs.find((c) => c.name !== byId(id).value);
+  if (from.value === to.value && other) byId(id).value = other.name;
+}
+
+const answerText = () => Object.entries(state.project.answers).map(([text, value]) => `${text} = ${value}`).join(', ');
 
 function renderCanvas() {
   if (byId('view-model').hidden) return;
@@ -390,7 +465,7 @@ function renderCanvas() {
 
 function renderHint() {
   byId('canvas-hint').textContent = canvas.connecting ? t(`Click the target construct for the path from ${canvas.connecting}. Esc cancels.`, `Klik konstruk tujuan untuk jalur dari ${canvas.connecting}. Esc untuk batal.`)
-    : model().constructs.length ? '' : t('Drag indicators from the list here to create a construct.', 'Drag indikator dari daftar ke sini untuk membuat konstruk.');
+    : model().constructs.length ? (byId('result-labels').hidden || !state.snapshot ? '' : dashedNote(state.snapshot.output)) : t('Drag indicators from the list here to create a construct.', 'Drag indikator dari daftar ke sini untuk membuat konstruk.');
 }
 
 // ---- Bilah kecil di atas objek terpilih ----
@@ -404,7 +479,7 @@ function renderToolbar() {
     : selection.type === 'construct' ? edit.findConstruct(model(), selection.name) : edit.usedIndicators(model()).has(selection.name));
   bar.hidden = !exists;
   if (!exists) { toolbarFor = null; return; }
-  const key = JSON.stringify([currentLanguage(), selection, selection.type === 'construct' && exists.mode]);
+  const key = JSON.stringify([currentLanguage(), selection, selection.type === 'construct' && [exists.mode, exists.indicators]]);
   if (key !== toolbarFor) { bar.replaceChildren(...toolbarContent(selection, exists)); toolbarFor = key; }
   placeToolbar();
 }
@@ -413,7 +488,7 @@ function toolbarContent(selection, construct) {
   const button = (text, run, extra = {}) => element('button', { type: 'button', onclick: guarded(run), ...extra }, text);
   const remove = button(selection.type === 'indicator' ? t('Remove from construct', 'Lepas dari konstruk') : t('Remove', 'Hapus'), () => removeTarget(selection));
   if (selection.type === 'path') {
-    const reverse = () => { changeModel(edit.reversePath(model(), selection.from, selection.to)); state.selection = { type: 'path', from: selection.to, to: selection.from }; render(); };
+    const reverse = () => { changeStructure(edit.reversePath(model(), selection.from, selection.to)); state.selection = { type: 'path', from: selection.to, to: selection.from }; render(); };
     return [button(t('Reverse', 'Balik arah'), reverse), remove];
   }
   if (selection.type === 'indicator') return [element('span', {}, selection.name), remove];
@@ -433,7 +508,10 @@ function toolbarContent(selection, construct) {
     if (event.key === 'Escape') { input.value = construct.name; input.blur(); }
   });
   const mode = (value, text) => button(text, () => changeModel(edit.updateConstruct(model(), construct.name, { mode: value })), { 'aria-pressed': String(construct.mode === value) });
-  return [input, mode('reflective', t('Reflective', 'Reflektif')), mode('formative', t('Formative', 'Formatif')), button(t('Draw path', 'Tarik jalur'), async () => { await pendingRename; canvas.connect(state.selection.name); }), remove];
+  return [input, mode('reflective', t('Reflective', 'Reflektif')), mode('formative', t('Formative', 'Formatif')), button(t('Draw path', 'Tarik jalur'), async () => { await pendingRename; canvas.connect(state.selection.name); }), remove,
+    element('details', {}, element('summary', {}, t(plural(construct.indicators.length, 'indicator'), `${construct.indicators.length} indikator`)),
+      element('ul', { className: 'plain' }, ...construct.indicators.map((name) => element('li', {}, element('span', { title: name }, label(name)),
+        button(t('Remove', 'Lepas'), () => changeModel(edit.releaseIndicator(model(), name)), { 'aria-label': t(`Remove ${name} from ${construct.name}`, `Lepas ${name} dari ${construct.name}`) })))))];
 }
 
 function placeToolbar() {
@@ -468,8 +546,7 @@ function renderResults() {
 
 // ---- Model: tindakan ----
 function nextPosition() {
-  const bottom = Math.max(-140, ...model().constructs.map((c) => c.y));
-  return { x: 0, y: bottom + 140 };
+  return { x: 0, y: bottomOf(model(), byId('show-indicators').checked) + 100 };
 }
 
 function createFromForm(event) {
@@ -479,17 +556,17 @@ function createFromForm(event) {
   if (edit.findConstruct(model(), name)) throw new Error(t(`The name "${name}" is already used.`, `Nama "${name}" sudah dipakai.`));
   createConstruct([...state.checked], nextPosition(), name);
   byId('construct-name').value = '';
-  canvas.fit();
+  fitCanvas();
 }
 
 function createFromGroups() {
   const used = edit.usedIndicators(model());
   changeModel(arrange(edit.constructsFromPrefixes(model(), Object.keys(state.project.raw).filter((i) => !used.has(i)))));
-  canvas.fit();
+  fitCanvas();
 }
 
 function tidy() {
-  changeModel(arrange(model(), byId('show-indicators').checked));
+  commit({ model: arrange(model(), byId('show-indicators').checked), manual: false });
   canvas.fit();
 }
 
@@ -518,6 +595,7 @@ function validSettings(settings) {
 const serialise = () => ({ format: PROJECT_FORMAT, ...state.project, settings: state.settings });
 
 function restore(project) {
+  if (project?.format > PROJECT_FORMAT) throw new Error(t('This project was made with a newer version of SimpulSEM. Reload the page to update.', 'Project ini dibuat dengan SimpulSEM versi lebih baru. Reload halaman untuk memperbarui.'));
   const cleanModel = isData(project?.raw) && edit.validModel(project.model, project.raw);
   if (project?.format !== PROJECT_FORMAT || !cleanModel) throw new Error(t('This is not a SimpulSEM project, or the file is damaged.', 'File ini bukan project SimpulSEM atau isinya rusak.'));
   const list = (value) => (Array.isArray(value) ? value.filter((item) => item !== null && item !== undefined) : []);
@@ -530,8 +608,10 @@ function restore(project) {
   writeSettings();
   state.project = {
     raw: project.raw, codes, keptCodes: list(project.keptCodes), model: cleanModel,
-    import: { ignored: list(project.import?.ignored), coded: list(project.import?.coded), suspects: list(project.import?.suspects) },
+    answers: Object.fromEntries(Object.entries(project.answers ?? {}).filter(([, value]) => Number.isFinite(value))), manual: project.manual !== false,
+    import: Object.fromEntries(Object.keys(blankImport()).map((key) => [key, list(project.import?.[key])])),
   };
+  csvBytes = null;
   showView(cleanModel.constructs.length ? 'model' : 'data');
 }
 
@@ -569,7 +649,7 @@ function newProject() {
   commit(blankProject());
   state.undo = [];
   showView('data');
-  toast(t('Your work was removed from this computer.', 'Pekerjaan dihapus dari komputer ini.'), { action: { label: 'Undo', run: () => { state.project = before; scheduleSave(); render(); } } });
+  toast(t('Your project was removed from this browser.', 'Project dihapus dari browser ini.'), { action: { label: 'Undo', run: () => { state.project = before; scheduleSave(); render(); } } });
 }
 
 async function saveToFile() {
@@ -606,11 +686,16 @@ async function changeLanguage(next) {
   fillLabelOptions();
   renderSaveNote();
   render();
+  await presentAgain();
+}
+
+async function presentAgain() {
   const { snapshot } = state;
   if (!snapshot || state.running) return;
-  const output = await engine.present(snapshot.codes);
+  const language = currentLanguage();
+  const output = withCodes(await engine.present(snapshot.source));
   if (state.snapshot !== snapshot) return;
-  state.snapshot = { ...snapshot, output, labels: resultLabels(output) };
+  state.snapshot = { ...snapshot, output, labels: resultLabels(output), language };
   if (!changesSince(state.snapshot).includes('model')) state.snapshot.diagram = pictureOfModel();
   render();
 }
@@ -630,16 +715,28 @@ function install() {
   onClick('save-project', saveToFile);
   onClick('undo', undo);
   onClick('arrange', tidy);
-  onClick('fit', () => canvas.fit());
+  onClick('fit', fitCanvas);
+  onClick('answers-cancel', () => byId('answers-dialog').close());
   onClick('zoom-in', () => canvas.zoomAt(1.25));
   onClick('zoom-out', () => canvas.zoomAt(0.8));
   onClick('save-image', () => download('model.svg', canvas.toSvg(), 'image/svg+xml'));
   onClick('cancel', () => { state.running?.controller.abort(); state.running.text = t('Cancelling…', 'Membatalkan…'); renderGuide(); });
   onClick('help', () => byId('help-dialog').showModal());
   onClick('help-close', () => byId('help-dialog').close());
-  byId('show-indicators').addEventListener('change', () => { renderCanvas(); canvas.fit(); });
+  byId('show-indicators').addEventListener('change', () => {
+    choseIndicators = true;
+    if (!state.project.manual) state.project = { ...state.project, model: arrange(model(), byId('show-indicators').checked) };
+    renderCanvas();
+    canvas.fit();
+  });
+  byId('add-to').addEventListener('change', guarded((event) => {
+    const names = [...state.checked];
+    state.checked.clear();
+    changeStructure(edit.assignIndicators(model(), event.target.value, names));
+  }));
+  for (const id of ['path-from', 'path-to']) byId(id).addEventListener('change', () => separatePathEnds(id === 'path-from' ? 'path-to' : 'path-from'));
   byId('construct-form').addEventListener('submit', guarded(createFromForm));
-  byId('path-form').addEventListener('submit', guarded((event) => { event.preventDefault(); changeModel(edit.addPath(model(), byId('path-from').value, byId('path-to').value)); }));
+  byId('path-form').addEventListener('submit', guarded((event) => { event.preventDefault(); changeStructure(edit.addPath(model(), byId('path-from').value, byId('path-to').value)); }));
   byId('missing-codes').addEventListener('change', () => byId('codes-form').requestSubmit());
   byId('codes-form').addEventListener('submit', (event) => {
     event.preventDefault();
@@ -677,11 +774,16 @@ async function begin() {
   writeSettings();
   render();
   tabs.postMessage('opened');
-  engine.start().catch((error) => { console.warn(error); toast(t('The R engine did not load. Reload the page; the browser must support WebAssembly.', 'Engine R gagal dimuat. Reload halaman; browser harus mendukung WebAssembly.'), { isError: true }); });
+  // Service worker dipasang setelah mesin siap supaya kunjungan pertama tidak
+  // mengunduh berkas yang sama dua kali.
+  engine.start().then(keepOffline).catch((error) => { console.warn(error); toast(t('The R engine did not load. Reload the page; the browser must support WebAssembly.', 'Engine R gagal dimuat. Reload halaman; browser harus mendukung WebAssembly.'), { isError: true }); });
   const saved = await store.loadProject().catch(() => null);
   if (saved && !state.project.raw) {
-    try { restore(saved); toast(t('Continuing your last work.', 'Melanjutkan pekerjaan terakhir.'), { action: { label: t('Start over', 'Mulai baru'), run: newProject } }); } catch (error) { console.warn(error); }
+    try { restore(saved); toast(t('Your last project was restored.', 'Project terakhir dibuka kembali.'), { action: { label: t('Start over', 'Mulai baru'), run: newProject } }); } catch (error) { console.warn(error); }
   }
+}
+
+function keepOffline() {
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(console.warn);
 }
 begin();

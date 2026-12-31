@@ -20,35 +20,48 @@ LIKERT_CODES <- c(
 #' @param file Lokasi berkas CSV dengan nama kolom di baris pertama.
 #' @param missing_codes Nilai yang dianggap kosong: vektor angka, atau teks
 #'   seperti `"-99; -98"`.
+#' @param answer_codes Angka untuk setiap jawaban teks, misalnya
+#'   `c(STS = 1, TS = 2, N = 3, S = 4, SS = 5)`. `NULL` memakai pengenalan
+#'   otomatis di atas.
 #' @return `list` berisi `data` (kolom angka), `ignored` (`data.frame` kolom
-#'   yang tidak dipakai beserta contoh isinya), `coded` (kolom Likert yang
-#'   dikodekan), dan `n_missing` (banyaknya sel kosong).
+#'   yang tidak dipakai beserta contoh isinya), `coded` (kolom jawaban teks
+#'   yang dikodekan), `answers` (jawaban teks yang belum dikodekan), dan
+#'   `n_missing` (banyaknya sel kosong).
 #' @examples
 #' f <- tempfile(fileext = ".csv")
 #' writeLines(c("x1;x2;nama", "1,5;2;Ani", "2,5;3;Budi"), f)
 #' read_survey(f)
 #' @export
-read_survey <- function(file, missing_codes = NULL) {
+read_survey <- function(file, missing_codes = NULL, answer_codes = NULL) {
+  survey <- parse_survey(file, missing_codes, answer_codes)
+  if (!length(survey$data)) no_numeric_columns(survey$ignored)
+  survey
+}
+
+no_numeric_columns <- function(ignored) {
+  stop_user(say(
+    "There are no numeric columns. Row %d of column \"%s\" contains \"%s\". Turn text answers into numbers, e.g. Agree = 4.",
+    "Tidak ada kolom angka di file ini. Baris %d kolom \"%s\" berisi \"%s\". Ubah jawaban teks menjadi angka, misalnya Setuju = 4.",
+    ignored$row[1], ignored$column[1], ignored$example[1]
+  ))
+}
+
+# Seperti read_survey(), tetapi boleh menghasilkan nol kolom angka supaya
+# aplikasi dapat menanyakan arti jawaban teksnya.
+parse_survey <- function(file, missing_codes = NULL, answer_codes = NULL) {
   codes <- parse_codes(missing_codes)
   raw <- read_text_table(decode_lines(file))
   decimal_comma <- attr(raw, "separator") != ","
   parsed <- lapply(raw, parse_number, decimal_comma = decimal_comma)
   is_text <- vapply(parsed, is.null, NA)
-  likert <- likert_columns(raw[is_text])
+  likert <- if (is.null(answer_codes)) likert_columns(raw[is_text]) else code_answers(raw[is_text], answer_codes)
   parsed[names(likert)] <- likert
   numeric <- !vapply(parsed, is.null, NA)
   ignored <- describe_ignored(raw[!numeric], decimal_comma)
-  if (!any(numeric)) {
-    stop_user(say(
-      "There are no numeric columns. Column \"%s\" contains \"%s\". Turn text answers into numbers, e.g. Agree = 4.",
-      "Tidak ada kolom angka di file ini. Kolom \"%s\" berisi \"%s\". Ubah jawaban teks menjadi angka, misalnya Setuju = 4.",
-      ignored$column[1], ignored$example[1]
-    ))
-  }
   data <- as.data.frame(lapply(parsed[numeric], function(v) replace(v, v %in% codes, NA)),
                         optional = TRUE)
   names(data) <- names(raw)[numeric]
-  list(data = data, ignored = ignored, coded = names(likert), n_missing = sum(is.na(data)))
+  list(data = data, ignored = ignored, coded = names(likert), answers = open_answers(raw[!numeric]), n_missing = sum(is.na(data)))
 }
 
 # Mengenali UTF-8, UTF-16 (dari Excel "Unicode Text"), dan Windows-1252.
@@ -162,30 +175,63 @@ parse_number <- function(x, decimal_comma) {
   if (any(is.na(value) & !is.na(x))) NULL else value
 }
 
+# Kolom teks yang semua isinya punya angka, sebagai kolom angka.
+code_answers <- function(columns, answer_codes) {
+  names(answer_codes) <- tolower(names(answer_codes))
+  coded <- lapply(columns, function(x) unname(answer_codes[tolower(x)]))
+  coded[as.logical(mapply(function(code, x) all(is.na(x) | !is.na(code)), coded, columns))]
+}
+
 likert_columns <- function(columns) {
   if (!length(columns)) return(list())
-  coded <- lapply(columns, function(x) unname(LIKERT_CODES[tolower(x)]))
-  recognised <- mapply(function(code, x) all(is.na(x) | !is.na(code)), coded, columns)
-  coded <- coded[recognised]
+  coded <- code_answers(columns, LIKERT_CODES)
   # Kolom yang hanya sebagian jawabannya dikenali menandakan skala lain,
   # misalnya tujuh tingkat; jangan menebak.
-  partial <- vapply(recognised_part(columns), function(share) share > 0 && share < 1, NA)
+  partial <- vapply(columns, function(x) {
+    known <- tolower(x[!is.na(x)]) %in% names(LIKERT_CODES)
+    any(known) && !all(known)
+  }, NA)
   if (any(unlist(coded) == 3, na.rm = TRUE) && !any(partial)) coded else list()
 }
 
-recognised_part <- function(columns) {
-  lapply(columns, function(x) mean(tolower(x[!is.na(x)]) %in% names(LIKERT_CODES)))
+# Jawaban yang muncul di paling sedikit sekian kolom dianggap jawaban kuesioner.
+SHARED_COLUMNS <- 3
+MAX_ANSWERS <- 20
+
+is_answer <- function(columns) {
+  values <- unlist(lapply(columns, function(x) unique(tolower(x[!is.na(x)]))))
+  shared <- names(which(table(values) >= SHARED_COLUMNS))
+  lapply(columns, function(x) is.na(x) | tolower(x) %in% c(names(LIKERT_CODES), shared))
 }
 
-# Menunjukkan sel pertama yang membuat kolom tidak dapat dibaca sebagai angka.
+# Jawaban teks dari kolom kuesioner yang belum dikodekan, dengan angka usulan.
+open_answers <- function(columns) {
+  known <- is_answer(columns)
+  asked <- columns[vapply(seq_along(columns), function(j) {
+    mean(known[[j]][!is.na(columns[[j]])]) >= 0.5
+  }, NA)]
+  text <- unlist(asked, use.names = FALSE)
+  text <- sort(unique(text[!is.na(text)]))
+  text <- text[!duplicated(tolower(text))]
+  if (length(text) > MAX_ANSWERS) text <- character(0)
+  code <- unname(LIKERT_CODES[tolower(text)])
+  data.frame(text = text[order(code)], code = code[order(code)])
+}
+
+# Menunjukkan sel yang membuat kolom tidak dapat dibaca. Pada kolom jawaban
+# kuesioner yang ditunjuk adalah jawaban yang menyimpang, misalnya salah ketik.
 describe_ignored <- function(columns, decimal_comma) {
-  position <- vapply(columns, function(x) {
-    which(is.na(to_number(x, decimal_comma)) & !is.na(x))[1]
-  }, 0L)
+  known <- is_answer(columns)
+  text <- lapply(columns, function(x) is.na(to_number(x, decimal_comma)) & !is.na(x))
+  answered <- mapply(function(is_known, is_text) any(is_known & is_text), known, text)
+  odd <- Map(function(is_known, is_text) which(is_text & !is_known), known, text)
+  strays <- as.logical(answered) & lengths(odd) > 0
+  position <- vapply(seq_along(columns), function(j) if (strays[j]) odd[[j]][1] else which(text[[j]])[1], 0L)
+  # Kolom kuesioner lebih dahulu, supaya contohnya bukan stempel waktu.
   data.frame(
     column = as.character(names(columns)), row = as.integer(position) + rep(1L, length(columns)),
     example = as.character(unlist(Map(function(x, i) x[i], columns, position)))
-  )
+  )[order(!strays, !as.logical(answered)), ]
 }
 
 # Kode yang lazim dipakai untuk "tidak menjawab" dan jauh di luar jawaban lain.

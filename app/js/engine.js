@@ -49,11 +49,18 @@ async function call(webR, expression, env = {}) {
 const columnsToData = ({ columns, values }) =>
   Object.fromEntries(columns.map((name, k) => [name, [values[k]].flat()]));
 
-export async function importCsv(bytes) {
+// WebR tidak dapat mengubah larik kosong, jadi tanpa jawaban dikirim null.
+const answerArguments = (answers) => {
+  const texts = Object.keys(answers);
+  return texts.length ? { texts, numbers: Object.values(answers) } : { texts: null, numbers: null };
+};
+
+/** @param {object} answers angka untuk jawaban teks, misalnya {STS: 1}; kosong untuk pengenalan otomatis */
+export async function importCsv(bytes, answers = {}) {
   const webR = await worker(0);
   await speak(webR);
   await webR.FS.writeFile(DATA_FILE, bytes);
-  const survey = await call(webR, `web_import("${DATA_FILE}")`);
+  const survey = await call(webR, `web_import("${DATA_FILE}", texts, numbers)`, answerArguments(answers));
   return { ...survey, data: columnsToData(survey) };
 }
 
@@ -90,22 +97,22 @@ async function runChunk(webR, chunk, size) {
 }
 
 /** Menyajikan hasil terakhir dalam bahasa yang sedang dipilih, tanpa menghitung ulang. */
-export async function present(codes) {
+export async function present({ codes, answers }) {
   const main = await worker(0);
   await speak(main);
-  return call(main, 'web_present(codes)', { codes });
+  return call(main, 'web_present(codes, texts, numbers)', { codes, ...answerArguments(answers) });
 }
 
 /**
  * Menghitung model. Potongan bootstrap dibagi ke pekerja yang sedang luang;
  * hasilnya disusun menurut nomor potongan, jadi tidak bergantung pada
  * banyaknya pekerja.
- * @param {{data: object, model: object, settings: object, codes: string}} request
+ * @param {{data: object, model: object, settings: object, codes: string, answers: object}} request
  * @param {(done: number, total: number, workers: number) => void} onProgress
  * @param {AbortSignal} signal
  * @returns {Promise<object|null>} hasil, atau null bila dibatalkan
  */
-export async function analyse({ data, model, settings, codes }, onProgress, signal) {
+export async function analyse({ data, model, settings, codes, answers }, onProgress, signal) {
   const env = estimateArguments(data, model, settings);
   const main = await worker(0);
   await speak(main);
@@ -145,5 +152,5 @@ export async function analyse({ data, model, settings, codes }, onProgress, sign
   }
   if (chunks.length) await call(main, 'web_result(draws, rows)', { draws: draws.flat().map((v) => v ?? NaN), rows: total });
   else await call(main, 'web_result()');
-  return present(codes);
+  return present({ codes, answers });
 }

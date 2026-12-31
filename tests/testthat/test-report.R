@@ -6,7 +6,7 @@ status_of <- function(findings, title) {
 
 test_that("FR-010: penilaian mengikuti ambang", {
   fit <- example_fit(250)
-  expect_equal(status_of(interpret_pls(fit), "Discriminant"), "ok")
+  expect_equal(status_of(interpret_pls(fit), "diskriminan"), "ok")
   weak <- fit
   weak$loadings["QUA1", "Quality"] <- 0.3
   expect_equal(status_of(interpret_pls(weak), "hampir tidak mengukur"), "bad")
@@ -14,12 +14,12 @@ test_that("FR-010: penilaian mengikuti ambang", {
   expect_equal(status_of(interpret_pls(weak), "kurang kuat"), "warn")
   weak$reliability["Image", ] <- c(0.65, 0.65, 0.65, 0.4)
   expect_equal(status_of(interpret_pls(weak), "Reliabilitas rendah"), "warn")
-  expect_equal(status_of(interpret_pls(weak), "Convergent validity belum"), "warn")
+  expect_equal(status_of(interpret_pls(weak), "Validitas konvergen belum"), "warn")
   weak$converged <- FALSE
   expect_equal(status_of(interpret_pls(weak), "tidak konvergen"), "bad")
   weak <- fit
   weak$vif["Image", "Satisfaction"] <- 6
-  expect_equal(status_of(interpret_pls(weak), "Prediktor"), "bad")
+  expect_equal(status_of(interpret_pls(weak), "antarprediktor"), "bad")
   weak$r2[] <- 1.2
   expect_equal(status_of(interpret_pls(weak), "Solusi"), "bad")
 })
@@ -27,7 +27,7 @@ test_that("FR-010: penilaian mengikuti ambang", {
 test_that("FR-010: jalur tidak pasti tidak disebut nol", {
   case <- reputation()
   result <- run_analysis(case$data, case$model, list(bootstrap = 200))
-  expect_equal(status_of(result$findings, "belum didukung"), "info")
+  expect_equal(status_of(result$findings, "tidak signifikan"), "info")
   text <- vapply(result$findings, function(f) f$text, "")
   expect_true(any(grepl("bukan bukti bahwa hubungannya nol", text)))
   expect_equal(status_of(result$findings, "Konstruk formatif$"), "info")
@@ -48,7 +48,7 @@ test_that("FR-010: pengukuran bermasalah menahan jawaban jalur", {
   example$data$QUA3 <- 8 - example$data$QUA3
   result <- run_analysis(example$data, example$model, list(bootstrap = 100))
   expect_equal(status_of(result$findings, "reverse"), "bad")
-  expect_equal(status_of(result$findings, "Benahi model pengukuran"), "bad")
+  expect_equal(status_of(result$findings, "Perbaiki model pengukuran"), "bad")
   expect_true(all(result$answers$code == "hold"))
   expect_length(result$sentences, 0)
 })
@@ -56,7 +56,7 @@ test_that("FR-010: pengukuran bermasalah menahan jawaban jalur", {
 test_that("FR-010: HTMT, mediasi, dan prediksi memakai aturan yang benar", {
   fit <- example_fit(250)
   bootstrap <- bootstrap_pls(fit, 200)
-  expect_equal(status_of(judge_htmt(fit, bootstrap), "validity memadai"), "ok")
+  expect_equal(status_of(judge_htmt(fit, bootstrap), "diskriminan memadai"), "ok")
   bootstrap$tables$htmt$upper[1] <- 0.93
   expect_equal(status_of(judge_htmt(fit, bootstrap), "belum meyakinkan"), "warn")
 
@@ -110,7 +110,7 @@ test_that("FR-011: pengaturan yang salah ditolak", {
   expect_user_error(run_analysis(example$data, example$model, list(lain = 1)), "tidak dikenal")
   expect_user_error(run_analysis(example$data, example$model, list(scheme = "x")), "Weighting")
   without <- run_analysis(example$data, example$model, list(bootstrap = 0))
-  expect_equal(status_of(without$findings, "Ketepatan"), "info")
+  expect_equal(status_of(without$findings, "Signifikansi"), "info")
   expect_true(all(without$answers$code == "untested"))
 })
 
@@ -131,9 +131,9 @@ test_that("N3 N4: prediktor yang tumpang tindih menahan jalur dan mediasi", {
   bootstrap <- bootstrap_pls(fit, 200)
   fit$vif["Image", "Satisfaction"] <- 6
   findings <- interpret_pls(fit, bootstrap)
-  expect_true(is.na(status_of(findings, "Jalur yang didukung")))
+  expect_true(is.na(status_of(findings, "Jalur yang signifikan")))
   expect_true(is.na(status_of(findings, "Mediasi")))
-  expect_true(is.na(status_of(findings, "Benahi")))
+  expect_true(is.na(status_of(findings, "Perbaiki")))
 })
 
 test_that("U4: responden kosong dan casewise deletion dilaporkan apa adanya", {

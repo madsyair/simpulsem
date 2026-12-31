@@ -27,7 +27,7 @@ path_weights <- function(correlation, inner) {
       correlation[source, source, drop = FALSE], correlation[source, target],
       say(
         "The predictors of \"%s\" are perfectly collinear.",
-        "Prediktor konstruk \"%s\" mengalami perfect collinearity.", colnames(inner)[target]
+        "Ada multikolinearitas sempurna antarprediktor konstruk \"%s\".", colnames(inner)[target]
       )
     )
   }
@@ -58,7 +58,7 @@ outer_weights <- function(r, model, scheme, max_iterations, tolerance, reference
         r[rows, rows, drop = FALSE], updated[rows, j],
         say(
           "The indicators of \"%s\" are perfectly collinear.",
-          "Indikator konstruk \"%s\" mengalami perfect collinearity.", model$constructs[j]
+          "Ada multikolinearitas sempurna antarindikator konstruk \"%s\".", model$constructs[j]
         )
       )
     }

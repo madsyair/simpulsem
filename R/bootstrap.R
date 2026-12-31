@@ -94,7 +94,7 @@ bootstrap_summary <- function(fit, draws, level, seed) {
   if (nrow(usable) < nrow(draws) / 2) {
     stop_user(say(
       "More than half of the bootstrap samples gave no admissible solution.",
-      "Lebih dari separuh bootstrap sample tidak menghasilkan solusi yang admissible."
+      "Lebih dari separuh bootstrap sample tidak menghasilkan solusi yang layak (admissible)."
     ))
   }
   structure(

@@ -15,9 +15,13 @@ Semua perhitungan berlangsung di browser Anda dengan R versi WebAssembly. Data t
 3. Kelompokkan indikator menjadi konstruk, lalu hubungkan konstruk sesuai hipotesis.
 4. Tekan **Hitung**, lalu baca hasil dari atas ke bawah: pengukuran dahulu, baru hubungan antarkonstruk.
 
+**[Manual langkah demi langkah dengan screenshot](https://madsyair.github.io/simpulsem/manual/id.html)**
+
+Jawaban teks seperti "Sangat setuju" atau singkatan Anda sendiri dapat diubah menjadi angka di aplikasi.
+
 ## Desktop
 
-- **Cara termudah:** buka alamat di atas dengan Chrome atau Edge, lalu pilih *Instal SimpulSEM* di bilah alamat. Aplikasi muncul di menu Start dan berjalan offline.
+- **Cara termudah:** buka alamat di atas dengan Chrome atau Edge, lalu pilih *Instal SimpulSEM* di address bar. Aplikasi muncul di menu Start dan berjalan offline.
 - **Aplikasi desktop:** download ZIP dari halaman [Releases](https://github.com/madsyair/simpulsem/releases), extract semua isinya, lalu buka `SimpulSEM.exe` (Windows), `SimpulSEM.app` (macOS), atau `SimpulSEM` (Linux). Program ini belum ditandatangani, jadi Windows menampilkan peringatan SmartScreen dan macOS perlu izin lewat Pengaturan Privasi & Keamanan.
 
 ## Yang sudah dan belum ada
@@ -27,14 +31,14 @@ Semua perhitungan berlangsung di browser Anda dengan R versi WebAssembly. Data t
 | PLS dan PLSc; skema path, factor, centroid | Moderasi dan quadratic effect |
 | Konstruk reflektif dan formatif | Higher-order construct |
 | Percentile bootstrap paralel | MGA dan MICOM |
-| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, VIF | IPMA dan NCA |
-| R², f², SRMR jenuh dan estimasi, mediasi | FIMIX, POS, CTA-PLS |
+| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF | IPMA dan NCA |
+| R², f², SRMR (saturated dan estimated model), mediasi | FIMIX, POS, CTA-PLS |
 | PLSpredict | CVPAT, redundancy analysis, Gaussian copula |
 | Laporan HTML, CSV, R script; dwibahasa | CB-SEM |
 
-## Ketepatan
+## Akurasi
 
-- Koefisien dan R² model reputasi perusahaan sama dengan yang diterbitkan Hair dkk. (2022) sampai tiga desimal.
+- Koefisien jalur dan R² model reputasi perusahaan sama dengan yang diterbitkan Hair dkk. (2022) sampai tiga desimal.
 - Weight, loading, path, R², f², dan SRMR dibandingkan otomatis dengan paket R [cSEM](https://github.com/FloSchuberth/cSEM); reliabilitas dan HTMT dengan [seminr](https://github.com/sem-in-r/seminr).
 - Hasil di browser sama dengan hasil di R untuk random seed yang sama, berapa pun banyaknya inti prosesor.
 - Belum dibandingkan langsung dengan SmartPLS.

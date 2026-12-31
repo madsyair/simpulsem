@@ -1,6 +1,6 @@
 // Kanvas model: menggambar SVG dan menerjemahkan tindakan pengguna menjadi
 // perintah. Kanvas tidak mengubah model sendiri.
-import { t } from './language.js';
+import { plural, t } from './language.js';
 import { indicatorBoxes, pointAt, routePaths, SIZE, wrapText } from './layout.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -21,7 +21,7 @@ text{font:13px system-ui,"Segoe UI",sans-serif;fill:#17242d;text-anchor:middle;d
 .selected ellipse.outer,.highlight ellipse.outer{stroke:#b04a00;stroke-width:4}
 .selected .shown,.highlight .shown{stroke:#b04a00;stroke-width:4}.selected rect{stroke:#b04a00;stroke-width:3}
 .handle{fill:#b04a00;stroke:#fff;stroke-width:2;cursor:crosshair}
-.dimmed{opacity:.35}
+.dimmed{opacity:.35}.labels{pointer-events:none}
 .construct,.indicator,.path .hit{cursor:pointer}`;
 
 function svg(tag, attributes = {}, ...children) {
@@ -56,6 +56,13 @@ export class Canvas {
     board.addEventListener('dblclick', (event) => { const target = targetOf(event.target); if (target) actions.open(target); });
     board.addEventListener('wheel', (event) => this.wheel(event), { passive: false });
     board.addEventListener('keydown', (event) => this.keyDown(event));
+    // Kanvas digambar ulang saat diklik, jadi fokus dipasang sendiri.
+    board.addEventListener('mousedown', (event) => {
+      event.preventDefault();
+      const { selection } = this.current;
+      if (selection) this.focusTarget(selection); else document.activeElement?.blur?.();
+    });
+    this.watchPinch();
   }
 
   definitions() {
@@ -78,6 +85,7 @@ export class Canvas {
     this.scene.replaceChildren(
       ...this.routes.map((route) => this.drawPath(route)),
       ...model.constructs.map((construct) => this.drawConstruct(construct)),
+      svg('g', { class: 'labels' }, ...this.routes.map((route) => this.drawLabel(route)).filter(Boolean)),
     );
     this.updateTabStop(focused);
     if (focused) this.restoreFocus(focused);
@@ -96,16 +104,20 @@ export class Canvas {
   }
 
   drawPath(route) {
-    const { from, to, start, bend, end, label } = route;
+    const { from, to, start, bend, end } = route;
     const target = { type: 'path', from, to };
     const result = this.current.labels?.path(from, to);
     const curve = `M${start.x} ${start.y}Q${bend.x} ${bend.y} ${end.x} ${end.y}`;
-    const group = svg('g', {
+    return svg('g', {
       class: this.className(target, result?.uncertain && 'uncertain'), 'data-type': 'path', 'data-from': from, 'data-to': to,
       role: 'button', tabindex: -1, 'aria-label': t(`Path from ${from} to ${to}`, `Jalur dari ${from} ke ${to}`) + (result?.text ? `, ${result.text}` : ''),
     }, svg('path', { d: curve, class: 'shown', 'marker-end': 'url(#arrow)' }), svg('path', { d: curve, class: 'hit' }));
-    if (result?.text) group.append(svg('text', { x: label.x, y: label.y, class: 'label' }, result.text));
-    return group;
+  }
+
+  // Angka digambar terakhir supaya tidak tercoret jalur lain.
+  drawLabel({ from, to, label }) {
+    const text = this.current.labels?.path(from, to)?.text;
+    return text && svg('text', { x: label.x, y: label.y, class: 'label' }, text);
   }
 
   drawConstruct(construct) {
@@ -117,7 +129,7 @@ export class Canvas {
       class: this.className(target, construct.mode, blocked && 'dimmed'), 'data-type': 'construct', 'data-name': construct.name,
       role: 'button', tabindex: -1,
       'aria-label': [construct.name, construct.mode === 'formative' ? t('formative construct', 'konstruk formatif') : t('reflective construct', 'konstruk reflektif'),
-        t(`${construct.indicators.length} indicators`, `${construct.indicators.length} indikator`), value].filter(Boolean).join(', '),
+        t(plural(construct.indicators.length, 'indicator'), `${construct.indicators.length} indikator`), value].filter(Boolean).join(', '),
     });
     if (showIndicators) group.append(...indicatorBoxes(model, construct).map((box) => this.drawIndicator(construct, box)));
     const at = { cx: construct.x, cy: construct.y };
@@ -190,10 +202,13 @@ export class Canvas {
   track(start, onMove, onEnd) {
     let moved = false;
     const move = (event) => {
+      if (event.pointerId !== start.pointerId || this.touches.size > 1) return;
       moved ||= Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) > DRAG_THRESHOLD;
       if (moved) onMove(event);
     };
     const end = (event) => {
+      if (event.type === 'keydown' ? event.key !== 'Escape' : event.pointerId !== start.pointerId) return;
+      removeEventListener('keydown', end, true);
       removeEventListener('pointermove', move);
       removeEventListener('pointerup', end);
       removeEventListener('pointercancel', end);
@@ -202,6 +217,7 @@ export class Canvas {
     addEventListener('pointermove', move);
     addEventListener('pointerup', end);
     addEventListener('pointercancel', end);
+    addEventListener('keydown', end, true); // Esc membatalkan seretan
   }
 
   dragConstruct(event, name) {
@@ -213,7 +229,11 @@ export class Canvas {
       const now = this.toScene(next);
       position = { x: origin.x + now.x - start.x, y: origin.y + now.y - start.y };
       this.actions.preview(name, position);
-    }, () => position && this.actions.move(name, position, { x: origin.x, y: origin.y }));
+    }, (last, dragged) => {
+      const start = { x: origin.x, y: origin.y };
+      if (dragged) this.actions.move(name, position, start);
+      else if (position) this.actions.preview(name, start);
+    });
   }
 
   dragPath(event, name) {
@@ -244,7 +264,7 @@ export class Canvas {
   carry(event, names) {
     const ghost = document.createElement('div');
     ghost.className = 'ghost';
-    ghost.textContent = names.length === 1 ? this.current.label(names[0]) : t(`${names.length} indicators`, `${names.length} indikator`);
+    ghost.textContent = names.length === 1 ? this.current.label(names[0]) : t(plural(names.length, 'indicator'), `${names.length} indikator`);
     this.track(event, (next) => {
       if (!ghost.isConnected) document.body.append(ghost);
       ghost.style.left = `${next.clientX + 12}px`;
@@ -263,6 +283,28 @@ export class Canvas {
       this.view = { ...this.view, x: next.clientX - start.x, y: next.clientY - start.y };
       this.applyView();
     });
+  }
+
+  /** Cubitan dua jari memperbesar dan menggeser kanvas. */
+  watchPinch() {
+    this.touches = new Map();
+    const place = ({ clientX, clientY }) => ({ x: clientX, y: clientY });
+    const measure = () => {
+      const [a, b] = [...this.touches.values()];
+      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, spread: Math.hypot(a.x - b.x, a.y - b.y) || 1 };
+    };
+    this.board.addEventListener('pointerdown', (event) => { if (event.pointerType === 'touch') this.touches.set(event.pointerId, place(event)); }, true);
+    addEventListener('pointermove', (event) => {
+      if (!this.touches.has(event.pointerId)) return;
+      const before = this.touches.size === 2 && measure();
+      this.touches.set(event.pointerId, place(event));
+      if (!before) return;
+      const now = measure();
+      const box = this.board.getBoundingClientRect();
+      this.view = { ...this.view, x: this.view.x + now.x - before.x, y: this.view.y + now.y - before.y };
+      this.zoomAt(now.spread / before.spread, now.x - box.left, now.y - box.top);
+    });
+    for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (event) => this.touches.delete(event.pointerId));
   }
 
   wheel(event) {
@@ -331,6 +373,15 @@ export class Canvas {
     this.scene.querySelectorAll('[tabindex="0"]').forEach((n) => n.setAttribute('tabindex', -1));
     node.setAttribute('tabindex', 0);
     node.focus({ preventScroll: true });
+    this.reveal(node);
+  }
+
+  /** Menggeser kanvas bila objek terfokus berada di luar layar. */
+  reveal(node) {
+    const [box, area] = [node.getBoundingClientRect(), this.board.getBoundingClientRect()];
+    const shift = (low, high, start, end) => (low < start ? start - low + 20 : high > end ? end - high - 20 : 0);
+    const [x, y] = [shift(box.left, box.right, area.left, area.right), shift(box.top, box.bottom, area.top + 48, area.bottom)];
+    if (x || y) { this.view = { ...this.view, x: this.view.x + x, y: this.view.y + y }; this.applyView(); }
   }
 
   nudge(key, name) {
@@ -350,6 +401,9 @@ export class Canvas {
   // ---- Pandangan ----
   applyView() {
     this.scene.setAttribute('transform', `translate(${this.view.x} ${this.view.y}) scale(${this.view.zoom})`);
+    // Pegangan jalur tetap cukup besar untuk jari walau kanvas diperkecil.
+    const radius = Math.min(26, Math.max(11, 12 / this.view.zoom));
+    this.scene.querySelectorAll('.handle').forEach((node) => node.setAttribute('r', radius));
     this.actions.viewChanged();
   }
 
@@ -367,13 +421,15 @@ export class Canvas {
     return (node?.querySelector('ellipse, rect') ?? node)?.getBoundingClientRect() ?? null;
   }
 
+  /** Menampilkan seluruh model; mengembalikan perbesarannya. */
   fit() {
     const box = this.scene.getBBox();
     const { clientWidth, clientHeight } = this.board;
-    if (!box.width || !clientWidth) return;
+    if (!box.width || !clientWidth) return 1;
     const zoom = Math.max(0.2, Math.min(1.25, (clientWidth - 60) / box.width, (clientHeight - 130) / box.height));
     this.view = { zoom, x: clientWidth / 2 - (box.x + box.width / 2) * zoom, y: clientHeight / 2 - (box.y + box.height / 2) * zoom + 10 };
     this.applyView();
+    return zoom;
   }
 
   /** Gambar mandiri untuk laporan dan unduhan. Kanvas harus sedang terlihat. */

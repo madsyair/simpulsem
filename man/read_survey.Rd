@@ -4,18 +4,23 @@
 \alias{read_survey}
 \title{Membaca berkas CSV}
 \usage{
-read_survey(file, missing_codes = NULL)
+read_survey(file, missing_codes = NULL, answer_codes = NULL)
 }
 \arguments{
 \item{file}{Lokasi berkas CSV dengan nama kolom di baris pertama.}
 
 \item{missing_codes}{Nilai yang dianggap kosong: vektor angka, atau teks
 seperti \code{"-99; -98"}.}
+
+\item{answer_codes}{Angka untuk setiap jawaban teks, misalnya
+\code{c(STS = 1, TS = 2, N = 3, S = 4, SS = 5)}. \code{NULL} memakai pengenalan
+otomatis di atas.}
 }
 \value{
 \code{list} berisi \code{data} (kolom angka), \code{ignored} (\code{data.frame} kolom
-yang tidak dipakai beserta contoh isinya), \code{coded} (kolom Likert yang
-dikodekan), dan \code{n_missing} (banyaknya sel kosong).
+yang tidak dipakai beserta contoh isinya), \code{coded} (kolom jawaban teks
+yang dikodekan), \code{answers} (jawaban teks yang belum dikodekan), dan
+\code{n_missing} (banyaknya sel kosong).
 }
 \description{
 Pemisah kolom (koma, titik koma, atau tab), tanda desimal, dan pengodean

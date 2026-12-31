@@ -29,5 +29,5 @@ test_that("FR-002: rute mediasi dihitung tanpa ditelusuri dan dibatasi", {
   }
   model <- dense(6)
   expect_length(model$routes, count_routes(model$inner))
-  expect_user_error(dense(16), "500 indirect")
+  expect_user_error(dense(16), "500 jalur tidak")
 })

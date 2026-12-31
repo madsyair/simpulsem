@@ -98,9 +98,9 @@ inadmissible_reasons <- function(fit) {
     not_positive = say("the construct correlation matrix is not positive definite",
                        "matriks korelasi konstruk tidak positive definite"),
     correlation = say("a construct correlation exceeds 1", "ada korelasi konstruk di atas 1"),
-    r2 = say("an R-square is outside 0 to 1", "ada R-square di luar 0 sampai 1"),
+    r2 = say("an R\u00b2 value is outside the range 0 to 1", "ada R\u00b2 di luar rentang 0 sampai 1"),
     loading = say("a loading exceeds 1", "ada loading di atas 1"),
-    rho_a = say("a rho_A exceeds 1", "ada rho_A di atas 1")
+    rho_a = say("a rho_A value exceeds 1", "ada rho_A di atas 1")
   )
   unname(texts[names(checks)[checks]])
 }
@@ -109,7 +109,7 @@ inadmissible_reasons <- function(fit) {
 # tidak wajar dan dilaporkan, bukan dipotong diam-diam.
 correct_attenuation <- function(weights, loadings, correlation, reliability, model) {
   if (any(!is.finite(reliability) | reliability <= 0)) {
-    stop_user(say("PLSc cannot be used: rho_A is inadmissible for ", "PLSc tidak dapat dipakai: nilai rho_A tidak wajar pada "),
+    stop_user(say("PLSc cannot be used: rho_A is inadmissible for ", "PLSc tidak dapat dipakai: nilai rho_A tidak layak (inadmissible) pada "),
               quote_list(names(reliability)[!is.finite(reliability) | reliability <= 0]), ".")
   }
   quality <- stats::setNames(rep(1, length(model$constructs)), model$constructs)

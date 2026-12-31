@@ -2,7 +2,7 @@
 
 **English** | [Bahasa Indonesia](README.id.md)
 
-Free, open-source PLS-SEM that runs entirely in your browser. Draw the model, press Calculate, and read an assessment in plain language, in English or Indonesian.
+Free, open-source PLS-SEM that runs entirely in your browser. Draw the model, press Calculate, and read the results explained in plain language, in English or Indonesian.
 
 **Open the app: https://madsyair.github.io/simpulsem/**
 
@@ -17,6 +17,10 @@ All computation happens on your device, using R compiled to WebAssembly. Your da
 3. Group indicators into constructs and connect the constructs according to your hypotheses.
 4. Press **Calculate** and read the results from top to bottom: measurement first, then the relationships.
 
+**[Step-by-step manual with screenshots](https://madsyair.github.io/simpulsem/manual/en.html)**
+
+Text answers such as "Strongly agree" or your own abbreviations can be turned into numbers in the app.
+
 ## Desktop
 
 - **Easiest:** open the link above in Chrome or Edge and choose *Install SimpulSEM* in the address bar. It works offline.
@@ -29,7 +33,7 @@ All computation happens on your device, using R compiled to WebAssembly. Your da
 | PLS and PLSc; path, factor, centroid schemes | Moderation and quadratic effects |
 | Reflective and formative constructs | Higher-order constructs |
 | Parallel percentile bootstrapping | MGA and MICOM |
-| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, VIF | IPMA and NCA |
+| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF | IPMA and NCA |
 | R², f², SRMR (saturated and estimated), mediation | FIMIX, POS, CTA-PLS |
 | PLSpredict | CVPAT, redundancy analysis, Gaussian copula |
 | HTML report, CSV, R script; bilingual | CB-SEM |
@@ -74,7 +78,7 @@ To add a results table, edit only `R/tables.R`: the screen, the report, and the 
 
 ## Hosting it on campus
 
-Copy the contents of `dist/` to any HTTPS web server. The server only hands out static files (about 27 MB per new user). It computes nothing and stores nothing.
+Copy the contents of `dist/` to any HTTPS web server. The server only hands out static files (about 27 MB per new user, 19 MB when compressed). It computes nothing and stores nothing. Autosaved projects stay in the browser, shared by every page on the same address, so for confidential data give the app its own address or use the desktop version.
 
 ## License
 
