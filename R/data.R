@@ -80,6 +80,12 @@ decode_lines <- function(file) {
       "Ini file Excel. Di Excel pilih Save As, lalu CSV, dan buka file CSV-nya."
     ))
   }
+  if (length(bytes) > 3 && identical(bytes[1:2], as.raw(c(0xd0, 0xcf)))) {
+    stop_user(say(
+      "This is an old Excel file (.xls). In Excel choose Save As, then Excel Workbook (.xlsx), and open that file.",
+      "Ini file Excel lama (.xls). Di Excel pilih Save As, lalu Excel Workbook (.xlsx), dan buka file itu."
+    ))
+  }
   utf16 <- length(bytes) > 1 && (identical(bytes[1:2], as.raw(c(0xff, 0xfe))) ||
                                    identical(bytes[1:2], as.raw(c(0xfe, 0xff))))
   if (utf16) {

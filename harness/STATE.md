@@ -15,6 +15,7 @@
 | ID | Cakupan | FR | F-xx | Status |
 |---|---|---|---|---|
 | INC-01 | Mesin, aplikasi, desktop | semua | F-01 sampai F-08 | rilis 0.1.0 |
+| INC-02 | Moderasi, quadratic effect, higher-order construct, Excel, PNG, modularisasi | FR-017 sampai FR-020 | F-09, F-10 | tinjauan |
 
 ## Log putaran
 | Waktu | Increment | Agen | Gerbang | Hasil | Putaran | Langkah berikutnya |

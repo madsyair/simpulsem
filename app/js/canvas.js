@@ -2,7 +2,7 @@
 // perintah. Kanvas tidak mengubah model sendiri.
 import { plural, t } from './language.js';
 import { indicatorBoxes, pointAt, routeInteractions, routePaths, SIZE, wrapText } from './layout.js';
-import { interactionKey, isHigher, termName } from './model.js';
+import { interactionKey, isComponent, isHigher, termName } from './model.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const DRAG_THRESHOLD = 5;
@@ -184,7 +184,8 @@ export class Canvas {
     if (value) group.append(svg('text', { class: 'value', x: construct.x, y: rowY(rows - 1) }, value));
     group.append(svg('title', {}, construct.name));
     if (this.current.editable) {
-      group.append(svg('circle', { class: 'handle', cx: construct.x + SIZE.rx * 0.72, cy: construct.y - SIZE.ry * 0.72, r: 11 }));
+      // Komponen tidak punya jalur sendiri.
+      if (!isComponent(model, name)) group.append(svg('circle', { class: 'handle', cx: construct.x + SIZE.rx * 0.72, cy: construct.y - SIZE.ry * 0.72, r: 11 }));
     }
     return group;
   }

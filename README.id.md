@@ -10,8 +10,8 @@ Semua perhitungan berlangsung di browser Anda dengan R versi WebAssembly. Data t
 
 ## Cara memakai
 
-1. Simpan data kuesioner dari Excel atau Google Sheets sebagai CSV. Baris pertama berisi nama kolom, setiap baris berikutnya satu responden.
-2. Buka aplikasinya, pilih file CSV, dan periksa kolom yang terbaca.
+1. Siapkan data kuesioner sebagai file Excel (.xlsx) atau CSV. Baris pertama berisi nama kolom, setiap baris berikutnya satu responden.
+2. Buka aplikasinya, pilih file datanya, dan periksa kolom yang terbaca.
 3. Kelompokkan indikator menjadi konstruk, lalu hubungkan konstruk sesuai hipotesis.
 4. Tekan **Hitung**, lalu baca hasil dari atas ke bawah: pengukuran dahulu, baru hubungan antarkonstruk.
 
@@ -52,18 +52,19 @@ atau, dengan pak, `pak::pak("madsyair/simpulsem")`. Untuk memeriksa silang hasil
 
 | Sudah | Belum |
 |---|---|
-| PLS dan PLSc; weighting scheme path, factor, centroid | Moderasi dan quadratic effect |
-| Konstruk reflektif dan formatif | Higher-order construct |
-| Percentile bootstrap paralel | MGA dan MICOM |
+| PLS dan PLSc; weighting scheme path, factor, centroid | PLSc dengan interaksi atau higher-order construct |
+| Moderasi dengan simple slopes, quadratic effect | Interaksi tiga arah |
+| Konstruk reflektif, formatif, dan higher-order | MGA dan MICOM |
 | Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF | IPMA dan NCA |
 | R², f², SRMR (saturated dan estimated model), mediasi | FIMIX, POS, CTA-PLS |
-| PLSpredict | CVPAT, redundancy analysis, Gaussian copula |
-| Laporan HTML, CSV, R script; dwibahasa | CB-SEM |
+| PLSpredict; percentile bootstrap paralel | CVPAT, redundancy analysis, Gaussian copula |
+| Membuka Excel dan CSV; laporan HTML, CSV, PNG, SVG, R script; dwibahasa | CB-SEM |
 
 ## Akurasi
 
 - Koefisien jalur dan R² model reputasi perusahaan sama dengan yang diterbitkan Hair dkk. (2022) sampai tiga desimal.
 - Weight, loading, path, R², f², dan SRMR dibandingkan otomatis dengan package R [cSEM](https://github.com/FloSchuberth/cSEM); reliabilitas dan HTMT dengan [seminr](https://github.com/sem-in-r/seminr).
+- Higher-order construct cocok dengan two-stage approach di seminr. Interaksi sama dengan regresi pada skor konstruk; hasil kalinya tidak distandardisasi ulang, jadi koefisiennya adalah perubahan slope per satu simpangan baku moderator.
 - Hasil di browser sama dengan hasil di R untuk random seed yang sama, berapa pun banyaknya core CPU.
 - Belum dibandingkan langsung dengan SmartPLS.
 
@@ -98,7 +99,7 @@ npm test && npm run test:browser        # antarmuka
 npm run desktop -- win32 x64            # paket desktop
 ```
 
-Menambah tabel hasil cukup di `R/tables.R`; layar, laporan, dan CSV mengikutinya. Teks ditulis berdampingan dalam dua bahasa: `say("English", "Indonesia")` di R dan `t('English', 'Indonesia')` di JavaScript.
+Menambah tabel hasil cukup dengan satu `module()` di `R/module-*.R`; layar, laporan, dan CSV mengikutinya. Teks ditulis berdampingan dalam dua bahasa: `say("English", "Indonesia")` di R dan `t('English', 'Indonesia')` di JavaScript.
 
 ## Memasang di server kampus
 

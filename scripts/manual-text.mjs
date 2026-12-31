@@ -11,7 +11,7 @@ const steps = [
     ],
     image: '01', alt: ['Start screen', 'Tampilan awal'],
     marks: [
-      ['Choose your own CSV file, or the practice file.', 'Pilih file CSV Anda sendiri atau file latihan.'],
+      ['Choose your own Excel or CSV file, or the practice file.', 'Pilih file Excel atau CSV Anda sendiri atau file latihan.'],
       ['Or start with a finished example.', 'Atau mulai dari contoh yang sudah jadi.'],
       ['Switch between English and Bahasa Indonesia at any time.', 'Ganti bahasa kapan saja.'],
     ],
@@ -19,9 +19,9 @@ const steps = [
   {
     title: ['Prepare and check the data', 'Siapkan dan periksa data'],
     body: [
-      `<p>In Excel choose <b>Save As → CSV</b>. In Google Sheets choose <b>File → Download → CSV</b>. The first row holds the column names, and each following row is one respondent.</p>
+      `<p>Excel files (.xlsx) and CSV files open directly. From Google Sheets, choose <b>File → Download → Microsoft Excel</b>. Put the data on the first sheet. The first row holds the column names, and each following row is one respondent.</p>
        <p>After you open the file, SimpulSEM shows what it read. In the practice file, −99 means "no answer". Press <b>Yes, treat as missing</b>.</p>`,
-      `<p>Di Excel pilih <b>Save As → CSV</b>. Di Google Sheets pilih <b>File → Download → CSV</b>. Baris pertama berisi nama kolom, dan setiap baris berikutnya satu responden.</p>
+      `<p>File Excel (.xlsx) dan CSV dapat langsung dibuka. Dari Google Sheets, pilih <b>File → Download → Microsoft Excel</b>. Letakkan data di sheet pertama. Baris pertama berisi nama kolom, dan setiap baris berikutnya satu responden.</p>
        <p>Setelah file dibuka, SimpulSEM menampilkan apa yang terbaca. Pada file latihan, −99 berarti "tidak menjawab". Tekan <b>Ya, jadikan missing value</b>.</p>`,
     ],
     image: '02', alt: ['Data check', 'Pemeriksaan data'],
@@ -108,7 +108,7 @@ const steps = [
     marks: [
       ['Open the full results.', 'Buka hasil lengkap.'],
       ['Choose which numbers to show.', 'Pilih angka yang ditampilkan.'],
-      ['Save the diagram as an image (SVG).', 'Simpan diagram sebagai gambar (SVG).'],
+      ['Save the diagram as an image (PNG or SVG).', 'Simpan diagram sebagai gambar (PNG atau SVG).'],
     ],
   },
   {
@@ -165,10 +165,50 @@ const steps = [
       ['Download the report (HTML), all tables (CSV), or the R script.', 'Download laporan (HTML), semua tabel (CSV), atau R script.'],
     ],
   },
+  {
+    title: ['Optional: add moderation', 'Opsional: tambah moderasi'],
+    body: [
+      `<p>Moderation means that the strength of a relationship depends on another construct. Click the path, then choose the moderator from <b>Add moderation…</b>. SimpulSEM adds the path from the moderator to the outcome too, because both are needed. Press <b>Calculate</b> again.</p>
+       <p>For a curved relationship, choose <b>Quadratic effect</b> from the same list.</p>`,
+      `<p>Moderasi berarti kuat-lemahnya suatu hubungan bergantung pada konstruk lain. Klik jalurnya, lalu pilih moderator di <b>Tambah moderasi…</b>. SimpulSEM juga menambahkan jalur dari moderator ke konstruk tujuan karena keduanya diperlukan. Tekan <b>Hitung</b> lagi.</p>
+       <p>Untuk hubungan yang melengkung, pilih <b>Quadratic effect</b> di daftar yang sama.</p>`,
+    ],
+    image: '13', alt: ['A selected path with the moderation list', 'Jalur terpilih dengan daftar moderasi'],
+    marks: [
+      ['Click the path whose strength may change.', 'Klik jalur yang kekuatannya mungkin berubah.'],
+      ['Choose the moderator.', 'Pilih moderatornya.'],
+    ],
+  },
+  {
+    title: ['Optional: read the simple slopes', 'Opsional: baca simple slopes'],
+    body: [
+      `<p>The interaction coefficient tells how much the relationship changes when the moderator rises by one standard deviation (SD). The Simple slopes table and chart show the relationship when the moderator is low (−1 SD), average, and high (+1 SD). If the interval of the interaction contains zero, as in the practice file, do not claim moderation, even if the lines look different.</p>`,
+      `<p>Koefisien interaksi menunjukkan seberapa besar hubungan itu berubah bila moderator naik satu simpangan baku (SD). Tabel dan grafik Simple slopes memperlihatkan hubungan itu saat moderator rendah (−1 SD), rata-rata, dan tinggi (+1 SD). Bila interval interaksinya memuat nol, seperti pada file latihan, jangan menyatakan ada moderasi walaupun garisnya tampak berbeda.</p>`,
+    ],
+    image: '14', alt: ['Simple slopes table and chart', 'Tabel dan grafik simple slopes'],
+    marks: [
+      ['The relationship at three levels of the moderator.', 'Hubungan pada tiga tingkat moderator.'],
+      ['The same numbers as lines. Lines that are almost parallel mean little moderation.', 'Angka yang sama dalam bentuk garis. Garis yang hampir sejajar berarti moderasinya kecil.'],
+    ],
+  },
+  {
+    title: ['Optional: build a higher-order construct', 'Opsional: buat higher-order construct'],
+    body: [
+      `<p>A higher-order construct is a broad concept made up of several constructs. Create the components first. Then open <b>Higher-order construct</b> under Paths, tick the components, and type a name. Their paths move to the new construct.</p>
+       <p>Choose <b>Formative</b> if the components together make up the concept, or <b>Reflective</b> if they are manifestations of it. SimpulSEM uses the disjoint two-stage approach.</p>`,
+      `<p>Higher-order construct adalah konsep luas yang terdiri atas beberapa konstruk. Buat dulu komponennya. Kemudian buka <b>Higher-order construct</b> di bagian Jalur, centang komponennya, dan isi namanya. Jalur komponen dipindahkan ke konstruk baru itu.</p>
+       <p>Pilih <b>Formatif</b> bila komponen bersama-sama membentuk konsep itu, atau <b>Reflektif</b> bila komponen adalah cerminannya. SimpulSEM memakai disjoint two-stage approach.</p>`,
+    ],
+    image: '15', alt: ['Higher-order construct on the canvas', 'Higher-order construct di kanvas'],
+    marks: [
+      ['Tick the components, type a name, and press Combine.', 'Centang komponen, isi nama, lalu tekan Gabungkan.'],
+      ['The new construct, with its components.', 'Konstruk baru dengan komponennya.'],
+    ],
+  },
 ];
 
 const problems = [
-  [['"This is an Excel file"', '"Ini file Excel"'], ['Save the sheet as CSV first (step 2).', 'Simpan dulu sebagai CSV (langkah 2).']],
+  [['"This is an old Excel file (.xls)"', '"Ini file Excel lama (.xls)"'], ['In Excel choose Save As, then Excel Workbook (.xlsx).', 'Di Excel pilih Save As, lalu Excel Workbook (.xlsx).']],
   [['A question is missing from the list', 'Ada pertanyaan yang tidak muncul di daftar'], ['It contains text. The Data step shows the row and the text. Fix that cell and choose Replace data; your model is kept.', 'Kolom itu berisi teks. Tahap Data menunjukkan baris dan isinya. Perbaiki sel itu, lalu pilih Ganti data; model Anda dipertahankan.']],
   [['Negative loading', 'Loading negatif'], ['The question is probably negatively worded. Reverse its scores in the file (on a 1 to 5 scale: new score = 6 − old score).', 'Pernyataannya mungkin bernada negatif. Balik skornya di file (pada skala 1 sampai 5: skor baru = 6 − skor lama).']],
   [['"The solution is inadmissible"', '"Solusi tidak layak (inadmissible)"'], ['This mostly happens with PLSc when two constructs are nearly the same or the sample is small. Check the indicators, or use standard PLS-SEM and explain why.', 'Biasanya terjadi pada PLSc bila dua konstruk hampir sama atau sampelnya kecil. Periksa indikatornya, atau pakai PLS-SEM standar dengan alasannya.']],
@@ -204,7 +244,7 @@ ${steps.map(section).join('\n')}
 <h2>${pick(['When something goes wrong', 'Bila ada masalah'])}</h2>
 <dl>${problems.map(([problem, answer]) => `<dt>${pick(problem)}</dt><dd>${pick(answer)}</dd>`).join('')}</dl>
 <h2>${pick(['What SimpulSEM cannot do yet', 'Yang belum tersedia'])}</h2>
-<p>${pick(['Moderation and quadratic effects, higher-order constructs, MGA and MICOM, IPMA, NCA, FIMIX and POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, and CB-SEM.', 'Moderasi dan quadratic effect, higher-order construct, MGA dan MICOM, IPMA, NCA, FIMIX dan POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, dan CB-SEM.'])}</p>
+<p>${pick(['PLSc with moderation or higher-order constructs, MGA and MICOM, IPMA, NCA, FIMIX and POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, and CB-SEM.', 'PLSc dengan moderasi atau higher-order construct, MGA dan MICOM, IPMA, NCA, FIMIX dan POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, dan CB-SEM.'])}</p>
 </main></body></html>
 `;
 }

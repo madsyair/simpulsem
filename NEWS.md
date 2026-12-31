@@ -1,3 +1,11 @@
+# SimpulSEM 0.2.0 (unreleased)
+
+- Moderation (two-stage approach) with simple slopes as a table and a chart, and quadratic effects. Click a path to add them.
+- Higher-order constructs, reflective or formative, with the disjoint two-stage approach.
+- Excel files (.xlsx) open directly. The diagram downloads as PNG or SVG.
+- Projects saved with 0.1.0 still open.
+- Internals: one module per analysis in R, and one file per task in the interface.
+
 # SimpulSEM 0.1.0 (2026-12-31)
 
 First release.
