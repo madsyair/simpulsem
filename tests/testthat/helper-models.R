@@ -29,5 +29,5 @@ example_fit <- function(n = 120, ...) {
 }
 
 expect_user_error <- function(code, pattern) {
-  testthat::expect_error(code, pattern, class = "jalurpls_user_error")
+  testthat::expect_error(code, pattern, class = "simpulsem_user_error")
 }

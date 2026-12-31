@@ -1,0 +1,42 @@
+// Data responden: kode kosong, ringkasan kolom, dan nama pendek butir.
+const LONG_NAME = 12;
+
+/** "-99; -98" menjadi [-99, -98]. */
+export function parseCodes(text) {
+  const parts = text.replaceAll('\u2212', '-').split(/[;,\s]+/).filter(Boolean);
+  const codes = parts.map(Number);
+  const wrong = parts.filter((_, k) => !Number.isFinite(codes[k]));
+  if (wrong.length) throw new Error(`Kode harus berupa angka, misalnya -99; -98. Periksa: ${wrong.join(', ')}`);
+  return codes;
+}
+
+export function applyCodes(raw, codes) {
+  if (!codes.length) return raw;
+  return Object.fromEntries(Object.entries(raw).map(([name, values]) => [name, values.map((v) => (codes.includes(v) ? null : v))]));
+}
+
+export const respondents = (data) => Object.values(data)[0].length;
+
+export function summarise(data) {
+  return Object.entries(data).map(([name, values]) => {
+    const known = values.filter((v) => v !== null);
+    const mean = known.reduce((a, b) => a + b, 0) / known.length;
+    return {
+      name, missing: values.length - known.length, mean,
+      min: known.reduce((a, b) => Math.min(a, b), Infinity), max: known.reduce((a, b) => Math.max(a, b), -Infinity),
+      distinct: new Set(known).size,
+    };
+  });
+}
+
+export const countCode = (raw, code) => Object.values(raw).reduce((sum, values) => sum + values.filter((v) => v === code).length, 0);
+
+/** Nama panjang, misalnya kalimat pertanyaan, ditampilkan sebagai P1, P2, ... menurut urutan kolom. */
+export function shortName(data, name) {
+  if (name.length <= LONG_NAME) return name;
+  return `P${Object.keys(data).indexOf(name) + 1}`;
+}
+
+export const isData = (data) => data && typeof data === 'object' && !Array.isArray(data) && Object.keys(data).length > 0
+  && Object.values(data).every((values) => Array.isArray(values) && values.length === Object.values(data)[0].length
+    && values.length > 0 && values.every((v) => v === null || Number.isFinite(v)));

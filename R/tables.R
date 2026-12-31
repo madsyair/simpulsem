@@ -158,7 +158,7 @@ display_tables <- function(tables) {
     if (key == "indicators") flags[[3]][tables$formative_items] <- ""
     list(
       key = key, title = definition$title, english = definition$english, stage = definition$stage,
-      note = definition$note, labels = vapply(columns, function(col) col$label, "", USE.NAMES = FALSE),
+      note = definition$note, keys = names(data), labels = vapply(columns, function(col) col$label, "", USE.NAMES = FALSE),
       types = vapply(columns, function(col) col$type, "", USE.NAMES = FALSE),
       values = unname(as.list(data)), flags = flags
     )

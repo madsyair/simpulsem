@@ -74,7 +74,7 @@ bootstrap_chunk <- function(fit, chunk, size, seed) {
 bootstrap_draw <- function(fit, rows, width) {
   refit <- tryCatch(
     fit_matrix(fit$raw[rows, , drop = FALSE], fit$model, fit$settings, fit$weights),
-    jalurpls_user_error = function(e) NULL
+    simpulsem_user_error = function(e) NULL
   )
   if (is.null(refit) || !refit$converged) return(c(DRAW_FAILED, rep(NA_real_, width)))
   if (fit$settings$consistent && length(inadmissible_reasons(refit))) {

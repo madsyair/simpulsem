@@ -16,7 +16,7 @@
    },
    {
     "name": "js",
-    "cmd": "node --test tests/js/*.mjs"
+    "cmd": "npm test"
    },
    {
     "name": "lint",
@@ -25,6 +25,10 @@
    {
     "name": "coverage",
     "cmd": "Rscript -e \"cv <- covr::percent_coverage(covr::package_coverage()); cat('coverage', cv); quit(status = as.integer(cv < 80))\""
+   },
+   {
+    "name": "browser",
+    "cmd": "npm run -s build && node --test --test-force-exit e2e/app.test.mjs"
    }
   ],
   "G7": [
@@ -36,7 +40,7 @@
   "G8": [
    {
     "name": "check",
-    "cmd": "R CMD build . && R CMD check --no-manual jalurpls_*.tar.gz; s=$?; rm -rf jalurpls_*.tar.gz; exit $s"
+    "cmd": "R CMD build . && R CMD check --no-manual simpulsem_*.tar.gz; s=$?; rm -rf simpulsem_*.tar.gz; exit $s"
    }
   ]
  }

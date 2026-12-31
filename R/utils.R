@@ -2,7 +2,7 @@
 # cacat program dan hanya dicatat di log server.
 stop_user <- function(...) {
   stop(structure(
-    class = c("jalurpls_user_error", "error", "condition"),
+    class = c("simpulsem_user_error", "error", "condition"),
     list(message = paste0(...), call = NULL)
   ))
 }

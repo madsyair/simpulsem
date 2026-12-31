@@ -30,7 +30,7 @@ analysis_result <- function(fit, settings, bootstrap = NULL) {
   prediction <- if (judge_solution(fit)$status != "bad") {
     # Lipatan kecil pada PLSc dapat gagal; hasil lain tetap berguna.
     tryCatch(predict_pls(fit, folds = min(10, fit$n), seed = settings$seed),
-             jalurpls_user_error = function(e) NULL)
+             simpulsem_user_error = function(e) NULL)
   }
   findings <- interpret_pls(fit, bootstrap, prediction, settings$level)
   answers <- path_answers(fit, bootstrap, findings)

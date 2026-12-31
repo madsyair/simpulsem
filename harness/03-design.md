@@ -1,24 +1,26 @@
 # 03 — Desain
 
 ```
-peramban / jendela desktop            proses R utama               proses R pekerja
-model.js  canvas.js  results.js --->  server.R  jobs.R  ------->  analysis.R
-        (keadaan + data)              (HTTP, token, antrean)       estimate / bootstrap / predict
-                                                                   crosscheck (cSEM) / interpret / report
+antarmuka (utas utama)                     pekerja WebAssembly (1 sampai 6)
+main.js  ── model.js, data.js (murni)      R + engine.R
+   │     ── layout.js (murni), canvas.js      web_estimate  → pls_model, estimate_pls
+   │     ── results.js, report.js             web_chunk     → bootstrap_chunk (potongan 100 sampel)
+   └── engine.js ── pesan ────────────────▶   web_result    → bootstrap_summary, predict_pls,
+        store.js (IndexedDB)                                   interpret_pls, display_tables
 ```
 
 | FR | Elemen |
 |---|---|
-| FR-001 | `read_survey()`, `prepare_data()` |
-| FR-002 | `pls_model()`, `model.js`, `canvas.js` |
+| FR-001 | `read_survey()`, `data.js` |
+| FR-002, FR-015 | `pls_model()`, `model.js`, `layout.js`, `canvas.js`, `renderGuide()` |
 | FR-003, FR-004 | `estimate_pls()`, `algorithm.R` |
 | FR-005, FR-006 | `quality.R` |
-| FR-007 | `bootstrap_pls()` |
+| FR-007, FR-014 | `bootstrap_pls()`, `bootstrap_chunk()`, `analyse()` di `engine.js` |
 | FR-008 | `predict_pls()` |
-| FR-009 | `crosscheck_csem()` |
-| FR-010 | `interpret_pls()` |
-| FR-011 | `report_html()`, `report_script()`, `toCsv()` |
-| FR-012 | `run_app()`, `server.R`, `jobs.R`, `inst/app` |
-| FR-013 | `desktop.R`, `desktop/` |
+| FR-009 | `crosscheck_csem()`, `report_script()` |
+| FR-010 | `interpret_pls()`, `path_answers()` |
+| FR-011 | `display_tables()`, `report.js`, `report_script()` |
+| FR-012 | `webapp.R`, `scripts/build.mjs`, `sw.template.js` |
+| FR-013 | `manifest.webmanifest`, `desktop/main.cjs` |
 
-Aturan: inti statistik tidak mengenal web; antarmuka tidak menghitung statistik; galat untuk pengguna memakai kelas `jalurpls_user_error`.
+Aturan: inti statistik tidak mengenal web dan hanya memakai R dasar; antarmuka tidak menghitung statistik dan tidak menyimpan ambang; galat untuk pengguna memakai kelas `simpulsem_user_error`; setiap tabel didefinisikan sekali di `tables.R`.

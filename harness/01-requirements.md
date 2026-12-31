@@ -1,4 +1,4 @@
-# 01 — Kebutuhan JalurPLS v0.1
+# 01 — Kebutuhan SimpulSEM v0.2
 
 Pengguna: mahasiswa dan dosen yang belum tentu bisa R. Tujuan: pengganti SmartPLS untuk pekerjaan PLS-SEM dasar, dipakai jangka panjang di kampus.
 
@@ -12,13 +12,15 @@ Pengguna: mahasiswa dan dosen yang belum tentu bisa R. Tujuan: pengganti SmartPL
 | FR-006 | Mutu struktural: R2, f2, VIF, pengaruh total dan tidak langsung, SRMR (F-02, F-08) | AC-FR-006.1 total = langsung + tidak langsung |
 | FR-007 | Bootstrap persentil (F-06) | AC-FR-007.1 dapat diulang; galat baku sesuai teori |
 | FR-008 | PLSpredict (F-07) | AC-FR-008.1 tanpa kebocoran data uji |
-| FR-009 | Pemeriksaan silang otomatis dengan cSEM | AC-FR-009.1 perbedaan terdeteksi dan ditampilkan |
+| FR-009 | Pemeriksaan silang dengan cSEM | AC-FR-009.1 otomatis di uji rilis; skrip R unduhan mengulangnya pada data pengguna |
 | FR-010 | Penilaian dalam bahasa sehari-hari | AC-FR-010.1 ambang bersumber; tidak menyatakan sebab-akibat |
 | FR-011 | Laporan HTML, CSV, dan skrip R | AC-FR-011.1 skrip menghasilkan tabel yang sama |
-| FR-012 | Aplikasi web lokal/server | AC-FR-012.1 uji peramban lulus |
-| FR-013 | Berjalan di desktop (permintaan pengguna 2026-12-31) | AC-FR-013.1 satu klik membuka jendela; proses berhenti setelah jendela ditutup |
+| FR-012 | Berjalan penuh di peramban lewat WebAssembly, tanpa server hitung (permintaan pengguna) | AC-FR-012.1 hasil sama dengan R; uji peramban lulus; berjalan luring |
+| FR-013 | Berjalan di desktop (permintaan pengguna) | AC-FR-013.1 dapat diinstal sebagai PWA dan sebagai program mandiri; pekerjaan tersimpan |
+| FR-014 | Komputasi paralel (permintaan pengguna) | AC-FR-014.1 hasil identik berapa pun intinya |
+| FR-015 | GUI interaktif dan mudah (permintaan pengguna) | AC-FR-015.1 selalu ada satu langkah berikutnya; semua hapus bisa diurungkan; bisa dengan papan ketik |
 | NFR-001 | Bootstrap 5.000 model 8 konstruk < 60 detik | AC-NFR-001.1 diukur |
-| NFR-002 | Data tidak ditulis ke cakram server secara menetap; permintaan lintas situs ditolak | AC-NFR-002.1 uji token |
-| NFR-003 | Banyak pengguna tidak saling menghambat | AC-NFR-003.1 antrean dan proses terpisah |
+| NFR-002 | Data tidak keluar dari perangkat pengguna | AC-NFR-002.1 kebijakan CSP dan uji luring |
+| NFR-003 | Beban server tidak bertambah dengan banyaknya analisis | AC-NFR-003.1 server hanya membagikan berkas statis |
 
-Di luar cakupan v0.1: moderasi, konstruk orde tinggi, MGA/MICOM, IPMA, NCA, FIMIX/POS, CTA, CVPAT, analisis redundansi, login pengguna.
+Di luar cakupan v0.2: moderasi, konstruk orde tinggi, MGA/MICOM, IPMA, NCA, FIMIX/POS, CTA, CVPAT, analisis redundansi, login pengguna.

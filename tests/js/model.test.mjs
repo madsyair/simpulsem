@@ -1,54 +1,90 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import * as edit from '../../inst/app/js/model.js';
-import { formatNumber, formatP } from '../../inst/app/js/format.js';
+import { applyCodes, countCode, isData, parseCodes, shortName, summarise } from '../../app/js/data.js';
+import { formatNumber, formatP } from '../../app/js/format.js';
+import { arrange, collisions, indicatorBoxes, obstaclesOf, routePaths, SIZE, wrapText } from '../../app/js/layout.js';
+import * as edit from '../../app/js/model.js';
 
 const at = { x: 0, y: 0 };
-const sample = () => {
-  let model = edit.emptyModel();
-  for (const name of ['A', 'B', 'C']) model = edit.addConstruct(model, [`${name}1`, `${name}2`], at, name);
-  return edit.addPath(edit.addPath(model, 'A', 'B'), 'B', 'C');
-};
+const build = (names, paths, items = 2) => paths.reduce((m, p) => edit.addPath(m, ...p),
+  names.reduce((m, n) => edit.addConstruct(m, Array.from({ length: items }, (_, k) => `${n}${k + 1}`), at, n), edit.emptyModel()));
+const sample = () => build(['A', 'B', 'C'], [['A', 'B'], ['B', 'C']]);
 
-test('jalur ganda, putaran, dan ke diri sendiri ditolak', () => {
+test('jalur ganda, putaran, dan ke diri sendiri ditolak dengan alasan', () => {
   assert.throws(() => edit.addPath(sample(), 'A', 'B'), /sudah ada/);
-  assert.throws(() => edit.addPath(sample(), 'C', 'A'), /putaran/);
+  assert.throws(() => edit.addPath(sample(), 'C', 'A'), /A sudah memengaruhi C.*putaran/);
   assert.throws(() => edit.addPath(sample(), 'A', 'A'), /dirinya sendiri/);
+  assert.deepEqual(edit.reversePath(sample(), 'A', 'B').paths, [['B', 'C'], ['B', 'A']]);
 });
 
 test('mengganti nama ikut mengubah jalur, tanpa mengubah model lama', () => {
   const before = sample();
-  const after = edit.renameConstruct(before, 'B', ' Baru ');
-  assert.deepEqual(after.paths, [['A', 'Baru'], ['Baru', 'C']]);
+  assert.deepEqual(edit.renameConstruct(before, 'B', ' Baru ').paths, [['A', 'Baru'], ['Baru', 'C']]);
   assert.deepEqual(before.paths, [['A', 'B'], ['B', 'C']]);
   assert.throws(() => edit.renameConstruct(before, 'B', 'C'), /sudah dipakai/);
   assert.throws(() => edit.renameConstruct(before, 'B', ' '), /kosong/);
 });
 
-test('menghapus konstruk ikut menghapus jalurnya', () => {
+test('memindahkan butir melepasnya dari pemilik lama', () => {
+  const moved = edit.assignIndicators(sample(), 'B', ['A1']);
+  assert.deepEqual(moved.constructs.map((c) => c.indicators), [['A2'], ['B1', 'B2', 'A1'], ['C1', 'C2']]);
+  assert.deepEqual(edit.releaseIndicator(sample(), 'A1').constructs[0].indicators, ['A2']);
   assert.deepEqual(edit.removeConstruct(sample(), 'B').paths, []);
 });
 
-test('awalan nama membentuk konstruk; kolom tunggal diabaikan', () => {
-  const model = edit.constructsFromPrefixes(edit.emptyModel(), ['KUA1', 'KUA2', 'loy_1', 'loy_2', 'umur', 'id1']);
-  assert.deepEqual(model.constructs.map((c) => [c.name, c.indicators]), [['KUA', ['KUA1', 'KUA2']], ['loy', ['loy_1', 'loy_2']]]);
+test('awalan nama membentuk kelompok; kolom tunggal diabaikan', () => {
+  const groups = edit.prefixGroups(['KUA1', 'KUA2', 'loy_1', 'loy_2', 'umur', 'id1']);
+  assert.deepEqual([...groups], [['KUA', ['KUA1', 'KUA2']], ['loy', ['loy_1', 'loy_2']]]);
 });
 
-test('masalah model dijelaskan sebelum dihitung', () => {
+test('petunjuk menyebut yang belum lengkap', () => {
   assert.equal(edit.problem(sample()), null);
-  assert.match(edit.problem(edit.emptyModel()), /dua konstruk/);
-  assert.match(edit.problem(edit.removePath(sample(), 'B', 'C')), /"C"/);
-  assert.match(edit.problem(edit.updateConstruct(sample(), 'A', { indicators: [] })), /"A"/);
+  assert.equal(edit.problem(edit.emptyModel()).kind, 'few');
+  assert.equal(edit.problem(edit.removePath(sample(), 'B', 'C')).construct, 'C');
+  assert.equal(edit.problem(edit.updateConstruct(sample(), 'A', { indicators: [] })).construct, 'A');
 });
 
-test('letak tidak mengubah struktur, dan rapikan mengurutkan dari kiri', () => {
-  const tidy = edit.arrange(sample());
-  assert.deepEqual(edit.structure(tidy), edit.structure(sample()));
-  assert.deepEqual(tidy.constructs.map((c) => c.x), [0, 300, 600]);
+test('proyek rusak atau jahat ditolak', () => {
+  const data = Object.fromEntries(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((n) => [n, [1, 2]]));
+  assert.deepEqual(edit.structure(edit.validModel(sample(), data)), edit.structure(sample()));
+  assert.equal(edit.validModel({ constructs: [{ name: 'A' }], paths: [] }, data), null);
+  assert.equal(edit.validModel({ ...sample(), paths: [['A', 'B'], ['B', 'A']] }, data), null);
+  assert.equal(edit.validModel(sample(), { A1: [1] }), null);
+  assert.equal(edit.validModel({ constructs: [{ name: 'A', mode: 'reflective', indicators: ['constructor'] }], paths: [] }, data), null);
+  assert.equal(isData({ a: [1, null] }), true);
+  for (const bad of [null, [], {}, { a: 1 }, { a: [1], b: [1, 2] }, { a: ['x'] }]) assert.equal(Boolean(isData(bad)), false);
+});
+
+test('tata letak: tidak ada kotak bertumpuk dan tidak ada jalur menembus objek lain', () => {
+  const names = ['K1', 'K2', 'K3', 'K4', 'K5', 'K6'];
+  const models = [
+    build(['A', 'M', 'Y'], [['A', 'M'], ['M', 'Y'], ['A', 'Y']], 3),
+    build(['A', 'M', 'N', 'Y'], [['A', 'M'], ['M', 'N'], ['N', 'Y'], ['A', 'Y'], ['A', 'N'], ['M', 'Y']], 4),
+    build(names, [['K1', 'K3'], ['K2', 'K3'], ['K3', 'K4'], ['K4', 'K5'], ['K5', 'K6'], ['K3', 'K6']], 10),
+  ].map((m) => arrange(m));
+  for (const model of models) {
+    const boxes = model.constructs.flatMap((c) => indicatorBoxes(model, c));
+    for (const [i, a] of boxes.entries()) {
+      for (const b of boxes.slice(i + 1)) assert.ok(Math.abs(a.x - b.x) >= SIZE.boxWidth || Math.abs(a.y - b.y) >= SIZE.boxHeight, `${a.name} menimpa ${b.name}`);
+    }
+    for (const route of routePaths(model)) assert.equal(collisions(route, obstaclesOf(model, true), route.from, route.to), 0, `${route.from} ke ${route.to}`);
+  }
+});
+
+test('kode kosong, ringkasan, dan nama pendek', () => {
+  assert.deepEqual(parseCodes('−99; -98,97'), [-99, -98, 97]);
+  assert.throws(() => parseCodes('-99 kosong'), /kosong/);
+  const raw = { a: [1, -99, 3], 'Saya merasa puas': [2, 2, null] };
+  assert.deepEqual(applyCodes(raw, [-99]).a, [1, null, 3]);
+  assert.equal(countCode(raw, -99), 1);
+  assert.deepEqual(summarise(applyCodes(raw, [-99]))[0], { name: 'a', missing: 1, mean: 2, min: 1, max: 3, distinct: 2 });
+  assert.equal(shortName(raw, 'Saya merasa puas'), 'P2');
+  assert.deepEqual(wrapText('Kepuasan terhadap layanan akademik'), ['Kepuasan', 'terhadap…']);
 });
 
 test('angka ditulis dengan koma desimal', () => {
   assert.equal(formatNumber(0.4296), '0,430');
+  assert.equal(formatNumber(-0.0001), '0,000');
   assert.equal(formatNumber(undefined), '–');
   assert.equal(formatP(0.0001), '< 0,001');
 });

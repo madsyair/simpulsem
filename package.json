@@ -1,0 +1,17 @@
+{
+  "name": "simpulsem",
+  "version": "0.2.0",
+  "description": "SimpulSEM: Sistem Interaktif Model PLS Untuk variabel Laten",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "desktop": "node scripts/desktop.mjs",
+    "serve": "node scripts/serve.mjs dist",
+    "test": "node --test tests/js/*.mjs",
+    "test:browser": "node --test e2e/app.test.mjs"
+  },
+  "dependencies": { "webr": "0.6.1" },
+  "devDependencies": { "@electron/packager": "20.3.1", "electron": "45.8.3", "playwright": "1.63.0" }
+}

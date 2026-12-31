@@ -100,7 +100,7 @@ test_that("FR-011: skrip R mengulang hasil yang sama, termasuk kode kosong", {
   direct <- run_analysis(survey$data, example$model, settings)
   script <- gsub("cores = max(1, parallel::detectCores() - 1)", "cores = 1", report_script(example$model, settings, "-99"), fixed = TRUE)
   lines <- grep("^library|^crosscheck", strsplit(script, "\n")[[1]], value = TRUE, invert = TRUE)
-  scope <- new.env(parent = asNamespace("jalurpls"))
+  scope <- new.env(parent = asNamespace("simpulsem"))
   eval(parse(text = lines), scope)
   expect_equal(scope$hasil$tables, direct$tables)
 })

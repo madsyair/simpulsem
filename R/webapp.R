@@ -5,18 +5,17 @@ web_state <- new.env(parent = emptyenv())
 
 # Menangkap galat pengguna sebagai data; galat lain dibiarkan naik.
 web_reply <- function(code) {
-  to_json(tryCatch(list(ok = TRUE, value = code), jalurpls_user_error = function(e) {
+  to_json(tryCatch(list(ok = TRUE, value = code), simpulsem_user_error = function(e) {
     list(ok = FALSE, message = conditionMessage(e))
   }))
 }
 
-web_import <- function(file, codes) {
+web_import <- function(file) {
   web_reply({
-    survey <- read_survey(file, codes)
+    survey <- read_survey(file)
     list(columns = as.list(names(survey$data)), values = unname(as.list(survey$data)),
          ignored = unname(split(survey$ignored, seq_len(nrow(survey$ignored)))),
-         coded = as.list(survey$coded), suspects = as.list(suspect_codes(survey$data)),
-         n_missing = survey$n_missing)
+         coded = as.list(survey$coded), suspects = as.list(suspect_codes(survey$data)))
   })
 }
 
@@ -68,7 +67,10 @@ web_result <- function(draws = NULL, rows = 0, codes = "") {
     result <- analysis_result(fit, settings, bootstrap)
     result$tables <- display_tables(result$tables)
     result$sample$missing_share <- NULL
-    result$answers <- unname(split(result$answers, seq_len(nrow(result$answers))))
+    edges <- fit$model$index$edges
+    result$answers <- lapply(seq_len(nrow(edges)), function(k) {
+      c(list(edge = fit$model$constructs[edges[k, ]]), as.list(result$answers[k, ]))
+    })
     result$sentences <- as.list(result$sentences)
     result$script <- report_script(fit$model, settings, codes)
     result
@@ -86,8 +88,8 @@ report_script <- function(model, settings, codes = "") {
   paths <- paste0("    c(", text(model$constructs[edges[, 1]]), ", ", text(model$constructs[edges[, 2]]), ")")
   values <- vapply(settings, function(v) deparse(v), "")
   paste(c(
-    "# Mengulang analisis JalurPLS. Ganti data.csv dengan berkas data asli Anda.",
-    "library(jalurpls)", "",
+    "# Mengulang analisis SimpulSEM. Ganti data.csv dengan berkas data asli Anda.",
+    "library(simpulsem)", "",
     paste0("data <- read_survey(\"data.csv\", missing_codes = ", text(codes), ")$data"), "",
     "model <- pls_model(", "  constructs = list(", paste(constructs, collapse = ",\n"), "  ),",
     "  paths = list(", paste(paths, collapse = ",\n"), "  )", ")", "",

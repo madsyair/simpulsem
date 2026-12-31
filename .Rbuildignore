@@ -1,7 +1,15 @@
 ^harness$
 ^desktop$
 ^\.lintr$
-^docs$
 ^e2e$
+^app$
+^scripts$
+^brand$
+^dist$
+^dist-desktop$
+^node_modules$
+^package.*\.json$
+^\.github$
+^CITATION\.cff$
 ^LICENSE\.md$
 ^tests/js$

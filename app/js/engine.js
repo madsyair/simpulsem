@@ -1,0 +1,134 @@
+// Mesin statistik: R versi WebAssembly di beberapa pekerja. Tidak ada data
+// yang keluar dari peramban.
+import { ChannelType, WebR } from '../webr/webr.js';
+
+// Setiap pekerja memuat R sendiri (sekitar 100 MB memori), jadi dibatasi.
+const MAX_WORKERS = 6;
+const WORKERS_ON_LOW_MEMORY = 2;
+const DATA_FILE = '/tmp/data.csv';
+
+function workerLimit() {
+  const cores = navigator.hardwareConcurrency || 2;
+  const lowMemory = (navigator.deviceMemory ?? 8) <= 4;
+  return Math.max(1, Math.min(cores, lowMemory ? WORKERS_ON_LOW_MEMORY : MAX_WORKERS));
+}
+
+let engineSource;
+async function startWorker() {
+  engineSource ??= fetch(new URL('../engine.R', import.meta.url)).then((response) => response.text());
+  const webR = new WebR({ baseUrl: new URL('../webr/', import.meta.url).href, channelType: ChannelType.PostMessage, interactive: false });
+  await webR.init();
+  await webR.evalRVoid(await engineSource);
+  return webR;
+}
+
+// Pekerja pertama dipakai untuk semua hal; pekerja lain hanya untuk bootstrap.
+const workers = [];
+const worker = (index) => {
+  if (!workers[index]) {
+    workers[index] = startWorker();
+    workers[index].catch(() => { workers[index] = undefined; });
+  }
+  return workers[index];
+};
+
+export const start = () => worker(0);
+
+async function call(webR, expression, env = {}) {
+  const reply = JSON.parse(await webR.evalRString(expression, { env }));
+  if (!reply.ok) throw new Error(reply.message);
+  return reply.value;
+}
+
+const columnsToData = ({ columns, values }) =>
+  Object.fromEntries(columns.map((name, k) => [name, [values[k]].flat()]));
+
+export async function importCsv(bytes) {
+  const webR = await worker(0);
+  await webR.FS.writeFile(DATA_FILE, bytes);
+  const survey = await call(webR, `web_import("${DATA_FILE}")`);
+  return { ...survey, data: columnsToData(survey) };
+}
+
+export async function loadExample() {
+  const example = await call(await worker(0), 'web_example()');
+  return { data: columnsToData(example), model: { constructs: example.constructs, paths: example.paths } };
+}
+
+function estimateArguments(data, model, settings) {
+  const items = model.constructs.flatMap((c) => c.indicators);
+  return {
+    values: items.flatMap((item) => data[item].map((v) => v ?? NaN)),
+    items,
+    names: model.constructs.map((c) => c.name),
+    modes: model.constructs.map((c) => c.mode),
+    sizes: model.constructs.map((c) => c.indicators.length),
+    from: model.paths.map((p) => p[0]),
+    to: model.paths.map((p) => p[1]),
+    ...settings,
+  };
+}
+
+const ESTIMATE = `web_estimate(values, items, names, modes, sizes, from, to,
+  list(scheme = scheme, consistent = consistent, missing = missing, bootstrap = bootstrap, level = level, seed = seed))`;
+
+// Sampel yang dibuang berisi NA, yang tiba di sini sebagai null.
+async function runChunk(webR, chunk, size) {
+  const draws = await webR.evalR('web_chunk(chunk, size)', { env: { chunk, size } });
+  try {
+    return await draws.toArray();
+  } finally {
+    await webR.destroy(draws);
+  }
+}
+
+/**
+ * Menghitung model. Potongan bootstrap dibagi ke pekerja yang sedang luang;
+ * hasilnya disusun menurut nomor potongan, jadi tidak bergantung pada
+ * banyaknya pekerja.
+ * @param {{data: object, model: object, settings: object, codes: string}} request
+ * @param {(done: number, total: number, workers: number) => void} onProgress
+ * @param {AbortSignal} signal
+ * @returns {Promise<object|null>} hasil, atau null bila dibatalkan
+ */
+export async function analyse({ data, model, settings, codes }, onProgress, signal) {
+  const env = estimateArguments(data, model, settings);
+  const main = await worker(0);
+  const { chunks } = await call(main, ESTIMATE, env);
+  const draws = new Array(chunks.length);
+  const total = chunks.reduce((sum, size) => sum + size, 0);
+  const count = Math.min(workerLimit(), chunks.length);
+  let next = 0;
+  let done = 0;
+  let active = 0;
+
+  async function work(index) {
+    let webR = main;
+    if (index > 0) {
+      webR = await worker(index);
+      if (next >= chunks.length || signal.aborted) return;
+      await call(webR, ESTIMATE, env);
+    }
+    active += 1;
+    while (next < chunks.length && !signal.aborted) {
+      const chunk = next;
+      next += 1;
+      draws[chunk] = await runChunk(webR, chunk + 1, chunks[chunk]);
+      done += chunks[chunk];
+      onProgress(done, total, active);
+    }
+  }
+  const helpers = Array.from({ length: Math.max(0, count - 1) }, (_, k) =>
+    // Pekerja tambahan boleh gagal dimulai, misalnya karena memori kurang.
+    work(k + 1).catch((error) => { console.warn('Pekerja tambahan tidak dipakai:', error); }));
+  await work(0);
+  await Promise.all(helpers);
+  if (signal.aborted) return null;
+  // Potongan milik pekerja yang gagal di tengah jalan dihitung ulang.
+  for (let chunk = 0; chunk < chunks.length; chunk += 1) {
+    draws[chunk] ??= await runChunk(main, chunk + 1, chunks[chunk]);
+  }
+  if (!chunks.length) return call(main, 'web_result(codes = codes)', { codes });
+  const flat = draws.flat().map((v) => v ?? NaN);
+  return call(main, 'web_result(draws, rows, codes)', { draws: flat, rows: total, codes });
+}

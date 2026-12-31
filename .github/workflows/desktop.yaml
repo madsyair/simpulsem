@@ -1,0 +1,34 @@
+name: Rilis desktop
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: write }
+jobs:
+  kemas:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, platform: win32, arch: x64 }
+          - { os: macos-latest, platform: darwin, arch: arm64 }
+          - { os: macos-latest, platform: darwin, arch: x64 }
+          - { os: ubuntu-latest, platform: linux, arch: x64 }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    env: { NAMA: "SimpulSEM-${{ matrix.platform }}-${{ matrix.arch }}", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1 }
+      - run: npm run build && npm run desktop -- ${{ matrix.platform }} ${{ matrix.arch }}
+      - if: runner.os == 'Windows'
+        run: SIMPULSEM_DESKTOP="$PWD/dist-desktop/$NAMA/SimpulSEM.exe" node --test e2e/desktop.test.mjs
+      - if: runner.os == 'Windows'
+        run: cd dist-desktop && 7z a "$NAMA.zip" "$NAMA"
+      - if: runner.os == 'macOS'
+        run: cd dist-desktop && ditto -c -k --keepParent "$NAMA" "$NAMA.zip"
+      - if: runner.os == 'Linux'
+        run: cd dist-desktop && zip -qry "$NAMA.zip" "$NAMA"
+      - run: gh release create "$GITHUB_REF_NAME" --generate-notes || true
+      - run: gh release upload "$GITHUB_REF_NAME" "dist-desktop/$NAMA.zip" --clobber

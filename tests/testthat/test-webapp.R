@@ -43,7 +43,7 @@ test_that("FR-012: galat pengguna dikembalikan sebagai pesan", {
   expect_false(bad$ok)
   expect_match(bad$message, "antara 100")
   file <- withr::local_tempfile(lines = c("x,nama", "1,Ani", "-99,Budi"))
-  survey <- reply(web_import(file, ""))$value
+  survey <- reply(web_import(file))$value
   expect_equal(survey$suspects, list(-99))
   expect_equal(survey$ignored[[1]]$example, "Ani")
   expect_length(reply(web_example())$value$constructs, 4)

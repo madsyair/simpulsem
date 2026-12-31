@@ -19,13 +19,20 @@ export function download(name, content, type) {
 }
 
 let toastTimer;
-export function toast(message, isError = false) {
+/** @param {{label: string, run: Function}} [action] tombol, misalnya Urungkan */
+export function toast(message, { isError = false, action } = {}) {
   const box = byId('toast');
-  box.textContent = message;
+  const [text, button] = box.children;
+  text.textContent = message;
   box.className = isError ? 'error' : '';
+  button.hidden = !action;
+  if (action) {
+    button.textContent = action.label;
+    button.onclick = () => { box.hidden = true; action.run(); };
+  }
   box.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { box.hidden = true; }, isError ? 9000 : 4000);
+  toastTimer = setTimeout(() => { box.hidden = true; }, isError || action ? 9000 : 4500);
 }
 
 /** Membungkus tindakan agar setiap kegagalan sampai ke pengguna. */
@@ -34,6 +41,6 @@ export const guarded = (action) => async (...values) => {
     await action(...values);
   } catch (error) {
     console.warn(error);
-    toast(error.message, true);
+    toast(error.message, { isError: true });
   }
 };
