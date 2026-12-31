@@ -21,8 +21,11 @@ predict_pls <- function(fit, folds = 10, repetitions = 10, seed = 123) {
   check_number(repetitions, say("The number of repetitions", "Jumlah pengulangan"), 1, 50, whole = TRUE)
   model <- fit$model
   x <- fit$raw
-  source <- unlist(model$indicators[model$exogenous])
-  target <- unlist(model$indicators[intersect(model$order, model$endogenous)], use.names = FALSE)
+  source <- if (is.null(model$lower)) unlist(model$indicators[model$exogenous]) else unlist(model$lower$indicators[model$lower$exogenous])
+  # Skor komponen tidak teramati, jadi higher-order construct tidak diprediksi.
+  observed <- !vapply(model$indicators, function(items) any(items %in% model$measured$parts), NA)
+  target <- unlist(model$indicators[intersect(model$order, model$endogenous[observed[model$endogenous]])], use.names = FALSE)
+  if (!length(target)) stop_user(say("There is no observed indicator to predict.", "Tidak ada indikator teramati yang dapat diprediksi."))
   squared <- absolute <- list(pls = 0, lm = 0, mean = 0)
   with_seed(seed, for (repetition in seq_len(repetitions)) {
     fold <- sample(rep_len(seq_len(folds), fit$n))
@@ -49,21 +52,39 @@ predict_pls <- function(fit, folds = 10, repetitions = 10, seed = 123) {
 
 predict_fold <- function(train, test, model, settings, source, target) {
   fit <- fit_matrix(train, model, settings)
-  train <- impute_mean(train, fit$scaling$mean)
-  test <- impute_mean(test, fit$scaling$mean)
-  z <- scale_columns(test - rep(fit$scaling$mean, each = nrow(test)), 1 / fit$scaling$sd)
-  scores <- z %*% fit$weights
+  average <- colMeans(train, na.rm = TRUE)
+  train <- impute_mean(train, average)
+  test <- impute_mean(test, average)
+  scores <- project_scores(fit, test)
   for (name in intersect(model$order, model$endogenous)) {
     predictor <- names(which(model$inner[, name] > 0))
-    scores[, name] <- scores[, predictor, drop = FALSE] %*% fit$paths[predictor, name]
+    scores[, name] <- scores[, predictor, drop = FALSE] %*% fit$paths[predictor, name] + interaction_part(fit, scores, name)
   }
   standardized <- scores %*% t(fit$loadings)
   pls <- scale_columns(standardized, fit$scaling$sd) + rep(fit$scaling$mean, each = nrow(test))
-  average <- matrix(fit$scaling$mean[target], nrow(test), length(target), byrow = TRUE)
+  average <- matrix(average[target], nrow(test), length(target), byrow = TRUE)
   regression <- stats::lm.fit(cbind(1, train[, source, drop = FALSE]), train[, target, drop = FALSE])
   coefficients <- as.matrix(regression$coefficients)
   coefficients[is.na(coefficients)] <- 0
   list(pls = pls[, target, drop = FALSE],
        lm = cbind(1, test[, source, drop = FALSE]) %*% coefficients,
        mean = average)
+}
+
+# Skor konstruk untuk responden baru, dengan bobot dan skala data latih.
+project_scores <- function(fit, x) {
+  if (!is.null(fit$lower)) x <- cbind(x, project_scores(fit$lower, x))
+  x <- x[, fit$model$item, drop = FALSE]
+  scale_columns(x - rep(fit$scaling$mean, each = nrow(x)), 1 / fit$scaling$sd) %*% fit$weights
+}
+
+# Bagian prediksi dari istilah interaksi, dipusatkan pada rerata data latih.
+interaction_part <- function(fit, scores, target) {
+  table <- fit$model$interactions
+  part <- 0
+  for (k in which(table$target == target)) {
+    product <- scores[, table$predictor[k]] * scores[, table$moderator[k]]
+    part <- part + (product - fit$product_mean[[table$term[k]]]) * fit$paths[table$term[k], target]
+  }
+  part
 }

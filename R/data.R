@@ -276,13 +276,14 @@ parse_codes <- function(codes) {
 # Mengambil kolom yang dipakai model. Nilai kosong tetap NA; penggantiannya
 # dilakukan di setiap estimasi agar bootstrap dan PLSpredict tidak bocor.
 prepare_data <- function(data, model, missing = "mean") {
+  items <- model$raw_items
   check_choice(missing, say("Missing value treatment", "Penanganan missing value"), MISSING_METHODS)
-  absent <- setdiff(model$item, names(data))
+  absent <- setdiff(items, names(data))
   if (length(absent)) stop_user(say("Indicators not found in the data: ", "Indikator tidak ada di data: "), quote_list(absent))
-  text <- model$item[!vapply(data[model$item], is.numeric, NA)]
+  text <- items[!vapply(data[items], is.numeric, NA)]
   if (length(text)) stop_user(say("Indicators must be numeric: ", "Indikator harus berupa angka: "), quote_list(text))
 
-  x <- as.matrix(data[, model$item, drop = FALSE])
+  x <- as.matrix(data[, items, drop = FALSE])
   x[!is.finite(x)] <- NA
   share <- colMeans(is.na(x))
   empty <- colnames(x)[share == 1]

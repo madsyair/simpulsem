@@ -4,13 +4,17 @@
 \alias{pls_model}
 \title{Menyusun spesifikasi model}
 \usage{
-pls_model(constructs, paths)
+pls_model(constructs, paths, interactions = NULL)
 }
 \arguments{
 \item{constructs}{Daftar konstruk. Setiap unsur adalah \code{list} berisi \code{name},
 \code{mode} (\code{"reflective"} atau \code{"formative"}), dan \code{indicators}.}
 
 \item{paths}{Daftar pasangan \code{c(dari, ke)}.}
+
+\item{interactions}{Daftar vektor \code{c(prediktor, moderator, tujuan)} untuk
+moderasi, atau \code{c(X, X, tujuan)} untuk quadratic effect. Prediktor dan
+moderator masing-masing harus punya jalur ke tujuan.}
 }
 \value{
 Objek kelas \code{pls_model}.

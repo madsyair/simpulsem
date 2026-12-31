@@ -75,7 +75,7 @@ bootstrap_chunk <- function(fit, chunk, size, seed) {
 
 bootstrap_draw <- function(fit, rows, width) {
   refit <- tryCatch(
-    fit_matrix(fit$raw[rows, , drop = FALSE], fit$model, fit$settings, fit$weights),
+    fit_matrix(fit$raw[rows, , drop = FALSE], fit$model, fit$settings, fit),
     simpulsem_user_error = function(e) NULL
   )
   if (is.null(refit) || !refit$converged) return(c(DRAW_FAILED, rep(NA_real_, width)))
@@ -107,11 +107,11 @@ bootstrap_summary <- function(fit, draws, level, seed) {
 
 # Bagian sampel yang arah skor konstruknya berlawanan dengan sampel asli.
 sign_flips <- function(fit, draws) {
-  model <- fit$model
-  labels <- model$index$labels
+  model <- fit$model$measured
+  labels <- fit$model$index$labels
   position <- which(rep(names(labels), lengths(labels)) == "weights")
   original <- unname(parameter_values(fit)$weights)
-  vapply(stats::setNames(model$block, model$constructs), function(rows) {
+  vapply(model$block, function(rows) {
     mean(drop(draws[, position[rows], drop = FALSE] %*% original[rows]) < 0)
   }, 0)
 }

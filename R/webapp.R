@@ -45,16 +45,20 @@ web_example <- function() {
 # Mengestimasi model sebagai calon. Calon baru menjadi hasil di web_result(),
 # sehingga perhitungan yang dibatalkan tidak mencampuri hasil sebelumnya.
 # Dipanggil di setiap pekerja paralel.
-web_estimate <- function(values, items, names, modes, sizes, from, to, settings) {
+# `links` berisi anggota setiap konstruk: indikator, atau nama komponen bila
+# `higher` benar. `terms` berisi tiga vektor: prediktor, moderator, tujuan.
+web_estimate <- function(values, items, links, names, modes, sizes, higher, from, to, terms, settings) {
   web_reply({
     chosen <- complete_settings(settings)
     values[is.nan(values)] <- NA
     data <- as.data.frame(matrix(values, ncol = length(items)))
     names(data) <- items
-    indicators <- split(items, rep(factor(seq_along(names)), sizes))
+    members <- split(links, rep(factor(seq_along(names)), sizes))
     model <- pls_model(
-      Map(function(name, mode, item) list(name = name, mode = mode, indicators = item), names, modes, indicators),
-      Map(c, from, to)
+      Map(function(name, mode, member, is_higher) {
+        c(list(name = name, mode = mode), stats::setNames(list(member), if (is_higher) "components" else "indicators"))
+      }, names, modes, members, higher),
+      Map(c, from, to), if (!all(is.na(terms))) unname(split(terms, rep(seq_len(length(terms) / 3), each = 3)))
     )
     fit <- estimate_pls(data, model, chosen$scheme, chosen$consistent, chosen$missing)
     web_state$pending <- list(fit = fit, settings = chosen)
@@ -93,8 +97,13 @@ web_present <- function(codes = "", texts = NULL, numbers = NULL) {
     result$sample$missing_share <- NULL
     edges <- fit$model$index$edges
     result$answers <- lapply(seq_len(nrow(edges)), function(k) {
-      c(list(edge = fit$model$constructs[edges[k, ]]), as.list(result$answers[k, ]))
+      c(list(edge = fit$model$nodes[edges[k, ]]), as.list(result$answers[k, ]))
     })
+    table <- fit$model$interactions
+    result$interactions <- if (!is.null(table)) lapply(seq_len(nrow(table)), function(k) {
+      row <- as.list(table[k, ])
+      c(row, list(effects = as.list(unname(fit$paths[c(row$predictor, row$moderator, row$term), row$target]))))
+    }) else list()
     result$sentences <- as.list(result$sentences)
     result$script <- report_script(fit$model, final$settings, codes, answer_codes(texts, numbers))
     result
@@ -104,11 +113,18 @@ web_present <- function(codes = "", texts = NULL, numbers = NULL) {
 # Skrip R yang menghitung ulang analisis dan memeriksanya dengan cSEM.
 report_script <- function(model, settings, codes = "", answers = NULL) {
   text <- function(x) encodeString(x, quote = "\"")
-  constructs <- vapply(seq_along(model$constructs), function(j) {
-    paste0("    list(name = ", text(model$constructs[j]), ", mode = ", text(model$mode[[j]]),
-           ",\n         indicators = c(", paste(text(model$indicators[[j]]), collapse = ", "), "))")
+  measured <- model$measured
+  constructs <- vapply(names(measured$block), function(name) {
+    members <- measured$item[measured$block[[name]]]
+    kind <- if (any(members %in% measured$parts)) "components" else "indicators"
+    paste0("    list(name = ", text(name), ", mode = ", text(measured$mode[[name]]),
+           ",\n         ", kind, " = c(", paste(text(members), collapse = ", "), "))")
   }, "")
-  edges <- model$index$edges
+  edges <- which(model$inner > 0, arr.ind = TRUE)
+  table <- model$interactions
+  terms <- if (!is.null(table)) {
+    paste0("    c(", text(table$predictor), ", ", text(table$moderator), ", ", text(table$target), ")", collapse = ",\n")
+  }
   paths <- paste0("    c(", text(model$constructs[edges[, 1]]), ", ", text(model$constructs[edges[, 2]]), ")")
   values <- vapply(settings, function(v) deparse(v), "")
   answer_argument <- if (length(answers)) {
@@ -121,7 +137,7 @@ report_script <- function(model, settings, codes = "", answers = NULL) {
     "library(simpulsem)", paste0("set_language(\"", current_language(), "\")"), "",
     paste0("data <- read_survey(\"data.csv\", missing_codes = ", text(codes), answer_argument, ")$data"), "",
     "model <- pls_model(", "  constructs = list(", paste(constructs, collapse = ",\n"), "  ),",
-    "  paths = list(", paste(paths, collapse = ",\n"), "  )", ")", "",
+    "  paths = list(", paste(paths, collapse = ",\n"), if (is.null(terms)) "  )" else c("  ),", "  interactions = list(", terms, "  )"), ")", "",
     paste0("settings <- list(", paste(names(settings), "=", values, collapse = ", "), ")"),
     "result <- run_analysis(data, model, settings, cores = max(1, parallel::detectCores() - 1))",
     "result$tables", "",

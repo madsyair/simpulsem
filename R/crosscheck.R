@@ -22,6 +22,10 @@ crosscheck_csem <- function(fit) {
     return(crosscheck_result("unavailable", NA, say("Package cSEM is not installed, so the results were not cross-checked.",
                                                     "Package cSEM belum terpasang, jadi hasil belum di-cross-check.")))
   }
+  if (!is.null(fit$model$lower)) {
+    return(crosscheck_result("unavailable", NA, say("Higher-order constructs are not cross-checked with cSEM, which uses a different two-stage procedure.",
+                                                    "Higher-order construct tidak di-cross-check dengan cSEM, karena prosedur dua tahapnya berbeda.")))
+  }
   reference <- tryCatch(estimate_csem(fit), error = function(e) e)
   if (inherits(reference, "error")) {
     return(crosscheck_result("unavailable", NA, paste(say("cSEM cannot estimate this model:", "cSEM tidak dapat menghitung model ini:"),
@@ -56,10 +60,27 @@ csem_syntax <- function(model) {
   measurement <- vapply(seq_along(lv), function(j) {
     paste(lv[j], operator[j], paste(iv[model$block[[j]]], collapse = " + "))
   }, "")
-  structural <- vapply(which(colSums(model$inner) > 0), function(j) {
-    paste(lv[j], "~", paste(lv[model$inner[, j] > 0], collapse = " + "))
+  terms <- model$interactions[!duplicated(model$interactions$term), ]
+  position <- function(names) match(names, model$constructs)
+  products <- if (is.null(terms)) character(0) else paste(lv[position(terms$predictor)], lv[position(terms$moderator)], sep = ".")
+  node <- c(lv, products)
+  structural <- vapply(which(colSums(model$structure) > 0), function(j) {
+    paste(node[j], "~", paste(node[model$structure[, j] > 0], collapse = " + "))
   }, "")
-  list(text = paste(c(measurement, structural), collapse = "\n"), lv = lv, iv = iv)
+  list(text = paste(c(measurement, structural), collapse = "\n"), lv = lv, iv = iv, node = node)
+}
+
+# cSEM belum menghitung f2 untuk model dengan istilah interaksi; NULL berarti
+# tidak dibandingkan.
+csem_effect_sizes <- function(fit, reference, syntax) {
+  if (!is.null(fit$model$interactions)) return(NULL)
+  f2 <- fit$f2
+  values <- cSEM::assess(reference, "f2")$F2
+  for (target in match(names(fit$r2), fit$model$constructs)) {
+    source <- which(fit$model$inner[, target] > 0)
+    f2[source, target] <- values[syntax$lv[target], syntax$lv[source]]
+  }
+  f2
 }
 
 estimate_csem <- function(fit) {
@@ -76,16 +97,16 @@ estimate_csem <- function(fit) {
   weights <- t(result$Weight_estimates[syntax$lv, syntax$iv, drop = FALSE])
   loadings <- t(result$Loading_estimates[syntax$lv, syntax$iv, drop = FALSE])
   # cSEM menyusun jalur dengan baris = tujuan.
-  paths <- t(result$Path_estimates[syntax$lv, syntax$lv, drop = FALSE])
+  paths <- fit$paths * 0
+  known <- intersect(syntax$node, colnames(result$Path_estimates))
+  paths[match(known, syntax$node), seq_along(syntax$lv)] <- t(result$Path_estimates[syntax$lv, known, drop = FALSE])
   endogenous <- match(names(fit$r2), fit$model$constructs)
-  f2 <- fit$f2
-  csem_f2 <- cSEM::assess(reference, "f2")$F2
-  for (target in endogenous) {
-    source <- which(fit$model$inner[, target] > 0)
-    f2[source, target] <- csem_f2[syntax$lv[target], syntax$lv[source]]
-  }
+  f2 <- csem_effect_sizes(fit, reference, syntax)
   flip <- ifelse(colSums(weights * fit$weights) < 0, -1, 1)
-  list(weights = scale_columns(weights, flip),
+  terms <- fit$model$interactions[!duplicated(fit$model$interactions$term), ]
+  node_flip <- c(flip, flip[match(terms$predictor, fit$model$constructs)] * flip[match(terms$moderator, fit$model$constructs)])
+  c(list(weights = scale_columns(weights, flip),
        loadings = scale_columns(loadings * fit$model$outer, flip),
-       paths = paths * tcrossprod(flip), r2 = result$R2[syntax$lv[endogenous]], f2 = f2)
+       paths = paths * tcrossprod(node_flip), r2 = result$R2[syntax$lv[endogenous]]),
+    if (!is.null(f2)) list(f2 = f2))
 }

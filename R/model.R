@@ -7,6 +7,9 @@
 #' @param constructs Daftar konstruk. Setiap unsur adalah `list` berisi `name`,
 #'   `mode` (`"reflective"` atau `"formative"`), dan `indicators`.
 #' @param paths Daftar pasangan `c(dari, ke)`.
+#' @param interactions Daftar vektor `c(prediktor, moderator, tujuan)` untuk
+#'   moderasi, atau `c(X, X, tujuan)` untuk quadratic effect. Prediktor dan
+#'   moderator masing-masing harus punya jalur ke tujuan.
 #' @return Objek kelas `pls_model`.
 #' @examples
 #' pls_model(
@@ -17,33 +20,44 @@
 #'   paths = list(c("Image", "Loyal"))
 #' )
 #' @export
-pls_model <- function(constructs, paths) {
+pls_model <- function(constructs, paths, interactions = NULL) {
   if (length(constructs) < 2) stop_user(say("The model needs at least two constructs.", "Model memerlukan paling sedikit dua konstruk."))
   names <- vapply(constructs, function(k) as_text(k$name), "")
   check_construct_names(names)
-  modes <- vapply(constructs, function(k) as_text(k$mode), "")
-  bad_mode <- !modes %in% c("reflective", "formative")
-  if (any(bad_mode)) {
-    stop_user(say("Unknown measurement type for: ", "Jenis pengukuran tidak dikenal pada konstruk: "), quote_list(names[bad_mode]))
-  }
+  parts <- lapply(constructs, function(k) as.character(unlist(k$components)))
+  check_components(names, parts)
+  higher <- lengths(parts) > 0
   indicators <- lapply(constructs, function(k) as.character(unlist(k$indicators)))
-  check_indicators(names, indicators)
+  check_indicators(names[!higher], indicators[!higher])
+  indicators[higher] <- parts[higher]
+  modes <- vapply(constructs, function(k) as_text(k$mode), "")
+  check_modes(names, modes)
 
-  inner <- path_matrix(names, paths)
+  is_part <- names %in% unlist(parts)
+  component_path <- Filter(function(path) any(trimws(as.character(unlist(path))) %in% names[is_part]), paths)
+  if (length(component_path)) {
+    stop_user(say("A component of a higher-order construct cannot have its own path: ",
+                  "Komponen higher-order construct tidak boleh punya jalur sendiri: "), quote_list(unlist(component_path[[1]])))
+  }
+  model <- build_model(names[!is_part], modes[!is_part], indicators[!is_part], path_matrix(names[!is_part], paths))
+  if (any(higher)) model$lower <- component_model(model, names, modes, indicators, parts)
+  model <- add_interactions(model, interactions)
+  model$routes <- indirect_routes(model$inner)
+  model$measured <- measured_blocks(model)
+  model$raw_items <- if (is.null(model$lower)) model$item else model$lower$item
+  model$index <- parameter_index(model)
+  model
+}
+
+# Model satu tingkat: konstruk, bloknya, dan jalurnya.
+build_model <- function(names, modes, indicators, inner) {
   item <- unlist(indicators)
   block <- rep(seq_along(names), lengths(indicators))
   outer <- matrix(0, length(item), length(names), dimnames = list(item, names))
   outer[cbind(seq_along(item), block)] <- 1
-
-  if (count_routes(inner) > MAX_ROUTES) {
-    stop_user(say(
-      "The model has more than %d indirect paths. Remove paths that theory does not support.",
-      "Model punya lebih dari %d jalur tidak langsung. Kurangi jalur yang tidak didukung teori.", MAX_ROUTES
-    ))
-  }
-  model <- structure(
+  structure(
     list(
-      constructs = names,
+      constructs = names, nodes = names, structure = inner,
       mode = stats::setNames(modes, names),
       indicators = stats::setNames(indicators, names),
       item = item,
@@ -52,13 +66,108 @@ pls_model <- function(constructs, paths) {
       inner = inner,
       order = causal_order(inner),
       endogenous = names[colSums(inner) > 0],
-      exogenous = names[colSums(inner) == 0],
-      routes = indirect_routes(inner)
+      exogenous = names[colSums(inner) == 0]
     ),
     class = "pls_model"
   )
-  model$index <- parameter_index(model)
+}
+
+# Tahap pertama disjoint two-stage (Sarstedt dkk., 2019): higher-order
+# construct diganti komponennya, yang mewarisi semua jalurnya (F-10).
+component_model <- function(model, names, modes, indicators, parts) {
+  used <- unlist(parts)
+  keep <- c(which(lengths(parts) == 0 & !names %in% used), match(used, names))
+  expand <- function(name) if (length(parts[[match(name, names)]])) parts[[match(name, names)]] else name
+  inner <- matrix(0, length(keep), length(keep), dimnames = list(names[keep], names[keep]))
+  edges <- which(model$inner > 0, arr.ind = TRUE)
+  for (k in seq_len(nrow(edges))) {
+    inner[expand(model$constructs[edges[k, 1]]), expand(model$constructs[edges[k, 2]])] <- 1
+  }
+  build_model(names[keep], modes[keep], indicators[keep], inner)
+}
+
+# Istilah interaksi ditambahkan sebagai prediktor baru di `structure`. Istilah
+# ini tidak ikut algoritma PLS, yang memakai `inner` (F-09).
+interaction_name <- function(predictor, moderator) {
+  ifelse(predictor == moderator, paste0(predictor, "\u00b2"), paste(predictor, "\u00d7", moderator))
+}
+
+add_interactions <- function(model, interactions) {
+  if (!length(interactions)) return(model)
+  parts <- lapply(interactions, function(part) trimws(as.character(unlist(part))))
+  for (part in parts) check_interaction(model, part)
+  table <- as.data.frame(do.call(rbind, parts))
+  names(table) <- c("predictor", "moderator", "target")
+  # X × M dan M × X adalah istilah yang sama.
+  key <- apply(table[1:2], 1, function(pair) paste(sort(pair), collapse = "\r"))
+  if (anyDuplicated(paste(key, table$target, sep = "\r"))) {
+    stop_user(say("The same interaction appears twice.", "Ada interaksi yang sama dua kali."))
+  }
+  first <- match(key, key)
+  table$term <- interaction_name(table$predictor, table$moderator)[first]
+  terms <- unique(table$term)
+  taken <- intersect(terms, model$constructs)
+  if (length(taken)) {
+    stop_user(say("Rename this construct, its name is used by an interaction: ",
+                  "Ganti nama konstruk ini karena dipakai interaksi: "), quote_list(taken))
+  }
+  model$interactions <- table
+  model$nodes <- c(model$constructs, terms)
+  size <- length(model$nodes)
+  structure <- matrix(0, size, size, dimnames = list(model$nodes, model$nodes))
+  structure[model$constructs, model$constructs] <- model$inner
+  structure[cbind(table$term, table$target)] <- 1
+  model$structure <- structure
   model
+}
+
+check_interaction <- function(model, part) {
+  if (length(part) != 3 || !all(part %in% model$constructs)) {
+    stop_user(say("An interaction refers to a construct that does not exist: ", "Interaksi merujuk ke konstruk yang tidak ada: "), quote_list(part))
+  }
+  sources <- unique(part[1:2])
+  if (!all(model$inner[sources, part[3]] > 0)) {
+    stop_user(say(
+      "An interaction needs the main effects too. Add a path from %s to \"%s\".",
+      "Interaksi memerlukan main effect-nya juga. Tambahkan jalur dari %s ke \"%s\".",
+      quote_list(sources[model$inner[sources, part[3]] == 0]), part[3]
+    ))
+  }
+}
+
+check_modes <- function(names, modes) {
+  bad_mode <- !modes %in% c("reflective", "formative")
+  if (any(bad_mode)) {
+    stop_user(say("Unknown measurement type for: ", "Jenis pengukuran tidak dikenal pada konstruk: "), quote_list(names[bad_mode]))
+  }
+}
+
+check_components <- function(names, parts) {
+  higher <- names[lengths(parts) > 0]
+  used <- unlist(parts)
+  unknown <- setdiff(used, names)
+  if (length(unknown)) stop_user(say("Components that do not exist: ", "Komponen yang tidak ada: "), quote_list(unknown))
+  if (any(lengths(parts) == 1)) {
+    stop_user(say("A higher-order construct needs at least two components: ", "Higher-order construct memerlukan paling sedikit dua komponen: "),
+              quote_list(names[lengths(parts) == 1]))
+  }
+  if (length(intersect(used, higher))) {
+    stop_user(say("A higher-order construct cannot be a component of another one: ",
+                  "Higher-order construct tidak boleh menjadi komponen higher-order construct lain: "), quote_list(intersect(used, higher)))
+  }
+  if (anyDuplicated(used)) {
+    stop_user(say("A construct can be a component of only one higher-order construct: ",
+                  "Satu konstruk hanya boleh menjadi komponen satu higher-order construct: "), quote_list(unique(used[duplicated(used)])))
+  }
+}
+
+# Blok indikator semua tingkat: konstruk utama, lalu komponennya. Urutan ini
+# juga urutan loading dan weight di parameter_values().
+measured_blocks <- function(model) {
+  parts <- if (is.null(model$lower)) character(0) else setdiff(model$lower$constructs, model$constructs)
+  items <- c(model$indicators, model$lower$indicators[parts])
+  list(item = unlist(items, use.names = FALSE), mode = c(model$mode, model$lower$mode[parts]), parts = parts,
+       block = split(seq_along(unlist(items)), factor(rep(seq_along(items), lengths(items)), seq_along(items), names(items))))
 }
 
 # Batas ini jauh di atas model penelitian biasa; model padat dengan 16 konstruk
@@ -103,6 +212,12 @@ path_matrix <- function(names, paths) {
       stop_user(say("A construct cannot point to itself: ", "Konstruk tidak boleh menunjuk dirinya sendiri: "), path[1])
     }
     inner[path[1], path[2]] <- 1
+  }
+  if (count_routes(inner) > MAX_ROUTES) {
+    stop_user(say(
+      "The model has more than %d indirect paths. Remove paths that theory does not support.",
+      "Model punya lebih dari %d jalur tidak langsung. Kurangi jalur yang tidak didukung teori.", MAX_ROUTES
+    ))
   }
   isolated <- names[rowSums(inner) + colSums(inner) == 0]
   if (length(isolated)) {

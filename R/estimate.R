@@ -25,6 +25,10 @@ DEFAULT_TOLERANCE <- 1e-7
 estimate_pls <- function(data, model, scheme = "path", consistent = FALSE, missing = "mean") {
   if (!inherits(model, "pls_model")) stop_user(say("`model` must come from pls_model().", "`model` harus dibuat dengan pls_model()."))
   check_choice(scheme, say("The weighting scheme", "Weighting scheme"), SCHEMES)
+  if (isTRUE(consistent) && (!is.null(model$lower) || !is.null(model$interactions))) {
+    stop_user(say("PLSc is not available yet for interactions and higher-order constructs. Choose PLS-SEM.",
+                  "PLSc belum tersedia untuk interaksi dan higher-order construct. Pilih PLS-SEM."))
+  }
   prepared <- prepare_data(data, model, missing)
   fit <- fit_matrix(prepared$x, model, list(scheme = scheme, consistent = isTRUE(consistent)))
   fit$raw <- prepared$x
@@ -35,12 +39,52 @@ estimate_pls <- function(data, model, scheme = "path", consistent = FALSE, missi
 
 # Inti estimasi; dipakai ulang oleh bootstrap dan PLSpredict. `x` boleh memuat
 # NA, yang diganti dengan rerata sampel ini.
-fit_matrix <- function(x, model, settings, reference = NULL) {
+#
+# Tahapnya: komponen higher-order construct (bila ada), konstruk utama, lalu
+# istilah interaksi (bila ada). `start` adalah hasil sampel asli; bobotnya
+# menjadi titik awal iterasi.
+fit_matrix <- function(x, model, settings, start = NULL) {
+  lower <- NULL
+  if (!is.null(model$lower)) {
+    lower <- fit_matrix(x, model$lower, settings, start$lower)
+    x <- cbind(x, construct_scores(lower))
+  }
+  x <- x[, model$item, drop = FALSE]
   scaled <- standardise(impute_mean(x))
   r <- crossprod(scaled$z) / (nrow(x) - 1)
-  c(list(z = scaled$z), fit_correlation(r, nrow(x), model, settings, reference)) |>
-    append(list(scaling = scaled[c("mean", "sd")])) |>
-    structure(class = "pls_fit")
+  fit <- c(list(z = scaled$z), fit_correlation(r, nrow(x), model, settings, start$weights))
+  fit$scaling <- scaled[c("mean", "sd")]
+  if (!is.null(model$interactions)) fit <- fit_interactions(fit)
+  if (!is.null(lower)) {
+    fit$lower <- lower
+    fit$converged <- fit$converged && lower$converged
+    fit$reliability <- rbind(fit$reliability, lower$reliability[intersect(rownames(lower$reliability), model$measured$parts), , drop = FALSE])
+  }
+  structure(fit, class = "pls_fit")
+}
+
+construct_scores <- function(fit) fit$z %*% fit$weights
+
+# Tahap kedua two-stage approach (F-09): istilah interaksi adalah hasil kali
+# skor konstruk baku. Hasil kali itu tidak dibakukan ulang, sehingga
+# koefisiennya langsung menyatakan perubahan slope per 1 SD moderator.
+fit_interactions <- function(fit) {
+  model <- fit$model
+  terms <- model$interactions[!duplicated(model$interactions$term), ]
+  scores <- construct_scores(fit)
+  products <- scores[, terms$predictor, drop = FALSE] * scores[, terms$moderator, drop = FALSE]
+  colnames(products) <- terms$term
+  means <- colMeans(products)
+  spread <- apply(products, 2, stats::sd)
+  if (any(spread < sqrt(.Machine$double.eps))) {
+    stop_user(say("This interaction does not vary in the data: ", "Interaksi ini tidak bervariasi di data: "),
+              quote_list(terms$term[spread < sqrt(.Machine$double.eps)]))
+  }
+  structural <- structural_model(stats::cor(cbind(scores, products)), model$structure)
+  structural$paths[terms$term, ] <- structural$paths[terms$term, ] / spread
+  fit[names(structural)] <- structural
+  fit$product_mean <- means
+  fit
 }
 
 fit_correlation <- function(r, n, model, settings, reference = NULL) {
@@ -135,7 +179,7 @@ reliability_table <- function(r, loadings, rho, model) {
 }
 
 adjusted_r2 <- function(fit) {
-  predictors <- colSums(fit$model$inner)[names(fit$r2)]
+  predictors <- colSums(fit$model$structure)[names(fit$r2)]
   1 - (1 - fit$r2) * (fit$n - 1) / (fit$n - predictors - 1)
 }
 
@@ -143,27 +187,45 @@ adjusted_r2 <- function(fit) {
 # oleh bootstrap.
 parameter_index <- function(model) {
   names <- model$constructs
+  nodes <- model$nodes
   size <- length(names)
-  label <- function(cells) path_label(names[cells[, 1]], names[cells[, 2]])
-  edges <- which(model$inner > 0, arr.ind = TRUE, useNames = FALSE)
+  label <- function(cells) path_label(nodes[cells[, 1]], nodes[cells[, 2]])
+  edges <- which(model$structure > 0, arr.ind = TRUE, useNames = FALSE)
   walks <- solve(diag(size) - model$inner) - diag(size)
   reach <- which(walks > 0.5, arr.ind = TRUE, useNames = FALSE)
-  pairs <- which(lower.tri(model$inner), arr.ind = TRUE, useNames = FALSE)
-  reflective <- model$mode == "reflective"
-  pairs <- pairs[reflective[pairs[, 1]] & reflective[pairs[, 2]], , drop = FALSE]
+  pairs <- reflective_pairs(model)
+  parts <- model$measured$parts
+  lower_pairs <- reflective_pairs(model$lower, parts)
   list(
-    edges = edges, reach = reach, pairs = pairs,
-    cells = cbind(seq_along(model$item), rep(seq_len(size), lengths(model$block))),
+    edges = edges, reach = reach, pairs = pairs, lower_pairs = lower_pairs,
+    cells = loading_cells(model, names), lower_cells = loading_cells(model$lower, parts),
     routes = lapply(model$routes, function(route) {
       position <- match(route, names)
       cbind(position[-length(position)], position[-1])
     }),
     labels = list(
       paths = label(edges), specific = vapply(model$routes, paste, "", collapse = ARROW),
-      total = label(reach), loadings = model$item, weights = model$item,
-      htmt = paste(names[pairs[, 2]], "<->", names[pairs[, 1]], recycle0 = TRUE)
+      total = label(reach), loadings = model$measured$item, weights = model$measured$item,
+      htmt = c(pair_label(model, pairs), pair_label(model$lower, lower_pairs)), slopes = slope_labels(model$interactions)
     )
   )
+}
+
+# Pasangan konstruk reflektif; bila `parts` diisi, hanya yang memuat komponen.
+reflective_pairs <- function(model, parts = model$constructs) {
+  if (is.null(model)) return(matrix(0L, 0, 2))
+  pairs <- which(lower.tri(model$inner), arr.ind = TRUE, useNames = FALSE)
+  reflective <- model$mode == "reflective"
+  wanted <- model$constructs %in% parts
+  pairs[reflective[pairs[, 1]] & reflective[pairs[, 2]] & (wanted[pairs[, 1]] | wanted[pairs[, 2]]), , drop = FALSE]
+}
+
+pair_label <- function(model, pairs) paste(model$constructs[pairs[, 2]], "<->", model$constructs[pairs[, 1]], recycle0 = TRUE)
+
+loading_cells <- function(model, constructs) {
+  if (is.null(model)) return(matrix(0L, 0, 2))
+  position <- match(constructs, model$constructs)
+  cbind(unlist(model$block[position], use.names = FALSE), rep(position, lengths(model$block[position])))
 }
 
 # Nilai parameter per kelompok, urutannya mengikuti parameter_index()$labels.
@@ -173,11 +235,14 @@ parameter_values <- function(fit) {
     paths = fit$paths[index$edges],
     specific = vapply(index$routes, function(route) prod(fit$paths[route]), 0),
     total = fit$total[index$reach],
-    loadings = fit$loadings[index$cells],
-    weights = fit$weights[index$cells],
-    htmt = if (nrow(index$pairs)) htmt_matrix(fit$r, fit$model)[index$pairs] else numeric(0)
+    loadings = c(fit$loadings[index$cells], fit$lower$loadings[index$lower_cells]),
+    weights = c(fit$weights[index$cells], fit$lower$weights[index$lower_cells]),
+    htmt = c(pair_values(fit, index$pairs), pair_values(fit$lower, index$lower_pairs)),
+    slopes = simple_slopes(fit)
   )
 }
+
+pair_values <- function(fit, pairs) if (nrow(pairs)) htmt_matrix(fit$r, fit$model)[pairs] else numeric(0)
 
 parameter_groups <- function(fit) {
   Map(stats::setNames, parameter_values(fit), fit$model$index$labels)

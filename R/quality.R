@@ -57,6 +57,12 @@ structural_model <- function(correlation, inner) {
   list(paths = coefficients, r2 = r2, f2 = f2, vif = vif, total = total)
 }
 
+# VIF indikator di semua tingkat, urutannya mengikuti model$measured$item.
+indicator_vif <- function(fit) {
+  parts <- fit$model$measured$parts
+  c(outer_vif(fit$r, fit$model), if (length(parts)) outer_vif(fit$lower$r, fit$lower$model)[unlist(fit$lower$model$indicators[parts])])
+}
+
 outer_vif <- function(r, model) {
   values <- lapply(model$block, function(rows) {
     if (length(rows) == 1) return(1)
