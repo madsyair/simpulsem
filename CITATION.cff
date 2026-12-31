@@ -7,4 +7,6 @@ date-released: 2026-12-31
 license: GPL-3.0-or-later
 repository-code: https://github.com/madsyair/simpulsem
 authors:
-  - alias: madsyair
+  - family-names: Choir
+    given-names: Achmad Syahrul
+    alias: madsyair
