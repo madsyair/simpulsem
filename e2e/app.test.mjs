@@ -347,6 +347,7 @@ test('higher-order construct: digabung dari komponen, jalurnya pindah, dan dihit
   await page.click('#higher-form button');
   assert.match(await page.textContent('#path-list'), /Driver → Y/);
   assert.equal(await page.locator('#board .component').count(), 2);
+  assert.equal(await page.locator('#board .handle').count(), 3); // komponen tidak punya titik jalur
   await ellipse('Driver').click();
   await page.click('#toolbar button:has-text("Formative")');
   await page.click('#guide-action');

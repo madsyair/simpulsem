@@ -185,7 +185,7 @@ export class Canvas {
     group.append(svg('title', {}, construct.name));
     if (this.current.editable) {
       // Komponen tidak punya jalur sendiri.
-      if (!isComponent(model, name)) group.append(svg('circle', { class: 'handle', cx: construct.x + SIZE.rx * 0.72, cy: construct.y - SIZE.ry * 0.72, r: 11 }));
+      if (!isComponent(model, construct.name)) group.append(svg('circle', { class: 'handle', cx: construct.x + SIZE.rx * 0.72, cy: construct.y - SIZE.ry * 0.72, r: 11 }));
     }
     return group;
   }
