@@ -1,0 +1,65 @@
+// Menjalankan perhitungan dan menyimpan hasilnya sebagai potret (state.snapshot).
+import * as engine from './engine.js';
+import { formatCount } from './format.js';
+import { currentLanguage, plural, t } from './language.js';
+import { resultLabels } from './labels.js';
+import * as edit from './model.js';
+import { pictureOfModel } from './model-view.js';
+import { seedIsValid } from './settings.js';
+import { app, currentData, label, model, modelIsFresh, signature, state } from './state.js';
+import { renameFinished } from './toolbar.js';
+
+export async function calculate() {
+  if (state.running) return;
+  await renameFinished();
+  if (!seedIsValid(state.settings)) throw new Error(t('The random seed must be a whole number of 0 or more, e.g. 123.', 'Random seed harus bilangan bulat 0 atau lebih, misalnya 123.'));
+  const controller = new AbortController();
+  const signed = signature();
+  const request = { data: currentData(), model: edit.structure(model()), settings: { ...state.settings }, codes: state.project.codes, answers: state.project.answers };
+  state.running = { controller, text: t('Estimating the coefficients…', 'Menghitung koefisien…'), share: 0 };
+  app.render();
+  try {
+    const started = performance.now();
+    const output = withCodes(await engine.analyse(request, (done, total, workers) => {
+      const left = ((performance.now() - started) / 1000 / done) * (total - done);
+      state.running.share = done / total;
+      state.running.text = t(
+        `Bootstrapping: ${formatCount(done)} of ${formatCount(total)} samples, about ${plural(Math.ceil(left), 'second')} left (${plural(workers, 'parallel worker')}).`,
+        `Bootstrapping: ${formatCount(done)} dari ${formatCount(total)} sampel, sekitar ${Math.ceil(left)} detik lagi (${workers} parallel worker).`,
+      );
+      app.renderGuide();
+    }, controller.signal));
+    if (!output) return;
+    state.snapshot = { output, signature: signed, labels: resultLabels(output), source: { codes: request.codes, answers: request.answers }, language: currentLanguage() };
+    if (modelIsFresh()) state.snapshot.diagram = pictureOfModel();
+    state.snapshot.diagram ??= '';
+  } finally {
+    state.running = null;
+    app.render();
+  }
+  if (state.snapshot?.language !== currentLanguage()) await presentAgain();
+}
+
+/** Menambah kolom kode bila gambar memakai kode, misalnya P1 untuk pertanyaan panjang. */
+function withCodes(output) {
+  if (!output) return output;
+  const tables = output.tables.map((table) => {
+    if (table.keys[0] !== 'indicator') return table;
+    const codes = [table.values[0]].flat().map(label);
+    if (codes.every((code, k) => code === [table.values[0]].flat()[k])) return table;
+    return { ...table, keys: ['code', ...table.keys], labels: [t('Code', 'Kode'), ...table.labels], types: ['text', ...table.types], values: [codes, ...table.values], flags: [codes.map(() => ''), ...table.flags] };
+  });
+  return { ...output, tables };
+}
+
+/** Menyajikan ulang hasil dalam bahasa baru tanpa menghitung lagi. */
+export async function presentAgain() {
+  const { snapshot } = state;
+  if (!snapshot || state.running) return;
+  const language = currentLanguage();
+  const output = withCodes(await engine.present(snapshot.source));
+  if (state.snapshot !== snapshot) return;
+  state.snapshot = { ...snapshot, output, labels: resultLabels(output), language };
+  if (modelIsFresh()) state.snapshot.diagram = pictureOfModel();
+  app.render();
+}

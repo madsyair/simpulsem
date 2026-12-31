@@ -1,6 +1,9 @@
 # Selisih terbesar yang masih dianggap pembulatan iterasi, bukan beda hasil.
 CROSSCHECK_TOLERANCE <- 1e-4
 CSEM_TOLERANCE <- 1e-9
+# Untuk istilah interaksi cSEM memakai momen yang pembaginya berbeda, sehingga
+# koefisiennya berselisih sekitar 0,3/n dari regresi atas skor (F-09).
+INTERACTION_TOLERANCE <- 2
 
 #' Memeriksa hasil dengan paket cSEM
 #'
@@ -35,7 +38,8 @@ crosscheck_csem <- function(fit) {
     if (!identical(is.na(as.vector(reference[[name]])), is.na(as.vector(fit[[name]])))) return(Inf)
     max(abs(reference[[name]] - fit[[name]]), 0, na.rm = TRUE)
   }, 0))
-  if (is.finite(difference) && difference < CROSSCHECK_TOLERANCE) {
+  tolerance <- CROSSCHECK_TOLERANCE + if (is.null(fit$model$interactions)) 0 else INTERACTION_TOLERANCE / fit$n
+  if (is.finite(difference) && difference < tolerance) {
     crosscheck_result("match", difference, paste(
       say("Weights, loadings, paths, R\u00b2, and f\u00b2 match package cSEM", "Weight, loading, path, R\u00b2, dan f\u00b2 sama dengan package cSEM"),
       as.character(utils::packageVersion("cSEM"))
@@ -105,8 +109,8 @@ estimate_csem <- function(fit) {
   flip <- ifelse(colSums(weights * fit$weights) < 0, -1, 1)
   terms <- fit$model$interactions[!duplicated(fit$model$interactions$term), ]
   node_flip <- c(flip, flip[match(terms$predictor, fit$model$constructs)] * flip[match(terms$moderator, fit$model$constructs)])
-  c(list(weights = scale_columns(weights, flip),
-       loadings = scale_columns(loadings * fit$model$outer, flip),
-       paths = paths * tcrossprod(node_flip), r2 = result$R2[syntax$lv[endogenous]]),
-    if (!is.null(f2)) list(f2 = f2))
+  estimates <- list(weights = scale_columns(weights, flip), loadings = scale_columns(loadings * fit$model$outer, flip),
+                    paths = paths * tcrossprod(node_flip), r2 = result$R2[syntax$lv[endogenous]])
+  if (!is.null(f2)) estimates$f2 <- f2
+  estimates
 }

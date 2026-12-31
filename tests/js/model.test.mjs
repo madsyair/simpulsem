@@ -5,6 +5,7 @@ import { applyCodes, countCode, isData, parseCodes, shortName, summarise } from 
 import { formatNumber, formatP } from '../../app/js/format.js';
 import { arrange, collisions, indicatorBoxes, obstaclesOf, pointAt, routePaths, SIZE, wrapText } from '../../app/js/layout.js';
 import * as edit from '../../app/js/model.js';
+import { curves, slopeChart } from '../../app/js/slopes.js';
 
 const at = { x: 0, y: 0 };
 const build = (names, paths, items = 2) => paths.reduce((m, p) => edit.addPath(m, ...p),
@@ -112,4 +113,43 @@ test('angka jalur tidak tercoret jalur lain', () => {
       }
     }
   }
+});
+
+const base = () => ({ ...edit.emptyModel(),
+  constructs: ['A', 'B', 'C', 'D'].map((name, k) => ({ name, mode: 'reflective', indicators: [`${name}1`], x: 0, y: k * 100 })), paths: [['A', 'D'], ['B', 'D'], ['C', 'D']] });
+
+test('interaksi: main effect dibuat, ganti nama ikut, dan hapus jalur menghapusnya', () => {
+  let model = { ...base(), paths: [['A', 'D'], ['B', 'C'], ['C', 'D']] };
+  model = edit.addInteraction(model, 'A', 'B', 'D');
+  assert.ok(model.paths.some((p) => p.join() === 'B,D'));
+  assert.equal(edit.termName(model, ['B', 'A', 'C']), 'A × B');
+  assert.throws(() => edit.addInteraction(model, 'B', 'A', 'D'));
+  assert.throws(() => edit.addInteraction(model, 'D', 'A', 'C'));
+  model = edit.addInteraction(model, 'A', 'A', 'D');
+  model = edit.renameConstruct(model, 'A', 'Harga');
+  assert.deepEqual(model.interactions, [['Harga', 'B', 'D'], ['Harga', 'Harga', 'D']]);
+  assert.equal(edit.targetOfEdge(model, 'Harga²', 'D').type, 'interaction');
+  assert.equal(edit.removePath(model, 'B', 'D').interactions.length, 1);
+  assert.equal(edit.removeConstruct(model, 'Harga').interactions.length, 0);
+});
+
+test('higher-order construct: jalur komponen pindah dan komponen tidak bisa dihubungkan', () => {
+  let model = edit.addHigher(base(), ['A', 'B'], { x: 0, y: 0 }, 'H');
+  assert.deepEqual(model.paths, [['H', 'D'], ['C', 'D']]);
+  assert.match(edit.pathProblem(model, 'A', 'C'), /component/);
+  assert.equal(edit.problem(model), null);
+  const data = Object.fromEntries(['A1', 'B1', 'C1', 'D1'].map((name) => [name, [1, 2]]));
+  assert.deepEqual(edit.structure(edit.validModel(structuredClone(model), data)), edit.structure(model));
+  const arranged = arrange(model);
+  const at = (name) => edit.findConstruct(arranged, name);
+  assert.ok(at('A').x < at('H').x && at('H').x < at('D').x);
+  model = edit.releaseComponent(model, 'H', 'A');
+  assert.equal(edit.problem(model).kind, 'thin');
+});
+
+test('garis simple slope mengikuti koefisien', () => {
+  const [high, , low] = curves({ predictor: 'X', moderator: 'M', target: 'Y', effects: [0.4, 0.3, 0.2, 0] });
+  assert.ok(Math.abs(high.at(1) - high.at(0) - 0.6) < 1e-12);
+  assert.ok(Math.abs(low.at(1) - low.at(0) - 0.2) < 1e-12);
+  assert.ok(slopeChart({ predictor: '<X>', moderator: '<X>', target: 'Y', effects: [0.4, 0.4, 0.2, 1] }).includes('&lt;X&gt;'));
 });

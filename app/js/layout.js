@@ -4,10 +4,28 @@ const CLEARANCE = 14;
 const BEND_STEP = 40;
 const MAX_BEND = 1200;
 
+/**
+ * Garis dari higher-order construct ke komponennya. Arah panah mengikuti jenis
+ * pengukurannya; `from` dan `to` pada `order` hanya untuk menata kolom.
+ */
+export function componentLinks(model) {
+  return model.constructs.filter((c) => c.components).flatMap((higher) => {
+    const isTarget = model.paths.some((p) => p[1] === higher.name);
+    const isSource = model.paths.some((p) => p[0] === higher.name);
+    const after = isTarget && !isSource;
+    return higher.components.map((name) => ({
+      order: after ? [higher.name, name] : [name, higher.name],
+      arrow: higher.mode === 'reflective' ? [higher.name, name] : [name, higher.name], component: name, higher: higher.name,
+    }));
+  });
+}
+const orderedPaths = (model) => [...model.paths, ...componentLinks(model).map((link) => link.order)];
+
 /** Sisi butir: kiri untuk konstruk awal, kanan untuk konstruk akhir, bawah untuk konstruk tengah. */
 export function indicatorSide(model, name) {
-  if (!model.paths.some((p) => p[1] === name)) return 'left';
-  return model.paths.some((p) => p[0] === name) ? 'bottom' : 'right';
+  const paths = orderedPaths(model);
+  if (!paths.some((p) => p[1] === name)) return 'left';
+  return paths.some((p) => p[0] === name) ? 'bottom' : 'right';
 }
 
 export function indicatorBoxes(model, construct) {
@@ -19,8 +37,8 @@ export function indicatorBoxes(model, construct) {
 }
 
 function verticalExtent(model, construct, showIndicators) {
-  if (!showIndicators) return [SIZE.ry, SIZE.ry];
   const count = construct.indicators.length;
+  if (!showIndicators || !count) return [SIZE.ry, SIZE.ry];
   if (indicatorSide(model, construct.name) === 'bottom') {
     return [SIZE.ry, SIZE.ry + 30 + (count - 1) * SIZE.pitch + SIZE.boxHeight / 2];
   }
@@ -33,10 +51,11 @@ export const bottomOf = (model, showIndicators) =>
   Math.max(-100, ...model.constructs.map((c) => c.y + verticalExtent(model, c, showIndicators)[1]));
 
 function columnDepths(model) {
+  const paths = orderedPaths(model);
   const depth = new Map();
   const visit = (name) => {
     if (!depth.has(name)) {
-      const sources = model.paths.filter((p) => p[1] === name).map((p) => p[0]);
+      const sources = paths.filter((p) => p[1] === name).map((p) => p[0]);
       depth.set(name, sources.length ? 1 + Math.max(...sources.map(visit)) : 0);
     }
     return depth.get(name);
@@ -44,6 +63,8 @@ function columnDepths(model) {
   model.constructs.forEach((c) => visit(c.name));
   const last = Math.max(0, ...depth.values());
   for (const c of model.constructs) if (indicatorSide(model, c.name) === 'right') depth.set(c.name, last);
+  // Komponen selalu tepat di sebelah higher-order construct-nya.
+  for (const { order: [first, second], component } of componentLinks(model)) depth.set(component, component === second ? depth.get(first) + 1 : depth.get(second) - 1);
   return depth;
 }
 
@@ -64,8 +85,9 @@ export function arrange(model, showIndicators = true) {
     const mean = centres.reduce((a, b) => a + b, 0) / (centres.length || 1);
     column.forEach((c, i) => position.set(c.name, { x: d * SIZE.column, y: centres[i] - mean }));
   });
+  const paths = orderedPaths(model);
   const neighbourHeight = (name) => {
-    const heights = model.paths.filter((p) => p.includes(name)).map((p) => position.get(p[0] === name ? p[1] : p[0]).y);
+    const heights = paths.filter((p) => p.includes(name)).map((p) => position.get(p[0] === name ? p[1] : p[0]).y);
     return heights.length ? heights.reduce((a, b) => a + b, 0) / heights.length : 0;
   };
   place();
@@ -115,7 +137,8 @@ export function routePaths(model, showIndicators = true) {
   const obstacles = obstaclesOf(model, showIndicators);
   const span = ([from, to]) => Math.hypot(find(from).x - find(to).x, find(from).y - find(to).y);
   const routed = [];
-  for (const [from, to] of [...model.paths].sort((p, q) => span(p) - span(q))) {
+  const links = [...model.paths.map((path) => ({ path })), ...componentLinks(model).map((link) => ({ path: link.arrow, component: link.component, higher: link.higher }))];
+  for (const { path: [from, to], component, higher } of links.sort((p, q) => span(p.path) - span(q.path))) {
     const source = find(from);
     const target = find(to);
     const length = span([from, to]) || 1;
@@ -132,7 +155,7 @@ export function routePaths(model, showIndicators = true) {
         if (!best || hits < best.hits) best = { ...curve, hits };
       }
     }
-    routed.push(best);
+    routed.push({ ...best, component, higher });
   }
   const labelled = [];
   for (const curve of routed) labelled.push({ ...curve, label: labelPoint(curve, labelled, routed) });
@@ -148,6 +171,20 @@ function labelPoint(curve, labelled, curves) {
     + (samples.some((s) => Math.abs(s.x - p.x) < LABEL.x && Math.abs(s.y - p.y) < LABEL.y) ? 1 : 0);
   const points = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82].map((k) => pointAt(curve, k));
   return points.reduce((best, p) => (conflicts(p) < conflicts(best) ? p : best));
+}
+
+/** Garis moderator ke tengah jalur yang dimoderasi, atau tanda di jalur untuk quadratic effect. */
+export function routeInteractions(model, routes) {
+  return model.interactions.flatMap((interaction) => {
+    const [predictor, moderator, target] = interaction;
+    const route = routes.find((r) => r.from === predictor && r.to === target);
+    if (!route) return [];
+    if (predictor === moderator) return [{ interaction, at: pointAt(route, 0.78), quadratic: true }];
+    const at = pointAt(route, 0.36);
+    const source = model.constructs.find((c) => c.name === moderator);
+    const start = rimPoint(source, at);
+    return [{ interaction, start, at, label: { x: start.x + (at.x - start.x) * 0.45, y: start.y + (at.y - start.y) * 0.45 } }];
+  });
 }
 
 /** Membagi nama panjang menjadi paling banyak dua baris. */

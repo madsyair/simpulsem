@@ -51,7 +51,7 @@ analysis_result <- function(fit, settings, bootstrap = NULL, prediction = try_pr
   )
 }
 
-ENGINE_VERSION <- "0.1.0"
+ENGINE_VERSION <- "0.2.0"
 
 DEFAULT_SETTINGS <- list(scheme = "path", consistent = FALSE, missing = "mean",
                          bootstrap = 5000, level = 0.95, seed = 123)

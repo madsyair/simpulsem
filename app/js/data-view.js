@@ -1,0 +1,116 @@
+// Tahap Data: membuka berkas, jawaban teks, kode kosong, dan pemeriksaan kolom.
+import { countCode, parseCodes, respondents, summarise } from './data.js';
+import { byId, element, guarded, toast } from './dom.js';
+import * as engine from './engine.js';
+import { isWorkbook, workbookToCsv } from './excel.js';
+import { formatNumber } from './format.js';
+import { plural, t } from './language.js';
+import { arrange } from './layout.js';
+import * as edit from './model.js';
+import { app, blankProject, commit, currentData, label, model, state, undoAction } from './state.js';
+
+let csvBytes = null; // untuk membaca ulang setelah jawaban teks diberi angka
+
+export const forgetFile = () => { csvBytes = null; };
+
+export async function openCsv(file) {
+  if (file.size > 30 * 1024 ** 2) throw new Error(t('The file is larger than 30 MB. Keep only the columns you need.', 'File lebih dari 30 MB. Simpan hanya kolom yang diperlukan.'));
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  await importData(isWorkbook(bytes) ? await workbookToCsv(bytes) : bytes, {});
+}
+
+async function importData(bytes, answers) {
+  const again = bytes === csvBytes; // file yang sama, hanya angka jawabannya yang berubah
+  app.setGuide(t('Reading the file…', 'Membaca file…'));
+  try {
+    const { data, answers: open, ...notes } = await engine.importCsv(bytes, answers);
+    if (!Object.keys(data).length) return askAnswers(open, bytes, answers);
+    const had = edit.usedIndicators(model()).size;
+    const kept = edit.keepIndicators(model(), new Set(Object.keys(data)));
+    const matches = edit.usedIndicators(kept).size;
+    state.checked.clear();
+    csvBytes = bytes;
+    const { codes, keptCodes } = again ? state.project : blankProject();
+    commit({ raw: data, codes, keptCodes, answers, import: { ...notes, open }, ...(matches ? { model: kept } : { model: edit.emptyModel(), manual: false }) });
+    if (had) {
+      toast(matches === had ? t('Data replaced; your model is kept.', 'Data diganti dan model dipertahankan.')
+        : matches ? t(`Data replaced. Removed from the model because they are not in the new file: ${plural(had - matches, 'indicator')}.`, `Data diganti. ${had - matches} indikator tidak ada di file baru dan dilepas dari model.`)
+          : t('Data replaced. No indicators match, so the model was cleared.', 'Data diganti. Tidak ada indikator yang cocok, jadi model dikosongkan.'), { action: undoAction });
+    }
+    return app.showView('data');
+  } finally {
+    app.render();
+  }
+}
+
+/** Menanyakan angka untuk setiap jawaban teks, lalu membaca ulang file. */
+function askAnswers(open, bytes, known) {
+  const inputs = open.map(({ text, code }) => element('input', { type: 'number', step: 'any', value: code ?? '', 'aria-label': text }));
+  byId('answers-list').replaceChildren(...open.map(({ text }, k) => element('label', {}, element('span', {}, text), inputs[k])));
+  byId('answers-form').onsubmit = guarded(async () => {
+    const chosen = open.map(({ text }, k) => [text, inputs[k].value]).filter(([, value]) => value !== '');
+    if (chosen.length) await importData(bytes, { ...known, ...Object.fromEntries(chosen.map(([text, value]) => [text, Number(value)])) });
+  });
+  byId('answers-dialog').showModal();
+}
+
+export async function openExample() {
+  app.setGuide(t('Preparing the example data…', 'Menyiapkan data contoh…'));
+  const { data, model: example } = await engine.loadExample();
+  state.undo = [];
+  commit({ ...blankProject(), raw: data, model: arrange(example) });
+  csvBytes = null;
+  app.showView('model');
+}
+
+export function applyCodesText(text) {
+  parseCodes(text); // memastikan kodenya sah sebelum disimpan
+  commit({ codes: text.trim() });
+}
+
+export const openSuspects = () => {
+  const { raw, codes, keptCodes, import: { suspects } } = state.project;
+  if (!raw) return [];
+  const settled = [...parseCodes(codes), ...keptCodes];
+  return suspects.filter((code) => !settled.includes(code));
+};
+
+const answerText = () => Object.entries(state.project.answers).map(([text, value]) => `${text} = ${value}`).join(', ');
+
+export function renderDataView() {
+  const { raw, codes, import: notes } = state.project;
+  byId('welcome').hidden = Boolean(raw);
+  byId('data-check').hidden = !raw;
+  if (!raw || state.view !== 'data') return;
+  const rows = summarise(currentData());
+  const missing = rows.reduce((sum, r) => sum + r.missing, 0);
+  byId('data-summary').textContent = t(`${plural(respondents(raw), 'respondent')}, ${plural(rows.length, 'numeric column')}, ${plural(missing, 'missing value')}.`, `${respondents(raw)} responden, ${rows.length} kolom angka, ${missing} missing value.`);
+  if (document.activeElement !== byId('missing-codes')) byId('missing-codes').value = codes;
+
+  const notice = (kind, text, ...buttons) => element('div', { className: `notice ${kind}` }, element('p', {}, text), ...(buttons.length ? [element('div', { className: 'row' }, ...buttons)] : []));
+  const button = (text, run) => element('button', { type: 'button', onclick: guarded(run) }, text);
+  byId('data-notices').replaceChildren(
+    ...openSuspects().map((code) => notice('warn', t(`${code} appears ${plural(countCode(raw, code), 'time')}, far outside the other answers. Does it mean "no answer"?`, `${code} muncul ${countCode(raw, code)} kali, jauh di luar jawaban lain. Apakah ini berarti "tidak menjawab"?`),
+      button(t('Yes, treat as missing', 'Ya, jadikan missing value'), () => applyCodesText([codes, code].filter((c) => c !== '').join('; '))),
+      button(t('No, it is an answer', 'Bukan, ini jawaban'), () => commit({ keptCodes: [...state.project.keptCodes, code] })))),
+    ...(notes.thousands.length ? [notice('warn', t(`Dots were read as thousands separators, so 1.500 means 1500, in: ${notes.thousands.join(', ')}. If they are decimals, save the file with decimal commas.`,
+      `Titik dibaca sebagai pemisah ribuan, jadi 1.500 berarti 1500, pada: ${notes.thousands.join(', ')}. Bila itu desimal, simpan ulang file dengan desimal koma.`))] : []),
+    ...(notes.open.length ? [notice('warn', t('Some questions are not used because their text answers have no numbers yet.', 'Sebagian pertanyaan belum dipakai karena jawaban teksnya belum punya angka.'),
+      ...(csvBytes ? [button(t('Give the answers numbers', 'Beri angka pada jawaban'), () => askAnswers(notes.open, csvBytes, state.project.answers))] : []))] : []),
+    ...(notes.coded.length && Object.keys(state.project.answers).length ? [notice('', t(
+      `Text answers converted to numbers in ${plural(notes.coded.length, 'column')}: ${answerText()}.`, `Jawaban teks diubah menjadi angka di ${notes.coded.length} kolom: ${answerText()}.`))] : []),
+    ...(notes.coded.length && !Object.keys(state.project.answers).length ? [notice('', t(
+      `Text answers converted to numbers in ${plural(notes.coded.length, 'column')}: Strongly disagree = 1, Disagree = 2, Neutral = 3, Agree = 4, Strongly agree = 5.`,
+      `Jawaban teks diubah menjadi angka di ${notes.coded.length} kolom: Sangat tidak setuju = 1, Tidak setuju = 2, Netral atau Ragu-ragu = 3, Setuju = 4, Sangat setuju = 5.`,
+    ))] : []),
+    ...(notes.ignored.length ? [element('details', { className: 'notice', open: notes.ignored.length < 12 },
+      element('summary', {}, t(`Not used because of text values: ${plural(notes.ignored.length, 'column')}`, `${notes.ignored.length} kolom tidak dipakai karena berisi teks`)),
+      element('ul', {}, ...notes.ignored.map((c) => element('li', {}, t(`${c.column}: row ${c.row} contains "${c.example}"`, `${c.column}: baris ${c.row} berisi "${c.example}"`)))),
+      element('p', { className: 'muted' }, t('If a column should be numeric, fix that cell in the original file and choose Replace data.', 'Bila seharusnya angka, perbaiki sel itu di file asal, lalu pilih Ganti data.')))] : []),
+  );
+  const cell = (value, isNumber) => element('td', { className: isNumber ? 'number' : '' }, value);
+  byId('data-table').replaceChildren(element('table', {},
+    element('thead', {}, element('tr', {}, ...[t('Code', 'Kode'), t('Column', 'Kolom'), 'Mean', 'Min', 'Max', 'Missing'].map((text, k) => element('th', { scope: 'col', className: k > 1 ? 'number' : '' }, text)))),
+    element('tbody', {}, ...rows.map((r) => element('tr', {}, cell(label(r.name)), cell(r.name), cell(formatNumber(r.mean, 2), true),
+      cell(formatNumber(r.min, Number.isInteger(r.min) ? 0 : 2), true), cell(formatNumber(r.max, Number.isInteger(r.max) ? 0 : 2), true), cell(String(r.missing), true))))));
+}

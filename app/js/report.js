@@ -2,6 +2,7 @@
 import { element } from './dom.js';
 import { formatCount, formatNumber, formatP } from './format.js';
 import { currentLanguage, plural, t } from './language.js';
+import { slopeChart, slopeNote } from './slopes.js';
 
 const statusText = (status) => ({ bad: t('Fix', 'Perbaiki'), warn: t('Review', 'Tinjau'), ok: t('Good', 'Memadai'), info: t('Note', 'Catatan') })[status];
 const stageText = (stage) => ({
@@ -58,6 +59,13 @@ export function stagesOf({ findings, tables }) {
 export const dashedNote = (result) => (result.answers.some((a) => a.code === 'unsupported')
   ? t('Dashed lines: paths that are not significant.', 'Garis putus-putus: jalur yang tidak signifikan.') : '');
 
+/** Grafik simple slope, dipakai layar dan laporan. */
+export function slopeCharts({ interactions }) {
+  const holder = element('div', { className: 'slopes' });
+  holder.innerHTML = interactions.map(slopeChart).join(''); // SVG buatan sendiri, namanya sudah di-escape
+  return [holder, element('p', { className: 'muted' }, slopeNote())];
+}
+
 export const allTablesCsv = (result) => result.tables.map((table) => `${table.title}\r\n${toCsv(table)}`).join('\r\n\r\n');
 
 export function findingElement({ status, title, text, table }, onOpen) {
@@ -88,7 +96,7 @@ export function answersElement(result) {
     }))));
 }
 
-export function methodLines({ settings, sample, version }) {
+export function methodLines({ settings, sample, version, interactions, higher }) {
   const method = settings.consistent ? 'Consistent PLS (PLSc)' : 'PLS-SEM';
   const treatment = settings.missing === 'mean' ? 'mean replacement' : 'casewise deletion';
   const lines = [
@@ -96,6 +104,9 @@ export function methodLines({ settings, sample, version }) {
     t(`${sample.n_used} of ${sample.n_total} respondents used; ${plural(sample.n_missing, 'missing value')}, handled by ${treatment}.`,
       `${sample.n_used} dari ${sample.n_total} responden dipakai; ${sample.n_missing} missing value, ditangani dengan ${treatment}.`),
   ];
+  if (higher) lines.push(t('Higher-order constructs estimated with the disjoint two-stage approach.', 'Higher-order construct diestimasi dengan disjoint two-stage approach.'));
+  if (interactions.length) lines.push(t('Interactions and quadratic effects estimated with the two-stage approach: products of standardized construct scores, not standardized again.',
+    'Interaksi dan quadratic effect diestimasi dengan two-stage approach: hasil kali skor konstruk baku, tanpa distandardisasi ulang.'));
   if (settings.bootstrap) {
     const [samples, level] = [formatCount(settings.bootstrap), formatNumber(settings.level * 100, 0)];
     lines.push(t(`Bootstrapping with ${samples} samples, ${level}% percentile intervals, construct signs set by the sum of their indicators in every sample, random seed ${settings.seed}.`,
@@ -128,6 +139,7 @@ export function reportHtml(result, diagram) {
       element('ul', { className: 'findings' }, ...result.findings.filter((f) => f.stage === stage).map((f) => findingElement(f))),
       ...result.tables.filter((table) => table.stage === stage).flatMap((table) => [
         element('h3', {}, table.title), element('p', {}, table.note), tableElement(table),
+        ...(table.key === 'slopes' ? slopeCharts(result) : []),
       ]),
     ]),
   );

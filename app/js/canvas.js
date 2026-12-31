@@ -1,7 +1,8 @@
 // Kanvas model: menggambar SVG dan menerjemahkan tindakan pengguna menjadi
 // perintah. Kanvas tidak mengubah model sendiri.
 import { plural, t } from './language.js';
-import { indicatorBoxes, pointAt, routePaths, SIZE, wrapText } from './layout.js';
+import { indicatorBoxes, pointAt, routeInteractions, routePaths, SIZE, wrapText } from './layout.js';
+import { interactionKey, isHigher, termName } from './model.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const DRAG_THRESHOLD = 5;
@@ -11,6 +12,10 @@ const STYLE = `
 text{font:13px system-ui,"Segoe UI",sans-serif;fill:#17242d;text-anchor:middle;dominant-baseline:central}
 .construct ellipse{fill:#e2eef5;stroke:#14506b;stroke-width:2}
 .construct.formative ellipse{fill:#fbf1de;stroke:#7a4f0c}.construct ellipse.inner{fill:none;stroke-width:1.2}
+.construct.higher ellipse.outer{stroke-width:4}
+.component{stroke:#14506b;stroke-width:1.6;fill:none}
+.interaction .shown{stroke:#6b3fa0;stroke-width:2;fill:none}.interaction .hit{stroke:transparent;stroke-width:18;fill:none}
+.interaction.uncertain .shown{stroke-dasharray:7 5}.interaction.uncertain rect{stroke-dasharray:4 3}.interaction rect{fill:#efe8f8;stroke:#6b3fa0}.interaction text{fill:#4b2a74}
 .construct .name{font-weight:600}.construct .value{font-size:12px}
 .indicator rect{fill:#fff;stroke:#52636e}.indicator text{font-size:12px}
 .link{stroke:#52636e;stroke-width:1.2;fill:none}
@@ -22,7 +27,7 @@ text{font:13px system-ui,"Segoe UI",sans-serif;fill:#17242d;text-anchor:middle;d
 .selected .shown,.highlight .shown{stroke:#b04a00;stroke-width:4}.selected rect{stroke:#b04a00;stroke-width:3}
 .handle{fill:#b04a00;stroke:#fff;stroke-width:2;cursor:crosshair}
 .dimmed{opacity:.35}.labels{pointer-events:none}
-.construct,.indicator,.path .hit{cursor:pointer}`;
+.construct,.indicator,.interaction,.path .hit{cursor:pointer}`;
 
 function svg(tag, attributes = {}, ...children) {
   const node = document.createElementNS(NS, tag);
@@ -68,7 +73,7 @@ export class Canvas {
   definitions() {
     const arrow = (id, color) => svg('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 10, markerHeight: 10, markerUnits: 'userSpaceOnUse', orient: 'auto' },
       svg('path', { d: 'M0 0L10 5L0 10z', fill: color }));
-    return svg('defs', {}, svg('style', {}, STYLE), arrow('arrow', '#17242d'), arrow('arrow-thin', '#52636e'));
+    return svg('defs', {}, svg('style', {}, STYLE), arrow('arrow', '#17242d'), arrow('arrow-thin', '#52636e'), arrow('arrow-term', '#6b3fa0'));
   }
 
   /** @param {{model, selection, labels, showIndicators}} scene labels berisi teks hasil siap pakai */
@@ -76,6 +81,7 @@ export class Canvas {
     this.current = scene;
     const { model, showIndicators } = scene;
     this.routes = routePaths(model, showIndicators);
+    this.terms = routeInteractions(model, this.routes);
     this.draw();
   }
 
@@ -83,9 +89,10 @@ export class Canvas {
     const { model } = this.current;
     const focused = targetOf(document.activeElement);
     this.scene.replaceChildren(
-      ...this.routes.map((route) => this.drawPath(route)),
+      ...this.routes.map((route) => (route.component ? this.drawComponentLink(route) : this.drawPath(route))),
+      ...this.terms.map((term) => this.drawInteraction(term)),
       ...model.constructs.map((construct) => this.drawConstruct(construct)),
-      svg('g', { class: 'labels' }, ...this.routes.map((route) => this.drawLabel(route)).filter(Boolean)),
+      svg('g', { class: 'labels' }, ...[...this.routes.map((route) => this.drawLabel(route)), ...this.terms.map((term) => this.drawTermLabel(term))].filter(Boolean)),
     );
     this.updateTabStop(focused);
     if (focused) this.restoreFocus(focused);
@@ -114,9 +121,43 @@ export class Canvas {
     }, svg('path', { d: curve, class: 'shown', 'marker-end': 'url(#arrow)' }), svg('path', { d: curve, class: 'hit' }));
   }
 
+  drawComponentLink({ start, bend, end }) {
+    return svg('path', { d: `M${start.x} ${start.y}Q${bend.x} ${bend.y} ${end.x} ${end.y}`, class: 'component', 'marker-end': 'url(#arrow-thin)' });
+  }
+
+  termResult([predictor, moderator, target]) {
+    return this.current.labels?.path(termName(this.current.model, [predictor, moderator]), target);
+  }
+
+  /** Moderasi: panah ke tengah jalur. Quadratic effect: tanda kecil di jalurnya. */
+  drawInteraction({ interaction, start, at, quadratic }) {
+    const target = { type: 'interaction', name: interactionKey(interaction) };
+    const result = this.termResult(interaction);
+    const term = termName(this.current.model, interaction);
+    const group = svg('g', {
+      class: this.className(target, result?.uncertain && 'uncertain'), 'data-type': 'interaction', 'data-name': target.name, 'data-from': term, 'data-to': interaction[2],
+      role: 'button', tabindex: -1, 'aria-label': t(`Interaction ${term} on ${interaction[2]}`, `Interaksi ${term} terhadap ${interaction[2]}`) + (result?.text ? `, ${result.text}` : ''),
+    });
+    if (quadratic) {
+      const text = `x²${result?.text ? ` ${result.text}` : ''}`;
+      const width = 14 + text.length * 7;
+      group.append(svg('rect', { x: at.x - width / 2, y: at.y - 11, width, height: 22, rx: 8 }), svg('text', { x: at.x, y: at.y, class: 'small' }, text));
+    } else {
+      const line = `M${start.x} ${start.y}L${at.x} ${at.y}`;
+      group.append(svg('path', { d: line, class: 'shown', 'marker-end': 'url(#arrow-term)' }), svg('path', { d: line, class: 'hit' }));
+    }
+    return group;
+  }
+
+  drawTermLabel({ interaction, label, quadratic }) {
+    const text = !quadratic && this.termResult(interaction)?.text;
+    return text && svg('text', { x: label.x, y: label.y, class: 'label' }, text);
+  }
+
   // Angka digambar terakhir supaya tidak tercoret jalur lain.
-  drawLabel({ from, to, label }) {
-    const text = this.current.labels?.path(from, to)?.text;
+  drawLabel({ from, to, label, component, higher }) {
+    const { labels, model } = this.current;
+    const text = component ? labels?.indicator(component, model.constructs.find((c) => c.name === higher).mode) : labels?.path(from, to)?.text;
     return text && svg('text', { x: label.x, y: label.y, class: 'label' }, text);
   }
 
@@ -126,10 +167,11 @@ export class Canvas {
     const value = labels?.construct(construct.name);
     const blocked = this.connecting && this.actions.reason(this.connecting, construct.name);
     const group = svg('g', {
-      class: this.className(target, construct.mode, blocked && 'dimmed'), 'data-type': 'construct', 'data-name': construct.name,
+      class: this.className(target, construct.mode, isHigher(construct) && 'higher', blocked && 'dimmed'), 'data-type': 'construct', 'data-name': construct.name,
       role: 'button', tabindex: -1,
       'aria-label': [construct.name, construct.mode === 'formative' ? t('formative construct', 'konstruk formatif') : t('reflective construct', 'konstruk reflektif'),
-        t(plural(construct.indicators.length, 'indicator'), `${construct.indicators.length} indikator`), value].filter(Boolean).join(', '),
+        isHigher(construct) ? t(`higher-order, ${plural(construct.components.length, 'component')}`, `higher-order, ${construct.components.length} komponen`)
+          : t(plural(construct.indicators.length, 'indicator'), `${construct.indicators.length} indikator`), value].filter(Boolean).join(', '),
     });
     if (showIndicators) group.append(...indicatorBoxes(model, construct).map((box) => this.drawIndicator(construct, box)));
     const at = { cx: construct.x, cy: construct.y };
@@ -329,7 +371,8 @@ export class Canvas {
   // ---- Papan ketik ----
   targets() {
     const { model } = this.current;
-    return [...model.constructs.map((c) => ({ type: 'construct', name: c.name })), ...model.paths.map(([from, to]) => ({ type: 'path', from, to }))];
+    return [...model.constructs.map((c) => ({ type: 'construct', name: c.name })), ...model.paths.map(([from, to]) => ({ type: 'path', from, to })),
+      ...model.interactions.map((i) => ({ type: 'interaction', name: interactionKey(i) }))];
   }
 
   nodeOf(target) {
@@ -410,9 +453,10 @@ export class Canvas {
 
   /** Kotak objek terpilih di koordinat layar, untuk menempatkan bilah kecil. */
   screenBox(target) {
-    if (target.type === 'path') {
+    if (target.type === 'path' || target.type === 'interaction') {
       const route = this.routes.find((r) => r.from === target.from && r.to === target.to);
-      const p = pointAt(route, 0.5);
+      const p = route ? pointAt(route, 0.5) : this.terms.find((term) => interactionKey(term.interaction) === target.name)?.at;
+      if (!p) return null;
       const board = this.board.getBoundingClientRect();
       const x = board.left + p.x * this.view.zoom + this.view.x;
       const y = board.top + p.y * this.view.zoom + this.view.y;
@@ -449,6 +493,6 @@ export class Canvas {
     const [x, y, width, height] = [box.x - 20, box.y - 20, box.width + 40, box.height + 40];
     const picture = svg('svg', { xmlns: NS, width, height, viewBox: `${x} ${y} ${width} ${height}` }, this.definitions(), scene);
     // Id penanda panah harus unik karena gambar ini tampil bersama kanvas.
-    return new XMLSerializer().serializeToString(picture).replaceAll(/(id="|url\(#)(arrow(?:-thin)?)(?=[")])/g, '$1picture-$2');
+    return new XMLSerializer().serializeToString(picture).replaceAll(/(id="|url\(#)(arrow(?:-thin|-term)?)(?=[")])/g, '$1picture-$2');
   }
 }

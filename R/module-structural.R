@@ -58,8 +58,10 @@ judge_effect_sizes <- function(fit) {
 # Galat ukur melemahkan koefisien PLS baku dan, bila prediktor berkorelasi,
 # memindahkan pengaruh satu prediktor ke prediktor lain.
 judge_attenuation <- function(fit) {
-  several <- colSums(fit$model$structure) > 1
-  if (fit$settings$consistent || !nrow(fit$reliability) || !any(several)) return(list())
+  # PLSc tidak tersedia untuk model dua tahap, jadi tidak disarankan di sana.
+  two_stage <- !is.null(fit$model$lower) || !is.null(fit$model$interactions)
+  correlated <- nrow(fit$reliability) && any(colSums(fit$model$structure) > 1)
+  if (fit$settings$consistent || two_stage || !correlated) return(list())
   list(finding("info", say("Compare with PLSc", "Bandingkan dengan PLSc"), say(
     paste("Standard PLS-SEM does not correct for measurement error. When predictors are correlated, a path that is really zero can look significant.",
           "If your constructs are reflective, also run consistent PLS (PLSc) and report any difference in the conclusions."),

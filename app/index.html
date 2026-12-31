@@ -37,9 +37,9 @@
   <section id="welcome" class="welcome">
     <img src="icon.svg" alt="" width="72" height="72">
     <h2 data-id="Mulai dari data kuesioner Anda">Start with your survey data</h2>
-    <p data-id="Simpan data dari Excel atau Google Sheets sebagai CSV: baris pertama berisi nama kolom, setiap baris berikutnya satu responden.">Save your Excel or Google Sheets data as CSV: column names in the first row, then one respondent per row.</p>
+    <p data-id="Buka file Excel (.xlsx) atau CSV: baris pertama berisi nama kolom, setiap baris berikutnya satu responden.">Open an Excel (.xlsx) or CSV file: column names in the first row, then one respondent per row.</p>
     <div class="row">
-      <button type="button" class="primary choose-csv" data-id="Pilih file CSV">Choose a CSV file</button>
+      <button type="button" class="primary choose-csv" data-id="Pilih file data">Choose a data file</button>
       <button type="button" id="load-example" data-id="Coba dengan data contoh">Try the example data</button>
     </div>
     <p class="muted" data-id="File juga bisa di-drag ke halaman ini. Data diolah di komputer ini dan tidak dikirim ke mana pun.">You can also drop a file on this page. Your data stay on this computer and are never uploaded.</p>
@@ -81,6 +81,16 @@
         <label class="field" for="path-to" data-id="Ke">To</label><select id="path-to"></select>
         <div class="row"><button type="submit" data-id="Tambah jalur">Add path</button></div>
       </form>
+      <p class="muted" data-id="Untuk moderasi atau quadratic effect, klik jalurnya di kanvas.">For moderation or a quadratic effect, click the path on the canvas.</p>
+      <details id="higher" hidden><summary>Higher-order construct</summary>
+        <form id="higher-form">
+          <p class="muted" data-id="Centang konstruk yang menjadi komponennya. Jalur komponen dipindahkan ke higher-order construct.">Tick the constructs that are its components. Their paths move to the higher-order construct.</p>
+          <div id="higher-list"></div>
+          <label class="field" for="higher-name" data-id="Nama higher-order construct">Name of the higher-order construct</label>
+          <input id="higher-name" autocomplete="off" maxlength="60">
+          <div class="row"><button type="submit" data-id="Gabungkan">Combine</button></div>
+        </form>
+      </details>
     </section>
     <section>
       <h2 data-id="Pengaturan analisis">Analysis settings</h2>
@@ -112,7 +122,8 @@
         <label><span data-id="Jalur">Paths</span> <select id="label-path"></select></label>
         <label><span data-id="Konstruk">Constructs</span> <select id="label-construct"></select></label>
       </span>
-      <button type="button" id="save-image" data-id="Download gambar">Download image</button>
+      <button type="button" id="save-image" data-id="Download PNG">Download PNG</button>
+      <button type="button" id="save-svg">SVG</button>
     </div>
     <svg id="board" role="application" aria-label="Path model. Arrow keys move between objects, Enter selects, J draws a path, Delete removes." data-id-aria-label="Model jalur. Tombol panah berpindah antarobjek, Enter memilih, J menarik jalur, Delete menghapus."></svg>
     <p id="canvas-hint"></p>
@@ -136,7 +147,7 @@
     <h2>How to use SimpulSEM</h2>
     <p><a href="manual/en.html" target="_blank">Open the step-by-step manual with screenshots</a></p>
     <ol>
-      <li><b>Data.</b> Open a CSV file and check the columns. Text answers from "Strongly disagree" to "Strongly agree" become 1 to 5.</li>
+      <li><b>Data.</b> Open an Excel or CSV file and check the columns. Text answers from "Strongly disagree" to "Strongly agree" become 1 to 5.</li>
       <li><b>Constructs.</b> A construct is a concept you cannot measure directly, such as satisfaction. Tick the indicators that measure it, type a name, and press Create construct. You can also drag indicators onto the canvas.</li>
       <li><b>Paths.</b> Drag the orange dot on a construct to another construct, following your hypotheses.</li>
       <li><b>Calculate</b>, then read the results from top to bottom: measurement first, then the relationships.</li>
@@ -144,16 +155,18 @@
     <h3>Reflective or formative?</h3>
     <p><b>Reflective:</b> indicators are symptoms of the concept. When satisfaction rises, all of them rise.</p>
     <p><b>Formative:</b> indicators build the concept. Education and income make up socioeconomic status, but need not rise together.</p>
+    <h3>Moderation, quadratic effects, and higher-order constructs</h3>
+    <p><b>Moderation:</b> click a path, then choose the moderator. <b>Quadratic effect:</b> click a path and choose it from the same list. <b>Higher-order construct:</b> create the components first, then combine them under Paths.</p>
     <h3>Keyboard on the canvas</h3>
     <p>Arrow keys move between objects, Enter selects, F2 renames, J draws a path, Delete removes, Alt+arrow moves, Ctrl+Z undoes. Ctrl+wheel zooms.</p>
     <h3>Not available yet</h3>
-    <p>Moderation and quadratic effects, higher-order constructs, MGA and MICOM, IPMA, NCA, FIMIX and POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, and CB-SEM.</p>
+    <p>PLSc with moderation or higher-order constructs, MGA and MICOM, IPMA, NCA, FIMIX and POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, and CB-SEM.</p>
   </div>
   <div data-language="id" hidden>
     <h2>Cara memakai SimpulSEM</h2>
     <p><a href="manual/id.html" target="_blank">Buka manual langkah demi langkah dengan screenshot</a></p>
     <ol>
-      <li><b>Data.</b> Buka file CSV, lalu periksa kolomnya. Jawaban teks dari "Sangat tidak setuju" sampai "Sangat setuju" diubah menjadi 1 sampai 5.</li>
+      <li><b>Data.</b> Buka file Excel atau CSV, lalu periksa kolomnya. Jawaban teks dari "Sangat tidak setuju" sampai "Sangat setuju" diubah menjadi 1 sampai 5.</li>
       <li><b>Konstruk.</b> Konstruk adalah konsep yang tidak dapat diukur langsung, misalnya kepuasan. Centang indikator yang mengukurnya, isi nama, lalu tekan Buat konstruk. Indikator juga bisa di-drag ke kanvas.</li>
       <li><b>Jalur.</b> Drag titik oranye di tepi konstruk ke konstruk tujuan, sesuai hipotesis Anda.</li>
       <li><b>Hitung</b>, lalu baca hasil dari atas ke bawah: pengukuran dahulu, baru hubungan antarkonstruk.</li>
@@ -161,17 +174,19 @@
     <h3>Reflektif atau formatif?</h3>
     <p><b>Reflektif:</b> indikator adalah gejala konsep. Bila kepuasan naik, semua indikatornya ikut naik.</p>
     <p><b>Formatif:</b> indikator adalah penyusun konsep. Pendidikan dan pendapatan menyusun status sosial ekonomi, tetapi tidak harus naik bersama.</p>
+    <h3>Moderasi, quadratic effect, dan higher-order construct</h3>
+    <p><b>Moderasi:</b> klik jalur, lalu pilih moderatornya. <b>Quadratic effect:</b> klik jalur dan pilih dari daftar yang sama. <b>Higher-order construct:</b> buat dulu komponennya, lalu gabungkan di bagian Jalur.</p>
     <h3>Keyboard di kanvas</h3>
     <p>Tombol panah berpindah antarobjek, Enter memilih, F2 mengganti nama, J menarik jalur, Delete menghapus, Alt+panah menggeser, Ctrl+Z untuk undo. Ctrl+scroll untuk zoom.</p>
     <h3>Belum tersedia</h3>
-    <p>Moderasi dan quadratic effect, higher-order construct, MGA dan MICOM, IPMA, NCA, FIMIX dan POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, dan CB-SEM.</p>
+    <p>PLSc dengan moderasi atau higher-order construct, MGA dan MICOM, IPMA, NCA, FIMIX dan POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, dan CB-SEM.</p>
   </div>
   <button type="button" id="help-close" class="primary" data-id="Tutup">Close</button>
 </dialog>
 <dialog id="about-dialog" aria-label="About / Tentang">
   <img src="icon.svg" alt="" width="64" height="64">
   <h2>SimpulSEM</h2>
-  <p class="muted"><span data-id="Versi">Version</span> 0.1.0 · 2026-12-31</p>
+  <p class="muted"><span data-id="Versi">Version</span> 0.2.0 · 2026-12-31</p>
   <div data-language="en">
     <p><b>SIMPUL</b>: Sistem Interaktif Model PLS Untuk variabel Laten, an interactive PLS modeling system for latent variables. <i>Simpul</i> is Indonesian for "node".</p>
     <p>Free, open-source PLS-SEM. All computation happens on your device; your data are never uploaded.</p>
@@ -180,7 +195,7 @@
       <dt>Source code</dt><dd><a href="https://github.com/madsyair/simpulsem" target="_blank" rel="noopener">github.com/madsyair/simpulsem</a></dd>
       <dt>License</dt><dd><a href="LICENSE.md" target="_blank">GNU GPL version 3 or later</a></dd>
       <dt>Built on</dt><dd>PLS Studio by Nicholas Martin (GPL-3) for the core algorithm; R and WebR (<a href="LICENSE-WebR.md" target="_blank">license</a>)</dd>
-      <dt>How to cite</dt><dd>Choir, A. S. (2026). <i>SimpulSEM</i> (Version 0.1.0) [Computer software]. https://github.com/madsyair/simpulsem</dd>
+      <dt>How to cite</dt><dd>Choir, A. S. (2026). <i>SimpulSEM</i> (Version 0.2.0) [Computer software]. https://github.com/madsyair/simpulsem</dd>
     </dl>
     <p class="muted">Not affiliated with SmartPLS GmbH.</p>
   </div>
@@ -192,13 +207,13 @@
       <dt>Source code</dt><dd><a href="https://github.com/madsyair/simpulsem" target="_blank" rel="noopener">github.com/madsyair/simpulsem</a></dd>
       <dt>Lisensi</dt><dd><a href="LICENSE.md" target="_blank">GNU GPL versi 3 atau lebih baru</a></dd>
       <dt>Dibangun dari</dt><dd>PLS Studio karya Nicholas Martin (GPL-3) untuk algoritma intinya; R dan WebR (<a href="LICENSE-WebR.md" target="_blank">lisensi</a>)</dd>
-      <dt>Cara menyitasi</dt><dd>Choir, A. S. (2026). <i>SimpulSEM</i> (Versi 0.1.0) [Perangkat lunak komputer]. https://github.com/madsyair/simpulsem</dd>
+      <dt>Cara menyitasi</dt><dd>Choir, A. S. (2026). <i>SimpulSEM</i> (Versi 0.2.0) [Perangkat lunak komputer]. https://github.com/madsyair/simpulsem</dd>
     </dl>
     <p class="muted">Tidak berafiliasi dengan SmartPLS GmbH.</p>
   </div>
   <button type="button" id="about-close" class="primary" data-id="Tutup">Close</button>
 </dialog>
-<input type="file" id="csv-input" accept=".csv,.txt,.tsv,.xlsx,.xls,text/csv" hidden>
+<input type="file" id="csv-input" accept=".csv,.txt,.tsv,.xlsx,text/csv" hidden>
 <input type="file" id="project-input" accept=".json,application/json" hidden>
 <script type="module" src="js/main.js"></script>
 </body>

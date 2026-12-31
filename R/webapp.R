@@ -102,8 +102,10 @@ web_present <- function(codes = "", texts = NULL, numbers = NULL) {
     table <- fit$model$interactions
     result$interactions <- if (!is.null(table)) lapply(seq_len(nrow(table)), function(k) {
       row <- as.list(table[k, ])
-      c(row, list(effects = as.list(unname(fit$paths[c(row$predictor, row$moderator, row$term), row$target]))))
+      effects <- c(fit$paths[c(row$predictor, row$moderator, row$term), row$target], fit$product_mean[[row$term]])
+      c(row, list(effects = as.list(unname(effects))))
     }) else list()
+    result$higher <- !is.null(fit$model$lower)
     result$sentences <- as.list(result$sentences)
     result$script <- report_script(fit$model, final$settings, codes, answer_codes(texts, numbers))
     result

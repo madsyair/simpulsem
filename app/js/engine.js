@@ -66,25 +66,26 @@ export async function importCsv(bytes, answers = {}) {
 
 export async function loadExample() {
   const example = await call(await worker(0), 'web_example()');
-  return { data: columnsToData(example), model: { constructs: example.constructs, paths: example.paths } };
+  return { data: columnsToData(example), model: { constructs: example.constructs, paths: example.paths, interactions: [] } };
 }
 
 function estimateArguments(data, model, settings) {
   const items = model.constructs.flatMap((c) => c.indicators);
   return {
     values: items.flatMap((item) => data[item].map((v) => v ?? NaN)),
-    items,
+    items, links: model.constructs.flatMap((c) => c.components ?? c.indicators), higher: model.constructs.map((c) => Boolean(c.components)),
+    terms: model.interactions.length ? model.interactions.flat() : null,
     names: model.constructs.map((c) => c.name),
     modes: model.constructs.map((c) => c.mode),
-    sizes: model.constructs.map((c) => c.indicators.length),
+    sizes: model.constructs.map((c) => (c.components ?? c.indicators).length),
     from: model.paths.map((p) => p[0]),
     to: model.paths.map((p) => p[1]),
     ...settings,
   };
 }
 
-const ESTIMATE = `web_estimate(values, items, names, modes, sizes, from, to,
-  list(scheme = scheme, consistent = consistent, missing = missing, bootstrap = bootstrap, level = level, seed = seed))`;
+const estimateCall = (settings) => `web_estimate(values, items, links, names, modes, sizes, higher, from, to, terms,
+  list(${Object.keys(settings).map((name) => `${name} = ${name}`).join(', ')}))`;
 
 // Sampel yang dibuang berisi NA, yang tiba di sini sebagai null.
 async function runChunk(webR, chunk, size) {
@@ -114,9 +115,10 @@ export async function present({ codes, answers }) {
  */
 export async function analyse({ data, model, settings, codes, answers }, onProgress, signal) {
   const env = estimateArguments(data, model, settings);
+  const expression = estimateCall(settings);
   const main = await worker(0);
   await speak(main);
-  const { chunks } = await call(main, ESTIMATE, env);
+  const { chunks } = await call(main, expression, env);
   const draws = new Array(chunks.length);
   const total = chunks.reduce((sum, size) => sum + size, 0);
   const count = Math.min(workerLimit(), chunks.length);
@@ -129,7 +131,7 @@ export async function analyse({ data, model, settings, codes, answers }, onProgr
     if (index > 0) {
       webR = await worker(index);
       if (next >= chunks.length || signal.aborted) return;
-      await call(webR, ESTIMATE, env);
+      await call(webR, expression, env);
     }
     active += 1;
     while (next < chunks.length && !signal.aborted) {
