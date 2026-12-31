@@ -14,6 +14,7 @@ jobs:
           - { os: macos-latest, platform: darwin, arch: x64 }
           - { os: ubuntu-latest, platform: linux, arch: x64 }
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     defaults: { run: { shell: bash } }
     env: { NAMA: "SimpulSEM-${{ matrix.platform }}-${{ matrix.arch }}", GH_TOKEN: "${{ github.token }}" }
     steps:
@@ -26,11 +27,11 @@ jobs:
         env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1 }
       - run: npm run build && npm run desktop -- ${{ matrix.platform }} ${{ matrix.arch }}
       - if: runner.os == 'Windows'
-        run: SIMPULSEM_DESKTOP="$PWD/dist-desktop/$NAMA/SimpulSEM.exe" node --test e2e/desktop.test.mjs
+        run: SIMPULSEM_DESKTOP="$PWD/dist-desktop/$NAMA/SimpulSEM.exe" node --test --test-force-exit --test-timeout=240000 e2e/desktop.test.mjs
       - if: runner.os == 'macOS' && matrix.arch == 'arm64'
-        run: SIMPULSEM_DESKTOP="$PWD/dist-desktop/$NAMA/SimpulSEM.app/Contents/MacOS/SimpulSEM" node --test e2e/desktop.test.mjs
+        run: SIMPULSEM_DESKTOP="$PWD/dist-desktop/$NAMA/SimpulSEM.app/Contents/MacOS/SimpulSEM" node --test --test-force-exit --test-timeout=240000 e2e/desktop.test.mjs
       - if: runner.os == 'Linux'
-        run: SIMPULSEM_DESKTOP="$PWD/dist-desktop/$NAMA/SimpulSEM" xvfb-run -a node --test e2e/desktop.test.mjs
+        run: SIMPULSEM_DESKTOP="$PWD/dist-desktop/$NAMA/SimpulSEM" xvfb-run -a node --test --test-force-exit --test-timeout=240000 e2e/desktop.test.mjs
       - if: runner.os == 'Windows'
         run: cd dist-desktop && 7z a "$NAMA.zip" "$NAMA"
       - if: runner.os == 'macOS'
