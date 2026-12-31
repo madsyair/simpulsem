@@ -2,7 +2,7 @@
 import { formatNumber } from './format.js';
 import { t } from './language.js';
 
-const FRAME = { width: 520, height: 300, left: 68, right: 160, top: 18, bottom: 48 };
+const FRAME = { width: 520, height: 324, left: 68, right: 160, top: 42, bottom: 48 };
 const LINES = [
   { level: 1, text: '+1 SD', color: '#b04a00', dash: '' },
   { level: 0, text: 'mean', color: '#52636e', dash: '7 4' },
@@ -34,10 +34,12 @@ export function slopeChart(row) {
   const ends = lines.map((line) => ({ line, y: py(line.at(reach)) })).sort((a, b) => a.y - b.y);
   ends.forEach((end, k) => { if (k && end.y - ends[k - 1].y < 16) end.y = ends[k - 1].y + 16; });
   const title = quadratic ? `${row.predictor}² → ${row.target}` : `${row.predictor} → ${row.target} × ${row.moderator}`;
+  const heading = quadratic ? t(`Quadratic effect of ${row.predictor} on ${row.target}`, `Quadratic effect ${row.predictor} terhadap ${row.target}`) : t(`${row.predictor} and ${row.target} by level of ${row.moderator}`, `${row.predictor} dan ${row.target} menurut tingkat ${row.moderator}`);
   const bottom = FRAME.height - FRAME.bottom;
   const right = FRAME.width - FRAME.right;
   const short = (name) => escape(name.length > 13 ? `${name.slice(0, 12)}…` : name);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FRAME.width} ${FRAME.height}" width="${FRAME.width}" height="${FRAME.height}" role="img" aria-label="${escape(title)}" style="font:12px system-ui,'Segoe UI',sans-serif">`
+    + `<text x="${FRAME.left}" y="16" style="font-weight:600;fill:#17242d;text-anchor:start">${escape(heading)}</text>`
     + ticks.map((y) => `<path d="M${FRAME.left} ${py(y)}H${right}" stroke="#dde5e9"/><text x="${FRAME.left - 8}" y="${py(y)}" style="text-anchor:end;dominant-baseline:central;fill:#52636e">${formatNumber(y, 2)}</text>`).join('')
     + `<path d="M${FRAME.left} ${bottom}H${right}" stroke="#52636e"/>`
     + [-reach, 0, reach].map((x) => `<text x="${px(x)}" y="${bottom + 16}" style="text-anchor:middle;fill:#52636e">${x === 0 ? 'mean' : `${x < 0 ? '−' : '+'}${reach} SD`}</text>`).join('')
@@ -48,4 +50,4 @@ export function slopeChart(row) {
     + '</svg>';
 }
 
-export const slopeNote = () => t('Predicted values in standard deviations, with the other predictors at their means. Other interaction terms are not drawn.', 'Nilai prediksi dalam satuan simpangan baku, dengan prediktor lain pada reratanya. Istilah interaksi lain tidak digambar.');
+export const slopeNote = () => t('Predicted values in standard deviations, with the other predictors at their means. Other interactions are not drawn.', 'Nilai prediksi dalam satuan simpangan baku, dengan prediktor lain pada reratanya. Interaksi lain tidak digambar.');

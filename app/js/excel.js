@@ -77,7 +77,7 @@ export async function workbookToCsv(bytes) {
     // Teks fonetik (rPh) bukan bagian isi sel.
     const plain = (node) => all(node, 't').filter((part) => part.parentNode.localName !== 'rPh').map((part) => part.textContent).join('');
     const shared = strings ? all(strings, 'si').map(plain) : [];
-    const uncomputed = all(sheet, 'c').filter((cell) => all(cell, 'f').length && !all(cell, 'v').length).length;
+    const uncomputed = all(sheet, 'c').filter((cell) => cell.getAttribute('t') !== 'str' && all(cell, 'f').length && !all(cell, 'v')[0]?.textContent).length;
     info = { sheet: sheets[0].getAttribute('name'), sheets: sheets.length, uncomputed };
     const dates = dateStyles(await read('xl/styles.xml'));
     rows = all(sheet, 'row').map((row) => {

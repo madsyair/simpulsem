@@ -173,13 +173,27 @@ function labelPoint(curve, labelled, curves) {
   return points.reduce((best, p) => (conflicts(p) < conflicts(best) ? p : best));
 }
 
+/** Tempat tanda quadratic effect: di samping jalur, menjauhi moderatornya bila ada, supaya panah dan angkanya terbaca. */
+function besideRoute(model, route) {
+  const middle = pointAt(route, 0.55);
+  const [before, after] = [pointAt(route, 0.5), pointAt(route, 0.6)];
+  const length = Math.hypot(after.x - before.x, after.y - before.y) || 1;
+  let normal = { x: (after.y - before.y) / length, y: -(after.x - before.x) / length };
+  if (normal.y > 0) normal = { x: -normal.x, y: -normal.y };
+  const other = model.interactions.find(([x, m, y]) => x === route.from && y === route.to && m !== x);
+  const moderator = other && model.constructs.find((c) => c.name === other[1]);
+  const side = moderator && (moderator.x - middle.x) * normal.x + (moderator.y - middle.y) * normal.y > 0 ? -1 : 1;
+  const gap = side * (14 + 12 * Math.abs(normal.y) + 38 * Math.abs(normal.x));
+  return { x: middle.x + normal.x * gap, y: middle.y + normal.y * gap };
+}
+
 /** Garis moderator ke tengah jalur yang dimoderasi, atau tanda di jalur untuk quadratic effect. */
 export function routeInteractions(model, routes) {
   return model.interactions.flatMap((interaction) => {
     const [predictor, moderator, target] = interaction;
     const route = routes.find((r) => r.from === predictor && r.to === target);
     if (!route) return [];
-    if (predictor === moderator) return [{ interaction, at: pointAt(route, 0.78), quadratic: true }];
+    if (predictor === moderator) return [{ interaction, at: besideRoute(model, route), quadratic: true }];
     const at = pointAt(route, 0.36);
     const source = model.constructs.find((c) => c.name === moderator);
     const start = rimPoint(source, at);

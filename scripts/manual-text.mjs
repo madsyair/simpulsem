@@ -168,9 +168,9 @@ const steps = [
   {
     title: ['Optional: add moderation', 'Opsional: tambah moderasi'],
     body: [
-      `<p>Moderation means that the strength of a relationship depends on another construct. Click the path, then choose the moderator from <b>Add moderation…</b>. SimpulSEM adds the path from the moderator to the outcome too, because both are needed. Press <b>Calculate</b> again.</p>
+      `<p>Moderation means that the strength of a relationship depends on another construct. Click the path, then open <b>Add moderation or quadratic effect</b> and choose the moderator. SimpulSEM adds the path from the moderator to the outcome too, because both are needed. Press <b>Calculate</b> again.</p>
        <p>For a curved relationship, choose <b>Quadratic effect</b> from the same list.</p>`,
-      `<p>Moderasi berarti kuat-lemahnya suatu hubungan bergantung pada konstruk lain. Klik jalurnya, lalu pilih moderator di <b>Tambah moderasi…</b>. SimpulSEM juga menambahkan jalur dari moderator ke konstruk tujuan karena keduanya diperlukan. Tekan <b>Hitung</b> lagi.</p>
+      `<p>Moderasi berarti kuat-lemahnya suatu hubungan bergantung pada konstruk lain. Klik jalurnya, buka <b>Tambah moderasi atau quadratic effect</b>, dan pilih moderatornya. SimpulSEM juga menambahkan jalur dari moderator ke konstruk tujuan karena keduanya diperlukan. Tekan <b>Hitung</b> lagi.</p>
        <p>Untuk hubungan yang melengkung, pilih <b>Quadratic effect</b> di daftar yang sama.</p>`,
     ],
     image: '13', alt: ['A selected path with the moderation list', 'Jalur terpilih dengan daftar moderasi'],
@@ -194,15 +194,27 @@ const steps = [
   {
     title: ['Optional: build a higher-order construct', 'Opsional: buat higher-order construct'],
     body: [
-      `<p>A higher-order construct is a broad concept made up of several constructs. Create the components first. Then open <b>Higher-order construct</b> under Paths, tick the components, and type a name. Their paths move to the new construct.</p>
-       <p>Choose <b>Formative</b> if the components together make up the concept, or <b>Reflective</b> if they are manifestations of it. SimpulSEM uses the disjoint two-stage approach.</p>`,
-      `<p>Higher-order construct adalah konsep luas yang terdiri atas beberapa konstruk. Buat dulu komponennya. Kemudian buka <b>Higher-order construct</b> di bagian Jalur, centang komponennya, dan isi namanya. Jalur komponen dipindahkan ke konstruk baru itu.</p>
-       <p>Pilih <b>Formatif</b> bila komponen bersama-sama membentuk konsep itu, atau <b>Reflektif</b> bila komponen adalah cerminannya. SimpulSEM memakai disjoint two-stage approach.</p>`,
+      `<p>A higher-order construct is a broad concept made up of several constructs. Create the components first. Then open <b>Higher-order construct</b> under Paths, tick the components, and type a name. Press <b>Combine</b>. Their paths move to the new construct.</p>`,
+      `<p>Higher-order construct adalah konsep luas yang terdiri atas beberapa konstruk. Buat dulu komponennya. Kemudian buka <b>Higher-order construct</b> di bagian Jalur, centang komponennya, dan isi namanya. Tekan <b>Gabungkan</b>. Jalur komponen dipindahkan ke konstruk baru itu.</p>`,
     ],
-    image: '15', alt: ['Higher-order construct on the canvas', 'Higher-order construct di kanvas'],
+    image: '15', alt: ['Form for a higher-order construct', 'Formulir higher-order construct'],
     marks: [
-      ['Tick the components, type a name, and press Combine.', 'Centang komponen, isi nama, lalu tekan Gabungkan.'],
-      ['The new construct, with its components.', 'Konstruk baru dengan komponennya.'],
+      ['Tick at least two components.', 'Centang paling sedikit dua komponen.'],
+      ['Type a name for the broad concept.', 'Isi nama konsep luasnya.'],
+      ['Press Combine.', 'Tekan Gabungkan.'],
+    ],
+  },
+  {
+    title: ['Optional: choose its measurement type', 'Opsional: pilih jenis pengukurannya'],
+    body: [
+      `<p>Choose <b>Formative</b> if the components together make up the concept, or <b>Reflective</b> if they are manifestations of it. Then press <b>Calculate</b>. SimpulSEM uses the disjoint two-stage approach: the scores of the components become the indicators of the higher-order construct.</p>`,
+      `<p>Pilih <b>Formatif</b> bila komponen bersama-sama membentuk konsep itu, atau <b>Reflektif</b> bila komponen adalah cerminannya. Lalu tekan <b>Hitung</b>. SimpulSEM memakai disjoint two-stage approach: skor komponen menjadi indikator higher-order construct.</p>`,
+    ],
+    image: '16', alt: ['Higher-order construct on the canvas', 'Higher-order construct di kanvas'],
+    marks: [
+      ['The new construct, linked to its components.', 'Konstruk baru, terhubung ke komponennya.'],
+      ['Choose Reflective or Formative.', 'Pilih Reflektif atau Formatif.'],
+      ['See the components, or release one.', 'Lihat komponennya, atau lepas salah satunya.'],
     ],
   },
 ];

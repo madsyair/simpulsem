@@ -67,8 +67,8 @@ moderation_text <- function(row, code, below) {
       negative = say("The relationship from %1$s to %3$s curves downward: it becomes %4$s as %1$s increases.",
                      "Hubungan %1$s dengan %3$s melengkung ke bawah: makin tinggi %1$s, %4$s hubungannya."))
   } else {
-    c(unsupported = say("There is not enough evidence that %2$s changes the relationship from %1$s to %3$s.",
-                        "Tidak cukup bukti bahwa %2$s mengubah hubungan %1$s dengan %3$s."),
+    c(unsupported = say("There is not enough evidence that the relationship from %1$s to %3$s differs by level of %2$s.",
+                        "Tidak cukup bukti bahwa hubungan %1$s dengan %3$s berbeda menurut tingkat %2$s."),
       positive = say("The higher %2$s is, the %4$s the relationship from %1$s to %3$s.",
                      "Makin tinggi %2$s, %4$s hubungan %1$s dengan %3$s."),
       negative = say("The higher %2$s is, the %4$s the relationship from %1$s to %3$s.",

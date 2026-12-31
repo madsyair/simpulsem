@@ -10,7 +10,7 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 <body><main>
 <header><img src="../icon.svg" alt=""><h1>Memakai SimpulSEM langkah demi langkah</h1><a href="en.html">English</a></header>
 <p>Manual ini memandu Anda dari file kuesioner sampai laporan PLS-SEM. Gambarnya diambil dari aplikasinya langsung; nomor merah muda sesuai dengan keterangan di bawah setiap gambar.</p>
-<nav aria-label="Langkah"><ol><li><a href="#step-1">Buka SimpulSEM</a></li><li><a href="#step-2">Siapkan dan periksa data</a></li><li><a href="#step-3">Ubah jawaban teks menjadi angka (bila perlu)</a></li><li><a href="#step-4">Buat konstruk</a></li><li><a href="#step-5">Beri nama dan pilih jenis konstruk</a></li><li><a href="#step-6">Tarik jalur</a></li><li><a href="#step-7">Periksa pengaturan, lalu hitung</a></li><li><a href="#step-8">Lihat angka di diagram</a></li><li><a href="#step-9">Baca ringkasan</a></li><li><a href="#step-10">Periksa pengukuran lebih dahulu</a></li><li><a href="#step-11">Lalu baca model struktural</a></li><li><a href="#step-12">Tulis dan simpan hasil</a></li><li><a href="#step-13">Opsional: tambah moderasi</a></li><li><a href="#step-14">Opsional: baca simple slopes</a></li><li><a href="#step-15">Opsional: buat higher-order construct</a></li></ol></nav>
+<nav aria-label="Langkah"><ol><li><a href="#step-1">Buka SimpulSEM</a></li><li><a href="#step-2">Siapkan dan periksa data</a></li><li><a href="#step-3">Ubah jawaban teks menjadi angka (bila perlu)</a></li><li><a href="#step-4">Buat konstruk</a></li><li><a href="#step-5">Beri nama dan pilih jenis konstruk</a></li><li><a href="#step-6">Tarik jalur</a></li><li><a href="#step-7">Periksa pengaturan, lalu hitung</a></li><li><a href="#step-8">Lihat angka di diagram</a></li><li><a href="#step-9">Baca ringkasan</a></li><li><a href="#step-10">Periksa pengukuran lebih dahulu</a></li><li><a href="#step-11">Lalu baca model struktural</a></li><li><a href="#step-12">Tulis dan simpan hasil</a></li><li><a href="#step-13">Opsional: tambah moderasi</a></li><li><a href="#step-14">Opsional: baca simple slopes</a></li><li><a href="#step-15">Opsional: buat higher-order construct</a></li><li><a href="#step-16">Opsional: pilih jenis pengukurannya</a></li></ol></nav>
 <section id="step-1">
 <h2><span>1</span>Buka SimpulSEM</h2>
 <p>Buka <a href="https://madsyair.github.io/simpulsem/">madsyair.github.io/simpulsem</a> di Chrome atau Edge. Tidak perlu instalasi dan tidak perlu akun. Kunjungan pertama men-download sekitar 20 MB. Setelah itu aplikasi juga berjalan tanpa internet.</p>
@@ -92,7 +92,7 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 </section>
 <section id="step-13">
 <h2><span>13</span>Opsional: tambah moderasi</h2>
-<p>Moderasi berarti kuat-lemahnya suatu hubungan bergantung pada konstruk lain. Klik jalurnya, lalu pilih moderator di <b>Tambah moderasi…</b>. SimpulSEM juga menambahkan jalur dari moderator ke konstruk tujuan karena keduanya diperlukan. Tekan <b>Hitung</b> lagi.</p>
+<p>Moderasi berarti kuat-lemahnya suatu hubungan bergantung pada konstruk lain. Klik jalurnya, buka <b>Tambah moderasi atau quadratic effect</b>, dan pilih moderatornya. SimpulSEM juga menambahkan jalur dari moderator ke konstruk tujuan karena keduanya diperlukan. Tekan <b>Hitung</b> lagi.</p>
        <p>Untuk hubungan yang melengkung, pilih <b>Quadratic effect</b> di daftar yang sama.</p>
 <figure><img src="id/13.jpg" width="1280" height="720" loading="lazy" alt="Jalur terpilih dengan daftar moderasi">
 <ol class="marks"><li><b>1</b><span>Klik jalur yang kekuatannya mungkin berubah.</span></li><li><b>2</b><span>Pilih moderatornya.</span></li></ol></figure>
@@ -105,10 +105,15 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 </section>
 <section id="step-15">
 <h2><span>15</span>Opsional: buat higher-order construct</h2>
-<p>Higher-order construct adalah konsep luas yang terdiri atas beberapa konstruk. Buat dulu komponennya. Kemudian buka <b>Higher-order construct</b> di bagian Jalur, centang komponennya, dan isi namanya. Jalur komponen dipindahkan ke konstruk baru itu.</p>
-       <p>Pilih <b>Formatif</b> bila komponen bersama-sama membentuk konsep itu, atau <b>Reflektif</b> bila komponen adalah cerminannya. SimpulSEM memakai disjoint two-stage approach.</p>
-<figure><img src="id/15.jpg" width="1280" height="720" loading="lazy" alt="Higher-order construct di kanvas">
-<ol class="marks"><li><b>1</b><span>Centang komponen, isi nama, lalu tekan Gabungkan.</span></li><li><b>2</b><span>Konstruk baru dengan komponennya.</span></li></ol></figure>
+<p>Higher-order construct adalah konsep luas yang terdiri atas beberapa konstruk. Buat dulu komponennya. Kemudian buka <b>Higher-order construct</b> di bagian Jalur, centang komponennya, dan isi namanya. Tekan <b>Gabungkan</b>. Jalur komponen dipindahkan ke konstruk baru itu.</p>
+<figure><img src="id/15.jpg" width="1280" height="720" loading="lazy" alt="Formulir higher-order construct">
+<ol class="marks"><li><b>1</b><span>Centang paling sedikit dua komponen.</span></li><li><b>2</b><span>Isi nama konsep luasnya.</span></li><li><b>3</b><span>Tekan Gabungkan.</span></li></ol></figure>
+</section>
+<section id="step-16">
+<h2><span>16</span>Opsional: pilih jenis pengukurannya</h2>
+<p>Pilih <b>Formatif</b> bila komponen bersama-sama membentuk konsep itu, atau <b>Reflektif</b> bila komponen adalah cerminannya. Lalu tekan <b>Hitung</b>. SimpulSEM memakai disjoint two-stage approach: skor komponen menjadi indikator higher-order construct.</p>
+<figure><img src="id/16.jpg" width="1280" height="720" loading="lazy" alt="Higher-order construct di kanvas">
+<ol class="marks"><li><b>1</b><span>Konstruk baru, terhubung ke komponennya.</span></li><li><b>2</b><span>Pilih Reflektif atau Formatif.</span></li><li><b>3</b><span>Lihat komponennya, atau lepas salah satunya.</span></li></ol></figure>
 </section>
 <h2>Bila ada masalah</h2>
 <dl><dt>"Ini file Excel lama (.xls)"</dt><dd>Di Excel pilih Save As, lalu Excel Workbook (.xlsx).</dd><dt>Ada pertanyaan yang tidak muncul di daftar</dt><dd>Kolom itu berisi teks. Tahap Data menunjukkan baris dan isinya. Perbaiki sel itu, lalu pilih Ganti data; model Anda dipertahankan.</dd><dt>Loading negatif</dt><dd>Pernyataannya mungkin bernada negatif. Balik skornya di file (pada skala 1 sampai 5: skor baru = 6 − skor lama).</dd><dt>"Solusi tidak layak (inadmissible)"</dt><dd>Biasanya terjadi pada PLSc bila dua konstruk hampir sama atau sampelnya kecil. Periksa indikatornya, atau pakai PLS-SEM standar dengan alasannya.</dd><dt>Jalur tidak signifikan</dt><dd>Itu hasil yang sah. Laporkan apa adanya. Jangan menghapus jalur atau responden hanya supaya signifikan.</dd><dt>Perhitungan lambat</dt><dd>Pakai 500 sampel saat mencoba-coba, dan 5000 untuk hasil akhir.</dd></dl>

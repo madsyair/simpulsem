@@ -71,8 +71,9 @@ function renderGuide() {
     return state.view === 'results' ? setGuide(t('Read from top to bottom: measurement first, then the relationships.', 'Baca dari atas ke bawah: pengukuran dahulu, baru hubungan antarkonstruk.'), { label: t('See on canvas', 'Lihat di kanvas'), run: () => showView('model') })
       : setGuide(t('Calculation finished.', 'Perhitungan selesai.'), { label: t('See results', 'Lihat hasil'), run: () => showView('results') });
   }
+  const terms = model().interactions.length;
   const text = state.snapshot ? t('Something changed since the last calculation.', 'Ada perubahan sejak perhitungan terakhir.')
-    : t(`Model ready: ${plural(model().constructs.length, 'construct')} and ${plural(model().paths.length, 'path')}.`, `Model siap: ${model().constructs.length} konstruk dan ${model().paths.length} jalur.`);
+    : t(`Model ready: ${plural(model().constructs.length, 'construct')} and ${plural(model().paths.length, 'path')}${terms ? `, with ${plural(terms, 'interaction')}` : ''}.`, `Model siap: ${model().constructs.length} konstruk dan ${model().paths.length} jalur${terms ? `, dengan ${terms} interaksi` : ''}.`);
   return setGuide(text, { label: state.snapshot ? t('Recalculate', 'Hitung ulang') : t('Calculate', 'Hitung'), run: calculate });
 }
 
@@ -156,6 +157,8 @@ function install() {
   byId('language').addEventListener('change', guarded((event) => changeLanguage(event.target.value)));
 
   addEventListener('resize', placeToolbar);
+  addEventListener('scroll', placeToolbar, { passive: true });
+  byId('toolbar').addEventListener('toggle', placeToolbar, true); // daftar yang dibuka menambah tingginya
   addEventListener('keydown', (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key === 'z' && !event.target.closest?.('input, select')) { event.preventDefault(); undo(); }
     if (event.key === 'Escape' && canvas.connecting) canvas.connect(null);

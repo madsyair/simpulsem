@@ -314,11 +314,13 @@ test('moderasi dan quadratic effect: dibuat dari jalur, dihitung, dan digambar',
   await openProject({ format: 1, raw: survey(), codes: '', settings: { scheme: 'path', consistent: false, missing: 'mean', bootstrap: 500, level: 0.95, seed: 1 },
     model: { constructs: [measured('X', 0, 0), measured('M', 0, 200), measured('Y', 300, 100)], paths: [['X', 'Y']] } });
   await page.locator('#board .path .hit').first().dispatchEvent('pointerdown', { button: 0 });
-  await page.selectOption('#toolbar select', 'M');
+  await page.click('#toolbar summary');
+  await page.click('#toolbar button:has-text("Moderated by M")');
   assert.match(await page.textContent('#path-list'), /X × M → Y/);
   assert.match(await page.textContent('#path-list'), /M → Y/); // main effect moderator ikut dibuat
   await page.locator('#board [aria-label^="Path from X to Y"] .hit').dispatchEvent('pointerdown', { button: 0 });
-  await page.selectOption('#toolbar select', 'X');
+  await page.click('#toolbar summary');
+  await page.click('#toolbar button:has-text("Quadratic effect of X")');
   await page.click('#guide-action');
   await waitGuide(/Calculation finished/);
   await shot('9-moderasi');

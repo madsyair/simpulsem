@@ -89,8 +89,10 @@ async function shoot(browser, language) {
   await model();
   await page.click('#fit');
   await page.locator(`${line} .hit`).dispatchEvent('pointerdown', { button: 0 });
-  await take('13', [line, '#toolbar select']);
-  await page.selectOption('#toolbar select', names.IMA);
+  await page.click('#toolbar summary');
+  await page.waitForTimeout(200);
+  await take('13', [line, '#toolbar details']);
+  await page.click(`#toolbar li button:has-text("${names.IMA}")`);
   await page.click('#guide-action');
   await finished();
   await page.click('#guide-action');
@@ -101,12 +103,10 @@ async function shoot(browser, language) {
   for (const name of [names.QUA, names.IMA]) await page.check(`#higher-list input[value="${name}"]`);
   const whole = t('Experience', 'Pengalaman');
   await page.fill('#higher-name', whole);
+  await page.locator('#higher').evaluate((node) => { node.scrollIntoView({ block: 'center' }); });
+  await take('15', ['#higher-list', '#higher-name', '#higher-form button']);
   await page.click('#higher-form button');
-  await page.keyboard.press('Escape');
-  await page.locator('#board').focus();
-  await page.keyboard.press('Escape');
-  await page.locator('#higher').evaluate((node) => { node.open = true; node.scrollIntoView({ block: 'center' }); });
-  await take('15', ['#higher-form', `.construct[data-name="${whole}"]`]);
+  await take('16', [`.construct[data-name="${whole}"]`, '#toolbar button[aria-pressed]', '#toolbar details']);
 
   const rows = Array.from({ length: 40 }, (_, i) => [0, 1, 2, 3].map((k) => ['STS', 'TS', 'S', 'SS'][(i * (k + 1) + (i % 3) * k) % 4]).join(','));
   rows[3] = 'STS,TS,Setju,S';

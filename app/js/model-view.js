@@ -174,6 +174,7 @@ export function createHigher(event) {
   byId('higher-name').value = '';
   byId('higher').open = false;
   canvas.fit();
+  scrollTo({ top: 0 }); // di layar sempit kanvas ada di atas formulir ini
   if (dropped.length) toast(t(`Not moved to "${name}": ${dropped.join(', ')}.`, `Tidak dipindahkan ke "${name}": ${dropped.join(', ')}.`), { action: undoAction });
 }
 

@@ -39,7 +39,7 @@ function toolbarContent(selection, construct) {
       app.render();
       if (model().interactions.length < before) toast(t('The interaction on this path was removed.', 'Interaksi pada jalur ini dihapus.'), { action: undoAction });
     };
-    return [button(t('Reverse', 'Balik arah'), reverse), moderatorSelect(selection), remove];
+    return [button(t('Reverse', 'Balik arah'), reverse), remove, interactionChoices(selection)];
   }
   if (selection.type === 'interaction') return [element('span', {}, `${edit.termName(model(), construct)} → ${construct[2]}`), remove];
   if (selection.type === 'indicator') return [element('span', {}, selection.name), remove];
@@ -60,7 +60,11 @@ function toolbarContent(selection, construct) {
   });
   const mode = (value, text) => button(text, () => changeModel(edit.updateConstruct(model(), construct.name, { mode: value })), { 'aria-pressed': String(construct.mode === value) });
   const members = construct.components ?? construct.indicators;
-  const release = (name) => changeModel(edit.isHigher(construct) ? edit.releaseComponent(model(), construct.name, name) : edit.releaseIndicator(model(), name));
+  const release = (name) => {
+    if (!edit.isHigher(construct)) return changeModel(edit.releaseIndicator(model(), name));
+    changeModel(edit.releaseComponent(model(), construct.name, name));
+    return toast(t(`"${name}" is a separate construct again, without paths. Connect it or remove it.`, `"${name}" menjadi konstruk terpisah lagi, tanpa jalur. Hubungkan atau hapus.`), { action: undoAction });
+  };
   const count = edit.isHigher(construct) ? t(plural(members.length, 'component'), `${members.length} komponen`) : t(plural(members.length, 'indicator'), `${members.length} indikator`);
   return [input, mode('reflective', t('Reflective', 'Reflektif')), mode('formative', t('Formative', 'Formatif')), 
     ...(edit.isComponent(model(), construct.name) ? [] : [button(t('Draw path', 'Tarik jalur'), async () => { await pendingRename; canvas.connect(state.selection.name); })]), remove,
@@ -70,14 +74,18 @@ function toolbarContent(selection, construct) {
 }
 
 /** Pilihan moderator untuk jalur terpilih, termasuk quadratic effect. */
-function moderatorSelect({ from, to }) {
+function interactionChoices({ from, to }) {
   const options = edit.mainConstructs(model()).map((c) => c.name).filter((name) => name !== to && !edit.interactionProblem(model(), from, name, to));
   const text = (name) => (name === from ? t(`Quadratic effect of ${from}`, `Quadratic effect ${from}`) : t(`Moderated by ${name}`, `Dimoderasi oleh ${name}`));
-  return element('select', { 'aria-label': t('Add an interaction', 'Tambah interaksi'), hidden: !options.length, onchange: guarded((event) => {
-    const interaction = [from, event.target.value, to];
+  const add = (name) => {
+    const isNew = name !== from && !model().paths.some((p) => p[0] === name && p[1] === to);
+    const interaction = [from, name, to];
     state.selection = { type: 'interaction', name: edit.interactionKey(interaction) };
     changeStructure(edit.addInteraction(model(), ...interaction));
-  }) }, element('option', { value: '' }, t('Add moderation…', 'Tambah moderasi…')), ...options.map((name) => element('option', { value: name }, text(name))));
+    if (isNew) toast(t(`The path ${name} → ${to} was added too, because moderation needs it.`, `Jalur ${name} → ${to} ikut ditambahkan karena diperlukan untuk moderasi.`), { action: undoAction });
+  };
+  return element('details', { hidden: !options.length }, element('summary', {}, t('Add moderation or quadratic effect', 'Tambah moderasi atau quadratic effect')),
+    element('ul', { className: 'plain' }, ...options.map((name) => element('li', {}, element('button', { type: 'button', onclick: guarded(() => add(name)) }, text(name))))));
 }
 
 export function placeToolbar() {
@@ -94,9 +102,9 @@ export function placeToolbar() {
   ].map(({ left, top }) => ({
     left: Math.max(area.left + 6, Math.min(left, innerWidth - width - 6)), top: Math.max(area.top + 48, Math.min(top, innerHeight - height - 6)),
   }));
-  // Dipilih letak pertama yang menutupi paling sedikit konstruk.
-  const ovals = canvas.constructBoxes();
-  const covered = ({ left, top }) => ovals.filter((o) => left < o.right && left + width > o.left && top < o.bottom && top + height > o.top).length;
+  // Dipilih letak pertama yang menutupi paling sedikit konstruk dan angka.
+  const taken = canvas.occupiedBoxes();
+  const covered = ({ left, top }) => taken.filter((o) => left < o.right && left + width > o.left && top < o.bottom && top + height > o.top).length;
   const best = places.reduce((a, b) => (covered(b) < covered(a) ? b : a));
   bar.style.left = `${best.left}px`;
   bar.style.top = `${best.top}px`;

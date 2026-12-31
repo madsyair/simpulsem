@@ -397,7 +397,7 @@ export class Canvas {
     else if (event.key === 'Enter' || event.key === ' ') this.activate(target);
     else if (event.key === 'F2') this.actions.open(target);
     else if (event.key === 'Delete' || event.key === 'Backspace') this.actions.remove(target);
-    else if (event.key.toLowerCase() === 'j' && target.type === 'construct') this.connect(target.name);
+    else if (event.key.toLowerCase() === 'j' && target.type === 'construct' && !isComponent(this.current.model, target.name)) this.connect(target.name);
     else if (event.key === 'Escape') { this.connect(null); this.actions.select(null); } else return;
     event.preventDefault();
     event.stopPropagation();
@@ -467,7 +467,7 @@ export class Canvas {
     return (node?.querySelector(target.type === 'construct' ? 'ellipse.outer' : 'rect') ?? node)?.getBoundingClientRect() ?? null;
   }
 
-  constructBoxes() { return [...this.scene.querySelectorAll('ellipse.outer')].map((node) => node.getBoundingClientRect()); }
+  occupiedBoxes() { return [...this.scene.querySelectorAll('ellipse.outer, .labels text, .interaction rect')].map((node) => node.getBoundingClientRect()); }
 
   /** Menampilkan seluruh model; mengembalikan perbesarannya. */
   fit() {

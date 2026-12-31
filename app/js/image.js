@@ -10,7 +10,7 @@ export async function pngFromSvg(source) {
   try {
     const image = new Image();
     image.src = url;
-    await image.decode();
+    await image.decode().catch(() => { throw new Error(t('The image could not be created. Try SVG.', 'Gambar tidak dapat dibuat. Coba SVG.')); });
     const scale = Math.min(SCALE, MAX_SIDE / image.width, MAX_SIDE / image.height);
     const sheet = Object.assign(document.createElement('canvas'), { width: Math.round(image.width * scale), height: Math.round(image.height * scale) });
     const pen = sheet.getContext('2d');
