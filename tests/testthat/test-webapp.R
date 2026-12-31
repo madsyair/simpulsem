@@ -25,7 +25,10 @@ test_that("FR-012: hasil lewat jembatan sama dengan run_analysis()", {
   started <- run_web(example, settings)
   expect_equal(started$value$chunks, list(100, 100, 50))
   draws <- unlist(Map(web_chunk, 1:3, c(100, 100, 50)))
-  result <- reply(web_result(draws, 250, "-99"))$value
+  result <- {
+    web_result(draws, 250)
+    reply(web_present("-99"))$value
+  }
   direct <- run_analysis(example$data, example$model, settings)
   keys <- vapply(result$tables, function(t) t$key, "")
   paths <- result$tables[[match("paths", keys)]]
@@ -34,6 +37,11 @@ test_that("FR-012: hasil lewat jembatan sama dengan run_analysis()", {
   expect_equal(keys[1:4], c("indicators", "reliability", "htmt", "fornell_larcker"))
   expect_match(result$script, "missing_codes = \"-99\"", fixed = TRUE)
   expect_length(result$answers, 3)
+  # Ganti bahasa menyajikan ulang hasil yang sama tanpa menghitung lagi.
+  withr::local_options(simpulsem.language = "en")
+  english <- reply(web_present())$value
+  expect_equal(english$answers[[1]]$verdict, "Supported, positive")
+  expect_equal(english$answers[[1]]$estimate, result$answers[[1]]$estimate)
 })
 
 test_that("FR-012: galat pengguna dikembalikan sebagai pesan", {
@@ -51,7 +59,7 @@ test_that("FR-012: galat pengguna dikembalikan sebagai pesan", {
 
 test_that("P1: nama konstruk yang sama dengan nama kolom tidak mengubah judul", {
   example <- example_survey(80)
-  model <- pls_model(list(construct("p", paste0("KUA", 1:3)), construct("value", paste0("LOY", 1:3))), list(c("p", "value")))
+  model <- pls_model(list(construct("p", paste0("QUA", 1:3)), construct("value", paste0("LOY", 1:3))), list(c("p", "value")))
   shown <- display_tables(result_tables(estimate_pls(example$data, model)))
   table <- Filter(function(t) t$key == "fornell_larcker", shown)[[1]]
   expect_equal(table$labels, c("Konstruk", "p", "value"))

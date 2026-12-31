@@ -23,8 +23,8 @@ DEFAULT_TOLERANCE <- 1e-7
 #' fit
 #' @export
 estimate_pls <- function(data, model, scheme = "path", consistent = FALSE, missing = "mean") {
-  if (!inherits(model, "pls_model")) stop_user("`model` harus dibuat dengan pls_model().")
-  check_choice(scheme, "Skema bobot", SCHEMES)
+  if (!inherits(model, "pls_model")) stop_user(say("`model` must come from pls_model().", "`model` harus dibuat dengan pls_model()."))
+  check_choice(scheme, say("The weighting scheme", "Weighting scheme"), SCHEMES)
   prepared <- prepare_data(data, model, missing)
   fit <- fit_matrix(prepared$x, model, list(scheme = scheme, consistent = isTRUE(consistent)))
   fit$raw <- prepared$x
@@ -79,20 +79,28 @@ inadmissible_reasons <- function(fit) {
   slack <- 1e-8
   eigenvalues <- eigen(fit$correlation, symmetric = TRUE, only.values = TRUE)$values
   checks <- c(
-    "matriks korelasi konstruk tidak definit positif" = min(eigenvalues) < -slack,
-    "ada korelasi konstruk di atas 1" = any(abs(fit$correlation) > 1 + slack),
-    "ada muatan di atas 1" = any(abs(fit$loadings) > 1 + slack),
-    "ada rho_A di atas 1" = any(fit$rho_a > 1 + slack),
-    "ada R kuadrat di luar 0 sampai 1" = any(fit$r2 > 1 + slack | fit$r2 < -slack)
+    not_positive = min(eigenvalues) < -slack,
+    correlation = any(abs(fit$correlation) > 1 + slack),
+    loading = any(abs(fit$loadings) > 1 + slack),
+    rho_a = any(fit$rho_a > 1 + slack),
+    r2 = any(fit$r2 > 1 + slack | fit$r2 < -slack)
   )
-  names(checks)[checks]
+  texts <- c(
+    not_positive = say("the construct correlation matrix is not positive definite",
+                       "matriks korelasi konstruk tidak positive definite"),
+    correlation = say("a construct correlation exceeds 1", "ada korelasi konstruk di atas 1"),
+    loading = say("a loading exceeds 1", "ada loading di atas 1"),
+    rho_a = say("a rho_A exceeds 1", "ada rho_A di atas 1"),
+    r2 = say("an R-square is outside 0 to 1", "ada R-square di luar 0 sampai 1")
+  )
+  unname(texts[names(checks)[checks]])
 }
 
 # Koreksi atenuasi PLSc (F-05). Korelasi terkoreksi di atas 1 berarti solusi
 # tidak wajar dan dilaporkan, bukan dipotong diam-diam.
 correct_attenuation <- function(weights, loadings, correlation, reliability, model) {
   if (any(!is.finite(reliability) | reliability <= 0)) {
-    stop_user("PLSc tidak dapat dipakai: reliabilitas rho_A tidak wajar pada ",
+    stop_user(say("PLSc cannot be used: rho_A is inadmissible for ", "PLSc tidak dapat dipakai: nilai rho_A tidak wajar pada "),
               quote_list(names(reliability)[!is.finite(reliability) | reliability <= 0]), ".")
   }
   quality <- stats::setNames(rep(1, length(model$constructs)), model$constructs)
@@ -168,10 +176,12 @@ parameter_groups <- function(fit) {
 
 #' @export
 print.pls_fit <- function(x, ...) {
-  cat("Model PLS-SEM:", length(x$model$constructs), "konstruk,", x$n, "responden\n")
-  cat(if (x$converged) "Konvergen" else "TIDAK KONVERGEN", "setelah", x$iterations, "iterasi\n\n")
-  print(round(cbind(koefisien = parameter_groups(x)$paths), 3))
-  cat("\nR2:\n")
+  cat(say("PLS-SEM: %d constructs, %d respondents\n", "PLS-SEM: %d konstruk, %d responden\n",
+          length(x$model$constructs), x$n))
+  cat(if (x$converged) say("Converged after %d iterations\n\n", "Konvergen setelah %d iterasi\n\n", as.integer(x$iterations))
+      else say("DID NOT CONVERGE\n\n", "TIDAK KONVERGEN\n\n"))
+  print(round(cbind(coefficient = parameter_groups(x)$paths), 3))
+  cat("\nR-square:\n")
   print(round(x$r2, 3))
   invisible(x)
 }

@@ -1,77 +1,81 @@
 # <img src="brand/logo.svg" width="36" alt=""> SimpulSEM
 
-**SIMPUL: Sistem Interaktif Model PLS Untuk variabel Laten.** Aplikasi PLS-SEM gratis dan sumber terbuka berbahasa Indonesia. Gambar model di kanvas, tekan Hitung, lalu baca penilaiannya.
+**English** | [Bahasa Indonesia](README.id.md)
 
-**Jalankan: https://madsyair.github.io/simpulsem/**
+Free, open-source PLS-SEM that runs entirely in your browser. Draw the model, press Calculate, and read an assessment in plain language, in English or Indonesian.
 
-Semua perhitungan berlangsung di peramban Anda dengan R versi WebAssembly. Data tidak dikirim ke server mana pun, dan aplikasi tetap berjalan tanpa internet setelah dibuka sekali.
+**Open the app: https://madsyair.github.io/simpulsem/**
 
-## Cara memakai
+*Simpul* is Indonesian for "node" and the root of "to conclude". SIMPUL also stands for *Sistem Interaktif Model PLS Untuk variabel Laten*, an interactive PLS modeling system for latent variables.
 
-1. Simpan data kuesioner dari Excel atau Google Sheets sebagai CSV. Baris pertama berisi nama kolom, setiap baris berikutnya satu responden.
-2. Buka aplikasinya, pilih berkas CSV, dan periksa kolom yang terbaca.
-3. Kelompokkan butir menjadi konstruk, lalu hubungkan konstruk sesuai hipotesis.
-4. Tekan **Hitung**, lalu baca hasil dari atas ke bawah: pengukuran dahulu, baru hubungan antarkonstruk.
+All computation happens on your device, using R compiled to WebAssembly. Your data are never uploaded, and the app keeps working offline after the first visit.
+
+## How to use it
+
+1. Save your survey data from Excel or Google Sheets as CSV: column names in the first row, then one respondent per row.
+2. Open the app, choose the file, and check the columns.
+3. Group indicators into constructs and connect the constructs according to your hypotheses.
+4. Press **Calculate** and read the results from top to bottom: measurement first, then the relationships.
 
 ## Desktop
 
-- **Cara termudah:** buka alamat di atas dengan Chrome atau Edge, lalu pilih *Instal SimpulSEM* di bilah alamat. Aplikasi muncul di menu Start dan berjalan luring.
-- **Program mandiri:** unduh ZIP dari halaman [Releases](https://github.com/madsyair/simpulsem/releases), ekstrak seluruh isinya, lalu buka `SimpulSEM.exe` (Windows), `SimpulSEM.app` (macOS), atau `SimpulSEM` (Linux). Program ini belum ditandatangani, jadi Windows menampilkan peringatan SmartScreen dan macOS perlu izin lewat Pengaturan Privasi & Keamanan.
+- **Easiest:** open the link above in Chrome or Edge and choose *Install SimpulSEM* in the address bar. It works offline.
+- **Standalone app:** download the ZIP from [Releases](https://github.com/madsyair/simpulsem/releases), extract everything, and open `SimpulSEM.exe` (Windows), `SimpulSEM.app` (macOS), or `SimpulSEM` (Linux). The app is not code-signed, so Windows shows a SmartScreen notice and macOS asks for permission in Privacy & Security.
 
-## Yang sudah dan belum ada
+## What is included
 
-| Sudah | Belum |
+| Included | Not yet |
 |---|---|
-| PLS dan PLSc; skema path, factor, centroid | Moderasi dan efek kuadratik |
-| Konstruk reflektif dan formatif | Konstruk orde tinggi |
-| Bootstrap persentil paralel | MGA dan MICOM |
-| Alfa, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, VIF | IPMA dan NCA |
-| R², f², SRMR jenuh dan estimasi, mediasi | FIMIX, POS, CTA-PLS |
-| PLSpredict | CVPAT, analisis redundansi, Gaussian copula |
-| Laporan HTML, CSV, skrip R | CB-SEM |
+| PLS and PLSc; path, factor, centroid schemes | Moderation and quadratic effects |
+| Reflective and formative constructs | Higher-order constructs |
+| Parallel percentile bootstrapping | MGA and MICOM |
+| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, VIF | IPMA and NCA |
+| R², f², SRMR (saturated and estimated), mediation | FIMIX, POS, CTA-PLS |
+| PLSpredict | CVPAT, redundancy analysis, Gaussian copula |
+| HTML report, CSV, R script; bilingual | CB-SEM |
 
-## Ketepatan
+## Accuracy
 
-- Koefisien dan R² model reputasi perusahaan sama dengan yang diterbitkan Hair dkk. (2022) sampai tiga desimal.
-- Bobot, muatan, jalur, R², f², dan SRMR dibandingkan otomatis dengan paket R [cSEM](https://github.com/FloSchuberth/cSEM); reliabilitas dan HTMT dengan [seminr](https://github.com/sem-in-r/seminr).
-- Hasil di peramban sama dengan hasil di R untuk benih acak yang sama, berapa pun banyaknya inti prosesor.
-- Belum dibandingkan langsung dengan SmartPLS.
+- Path coefficients and R² of the corporate reputation model match Hair et al. (2022) to three decimals.
+- Weights, loadings, paths, R², f², and SRMR are tested against the R package [cSEM](https://github.com/FloSchuberth/cSEM); reliability and HTMT against [seminr](https://github.com/sem-in-r/seminr).
+- The browser gives the same numbers as R for the same random seed, whatever the number of CPU cores.
+- It has not been compared directly with SmartPLS.
 
-Sebelum melaporkan hasil penting, unduh skrip R dari halaman Hasil. Skrip itu mengulang analisis dan memeriksanya dengan cSEM.
+Before you report important results, download the R script from the Results page. It repeats the analysis and cross-checks it with cSEM.
 
-## Memakai mesinnya dari R
+## Use the engine from R
 
 ```r
 remotes::install_github("madsyair/simpulsem")
 library(simpulsem)
-contoh <- example_survey()
-hasil <- run_analysis(contoh$data, contoh$model, list(bootstrap = 1000), cores = 2)
-hasil$answers
+example <- example_survey()
+result <- run_analysis(example$data, example$model, list(bootstrap = 1000), cores = 2)
+result$answers
 ```
 
-## Mengembangkan
+## Development
 
-| Folder | Isi |
+| Folder | Content |
 |---|---|
-| `R/`, `tests/testthat/` | Mesin statistik dan ujinya (paket R tanpa dependensi luar) |
-| `app/`, `tests/js/`, `e2e/` | Antarmuka peramban dan ujinya |
-| `desktop/`, `scripts/` | Pembungkus desktop dan perakitan |
-| `harness/` | Kebutuhan, verifikasi rumus, keputusan rancangan, dan tinjauan |
+| `R/`, `tests/testthat/` | Statistical engine and its tests (base R only) |
+| `app/`, `tests/js/`, `e2e/` | Browser interface and its tests |
+| `desktop/`, `scripts/` | Desktop wrapper and build scripts |
+| `harness/` | Requirements, formula verification, design decisions, reviews (in Indonesian) |
 
 ```sh
 npm ci
 npm run build && npm run serve          # http://127.0.0.1:8123
-Rscript -e 'testthat::test_local(".")'  # mesin
-npm test && npm run test:browser        # antarmuka
-npm run desktop -- win32 x64            # kemasan desktop
+Rscript -e 'testthat::test_local(".")'  # engine
+npm test && npm run test:browser        # interface
+npm run desktop -- win32 x64            # desktop package
 ```
 
-Menambah tabel hasil cukup di `R/tables.R`; layar, laporan, dan CSV mengikutinya.
+To add a results table, edit only `R/tables.R`: the screen, the report, and the CSV follow. Text is written side by side in both languages: `say("English", "Indonesia")` in R and `t('English', 'Indonesia')` in JavaScript.
 
-## Memasang di server kampus
+## Hosting it on campus
 
-Salin isi `dist/` ke peladen web apa pun yang memakai HTTPS. Server hanya membagikan berkas statis (sekitar 27 MB per pengguna baru), tidak menghitung dan tidak menyimpan data.
+Copy the contents of `dist/` to any HTTPS web server. The server only hands out static files (about 27 MB per new user). It computes nothing and stores nothing.
 
-## Lisensi
+## License
 
-GPL-3 atau lebih baru. Algoritma inti dikembangkan dari [PLS Studio](https://github.com/Nicholas-Martin007/R-SEM-PLS) karya Nicholas Martin (GPL-3). Aplikasi menyertakan [WebR](https://docs.r-wasm.org/webr/) dan R. SimpulSEM tidak berafiliasi dengan SmartPLS GmbH.
+GPL-3 or later. The core algorithm was developed from [PLS Studio](https://github.com/Nicholas-Martin007/R-SEM-PLS) by Nicholas Martin (GPL-3). The app bundles [WebR](https://docs.r-wasm.org/webr/) and R. SimpulSEM is not affiliated with SmartPLS GmbH.

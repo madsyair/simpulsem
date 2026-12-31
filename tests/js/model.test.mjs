@@ -11,9 +11,9 @@ const build = (names, paths, items = 2) => paths.reduce((m, p) => edit.addPath(m
 const sample = () => build(['A', 'B', 'C'], [['A', 'B'], ['B', 'C']]);
 
 test('jalur ganda, putaran, dan ke diri sendiri ditolak dengan alasan', () => {
-  assert.throws(() => edit.addPath(sample(), 'A', 'B'), /sudah ada/);
-  assert.throws(() => edit.addPath(sample(), 'C', 'A'), /A sudah memengaruhi C.*putaran/);
-  assert.throws(() => edit.addPath(sample(), 'A', 'A'), /dirinya sendiri/);
+  assert.throws(() => edit.addPath(sample(), 'A', 'B'), /already exists/);
+  assert.throws(() => edit.addPath(sample(), 'C', 'A'), /A already affects C.*loop/);
+  assert.throws(() => edit.addPath(sample(), 'A', 'A'), /point to itself/);
   assert.deepEqual(edit.reversePath(sample(), 'A', 'B').paths, [['B', 'C'], ['B', 'A']]);
 });
 
@@ -21,8 +21,8 @@ test('mengganti nama ikut mengubah jalur, tanpa mengubah model lama', () => {
   const before = sample();
   assert.deepEqual(edit.renameConstruct(before, 'B', ' Baru ').paths, [['A', 'Baru'], ['Baru', 'C']]);
   assert.deepEqual(before.paths, [['A', 'B'], ['B', 'C']]);
-  assert.throws(() => edit.renameConstruct(before, 'B', 'C'), /sudah dipakai/);
-  assert.throws(() => edit.renameConstruct(before, 'B', ' '), /kosong/);
+  assert.throws(() => edit.renameConstruct(before, 'B', 'C'), /already used/);
+  assert.throws(() => edit.renameConstruct(before, 'B', ' '), /needs a name/);
 });
 
 test('memindahkan butir melepasnya dari pemilik lama', () => {
@@ -73,7 +73,7 @@ test('tata letak: tidak ada kotak bertumpuk dan tidak ada jalur menembus objek l
 
 test('kode kosong, ringkasan, dan nama pendek', () => {
   assert.deepEqual(parseCodes('−99; -98,97'), [-99, -98, 97]);
-  assert.throws(() => parseCodes('-99 kosong'), /kosong/);
+  assert.throws(() => parseCodes('-99 empty'), /empty/);
   const raw = { a: [1, -99, 3], 'Saya merasa puas': [2, 2, null] };
   assert.deepEqual(applyCodes(raw, [-99]).a, [1, null, 3]);
   assert.equal(countCode(raw, -99), 1);
@@ -82,9 +82,9 @@ test('kode kosong, ringkasan, dan nama pendek', () => {
   assert.deepEqual(wrapText('Kepuasan terhadap layanan akademik'), ['Kepuasan', 'terhadap…']);
 });
 
-test('angka ditulis dengan koma desimal', () => {
-  assert.equal(formatNumber(0.4296), '0,430');
-  assert.equal(formatNumber(-0.0001), '0,000');
+test('angka mengikuti bahasa; bawaannya Inggris', () => {
+  assert.equal(formatNumber(0.4296), '0.430');
+  assert.equal(formatNumber(-0.0001), '0.000');
   assert.equal(formatNumber(undefined), '–');
-  assert.equal(formatP(0.0001), '< 0,001');
+  assert.equal(formatP(0.0001), '< 0.001');
 });

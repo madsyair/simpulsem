@@ -23,10 +23,10 @@ test_that("FR-001: berkas bermasalah ditolak dengan alasan", {
 
 test_that("FR-003: nilai kosong ditangani sesuai pilihan dan dilaporkan", {
   example <- example_survey(60)
-  example$data$KUA1[1:5] <- NA
+  example$data$QUA1[1:5] <- NA
   mean_fit <- estimate_pls(example$data, example$model)
   expect_equal(mean_fit$sample[1:3], list(n_total = 60L, n_used = 60L, n_missing = 5L))
-  expect_equal(mean_fit$sample$missing_share[["KUA1"]], 5 / 60)
+  expect_equal(mean_fit$sample$missing_share[["QUA1"]], 5 / 60)
   casewise <- estimate_pls(example$data, example$model, missing = "casewise")
   expect_equal(casewise$n, 55L)
   complete <- estimate_pls(example$data[-(1:5), ], example$model)
@@ -36,18 +36,18 @@ test_that("FR-003: nilai kosong ditangani sesuai pilihan dan dilaporkan", {
 test_that("FR-003: data yang tidak dapat dihitung ditolak", {
   example <- example_survey(60)
   expect_user_error(estimate_pls(example$data[1:9, ], example$model), "9 responden")
-  constant <- replace(example$data, "KUA1", 3)
-  expect_user_error(estimate_pls(constant, example$model), "\"KUA1\"")
-  empty <- replace(example$data, "KUA1", NA_real_)
+  constant <- replace(example$data, "QUA1", 3)
+  expect_user_error(estimate_pls(constant, example$model), "\"QUA1\"")
+  empty <- replace(example$data, "QUA1", NA_real_)
   expect_user_error(estimate_pls(empty, example$model), "tanpa nilai")
   expect_user_error(estimate_pls(example$data[-1], example$model), "tidak ada di data")
-  text <- replace(example$data, "KUA1", "a")
+  text <- replace(example$data, "QUA1", "a")
   expect_user_error(estimate_pls(text, example$model), "berupa angka")
   twin <- example$data
-  twin$KUA2 <- twin$KUA1
+  twin$QUA2 <- twin$QUA1
   formative <- example$model
-  formative$mode["Kualitas"] <- "formative"
-  expect_user_error(estimate_pls(twin, formative), "kolinear")
+  formative$mode["Quality"] <- "formative"
+  expect_user_error(estimate_pls(twin, formative), "collinearity")
 })
 
 test_that("FR-001: pengodean huruf dan pemisah berlebih tidak menggeser kolom", {
@@ -61,7 +61,7 @@ test_that("FR-001: pengodean huruf dan pemisah berlebih tidak menggeser kolom", 
   expect_user_error(read_survey(write_csv("x;y", "1;2;9", "3;4")), "Baris 2")
   expect_equal(read_survey(write_csv("\"Saya puas, sekali\",y", "1,2", "\"3\",4"))$data[[1]], c(1, 3))
   writeBin(as.raw(c(0x50, 0x4b, 3, 4)), file)
-  expect_user_error(read_survey(file), "berkas Excel")
+  expect_user_error(read_survey(file), "file Excel")
 })
 
 test_that("FR-001: jawaban Likert dikodekan hanya bila skalanya jelas", {

@@ -34,8 +34,8 @@ test_that("FR-005 FR-006 F-03 F-04 F-08: ukuran mutu sama dengan seminr dan cSEM
     seminr::composite(name, example$model$indicators[[name]])
   }))
   structure <- seminr::relationships(
-    seminr::paths(from = c("Kualitas", "Citra"), to = "Kepuasan"),
-    seminr::paths(from = "Kepuasan", to = "Loyalitas")
+    seminr::paths(from = c("Quality", "Image"), to = "Satisfaction"),
+    seminr::paths(from = "Satisfaction", to = "Loyalty")
   )
   reference <- suppressMessages(seminr::estimate_pls(example$data, measurement, structure))
   summary <- summary(reference)
@@ -55,8 +55,8 @@ test_that("FR-005 FR-006 F-03 F-04 F-08: ukuran mutu sama dengan seminr dan cSEM
   data <- stats::setNames(as.data.frame(fit$z), syntax$iv)
   csem <- cSEM::csem(data, syntax$text, .disattenuate = FALSE)
   f2 <- cSEM::assess(csem, "f2")$F2
-  expect_equal(fit$f2["Kualitas", "Kepuasan"], f2["lv3", "lv1"], tolerance = 1e-4)
-  expect_equal(fit$f2["Kepuasan", "Loyalitas"], f2["lv4", "lv3"], tolerance = 1e-4)
+  expect_equal(fit$f2["Quality", "Satisfaction"], f2["lv3", "lv1"], tolerance = 1e-4)
+  expect_equal(fit$f2["Satisfaction", "Loyalty"], f2["lv4", "lv3"], tolerance = 1e-4)
 })
 
 test_that("FR-006 F-02: pengaruh total = langsung + semua rute tidak langsung", {
@@ -95,7 +95,7 @@ test_that("F-08: SRMR model estimasi sama dengan cSEM dan mengenali panah yang s
   }
   k <- example$model$constructs
   items <- lapply(k, function(name) construct(name, example$model$indicators[[name]]))
-  wrong <- pls_model(items, list(c("Loyalitas", "Citra"), c("Citra", "Kualitas"), c("Kualitas", "Kepuasan")))
+  wrong <- pls_model(items, list(c("Loyalty", "Image"), c("Image", "Quality"), c("Quality", "Satisfaction")))
   expect_gt(fit_srmr(wrong), fit_srmr(example$model) + 0.03)
 })
 
@@ -123,10 +123,10 @@ test_that("FR-004 F-05: PLSc memulihkan koefisien populasi pada sampel besar", {
   example <- example_survey(20000, seed = 1)
   fit <- estimate_pls(example$data, example$model, consistent = TRUE)
   # Data dibulatkan ke skala 1-7, jadi toleransi mencakup galat pembulatan.
-  expect_equal(fit$paths["Kualitas", "Kepuasan"], 0.5, tolerance = 0.05)
-  expect_equal(fit$paths["Kepuasan", "Loyalitas"], 0.6, tolerance = 0.05)
+  expect_equal(fit$paths["Quality", "Satisfaction"], 0.5, tolerance = 0.05)
+  expect_equal(fit$paths["Satisfaction", "Loyalty"], 0.6, tolerance = 0.05)
   plain <- estimate_pls(example$data, example$model)
-  expect_lt(plain$paths["Kepuasan", "Loyalitas"], 0.55)
+  expect_lt(plain$paths["Satisfaction", "Loyalty"], 0.55)
 })
 
 test_that("FR-003: hasil tidak berubah oleh satuan ukur dan urutan baris", {
@@ -140,6 +140,6 @@ test_that("FR-003: hasil tidak berubah oleh satuan ukur dan urutan baris", {
 test_that("FR-009: pemeriksaan silang mendeteksi hasil yang diubah", {
   skip_if_not_installed("cSEM")
   fit <- example_fit()
-  fit$paths["Kepuasan", "Loyalitas"] <- fit$paths["Kepuasan", "Loyalitas"] + 0.01
+  fit$paths["Satisfaction", "Loyalty"] <- fit$paths["Satisfaction", "Loyalty"] + 0.01
   expect_equal(crosscheck_csem(fit)$status, "mismatch")
 })

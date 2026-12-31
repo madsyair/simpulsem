@@ -40,7 +40,10 @@ structural_model <- function(correlation, inner) {
     source <- rownames(inner)[inner[, target] > 0]
     inverse <- solve_user(
       correlation[source, source, drop = FALSE], diag(length(source)),
-      paste0("Prediktor konstruk \"", target, "\" kolinear sempurna.")
+      say(
+        "The predictors of \"%s\" are perfectly collinear.",
+        "Prediktor konstruk \"%s\" mengalami perfect collinearity.", target
+      )
     )
     beta <- drop(inverse %*% correlation[source, target])
     r2[target] <- sum(beta * correlation[source, target])

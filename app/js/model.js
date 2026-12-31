@@ -1,5 +1,7 @@
 // Operasi pada model. Semua fungsi murni: menerima model, mengembalikan model baru.
 
+import { t } from './language.js';
+
 export const emptyModel = () => ({ constructs: [], paths: [] });
 
 export const findConstruct = (model, name) => model.constructs.find((c) => c.name === name);
@@ -12,7 +14,7 @@ export function uniqueName(model, base) {
   return name;
 }
 
-export function addConstruct(model, indicators, position, name = 'Konstruk') {
+export function addConstruct(model, indicators, position, name) {
   const construct = { name: uniqueName(model, name), mode: 'reflective', indicators: [...indicators], ...position };
   return { ...model, constructs: [...model.constructs, construct] };
 }
@@ -23,8 +25,8 @@ export function updateConstruct(model, name, changes) {
 
 export function renameConstruct(model, name, newName) {
   const clean = newName.trim();
-  if (!clean) throw new Error('Nama konstruk tidak boleh kosong.');
-  if (clean !== name && findConstruct(model, clean)) throw new Error(`Nama "${clean}" sudah dipakai.`);
+  if (!clean) throw new Error(t('The construct needs a name.', 'Nama konstruk tidak boleh kosong.'));
+  if (clean !== name && findConstruct(model, clean)) throw new Error(t(`The name "${clean}" is already used.`, `Nama "${clean}" sudah dipakai.`));
   const swap = (n) => (n === name ? clean : n);
   return { ...updateConstruct(model, name, { name: clean }), paths: model.paths.map((p) => p.map(swap)) };
 }
@@ -46,9 +48,12 @@ function canReach(model, start, goal, seen = new Set()) {
 
 /** Alasan jalur tidak boleh dibuat, atau null. */
 export function pathProblem(model, from, to) {
-  if (from === to) return 'Konstruk tidak bisa dihubungkan ke dirinya sendiri.';
-  if (model.paths.some((p) => p[0] === from && p[1] === to)) return `Jalur ${from} → ${to} sudah ada.`;
-  if (canReach(model, to, from)) return `${to} sudah memengaruhi ${from}. Jalur balik akan membentuk putaran, yang tidak didukung PLS-SEM.`;
+  if (from === to) return t('A construct cannot point to itself.', 'Konstruk tidak bisa dihubungkan ke dirinya sendiri.');
+  if (model.paths.some((p) => p[0] === from && p[1] === to)) return t(`The path ${from} → ${to} already exists.`, `Jalur ${from} → ${to} sudah ada.`);
+  if (canReach(model, to, from)) {
+    return t(`${to} already affects ${from}. A path back would form a loop, which PLS-SEM does not allow.`,
+      `${to} sudah memengaruhi ${from}. Jalur balik akan membentuk loop, yang tidak didukung PLS-SEM.`);
+  }
   return null;
 }
 
@@ -119,13 +124,15 @@ export function constructsFromPrefixes(model, indicators) {
 /** Yang belum lengkap: { message, construct, kind }, atau null bila siap dihitung. */
 export function problem(model) {
   if (model.constructs.length < 2) {
-    const message = model.constructs.length ? 'Buat satu konstruk lagi dari butir yang belum dipakai.' : 'Centang butir yang mengukur konsep yang sama, lalu buat konstruk.';
+    const message = model.constructs.length
+      ? t('Create one more construct from the unused indicators.', 'Buat satu konstruk lagi dari indikator yang belum dipakai.')
+      : t('Tick the indicators that measure the same concept, then create a construct.', 'Centang indikator yang mengukur konsep yang sama, lalu buat konstruk.');
     return { kind: 'few', message };
   }
   const empty = model.constructs.find((c) => !c.indicators.length);
-  if (empty) return { kind: 'empty', construct: empty.name, message: `Konstruk "${empty.name}" belum punya butir. Seret butir ke sana.` };
+  if (empty) return { kind: 'empty', construct: empty.name, message: t(`"${empty.name}" has no indicators. Drag indicators onto it.`, `"${empty.name}" belum punya indikator. Drag indikator ke sana.`) };
   const isolated = model.constructs.find((c) => !model.paths.some((p) => p.includes(c.name)));
-  if (isolated) return { kind: 'isolated', construct: isolated.name, message: `Hubungkan "${isolated.name}" dengan konstruk lain.` };
+  if (isolated) return { kind: 'isolated', construct: isolated.name, message: t(`Connect "${isolated.name}" to another construct.`, `Hubungkan "${isolated.name}" dengan konstruk lain.`) };
   return null;
 }
 

@@ -16,8 +16,8 @@ test('jendela desktop menghitung tanpa internet dan menyimpan pekerjaan', { skip
   await page.waitForSelector('#board .construct', { timeout: 60000 });
   await page.selectOption('#bootstrap', '500');
   await page.click('#guide-action');
-  await page.waitForFunction(() => /selesai/.test(document.querySelector('#guide-text').textContent), null, { timeout: 90000 });
-  assert.match(await page.textContent('#board'), /0,414/);
+  await page.waitForFunction(() => /finished/.test(document.querySelector('#guide-text').textContent), null, { timeout: 90000 });
+  assert.match(await page.textContent('#board'), /0\.414/);
   const blocked = await page.evaluate(() => fetch('https://example.org').then(() => false, () => true));
   assert.equal(blocked, true);
   await page.waitForTimeout(1500);

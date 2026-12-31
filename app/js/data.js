@@ -1,4 +1,6 @@
 // Data responden: kode kosong, ringkasan kolom, dan nama pendek butir.
+import { t } from './language.js';
+
 const LONG_NAME = 12;
 
 /** "-99; -98" menjadi [-99, -98]. */
@@ -6,7 +8,7 @@ export function parseCodes(text) {
   const parts = text.replaceAll('\u2212', '-').split(/[;,\s]+/).filter(Boolean);
   const codes = parts.map(Number);
   const wrong = parts.filter((_, k) => !Number.isFinite(codes[k]));
-  if (wrong.length) throw new Error(`Kode harus berupa angka, misalnya -99; -98. Periksa: ${wrong.join(', ')}`);
+  if (wrong.length) throw new Error(t(`Codes must be numbers, e.g. -99; -98. Check: ${wrong.join(', ')}`, `Kode harus berupa angka, misalnya -99; -98. Periksa: ${wrong.join(', ')}`));
   return codes;
 }
 

@@ -23,9 +23,9 @@ atau indikator yang bermasalah.
 \examples{
 pls_model(
   constructs = list(
-    list(name = "Citra", mode = "reflective", indicators = c("c1", "c2")),
+    list(name = "Image", mode = "reflective", indicators = c("c1", "c2")),
     list(name = "Loyal", mode = "reflective", indicators = c("l1", "l2"))
   ),
-  paths = list(c("Citra", "Loyal"))
+  paths = list(c("Image", "Loyal"))
 )
 }

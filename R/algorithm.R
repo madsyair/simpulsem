@@ -25,7 +25,10 @@ path_weights <- function(correlation, inner) {
     if (length(source) == 1) next # bobot regresi satu prediktor = korelasinya
     weights[source, target] <- solve_user(
       correlation[source, source, drop = FALSE], correlation[source, target],
-      paste0("Prediktor konstruk \"", colnames(inner)[target], "\" kolinear sempurna.")
+      say(
+        "The predictors of \"%s\" are perfectly collinear.",
+        "Prediktor konstruk \"%s\" mengalami perfect collinearity.", colnames(inner)[target]
+      )
     )
   }
   weights
@@ -52,12 +55,15 @@ outer_weights <- function(r, model, scheme, max_iterations, tolerance, reference
       rows <- model$block[[j]]
       updated[rows, j] <- solve_user(
         r[rows, rows, drop = FALSE], updated[rows, j],
-        paste0("Indikator konstruk \"", model$constructs[j], "\" kolinear sempurna.")
+        say(
+          "The indicators of \"%s\" are perfectly collinear.",
+          "Indikator konstruk \"%s\" mengalami perfect collinearity.", model$constructs[j]
+        )
       )
     }
     updated <- unit_variance(updated, r)
     change <- max(abs(updated - weights))
-    if (!is.finite(change)) stop_user("Algoritma PLS gagal secara numerik pada data ini.")
+    if (!is.finite(change)) stop_user(say("The PLS algorithm failed numerically.", "Algoritma PLS gagal secara numerik."))
     weights <- updated
     converged <- change < tolerance
   }

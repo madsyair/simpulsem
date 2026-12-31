@@ -26,8 +26,9 @@ check_number <- function(value, label, lower, upper, whole = FALSE) {
   single <- is.numeric(value) && length(value) == 1 && is.finite(value)
   valid <- single && all(value >= lower, value <= upper, !whole || value == round(value))
   if (valid) return(value)
-  kind <- if (whole) "bilangan bulat" else "angka"
-  stop_user(label, " harus berupa ", kind, " antara ", lower, " dan ", upper, ".")
+  kind <- if (whole) say("a whole number", "bilangan bulat") else say("a number", "angka")
+  stop_user(say("%s must be %s between %s and %s.", "%s harus berupa %s antara %s dan %s.",
+                label, kind, format(lower), format(upper)))
 }
 
 SCHEMES <- c("path", "factor", "centroid")
@@ -35,7 +36,7 @@ MISSING_METHODS <- c("mean", "casewise")
 
 check_choice <- function(value, label, choices) {
   if (!is.character(value) || length(value) != 1 || !value %in% choices) {
-    stop_user(label, " harus salah satu dari: ", paste(choices, collapse = ", "), ".")
+    stop_user(say("%s must be one of: %s.", "%s harus salah satu dari: %s.", label, paste(choices, collapse = ", ")))
   }
   value
 }

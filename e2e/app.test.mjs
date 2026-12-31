@@ -43,9 +43,9 @@ const respondentsCsv = Array.from({ length: 90 }, (_, i) => {
 const csv = ['Timestamp;Pelayanan petugas ramah;Pelayanan petugas cepat;Saya puas dengan layanan;Saya akan datang lagi', ...respondentsCsv].join('\r\n');
 
 test('keadaan awal memberi satu langkah yang jelas', async () => {
-  assert.match(await guide(), /Pilih berkas CSV/);
+  assert.match(await guide(), /Choose a CSV file/);
   await page.click('[data-view=model]');
-  assert.match(await page.textContent('#toast'), /Buka data lebih dahulu/);
+  assert.match(await page.textContent('#toast'), /Open your data first/);
   await shot('1-awal');
 });
 
@@ -53,15 +53,15 @@ test('CSV: kolom teks dijelaskan, kode -99 ditanyakan, judul panjang diberi kode
   await page.setInputFiles('#csv-input', file('survei.csv', csv));
   await page.waitForSelector('#data-check:not([hidden])', { timeout: 60000 });
   const notices = await page.textContent('#data-notices');
-  assert.match(notices, /-99 muncul 3 kali/);
-  assert.match(notices, /Timestamp: baris 2 berisi/);
+  assert.match(notices, /-99 appears 3 times/);
+  assert.match(notices, /Timestamp: row 2 contains/);
   await shot('2-data');
-  await page.click('text=Ya, anggap kosong');
-  assert.match(await page.textContent('#data-summary'), /90 responden, 4 butir berupa angka, 3 jawaban kosong/);
+  await page.click('text=Yes, treat as missing');
+  assert.match(await page.textContent('#data-summary'), /90 respondents, 4 numeric columns, 3 missing values/);
   assert.match(await page.textContent('#data-table'), /P1Pelayanan petugas ramah/);
   await page.fill('#missing-codes', 'salah');
   await page.press('#missing-codes', 'Enter');
-  assert.match(await page.textContent('#codes-error'), /harus berupa angka/);
+  assert.match(await page.textContent('#codes-error'), /must be numbers/);
 });
 
 test('konstruk lewat formulir dan lewat seret; jalur lewat tarikan; putaran ditolak', async () => {
@@ -69,7 +69,7 @@ test('konstruk lewat formulir dan lewat seret; jalur lewat tarikan; putaran dito
   await page.check('#indicator-list input >> nth=0');
   await page.check('#indicator-list input >> nth=1');
   await page.click('#create-construct');
-  assert.match(await page.textContent('#toast'), /Isi nama konstruk/);
+  assert.match(await page.textContent('#toast'), /Type a construct name/);
   await page.fill('#construct-name', 'Pelayanan');
   await page.press('#construct-name', 'Enter');
   assert.equal(await page.locator('#board .construct').count(), 1);
@@ -85,7 +85,7 @@ test('konstruk lewat formulir dan lewat seret; jalur lewat tarikan; putaran dito
   assert.equal(await page.locator('#board .construct').count(), 2);
   await page.fill('#toolbar input', 'Kepuasan');
   await page.press('#toolbar input', 'Enter');
-  assert.match(await guide(), /Hubungkan "Pelayanan"/);
+  assert.match(await guide(), /Connect "Pelayanan"/);
 
   const handle = await page.locator('.construct[data-name=Pelayanan] .handle').boundingBox();
   const target = await construct('Kepuasan').boundingBox();
@@ -97,15 +97,15 @@ test('konstruk lewat formulir dan lewat seret; jalur lewat tarikan; putaran dito
   await page.selectOption('#path-from', 'Kepuasan');
   await page.selectOption('#path-to', 'Pelayanan');
   await page.click('#path-form button');
-  assert.match(await page.textContent('#toast'), /putaran/);
-  assert.match(await guide(), /Model siap: 2 konstruk dan 1 jalur/);
+  assert.match(await page.textContent('#toast'), /loop/);
+  assert.match(await guide(), /Model ready: 2 constructs and 1 paths/);
   await shot('3-model');
 });
 
 test('mengganti nama lalu langsung menekan Hapus tetap bekerja, dan bisa diurungkan', async () => {
   await construct('Kepuasan').click();
   await page.fill('#toolbar input', 'Puas');
-  await page.click('#toolbar >> text=Hapus');
+  await page.click('#toolbar >> text=Remove');
   assert.equal(await page.locator('#board .construct').count(), 1);
   await page.click('#toast button');
   assert.equal(await page.locator('#board .construct').count(), 2);
@@ -114,7 +114,7 @@ test('mengganti nama lalu langsung menekan Hapus tetap bekerja, dan bisa diurung
 
 test('CSV pengganti mempertahankan model', async () => {
   await page.setInputFiles('#csv-input', file('survei2.csv', csv.replaceAll('-99', '3')));
-  await page.waitForFunction(() => /dipertahankan/.test(document.querySelector('#toast').textContent));
+  await page.waitForFunction(() => /your model is kept/.test(document.querySelector('#toast').textContent));
   await page.click('[data-view=model]');
   assert.equal(await page.locator('#board .path').count(), 1);
 });
@@ -123,34 +123,49 @@ test('hasil contoh sama dengan R, tampil lengkap, dan laporannya memuat gambar',
   await page.click('[data-view=data]');
   await page.click('#new-project');
   await page.click('#load-example');
-  await page.waitForSelector('.construct[data-name=Loyalitas]');
+  await page.waitForSelector('.construct[data-name=Loyalty]');
   await page.selectOption('#bootstrap', '500');
   await page.click('#guide-action');
-  await waitGuide(/Perhitungan selesai/);
-  assert.match(await page.textContent('#board'), /0,414/);
+  await waitGuide(/Calculation finished/);
+  assert.match(await page.textContent('#board'), /0\.414/);
   await shot('4-kanvas');
   await page.click('#guide-action');
   const text = await page.textContent('#view-results');
-  assert.match(text, /3 dari 3 jalur didukung data/);
+  assert.match(text, /3 of 3 paths are supported/);
   // Nilai acuan dari run_analysis() di R untuk data contoh dan benih yang sama.
-  assert.match(text, new RegExp(process.env.SIMPULSEM_EXPECTED ?? '0,414'));
+  assert.match(text, new RegExp(process.env.SIMPULSEM_EXPECTED ?? '0.414'));
   assert.doesNotMatch(text, /undefined|NaN|null|\[object/);
   await shot('5-hasil');
-  const report = await saved(() => page.click('text=Unduh laporan'));
+  const report = await saved(() => page.click('text=Download report'));
   const [, width] = /<svg[^>]* width="([\d.]+)"/.exec(report);
   assert.ok(Number(width) > 300, `lebar gambar ${width}`);
-  assert.match(report, /Bootstrap 500 sampel/);
-  assert.match(await saved(() => page.click('text=Unduh semua tabel')), /Dari;Ke;Koefisien[\s\S]*;0,41383/);
-  assert.match(await saved(() => page.click('text=Unduh skrip R')), /crosscheck_csem/);
-  await page.click('#table-paths >> text=Salin tabel');
-  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Dari\tKe\tKoefisien/);
+  assert.match(report, /Bootstrapping with 500 samples/);
+  assert.match(await saved(() => page.click('text=Download all tables')), /From,To,Coefficient[\s\S]*,0\.41383/);
+  assert.match(await saved(() => page.click('text=Download R script')), /crosscheck_csem/);
+  await page.click('#table-paths >> text=Copy table');
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /From\tTo\tCoefficient/);
+});
+
+test('bahasa Indonesia: seluruh halaman berganti tanpa menghitung ulang, lalu kembali', async () => {
+  const visible = () => page.evaluate(() => ['.top', '#guide', '#view-results', '#view-data', '#view-model', '#help-dialog [data-language]:not([hidden])']
+    .map((q) => document.querySelector(q).textContent).join(' ').replace(/Sistem Interaktif[^(]*Laten/, ''));
+  assert.doesNotMatch(await visible(), /\b(yang|tidak|dengan|untuk|belum|jalur|indikator)\b/i);
+  await page.selectOption('#language', 'id');
+  await page.waitForFunction(() => /Solusi admissible/.test(document.querySelector('#view-results').textContent));
+  const text = await visible();
+  assert.match(text, /Path coefficients/);
+  assert.match(text, /0,414/);
+  assert.doesNotMatch(text, /\b(the|with|which|should|your|from)\b/i);
+  await shot('6-hasil-id');
+  await page.selectOption('#language', 'en');
+  await page.waitForFunction(() => /solution is admissible/.test(document.querySelector('#view-results').textContent));
 });
 
 test('hasil ditandai usang bila pengaturan berubah dan pulih bila dikembalikan', async () => {
   await page.click('[data-view=model]');
   await page.selectOption('#consistent', 'true');
   await page.click('[data-view=results]');
-  assert.match(await page.textContent('.stale'), /pengaturan/);
+  assert.match(await page.textContent('.stale'), /settings/);
   await page.click('[data-view=model]');
   await page.selectOption('#consistent', 'false');
   await page.click('[data-view=results]');
@@ -163,10 +178,10 @@ test('kanvas dapat dipakai dengan papan ketik tanpa kehilangan fokus', async () 
   await page.keyboard.press('Delete');
   assert.equal(await page.locator('#board .construct').count(), 3);
   await page.keyboard.press('Control+z');
-  await page.locator('#board .construct[data-name=Citra]').focus();
+  await page.locator('#board .construct[data-name=Image]').focus();
   await page.keyboard.press('j');
   assert.ok(await page.locator('#board .dimmed').count() > 0);
-  await page.locator('#board .construct[data-name=Loyalitas]').focus();
+  await page.locator('#board .construct[data-name=Loyalty]').focus();
   await page.keyboard.press('Enter');
   assert.equal(await page.locator('#board .path').count(), 4);
   assert.notEqual(await page.evaluate(() => document.activeElement.tagName), 'BODY');
@@ -174,11 +189,11 @@ test('kanvas dapat dipakai dengan papan ketik tanpa kehilangan fokus', async () 
 });
 
 test('pekerjaan tersimpan otomatis; proyek rusak ditolak tanpa menghapus pekerjaan', async () => {
-  await page.waitForFunction(() => /Tersimpan/.test(document.querySelector('#saved').textContent));
+  await page.waitForFunction(() => /Saved/.test(document.querySelector('#saved').textContent));
   await page.waitForTimeout(1300);
   const project = await saved(() => page.click('#save-project'));
   await page.reload();
-  await page.waitForSelector('.construct[data-name=Loyalitas]');
+  await page.waitForSelector('.construct[data-name=Loyalty]');
   for (const bad of ['{"lain":1}', JSON.stringify({ ...JSON.parse(project), model: { constructs: [{ name: 'x' }], paths: [] } })]) {
     await page.setInputFiles('#project-input', file('rusak.json', bad));
     await page.waitForSelector('#toast.error:not([hidden])');
@@ -190,9 +205,9 @@ test('PLSc berjalan walau ada sampel bootstrap yang dibuang', async () => {
   await page.selectOption('#consistent', 'true');
   await page.selectOption('#bootstrap', '500');
   await page.click('#guide-action');
-  await waitGuide(/Perhitungan selesai/);
+  await waitGuide(/Calculation finished/);
   await page.click('#guide-action');
-  assert.match(await page.textContent('#view-results'), /Sebagian sampel bootstrap dibuang/);
+  assert.match(await page.textContent('#view-results'), /Some bootstrap samples were dropped/);
   await page.click('[data-view=model]');
   await page.selectOption('#consistent', 'false');
 });
@@ -200,19 +215,19 @@ test('PLSc berjalan walau ada sampel bootstrap yang dibuang', async () => {
 test('perhitungan dapat dibatalkan dan diulang', async () => {
   await page.selectOption('#bootstrap', '10000');
   await page.click('#guide-action');
-  await waitGuide(/Menguji ketepatan/);
+  await waitGuide(/Bootstrapping: /);
   await page.click('#cancel');
-  await waitGuide(/Model siap|Ada perubahan/);
+  await waitGuide(/Model ready|Something changed/);
 });
 
 test('tetap berjalan tanpa internet setelah kunjungan pertama', async () => {
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.context().setOffline(true);
   await page.reload();
-  await page.waitForSelector('.construct[data-name=Loyalitas]');
+  await page.waitForSelector('.construct[data-name=Loyalty]');
   await page.selectOption('#bootstrap', '500');
   await page.click('#guide-action');
-  await waitGuide(/Perhitungan selesai/);
+  await waitGuide(/Calculation finished/);
   await page.context().setOffline(false);
 });
 

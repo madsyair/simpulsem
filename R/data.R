@@ -4,7 +4,9 @@ MIN_OBSERVATIONS <- 10
 # dikenali karena letaknya berbeda-beda antarkuesioner.
 LIKERT_CODES <- c(
   "sangat tidak setuju" = 1, "tidak setuju" = 2, "netral" = 3, "ragu-ragu" = 3, "ragu ragu" = 3,
-  "setuju" = 4, "sangat setuju" = 5
+  "setuju" = 4, "sangat setuju" = 5,
+  "strongly disagree" = 1, "disagree" = 2, "neutral" = 3, "neither agree nor disagree" = 3,
+  "agree" = 4, "strongly agree" = 5
 )
 
 #' Membaca berkas CSV
@@ -37,8 +39,11 @@ read_survey <- function(file, missing_codes = NULL) {
   numeric <- !vapply(parsed, is.null, NA)
   ignored <- describe_ignored(raw[!numeric], decimal_comma)
   if (!any(numeric)) {
-    stop_user("Tidak ada kolom angka di berkas ini. Kolom \"", ignored$column[1], "\" berisi \"",
-              ignored$example[1], "\". Ubah jawaban teks menjadi angka, misalnya Setuju = 4.")
+    stop_user(say(
+      "There are no numeric columns. Column \"%s\" contains \"%s\". Turn text answers into numbers, e.g. Agree = 4.",
+      "Tidak ada kolom angka di file ini. Kolom \"%s\" berisi \"%s\". Ubah jawaban teks menjadi angka, misalnya Setuju = 4.",
+      ignored$column[1], ignored$example[1]
+    ))
   }
   data <- as.data.frame(lapply(parsed[numeric], function(v) replace(v, v %in% codes, NA)),
                         optional = TRUE)
@@ -50,21 +55,27 @@ read_survey <- function(file, missing_codes = NULL) {
 decode_lines <- function(file) {
   bytes <- readBin(file, "raw", file.size(file))
   if (length(bytes) > 3 && identical(bytes[1:2], as.raw(c(0x50, 0x4b)))) {
-    stop_user("Ini berkas Excel. Di Excel pilih Simpan Sebagai, lalu CSV, dan buka berkas CSV-nya.")
+    stop_user(say(
+      "This is an Excel file. In Excel choose Save As, then CSV, and open the CSV file.",
+      "Ini file Excel. Di Excel pilih Save As, lalu CSV, dan buka file CSV-nya."
+    ))
   }
   utf16 <- length(bytes) > 1 && (identical(bytes[1:2], as.raw(c(0xff, 0xfe))) ||
                                    identical(bytes[1:2], as.raw(c(0xfe, 0xff))))
   if (utf16) {
     text <- iconv(list(bytes), "UTF-16", "UTF-8")
   } else {
-    if (any(bytes == 0)) stop_user("Berkas ini bukan berkas teks CSV.")
+    if (any(bytes == 0)) stop_user(say("This is not a CSV text file.", "File ini bukan file teks CSV."))
     text <- rawToChar(bytes)
     text <- if (validUTF8(text)) `Encoding<-`(text, "UTF-8") else iconv(text, "CP1252", "UTF-8", sub = "?")
   }
   lines <- strsplit(sub("^\ufeff", "", text), "\r\n|\n|\r")[[1]]
   lines <- lines[nzchar(gsub("[,;\t \"]", "", lines))]
   if (length(lines) < 2) {
-    stop_user("Berkas harus berisi baris nama kolom dan paling sedikit satu baris data.")
+    stop_user(say(
+      "The file needs a row of column names and at least one row of data.",
+      "File harus berisi baris nama kolom dan paling sedikit satu baris data."
+    ))
   }
   lines
 }
@@ -73,7 +84,10 @@ read_text_table <- function(lines) {
   separator <- guess_separator(lines[1])
   cells <- tryCatch(
     scan_cells(lines, separator),
-    error = function(e) stop_user("Berkas CSV tidak dapat dibaca. Periksa tanda kutip yang tidak berpasangan.")
+    error = function(e) {
+      stop_user(say("The CSV file cannot be read. Look for an unmatched quotation mark.",
+                    "File CSV tidak dapat dibaca. Periksa tanda kutip yang tidak berpasangan."))
+    }
   )
   header <- trimws(cells[[1]])
   rows <- cells[-1]
@@ -85,11 +99,16 @@ read_text_table <- function(lines) {
   width <- length(header)
   extra <- vapply(rows, function(r) length(r) > width && any(nzchar(trimws(r[-seq_len(width)]))), NA)
   if (any(extra)) {
-    stop_user("Baris ", which(extra)[1] + 1, " punya lebih banyak kolom daripada baris judul (", width, ").")
+    stop_user(say(
+      "Row %d has more columns than the header (%d).", "Baris %d punya lebih banyak kolom daripada header (%d).",
+      which(extra)[1] + 1, width
+    ))
   }
-  if (any(!nzchar(header))) stop_user("Kolom ke-", which(!nzchar(header))[1], " tidak punya nama.")
+  if (any(!nzchar(header))) {
+    stop_user(say("Column %d has no name.", "Kolom ke-%d tidak punya nama.", which(!nzchar(header))[1]))
+  }
   if (anyDuplicated(header)) {
-    stop_user("Nama kolom ganda: ", quote_list(unique(header[duplicated(header)])))
+    stop_user(say("Duplicate column names: ", "Nama kolom ganda: "), quote_list(unique(header[duplicated(header)])))
   }
   table <- matrix(unlist(lapply(rows, function(r) r[seq_len(width)])), ncol = width, byrow = TRUE)
   table[] <- trimws(table)
@@ -105,7 +124,10 @@ scan_cells <- function(lines, separator) {
     return(lapply(cells, function(row) row[-length(row)]))
   }
   width <- utils::count.fields(textConnection(lines), sep = separator, quote = "\"", comment.char = "")
-  if (anyNA(width)) stop_user("Ada sel yang memuat baris baru. Hapus ganti baris di dalam sel, lalu simpan ulang.")
+  if (anyNA(width)) {
+    stop_user(say("A cell contains a line break. Remove it and save the file again.",
+                  "Ada sel yang memuat line break. Hapus, lalu simpan ulang filenya."))
+  }
   values <- scan(text = lines, what = "", sep = separator, quote = "\"", quiet = TRUE,
                  comment.char = "", na.strings = character(0))
   unname(split(values, rep(seq_along(width), width)))
@@ -171,7 +193,8 @@ parse_codes <- function(codes) {
   parts <- parts[nzchar(parts)]
   values <- suppressWarnings(as.numeric(parts))
   if (anyNA(values)) {
-    stop_user("Kode jawaban kosong harus berupa angka, misalnya -99 atau -99; -98. Periksa: ",
+    stop_user(say("Missing value codes must be numbers, e.g. -99 or -99; -98. Check: ",
+                  "Kode missing value harus berupa angka, misalnya -99 atau -99; -98. Periksa: "),
               quote_list(parts[is.na(values)]))
   }
   values
@@ -180,26 +203,28 @@ parse_codes <- function(codes) {
 # Mengambil kolom yang dipakai model. Nilai kosong tetap NA; penggantiannya
 # dilakukan di setiap estimasi agar bootstrap dan PLSpredict tidak bocor.
 prepare_data <- function(data, model, missing = "mean") {
-  check_choice(missing, "Penanganan data kosong", MISSING_METHODS)
+  check_choice(missing, say("Missing value treatment", "Penanganan missing value"), MISSING_METHODS)
   absent <- setdiff(model$item, names(data))
-  if (length(absent)) stop_user("Indikator tidak ada di data: ", quote_list(absent))
+  if (length(absent)) stop_user(say("Indicators not found in the data: ", "Indikator tidak ada di data: "), quote_list(absent))
   text <- model$item[!vapply(data[model$item], is.numeric, NA)]
-  if (length(text)) stop_user("Indikator harus berupa angka: ", quote_list(text))
+  if (length(text)) stop_user(say("Indicators must be numeric: ", "Indikator harus berupa angka: "), quote_list(text))
 
   x <- as.matrix(data[, model$item, drop = FALSE])
   x[!is.finite(x)] <- NA
   share <- colMeans(is.na(x))
   empty <- colnames(x)[share == 1]
-  if (length(empty)) stop_user("Indikator tanpa nilai: ", quote_list(empty))
+  if (length(empty)) stop_user(say("Indicators without any value: ", "Indikator tanpa nilai: "), quote_list(empty))
   n_missing <- sum(is.na(x))
   if (missing == "casewise") x <- x[stats::complete.cases(x), , drop = FALSE]
   if (nrow(x) < MIN_OBSERVATIONS) {
-    stop_user("Hanya ", nrow(x), " responden yang dapat dipakai; diperlukan paling sedikit ",
-              MIN_OBSERVATIONS, ".")
+    stop_user(say(
+      "Only %d respondents can be used; at least %d are needed.",
+      "Hanya %d responden yang dapat dipakai; diperlukan paling sedikit %d.", nrow(x), MIN_OBSERVATIONS
+    ))
   }
   constant <- colnames(x)[apply(x, 2, function(v) length(unique(v[!is.na(v)]))) < 2]
   if (length(constant)) {
-    stop_user("Semua responden memberi jawaban sama pada indikator: ", quote_list(constant))
+    stop_user(say("All respondents gave the same answer to: ", "Semua responden memberi jawaban sama pada: "), quote_list(constant))
   }
   rownames(x) <- NULL
   list(x = x, n_total = nrow(data), n_used = nrow(x), n_missing = n_missing, missing_share = share)
@@ -220,7 +245,7 @@ standardise <- function(x) {
   z <- x - rep(centre, each = nrow(x))
   spread <- sqrt(colSums(z^2) / (nrow(x) - 1))
   if (!all(spread > MIN_RELATIVE_SPREAD * abs(centre)) || !all(spread > 0)) {
-    stop_user("Ada indikator tanpa variasi pada sampel ini.")
+    stop_user(say("An indicator has no variance in this sample.", "Ada indikator tanpa varians pada sampel ini."))
   }
   list(z = scale_columns(z, 1 / spread), mean = centre, sd = spread)
 }

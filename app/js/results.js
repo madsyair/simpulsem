@@ -1,29 +1,28 @@
 // Layar hasil. Hasil adalah potret: tetap tampil, dengan peringatan, setelah
 // model atau pengaturannya berubah.
 import { download, element, toast } from './dom.js';
+import { t } from './language.js';
 import * as report from './report.js';
-
-const slug = (text) => text.toLowerCase().replace(/[^a-z]+/g, '-');
 
 function tableSection(table) {
   const copy = async () => {
-    await navigator.clipboard.writeText(report.toCsv(table).replaceAll(';', '\t'));
-    toast('Tabel disalin. Tempelkan di Excel atau Word.');
+    await navigator.clipboard.writeText(report.toCsv(table, '\t'));
+    toast(t('Table copied. Paste it into Excel or Word.', 'Tabel sudah di-copy. Paste di Excel atau Word.'));
   };
   return element('section', { id: `table-${table.key}` },
     element('div', { className: 'heading' },
-      element('h3', {}, `${table.title} `, element('span', { className: 'english' }, `(${table.english})`)),
-      element('button', { type: 'button', onclick: copy }, 'Salin tabel')),
+      element('h3', {}, table.title),
+      element('button', { type: 'button', onclick: copy }, t('Copy table', 'Copy tabel'))),
     element('p', { className: 'muted' }, table.note), report.tableElement(table));
 }
 
 function writingSection(result) {
   if (!result.sentences.length) return [];
-  const copy = async (text) => { await navigator.clipboard.writeText(text); toast('Kalimat disalin.'); };
-  const early = result.settings.bootstrap < 5000 ? [element('p', { className: 'notice warn' }, 'Hitung ulang dengan 5.000 sampel bootstrap sebelum menulis laporan.')] : [];
-  return [element('section', { id: 'writing' }, element('h2', {}, 'Contoh kalimat untuk laporan'), ...early,
-    element('p', { className: 'muted' }, 'Sesuaikan dengan hipotesis dan teori Anda. Laporkan juga jalur yang belum didukung data.'),
-    ...result.sentences.map((text) => element('div', { className: 'heading' }, element('p', {}, text), element('button', { type: 'button', onclick: () => copy(text) }, 'Salin'))))];
+  const copy = async (text) => { await navigator.clipboard.writeText(text); toast(t('Sentence copied.', 'Kalimat sudah di-copy.')); };
+  const early = result.settings.bootstrap < 5000 ? [element('p', { className: 'notice warn' }, t('Recalculate with 5000 bootstrap samples before you write your report.', 'Hitung ulang dengan 5000 bootstrap sample sebelum menulis laporan.'))] : [];
+  return [element('section', { id: 'writing' }, element('h2', {}, t('Example sentences for your report', 'Contoh kalimat untuk laporan')), ...early,
+    element('p', { className: 'muted' }, t('Adapt them to your hypotheses and theory. Report the unsupported paths too.', 'Sesuaikan dengan hipotesis dan teori Anda. Laporkan juga jalur yang belum didukung data.')),
+    ...result.sentences.map((text) => element('div', { className: 'heading' }, element('p', {}, text), element('button', { type: 'button', onclick: () => copy(text) }, 'Copy'))))];
 }
 
 /** Menyorot jalur di diagram dan tabel secara bersamaan. */
@@ -54,7 +53,7 @@ export function showResults(container, { output, diagram, changes }, actions) {
   const picture = element('div', { className: 'diagram' });
   picture.innerHTML = diagram; // SVG buatan kanvas sendiri
   const attention = findings.filter((f) => f.status === 'bad' || f.status === 'warn');
-  const stages = [...new Set([...findings, ...tables].map((x) => x.stage))].filter((s) => s !== 'Batas kesimpulan');
+  const stages = [...new Set([...findings, ...tables].map((x) => x.stage))].filter((s) => s !== 'limits');
   const flagged = (table) => table.flags.flat().some(Boolean);
   const link = (id, text, isFlagged) => element('a', { href: `#${id}`, className: isFlagged ? 'flagged' : '' }, text);
   const answers = report.answersElement(output);
@@ -63,27 +62,27 @@ export function showResults(container, { output, diagram, changes }, actions) {
     if (row) actions.showPath(row.dataset.from, row.dataset.to);
   });
   const stale = changes.length ? [element('div', { className: 'stale', role: 'status' },
-    element('span', {}, `Hasil ini belum mengikuti perubahan terakhir: ${changes.join(', ')}.`),
-    element('button', { type: 'button', className: 'primary', onclick: actions.recalculate }, 'Hitung ulang'))] : [];
+    element('span', {}, t(`These results are older than your latest changes (${changes.join(', ')}).`, `Hasil ini belum mengikuti perubahan terakhir (${changes.join(', ')}).`)),
+    element('button', { type: 'button', className: 'primary', onclick: actions.recalculate }, t('Recalculate', 'Hitung ulang')))] : [];
 
   container.replaceChildren(...stale, element('div', { className: 'results' },
-    element('nav', { className: 'contents', 'aria-label': 'Isi hasil' },
-      link('summary', 'Ringkasan'), ...tables.map((t) => link(`table-${t.key}`, t.title, flagged(t))),
-      ...(output.sentences.length ? [link('writing', 'Contoh kalimat')] : []), link('method', 'Metode'),
+    element('nav', { className: 'contents', 'aria-label': t('Contents', 'Daftar isi') },
+      link('summary', t('Summary', 'Ringkasan')), ...tables.map((table) => link(`table-${table.key}`, table.title, flagged(table))),
+      ...(output.sentences.length ? [link('writing', t('Example sentences', 'Contoh kalimat'))] : []), link('method', t('Method', 'Metode')),
       element('div', { className: 'row' },
-        element('button', { type: 'button', className: 'primary', onclick: () => download('laporan-pls-sem.html', report.reportHtml(output, diagram), 'text/html') }, 'Unduh laporan'),
-        element('button', { type: 'button', onclick: () => download('hasil-pls-sem.csv', `\ufeff${report.allTablesCsv(output)}`, 'text/csv') }, 'Unduh semua tabel'),
-        element('button', { type: 'button', onclick: () => download('analisis.R', output.script, 'text/plain') }, 'Unduh skrip R'))),
+        element('button', { type: 'button', className: 'primary', onclick: () => download(t('pls-sem-report.html', 'laporan-pls-sem.html'), report.reportHtml(output, diagram), 'text/html') }, t('Download report', 'Download laporan')),
+        element('button', { type: 'button', onclick: () => download(t('pls-sem-tables.csv', 'tabel-pls-sem.csv'), `\ufeff${report.allTablesCsv(output)}`, 'text/csv') }, t('Download all tables', 'Download semua tabel')),
+        element('button', { type: 'button', onclick: () => download('analysis.R', output.script, 'text/plain') }, t('Download R script', 'Download R script')))),
     element('div', {},
       element('section', { id: 'summary' }, element('p', { className: 'lead' }, report.leadSentence(output)),
-        ...(attention.length ? [element('h2', {}, 'Yang perlu ditinjau'), element('ul', { className: 'findings' }, ...attention.slice(0, 5).map((f) => report.findingElement(f, openTable)))] : []),
-        element('h2', {}, 'Jawaban setiap jalur'), answers,
-        element('p', { className: 'muted' }, 'Cocokkan arahnya dengan hipotesis Anda. Klik baris untuk melihat jalurnya di kanvas.'), picture),
-      ...stages.map((stage) => element('section', { id: `stage-${slug(stage)}` }, element('h2', {}, stage),
+        ...(attention.length ? [element('h2', {}, t('Needs your attention', 'Yang perlu ditinjau')), element('ul', { className: 'findings' }, ...attention.slice(0, 5).map((f) => report.findingElement(f, openTable)))] : []),
+        element('h2', {}, t('Answer for each path', 'Jawaban setiap jalur')), answers,
+        element('p', { className: 'muted' }, t('Compare the direction with your hypothesis. Click a row to see the path on the canvas.', 'Cocokkan arahnya dengan hipotesis Anda. Klik baris untuk melihat jalurnya di kanvas.')), picture),
+      ...stages.map((stage) => element('section', { id: `stage-${stage}` }, element('h2', {}, report.stageText(stage)),
         element('ul', { className: 'findings' }, ...findings.filter((f) => f.stage === stage).map((f) => report.findingElement(f, openTable))),
-        ...tables.filter((t) => t.stage === stage).map(tableSection))),
+        ...tables.filter((table) => table.stage === stage).map(tableSection))),
       ...writingSection(output),
-      element('section', { id: 'method' }, element('h2', {}, 'Metode'), element('ul', {}, ...report.methodLines(output).map((line) => element('li', {}, line))),
-        element('ul', { className: 'findings' }, ...findings.filter((f) => f.stage === 'Batas kesimpulan').map((f) => report.findingElement(f)))))));
+      element('section', { id: 'method' }, element('h2', {}, t('Method', 'Metode')), element('ul', {}, ...report.methodLines(output).map((line) => element('li', {}, line))),
+        element('ul', { className: 'findings' }, ...findings.filter((f) => f.stage === 'limits').map((f) => report.findingElement(f)))))));
   linkHighlights(container.querySelector('.results'));
 }

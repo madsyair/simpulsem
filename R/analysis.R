@@ -18,20 +18,23 @@
 run_analysis <- function(data, model, settings = list(), cores = 1) {
   settings <- complete_settings(settings)
   fit <- estimate_pls(data, model, settings$scheme, settings$consistent, settings$missing)
-  usable <- judge_solution(fit)$status != "bad"
+  usable <- is_usable(fit)
   bootstrap <- if (usable && settings$bootstrap > 0) {
     bootstrap_pls(fit, settings$bootstrap, settings$level, settings$seed, cores)
   }
   analysis_result(fit, settings, bootstrap)
 }
 
+is_usable <- function(fit) fit$converged && !length(inadmissible_reasons(fit))
+
+# Fold kecil pada PLSc dapat gagal; hasil lain tetap berguna tanpa PLSpredict.
+try_prediction <- function(fit, seed) {
+  if (!is_usable(fit)) return(NULL)
+  tryCatch(predict_pls(fit, folds = min(10, fit$n), seed = seed), simpulsem_user_error = function(e) NULL)
+}
+
 # Menyusun hasil dari estimasi dan bootstrap yang sudah selesai.
-analysis_result <- function(fit, settings, bootstrap = NULL) {
-  prediction <- if (judge_solution(fit)$status != "bad") {
-    # Lipatan kecil pada PLSc dapat gagal; hasil lain tetap berguna.
-    tryCatch(predict_pls(fit, folds = min(10, fit$n), seed = settings$seed),
-             simpulsem_user_error = function(e) NULL)
-  }
+analysis_result <- function(fit, settings, bootstrap = NULL, prediction = try_prediction(fit, settings$seed)) {
   findings <- interpret_pls(fit, bootstrap, prediction, settings$level)
   answers <- path_answers(fit, bootstrap, findings)
   list(
@@ -48,11 +51,11 @@ DEFAULT_SETTINGS <- list(scheme = "path", consistent = FALSE, missing = "mean",
 
 complete_settings <- function(settings) {
   unknown <- setdiff(names(settings), names(DEFAULT_SETTINGS))
-  if (length(unknown)) stop_user("Pengaturan tidak dikenal: ", quote_list(unknown))
+  if (length(unknown)) stop_user(say("Unknown settings: ", "Setting tidak dikenal: "), quote_list(unknown))
   settings <- utils::modifyList(DEFAULT_SETTINGS, settings)
   settings$consistent <- isTRUE(settings$consistent)
-  check_choice(settings$scheme, "Skema bobot", SCHEMES)
-  check_choice(settings$missing, "Penanganan data kosong", MISSING_METHODS)
+  check_choice(settings$scheme, say("The weighting scheme", "Weighting scheme"), SCHEMES)
+  check_choice(settings$missing, say("Missing value treatment", "Penanganan missing value"), MISSING_METHODS)
   samples <- if (identical(as.numeric(settings$bootstrap), 0)) 100 else settings$bootstrap
   check_bootstrap(samples, settings$level, settings$seed)
   settings

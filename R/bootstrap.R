@@ -47,9 +47,9 @@ bootstrap_pls <- function(fit, samples = 5000, level = 0.95, seed = 123, cores =
 }
 
 check_bootstrap <- function(samples, level, seed) {
-  check_number(samples, "Banyaknya sampel bootstrap", 100, 10000, whole = TRUE)
-  check_number(level, "Tingkat kepercayaan", 0.5, 0.999)
-  check_number(seed, "Benih acak", 0, 1e9, whole = TRUE)
+  check_number(samples, say("The number of bootstrap samples", "Jumlah bootstrap sample"), 100, 10000, whole = TRUE)
+  check_number(level, say("The confidence level", "Confidence level"), 0.5, 0.999)
+  check_number(seed, say("The random seed", "Random seed"), 0, 1e9, whole = TRUE)
 }
 
 chunk_sizes <- function(samples) {
@@ -87,7 +87,10 @@ bootstrap_summary <- function(fit, draws, level, seed) {
   status <- draws[, 1]
   usable <- draws[status == DRAW_OK, -1, drop = FALSE]
   if (nrow(usable) < nrow(draws) / 2) {
-    stop_user("Lebih dari separuh sampel bootstrap tidak menghasilkan solusi yang sah.")
+    stop_user(say(
+      "More than half of the bootstrap samples gave no admissible solution.",
+      "Lebih dari separuh bootstrap sample tidak menghasilkan solusi yang admissible."
+    ))
   }
   structure(
     list(tables = bootstrap_tables(fit, usable, level), samples = nrow(draws), level = level, seed = seed,

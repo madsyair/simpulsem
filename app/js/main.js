@@ -4,7 +4,8 @@ import { Canvas, sameTarget } from './canvas.js';
 import { applyCodes, countCode, isData, parseCodes, respondents, shortName, summarise } from './data.js';
 import { byId, download, element, guarded, toast } from './dom.js';
 import * as engine from './engine.js';
-import { formatNumber, formatP } from './format.js';
+import { formatCount, formatNumber, formatP } from './format.js';
+import { currentLanguage, setLanguage, t, translatePage } from './language.js';
 import { arrange } from './layout.js';
 import * as edit from './model.js';
 import { showResults } from './results.js';
@@ -14,8 +15,8 @@ const UNDO_LIMIT = 100;
 const PROJECT_FORMAT = 1;
 const AUTOSAVE_DELAY = 1000;
 const DEFAULT_SETTINGS = { scheme: 'path', consistent: false, missing: 'mean', bootstrap: 5000, level: 0.95, seed: 123 };
-const PATH_LABELS = { estimate: 'Koefisien', both: 'Koefisien (nilai p)', t: 't', f2: 'f²', none: 'Tanpa angka' };
-const CONSTRUCT_LABELS = { r2: 'R²', ave: 'AVE', rho_c: 'rho_C', none: 'Tanpa angka' };
+const pathLabels = () => ({ estimate: t('Coefficient', 'Koefisien'), both: t('Coefficient (p value)', 'Koefisien (p value)'), t: 't', f2: 'f²', none: t('None', 'Tanpa angka') });
+const constructLabels = () => ({ r2: 'R²', ave: 'AVE', rho_c: 'rho_C', none: t('None', 'Tanpa angka') });
 
 // raw: data asli dari berkas; import: catatan pembacaan berkas.
 const blankProject = () => ({ raw: null, codes: '', keptCodes: [], import: { ignored: [], coded: [], suspects: [] }, model: edit.emptyModel() });
@@ -70,38 +71,39 @@ function undo() {
   render();
 }
 
-const undoAction = { label: 'Urungkan', run: undo };
+const undoAction = { label: 'Undo', run: undo };
 
 function removeTarget(target) {
   state.selection = null;
   if (target.type === 'path') {
     changeModel(edit.removePath(model(), target.from, target.to));
-    toast(`Jalur ${target.from} → ${target.to} dihapus.`, { action: undoAction });
+    toast(t(`Path ${target.from} → ${target.to} removed.`, `Jalur ${target.from} → ${target.to} dihapus.`), { action: undoAction });
   } else if (target.type === 'construct') {
     changeModel(edit.removeConstruct(model(), target.name));
-    toast(`Konstruk ${target.name} dihapus.`, { action: undoAction });
+    toast(t(`Construct ${target.name} removed.`, `Konstruk ${target.name} dihapus.`), { action: undoAction });
   } else changeModel(edit.releaseIndicator(model(), target.name));
 }
 
 function dropIndicators(names, construct, position) {
   names.forEach((name) => state.checked.delete(name));
   if (construct) return changeModel(edit.assignIndicators(model(), construct, names));
-  return createConstruct(names, position, 'Konstruk');
+  return createConstruct(names, position);
 }
 
 function createConstruct(names, position, name) {
-  const next = edit.addConstruct(edit.assignIndicators(model(), null, names), names, position, name);
+  const chosen = name ?? t('Construct', 'Konstruk');
+  const next = edit.addConstruct(edit.assignIndicators(model(), null, names), names, position, chosen);
   state.selection = { type: 'construct', name: next.constructs.at(-1).name };
   state.checked.clear();
   changeModel(next);
   const input = byId('toolbar').querySelector('input');
-  if (name === 'Konstruk') input?.select();
+  if (!name) input?.select();
 }
 
 // ---- Data ----
 async function openCsv(file) {
-  if (file.size > 30 * 1024 ** 2) throw new Error('Berkas lebih dari 30 MB. Simpan hanya kolom yang diperlukan.');
-  setGuide('Membaca berkas…');
+  if (file.size > 30 * 1024 ** 2) throw new Error(t('The file is larger than 30 MB. Keep only the columns you need.', 'File lebih dari 30 MB. Simpan hanya kolom yang diperlukan.'));
+  setGuide(t('Reading the file…', 'Membaca file…'));
   try {
     const { data, ignored, coded, suspects } = await engine.importCsv(new Uint8Array(await file.arrayBuffer()));
     const had = edit.usedIndicators(model()).size;
@@ -110,9 +112,9 @@ async function openCsv(file) {
     state.checked.clear();
     commit({ raw: data, codes: '', keptCodes: [], import: { ignored, coded, suspects }, model: matches ? kept : edit.emptyModel() });
     if (had) {
-      toast(matches === had ? 'Data diganti dan model dipertahankan.'
-        : matches ? `Data diganti. ${had - matches} butir tidak ada di berkas baru dan dilepas dari model.`
-          : 'Data diganti. Tidak ada butir yang cocok, jadi model dikosongkan.', { action: undoAction });
+      toast(matches === had ? t('Data replaced; your model is kept.', 'Data diganti dan model dipertahankan.')
+        : matches ? t(`Data replaced. ${had - matches} indicators are not in the new file and were removed from the model.`, `Data diganti. ${had - matches} indikator tidak ada di file baru dan dilepas dari model.`)
+          : t('Data replaced. No indicators match, so the model was cleared.', 'Data diganti. Tidak ada indikator yang cocok, jadi model dikosongkan.'), { action: undoAction });
     }
     showView('data');
   } finally {
@@ -121,7 +123,7 @@ async function openCsv(file) {
 }
 
 async function openExample() {
-  setGuide('Menyiapkan data contoh…');
+  setGuide(t('Preparing the example data…', 'Menyiapkan data contoh…'));
   const { data, model: example } = await engine.loadExample();
   state.undo = [];
   commit({ ...blankProject(), raw: data, model: arrange(example) });
@@ -144,7 +146,7 @@ const openSuspects = () => {
 const signature = () => ({
   data: JSON.stringify([state.project.codes, edit.usedIndicators(model()).size]) + dataId(state.project.raw),
   model: JSON.stringify(edit.structure(model())),
-  pengaturan: JSON.stringify(state.settings),
+  settings: JSON.stringify(state.settings),
 });
 const dataIds = new WeakMap();
 const dataId = (raw) => { if (!dataIds.has(raw)) dataIds.set(raw, crypto.randomUUID()); return dataIds.get(raw); };
@@ -155,24 +157,28 @@ function changesSince(snapshot) {
   const now = signature();
   return Object.keys(now).filter((part) => now[part] !== snapshot.signature[part]);
 }
+const partText = (part) => ({ data: 'data', model: 'model', settings: t('settings', 'pengaturan') })[part];
 
 async function calculate() {
-  if (!Number.isInteger(state.settings.seed) || state.settings.seed < 0) throw new Error('Benih acak harus bilangan bulat, misalnya 123.');
+  if (!Number.isInteger(state.settings.seed) || state.settings.seed < 0) throw new Error(t('The random seed must be a whole number, e.g. 123.', 'Random seed harus bilangan bulat, misalnya 123.'));
   const controller = new AbortController();
   const signed = signature();
   const request = { data: currentData(), model: edit.structure(model()), settings: { ...state.settings }, codes: state.project.codes };
-  state.running = { controller, text: 'Menghitung koefisien…', share: 0 };
+  state.running = { controller, text: t('Estimating the coefficients…', 'Menghitung koefisien…'), share: 0 };
   render();
   try {
     const started = performance.now();
     const output = await engine.analyse(request, (done, total, workers) => {
       const left = ((performance.now() - started) / 1000 / done) * (total - done);
       state.running.share = done / total;
-      state.running.text = `Menguji ketepatan: ${done.toLocaleString('id-ID')} dari ${total.toLocaleString('id-ID')} sampel, sekitar ${Math.ceil(left)} detik lagi (${workers} inti).`;
+      state.running.text = t(
+        `Bootstrapping: ${formatCount(done)} of ${formatCount(total)} samples, about ${Math.ceil(left)} seconds left (${workers} parallel workers).`,
+        `Bootstrapping: ${formatCount(done)} dari ${formatCount(total)} sampel, sekitar ${Math.ceil(left)} detik lagi (${workers} parallel worker).`,
+      );
       renderGuide();
     }, controller.signal);
     if (!output) return;
-    state.snapshot = { output, signature: signed, labels: resultLabels(output) };
+    state.snapshot = { output, signature: signed, labels: resultLabels(output), codes: request.codes };
     if (!changesSince(state.snapshot).includes('model')) state.snapshot.diagram = pictureOfModel();
     state.snapshot.diagram ??= '';
   } finally {
@@ -204,7 +210,7 @@ function resultLabels(output) {
     },
     construct(name) {
       const value = shown((state.constructLabel === 'r2' ? r2 : reliability).get(name)?.[state.constructLabel]);
-      return value && `${CONSTRUCT_LABELS[state.constructLabel]} ${value}`;
+      return value && `${constructLabels()[state.constructLabel]} ${value}`;
     },
     indicator(name, mode) {
       const row = indicators.get(name);
@@ -235,8 +241,8 @@ function render() {
 }
 
 function showView(view) {
-  if (view !== 'data' && !state.project.raw) return toast('Buka data lebih dahulu.');
-  if (view === 'results' && !state.snapshot) return toast('Belum ada hasil. Lengkapi model, lalu tekan Hitung.');
+  if (view !== 'data' && !state.project.raw) return toast(t('Open your data first.', 'Buka data lebih dahulu.'));
+  if (view === 'results' && !state.snapshot) return toast(t('No results yet. Complete the model, then press Calculate.', 'Belum ada hasil. Lengkapi model, lalu tekan Hitung.'));
   state.view = view;
   for (const name of ['data', 'model', 'results']) byId(`view-${name}`).hidden = name !== view;
   document.querySelectorAll('.top nav button').forEach((button) => {
@@ -261,25 +267,26 @@ function setGuide(text, action, share) {
 /** Selalu menyebut satu langkah berikutnya. */
 function renderGuide() {
   if (state.running) return setGuide(state.running.text, null, state.running.share);
-  if (!state.project.raw) return setGuide('Pilih berkas CSV untuk mulai, atau coba dulu dengan data contoh.');
+  if (!state.project.raw) return setGuide(t('Choose a CSV file to start, or try the example data first.', 'Pilih file CSV untuk mulai, atau coba dulu dengan data contoh.'));
   const [suspect] = openSuspects();
   if (suspect !== undefined) {
-    return setGuide(`Apakah ${suspect} berarti "tidak menjawab"? Jawab dulu di tahap Data.`, state.view === 'data' ? null : { label: 'Buka tahap Data', run: () => showView('data') });
+    return setGuide(t(`Does ${suspect} mean "no answer"? Please decide in the Data step.`, `Apakah ${suspect} berarti "tidak menjawab"? Jawab dulu di tahap Data.`), state.view === 'data' ? null : { label: t('Open Data', 'Buka tahap Data'), run: () => showView('data') });
   }
-  if (state.view === 'data') return setGuide(`Data siap: ${respondents(state.project.raw)} responden dan ${Object.keys(state.project.raw).length} butir.`, { label: 'Lanjut ke model', run: () => showView('model') });
+  if (state.view === 'data') return setGuide(t(`Data ready: ${respondents(state.project.raw)} respondents and ${Object.keys(state.project.raw).length} numeric columns.`, `Data siap: ${respondents(state.project.raw)} responden dan ${Object.keys(state.project.raw).length} kolom angka.`), { label: t('Continue to model', 'Lanjut ke model'), run: () => showView('model') });
   const problem = edit.problem(model());
-  const toModel = { label: 'Buka model', run: () => showView('model') };
+  const toModel = { label: t('Open model', 'Buka model'), run: () => showView('model') };
   if (problem) {
     if (state.view !== 'model') return setGuide(problem.message, toModel);
-    return setGuide(problem.message, problem.kind === 'isolated' ? { label: 'Hubungkan', run: () => canvas.connect(problem.construct) } : null);
+    return setGuide(problem.message, problem.kind === 'isolated' ? { label: t('Connect', 'Hubungkan'), run: () => canvas.connect(problem.construct) } : null);
   }
   const changes = changesSince(state.snapshot);
   if (state.snapshot && !changes.length) {
-    return state.view === 'results' ? setGuide('Baca dari atas ke bawah: pengukuran dahulu, baru hubungan antarkonstruk.', { label: 'Lihat di kanvas', run: () => showView('model') })
-      : setGuide('Perhitungan selesai.', { label: 'Lihat hasil', run: () => showView('results') });
+    return state.view === 'results' ? setGuide(t('Read from top to bottom: measurement first, then the relationships.', 'Baca dari atas ke bawah: pengukuran dahulu, baru hubungan antarkonstruk.'), { label: t('See on canvas', 'Lihat di kanvas'), run: () => showView('model') })
+      : setGuide(t('Calculation finished.', 'Perhitungan selesai.'), { label: t('See results', 'Lihat hasil'), run: () => showView('results') });
   }
-  const text = state.snapshot ? 'Ada perubahan sejak perhitungan terakhir.' : `Model siap: ${model().constructs.length} konstruk dan ${model().paths.length} jalur.`;
-  return setGuide(text, { label: state.snapshot ? 'Hitung ulang' : 'Hitung', run: calculate });
+  const text = state.snapshot ? t('Something changed since the last calculation.', 'Ada perubahan sejak perhitungan terakhir.')
+    : t(`Model ready: ${model().constructs.length} constructs and ${model().paths.length} paths.`, `Model siap: ${model().constructs.length} konstruk dan ${model().paths.length} jalur.`);
+  return setGuide(text, { label: state.snapshot ? t('Recalculate', 'Hitung ulang') : t('Calculate', 'Hitung'), run: calculate });
 }
 
 function renderDataView() {
@@ -289,24 +296,27 @@ function renderDataView() {
   if (!raw || state.view !== 'data') return;
   const rows = summarise(currentData());
   const missing = rows.reduce((sum, r) => sum + r.missing, 0);
-  byId('data-summary').textContent = `${respondents(raw)} responden, ${rows.length} butir berupa angka, ${missing} jawaban kosong.`;
+  byId('data-summary').textContent = t(`${respondents(raw)} respondents, ${rows.length} numeric columns, ${missing} missing values.`, `${respondents(raw)} responden, ${rows.length} kolom angka, ${missing} missing value.`);
   if (document.activeElement !== byId('missing-codes')) byId('missing-codes').value = codes;
 
   const notice = (kind, text, ...buttons) => element('div', { className: `notice ${kind}` }, element('p', {}, text), ...(buttons.length ? [element('div', { className: 'row' }, ...buttons)] : []));
   const button = (text, run) => element('button', { type: 'button', onclick: guarded(run) }, text);
   byId('data-notices').replaceChildren(
-    ...openSuspects().map((code) => notice('warn', `${code} muncul ${countCode(raw, code)} kali, jauh di luar jawaban lain. Apakah ini tanda tidak menjawab?`,
-      button('Ya, anggap kosong', () => applyCodesText([codes, code].filter((c) => c !== '').join('; '))),
-      button('Bukan, ini jawaban', () => commit({ keptCodes: [...state.project.keptCodes, code] })))),
-    ...(notes.coded.length ? [notice('', `${notes.coded.length} kolom berisi jawaban teks diubah menjadi angka: Sangat tidak setuju = 1, Tidak setuju = 2, Netral atau Ragu-ragu = 3, Setuju = 4, Sangat setuju = 5.`)] : []),
+    ...openSuspects().map((code) => notice('warn', t(`${code} appears ${countCode(raw, code)} times, far outside the other answers. Does it mean "no answer"?`, `${code} muncul ${countCode(raw, code)} kali, jauh di luar jawaban lain. Apakah ini tanda tidak menjawab?`),
+      button(t('Yes, treat as missing', 'Ya, jadikan missing value'), () => applyCodesText([codes, code].filter((c) => c !== '').join('; '))),
+      button(t('No, it is an answer', 'Bukan, ini jawaban'), () => commit({ keptCodes: [...state.project.keptCodes, code] })))),
+    ...(notes.coded.length ? [notice('', t(
+      `${notes.coded.length} columns with text answers were turned into numbers: Strongly disagree = 1, Disagree = 2, Neutral = 3, Agree = 4, Strongly agree = 5.`,
+      `${notes.coded.length} kolom berisi jawaban teks diubah menjadi angka: Sangat tidak setuju = 1, Tidak setuju = 2, Netral atau Ragu-ragu = 3, Setuju = 4, Sangat setuju = 5.`,
+    ))] : []),
     ...(notes.ignored.length ? [element('details', { className: 'notice', open: notes.ignored.length < 4 },
-      element('summary', {}, `${notes.ignored.length} kolom tidak dipakai karena berisi teks`),
-      element('ul', {}, ...notes.ignored.map((c) => element('li', {}, `${c.column}: baris ${c.row} berisi "${c.example}"`))),
-      element('p', { className: 'muted' }, 'Bila seharusnya angka, perbaiki sel itu di berkas asal lalu pilih Ganti data.'))] : []),
+      element('summary', {}, t(`${notes.ignored.length} columns are not used because they contain text`, `${notes.ignored.length} kolom tidak dipakai karena berisi teks`)),
+      element('ul', {}, ...notes.ignored.map((c) => element('li', {}, t(`${c.column}: row ${c.row} contains "${c.example}"`, `${c.column}: baris ${c.row} berisi "${c.example}"`)))),
+      element('p', { className: 'muted' }, t('If a column should be numeric, fix that cell in the original file and choose Replace data.', 'Bila seharusnya angka, perbaiki cell itu di file asal, lalu pilih Ganti data.')))] : []),
   );
   const cell = (value, isNumber) => element('td', { className: isNumber ? 'number' : '' }, value);
   byId('data-table').replaceChildren(element('table', {},
-    element('thead', {}, element('tr', {}, ...['Kode', 'Butir', 'Rerata', 'Terkecil', 'Terbesar', 'Kosong'].map((t, k) => element('th', { scope: 'col', className: k > 1 ? 'number' : '' }, t)))),
+    element('thead', {}, element('tr', {}, ...[t('Code', 'Kode'), t('Column', 'Kolom'), 'Mean', 'Min', 'Max', 'Missing'].map((text, k) => element('th', { scope: 'col', className: k > 1 ? 'number' : '' }, text)))),
     element('tbody', {}, ...rows.map((r) => element('tr', {}, cell(label(r.name)), cell(r.name), cell(formatNumber(r.mean, 2), true),
       cell(formatNumber(r.min, Number.isInteger(r.min) ? 0 : 2), true), cell(formatNumber(r.max, Number.isInteger(r.max) ? 0 : 2), true), cell(String(r.missing), true))))));
 }
@@ -320,12 +330,12 @@ function renderModelView() {
   const list = byId('indicator-list');
   const scroll = list.scrollTop;
   const focused = document.activeElement?.closest?.('#indicator-list') ? document.activeElement.value : null;
-  list.replaceChildren(...free.map((name) => indicatorItem(name)), ...(free.length ? [] : [element('p', { className: 'muted' }, 'Semua butir sudah dipakai.')]));
+  list.replaceChildren(...free.map((name) => indicatorItem(name)), ...(free.length ? [] : [element('p', { className: 'muted' }, t('All indicators are in use.', 'Semua indikator sudah dipakai.'))]));
   list.scrollTop = scroll;
   if (focused) list.querySelector(`input[value="${CSS.escape(focused)}"]`)?.focus();
   const groups = edit.prefixGroups(free);
-  byId('group-offer').replaceChildren(...(groups.size > 1 ? [element('p', { className: 'muted' }, `Ditemukan ${groups.size} kelompok nama: ${[...groups.keys()].join(', ')}.`),
-    element('button', { type: 'button', id: 'create-auto', onclick: createFromGroups }, `Buat ${groups.size} konstruk`)] : []));
+  byId('group-offer').replaceChildren(...(groups.size > 1 ? [element('p', { className: 'muted' }, t(`Found ${groups.size} name groups: ${[...groups.keys()].join(', ')}.`, `Ditemukan ${groups.size} kelompok nama: ${[...groups.keys()].join(', ')}.`)),
+    element('button', { type: 'button', id: 'create-auto', onclick: createFromGroups }, t(`Create ${groups.size} constructs`, `Buat ${groups.size} konstruk`))] : []));
   renderCreateButton();
   renderPathForm();
   byId('undo').disabled = !state.undo.length;
@@ -350,13 +360,13 @@ function indicatorItem(name) {
 function renderCreateButton() {
   const count = state.checked.size;
   byId('create-construct').disabled = !count;
-  byId('create-construct').textContent = count ? `Buat konstruk (${count} butir)` : 'Buat konstruk';
+  byId('create-construct').textContent = count ? t(`Create construct (${count} indicators)`, `Buat konstruk (${count} indikator)`) : t('Create construct', 'Buat konstruk');
 }
 
 function renderPathForm() {
   const { constructs, paths } = model();
   byId('path-list').replaceChildren(...paths.map(([from, to]) => element('li', {}, `${from} → ${to}`,
-    element('button', { type: 'button', 'aria-label': `Hapus jalur ${from} ke ${to}`, onclick: () => removeTarget({ type: 'path', from, to }) }, 'Hapus'))));
+    element('button', { type: 'button', 'aria-label': t(`Remove path ${from} to ${to}`, `Hapus jalur ${from} ke ${to}`), onclick: () => removeTarget({ type: 'path', from, to }) }, t('Remove', 'Hapus')))));
   for (const id of ['path-from', 'path-to']) {
     const select = byId(id);
     const chosen = select.value;
@@ -377,8 +387,8 @@ function renderCanvas() {
 }
 
 function renderHint() {
-  byId('canvas-hint').textContent = canvas.connecting ? `Klik konstruk tujuan untuk jalur dari ${canvas.connecting}. Esc membatalkan.`
-    : model().constructs.length ? '' : 'Seret butir dari daftar di kiri ke sini untuk membuat konstruk.';
+  byId('canvas-hint').textContent = canvas.connecting ? t(`Click the target construct for the path from ${canvas.connecting}. Esc cancels.`, `Klik konstruk tujuan untuk jalur dari ${canvas.connecting}. Esc untuk batal.`)
+    : model().constructs.length ? '' : t('Drag indicators from the list here to create a construct.', 'Drag indikator dari daftar ke sini untuk membuat konstruk.');
 }
 
 // ---- Bilah kecil di atas objek terpilih ----
@@ -390,20 +400,20 @@ function renderToolbar() {
     : selection.type === 'construct' ? edit.findConstruct(model(), selection.name) : edit.usedIndicators(model()).has(selection.name));
   bar.hidden = !exists;
   if (!exists) { toolbarFor = null; return; }
-  const key = JSON.stringify([selection, selection.type === 'construct' && exists.mode]);
+  const key = JSON.stringify([currentLanguage(), selection, selection.type === 'construct' && exists.mode]);
   if (key !== toolbarFor) { bar.replaceChildren(...toolbarContent(selection, exists)); toolbarFor = key; }
   placeToolbar();
 }
 
 function toolbarContent(selection, construct) {
   const button = (text, run, extra = {}) => element('button', { type: 'button', onclick: guarded(run), ...extra }, text);
-  const remove = button(selection.type === 'indicator' ? 'Lepas dari konstruk' : 'Hapus', () => removeTarget(selection));
+  const remove = button(selection.type === 'indicator' ? t('Remove from construct', 'Lepas dari konstruk') : t('Remove', 'Hapus'), () => removeTarget(selection));
   if (selection.type === 'path') {
     const reverse = () => { changeModel(edit.reversePath(model(), selection.from, selection.to)); state.selection = { type: 'path', from: selection.to, to: selection.from }; render(); };
-    return [button('Balik arah', reverse), remove];
+    return [button(t('Reverse', 'Balik arah'), reverse), remove];
   }
   if (selection.type === 'indicator') return [element('span', {}, selection.name), remove];
-  const input = element('input', { value: construct.name, maxLength: 60, 'aria-label': 'Nama konstruk' });
+  const input = element('input', { value: construct.name, maxLength: 60, 'aria-label': t('Construct name', 'Nama konstruk') });
   const rename = guarded(async () => {
     await pointerReleased();
     if (input.value.trim() === construct.name || !edit.findConstruct(model(), construct.name)) return;
@@ -419,7 +429,7 @@ function toolbarContent(selection, construct) {
     if (event.key === 'Escape') { input.value = construct.name; input.blur(); }
   });
   const mode = (value, text) => button(text, () => changeModel(edit.updateConstruct(model(), construct.name, { mode: value })), { 'aria-pressed': String(construct.mode === value) });
-  return [input, mode('reflective', 'Reflektif'), mode('formative', 'Formatif'), button('Tarik jalur', () => canvas.connect(construct.name)), remove];
+  return [input, mode('reflective', t('Reflective', 'Reflektif')), mode('formative', t('Formative', 'Formatif')), button(t('Draw path', 'Tarik jalur'), () => canvas.connect(construct.name)), remove];
 }
 
 function placeToolbar() {
@@ -443,10 +453,10 @@ const pointerReleased = () => (pointerDown
 let renderedResults = null;
 function renderResults() {
   const changes = changesSince(state.snapshot);
-  const key = `${changes}`;
+  const key = `${currentLanguage()} ${changes}`;
   if (renderedResults?.snapshot === state.snapshot && renderedResults.key === key) return;
   renderedResults = { snapshot: state.snapshot, key };
-  showResults(byId('view-results'), { ...state.snapshot, changes }, {
+  showResults(byId('view-results'), { ...state.snapshot, changes: changes.map(partText) }, {
     recalculate: guarded(calculate),
     showPath: (from, to) => { state.selection = { type: 'path', from, to }; showView('model'); canvas.focusTarget(state.selection); },
   });
@@ -461,8 +471,8 @@ function nextPosition() {
 function createFromForm(event) {
   event.preventDefault();
   const name = byId('construct-name').value.trim();
-  if (!name) { byId('construct-name').focus(); throw new Error('Isi nama konstruk, misalnya Kepuasan.'); }
-  if (edit.findConstruct(model(), name)) throw new Error(`Nama "${name}" sudah dipakai.`);
+  if (!name) { byId('construct-name').focus(); throw new Error(t('Type a construct name, e.g. Satisfaction.', 'Isi nama konstruk, misalnya Kepuasan.')); }
+  if (edit.findConstruct(model(), name)) throw new Error(t(`The name "${name}" is already used.`, `Nama "${name}" sudah dipakai.`));
   createConstruct([...state.checked], nextPosition(), name);
   byId('construct-name').value = '';
   canvas.fit();
@@ -505,7 +515,7 @@ const serialise = () => ({ format: PROJECT_FORMAT, ...state.project, settings: s
 
 function restore(project) {
   const cleanModel = isData(project?.raw) && edit.validModel(project.model, project.raw);
-  if (project?.format !== PROJECT_FORMAT || !cleanModel) throw new Error('Berkas ini bukan proyek SimpulSEM atau isinya rusak.');
+  if (project?.format !== PROJECT_FORMAT || !cleanModel) throw new Error(t('This is not a SimpulSEM project, or the file is damaged.', 'File ini bukan project SimpulSEM atau isinya rusak.'));
   const list = (value) => (Array.isArray(value) ? value : []);
   const codes = typeof project.codes === 'string' ? project.codes : '';
   parseCodes(codes);
@@ -529,11 +539,12 @@ function scheduleSave() {
     try {
       if (state.project.raw) await store.saveProject(serialise()); else await store.deleteProject();
       state.unsaved = false;
-      byId('saved').textContent = state.project.raw ? 'Tersimpan di peramban ini' : '';
+      state.saveNote = state.project.raw ? 'saved' : '';
     } catch (error) {
       console.warn(error);
-      byId('saved').textContent = 'Tidak tersimpan otomatis';
+      state.saveNote = 'failed';
     }
+    renderSaveNote();
   }, AUTOSAVE_DELAY);
 }
 
@@ -545,12 +556,12 @@ function newProject() {
   commit(blankProject());
   state.undo = [];
   showView('data');
-  toast('Pekerjaan dihapus dari komputer ini.', { action: { label: 'Urungkan', run: () => { state.project = before; scheduleSave(); render(); } } });
+  toast(t('Your work was removed from this computer.', 'Pekerjaan dihapus dari komputer ini.'), { action: { label: 'Undo', run: () => { state.project = before; scheduleSave(); render(); } } });
 }
 
 function saveToFile() {
-  if (!state.project.raw) throw new Error('Belum ada yang disimpan.');
-  download('proyek.simpulsem.json', JSON.stringify(serialise()), 'application/json');
+  if (!state.project.raw) throw new Error(t('There is nothing to save yet.', 'Belum ada yang bisa disimpan.'));
+  download('project.simpulsem.json', JSON.stringify(serialise()), 'application/json');
 }
 
 async function openProjectFile(file) {
@@ -568,9 +579,30 @@ const onFile = (id, action) => byId(id).addEventListener('change', guarded(async
   if (file) await action(file);
 }));
 
-function fillOptions(id, options, key) {
-  byId(id).replaceChildren(...Object.entries(options).map(([value, text]) => element('option', { value }, text)));
-  byId(id).addEventListener('change', (event) => { state[key] = event.target.value; renderCanvas(); });
+const LABEL_SELECTS = [['label-path', 'pathLabel', pathLabels], ['label-construct', 'constructLabel', constructLabels]];
+function fillLabelOptions() {
+  for (const [id, key, options] of LABEL_SELECTS) {
+    byId(id).replaceChildren(...Object.entries(options()).map(([value, text]) => element('option', { value, selected: value === state[key] }, text)));
+  }
+}
+
+/** Hasil disajikan ulang oleh R dalam bahasa baru tanpa dihitung lagi. */
+async function changeLanguage(next) {
+  setLanguage(next);
+  fillLabelOptions();
+  renderSaveNote();
+  render();
+  const { snapshot } = state;
+  if (!snapshot || state.running) return;
+  const output = await engine.present(snapshot.codes);
+  if (state.snapshot !== snapshot) return;
+  state.snapshot = { ...snapshot, output, labels: resultLabels(output) };
+  if (!changesSince(state.snapshot).includes('model')) state.snapshot.diagram = pictureOfModel();
+  render();
+}
+
+function renderSaveNote() {
+  byId('saved').textContent = { saved: t('Saved in this browser', 'Tersimpan di browser ini'), failed: t('Autosave is off', 'Autosave tidak aktif') }[state.saveNote] ?? '';
 }
 
 function install() {
@@ -588,7 +620,7 @@ function install() {
   onClick('zoom-in', () => canvas.zoomAt(1.25));
   onClick('zoom-out', () => canvas.zoomAt(0.8));
   onClick('save-image', () => download('model.svg', canvas.toSvg(), 'image/svg+xml'));
-  onClick('cancel', () => { state.running?.controller.abort(); state.running.text = 'Membatalkan…'; renderGuide(); });
+  onClick('cancel', () => { state.running?.controller.abort(); state.running.text = t('Cancelling…', 'Membatalkan…'); renderGuide(); });
   onClick('help', () => byId('help-dialog').showModal());
   onClick('help-close', () => byId('help-dialog').close());
   byId('show-indicators').addEventListener('change', () => { renderCanvas(); canvas.fit(); });
@@ -600,8 +632,10 @@ function install() {
     try { applyCodesText(byId('missing-codes').value); } catch (error) { byId('codes-error').textContent = error.message; }
   });
   settingControls.forEach((id) => byId(id).addEventListener('change', readSettings));
-  fillOptions('label-path', PATH_LABELS, 'pathLabel');
-  fillOptions('label-construct', CONSTRUCT_LABELS, 'constructLabel');
+  fillLabelOptions();
+  for (const [id, key] of LABEL_SELECTS) byId(id).addEventListener('change', (event) => { state[key] = event.target.value; renderCanvas(); });
+  byId('language').value = currentLanguage();
+  byId('language').addEventListener('change', guarded((event) => changeLanguage(event.target.value)));
 
   addEventListener('resize', placeToolbar);
   addEventListener('keydown', (event) => {
@@ -621,13 +655,14 @@ function install() {
 }
 
 async function begin() {
+  translatePage();
   install();
   writeSettings();
   render();
-  engine.start().catch((error) => { console.warn(error); toast('Mesin R gagal dimuat. Muat ulang halaman; peramban harus mendukung WebAssembly.', { isError: true }); });
+  engine.start().catch((error) => { console.warn(error); toast(t('The R engine did not load. Reload the page; the browser must support WebAssembly.', 'Engine R gagal dimuat. Reload halaman; browser harus mendukung WebAssembly.'), { isError: true }); });
   const saved = await store.loadProject().catch(() => null);
   if (saved && !state.project.raw) {
-    try { restore(saved); toast('Melanjutkan pekerjaan terakhir.', { action: { label: 'Mulai baru', run: newProject } }); } catch (error) { console.warn(error); }
+    try { restore(saved); toast(t('Continuing your last work.', 'Melanjutkan pekerjaan terakhir.'), { action: { label: t('Start over', 'Mulai baru'), run: newProject } }); } catch (error) { console.warn(error); }
   }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(console.warn);
 }

@@ -19,11 +19,12 @@ CSEM_TOLERANCE <- 1e-9
 #' @export
 crosscheck_csem <- function(fit) {
   if (!requireNamespace("cSEM", quietly = TRUE)) {
-    return(crosscheck_result("unavailable", NA, "Paket cSEM belum terpasang, jadi hasil belum diperiksa silang."))
+    return(crosscheck_result("unavailable", NA, say("Package cSEM is not installed, so the results were not cross-checked.",
+                                                    "Package cSEM belum terpasang, jadi hasil belum di-cross-check.")))
   }
   reference <- tryCatch(estimate_csem(fit), error = function(e) e)
   if (inherits(reference, "error")) {
-    return(crosscheck_result("unavailable", NA, paste("cSEM tidak dapat menghitung model ini:",
+    return(crosscheck_result("unavailable", NA, paste(say("cSEM cannot estimate this model:", "cSEM tidak dapat menghitung model ini:"),
                                                       conditionMessage(reference))))
   }
   difference <- max(vapply(names(reference), function(name) {
@@ -31,12 +32,13 @@ crosscheck_csem <- function(fit) {
   }, 0))
   if (is.finite(difference) && difference < CROSSCHECK_TOLERANCE) {
     crosscheck_result("match", difference, paste(
-      "Bobot, muatan, jalur, R\u00b2, dan f\u00b2 sama dengan hasil paket cSEM",
+      say("Weights, loadings, paths, R\u00b2, and f\u00b2 match package cSEM", "Weight, loading, path, R\u00b2, dan f\u00b2 sama dengan package cSEM"),
       as.character(utils::packageVersion("cSEM"))
     ))
   } else {
     crosscheck_result("mismatch", difference,
-                      "Hasil berbeda dari paket cSEM. Jangan dilaporkan sebelum diperiksa.")
+                      say("The results differ from cSEM. Do not report them before finding out why.",
+                          "Hasil berbeda dari cSEM. Jangan dilaporkan sebelum diperiksa."))
   }
 }
 

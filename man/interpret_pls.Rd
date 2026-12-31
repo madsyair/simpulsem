@@ -17,13 +17,14 @@ interpret_pls(fit, bootstrap = NULL, prediction = NULL, level = 0.95)
 }
 \value{
 Daftar temuan berisi \code{status} (\code{"ok"}, \code{"warn"}, \code{"bad"}, atau
-\code{"info"}), \code{title}, \code{text}, \code{table} (tabel yang terkait), dan \code{stage}.
+\code{"info"}), \code{title}, \code{text}, \code{table} (tabel yang terkait), dan \code{stage}
+(\code{"solution"}, \code{"measurement"}, \code{"structural"}, atau \code{"limits"}).
 }
 \description{
 Penilaian mengikuti urutan baku: sah tidaknya solusi, model pengukuran,
 lalu model struktural. Bila pengukuran bermasalah, hasil struktural tidak
 pernah dinyatakan memadai. Penilaian ini membantu membaca hasil, tetapi
-tidak menggantikan pertimbangan teori.
+tidak menggantikan pertimbangan teori. Bahasanya mengikuti \code{\link[=set_language]{set_language()}}.
 }
 \examples{
 contoh <- example_survey(100)

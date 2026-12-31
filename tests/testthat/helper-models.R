@@ -1,3 +1,7 @@
+# Sebagian besar uji membaca pesan berbahasa Indonesia; bahasa Inggris diuji di
+# test-language.R.
+set_language("id")
+
 construct <- function(name, indicators, mode = "reflective") {
   list(name = name, mode = mode, indicators = indicators)
 }

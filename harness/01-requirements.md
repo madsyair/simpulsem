@@ -19,6 +19,7 @@ Pengguna: mahasiswa dan dosen yang belum tentu bisa R. Tujuan: pengganti SmartPL
 | FR-013 | Berjalan di desktop (permintaan pengguna) | AC-FR-013.1 dapat diinstal sebagai PWA dan sebagai program mandiri; pekerjaan tersimpan |
 | FR-014 | Komputasi paralel (permintaan pengguna) | AC-FR-014.1 hasil identik berapa pun intinya |
 | FR-015 | GUI interaktif dan mudah (permintaan pengguna) | AC-FR-015.1 selalu ada satu langkah berikutnya; semua hapus bisa diurungkan; bisa dengan papan ketik |
+| FR-016 | Dwibahasa, bawaan Inggris; istilah teknis yang padanannya belum umum memakai istilah asli (permintaan pengguna) | AC-FR-016.1 kedua bahasa memberi putusan sama dan tidak tercampur; ganti bahasa tanpa menghitung ulang |
 | NFR-001 | Bootstrap 5.000 model 8 konstruk < 60 detik | AC-NFR-001.1 diukur |
 | NFR-002 | Data tidak keluar dari perangkat pengguna | AC-NFR-002.1 kebijakan CSP dan uji luring |
 | NFR-003 | Beban server tidak bertambah dengan banyaknya analisis | AC-NFR-003.1 server hanya membagikan berkas statis |

@@ -57,14 +57,24 @@ web_chunk <- function(chunk, size) {
   as.vector(t(bootstrap_chunk(web_state$fit, chunk, size, web_state$settings$seed)))
 }
 
-web_result <- function(draws = NULL, rows = 0, codes = "") {
+web_result <- function(draws = NULL, rows = 0) {
   web_reply({
     fit <- web_state$fit
     settings <- web_state$settings
-    bootstrap <- if (length(draws)) {
+    web_state$bootstrap <- if (length(draws)) {
       bootstrap_summary(fit, matrix(draws, nrow = rows, byrow = TRUE), settings$level, settings$seed)
     }
-    result <- analysis_result(fit, settings, bootstrap)
+    web_state$prediction <- try_prediction(fit, settings$seed)
+    TRUE
+  })
+}
+
+# Menyajikan hasil terakhir. Dipanggil lagi saat bahasa diganti, tanpa
+# menghitung ulang.
+web_present <- function(codes = "") {
+  web_reply({
+    fit <- web_state$fit
+    result <- analysis_result(fit, web_state$settings, web_state$bootstrap, web_state$prediction)
     result$tables <- display_tables(result$tables)
     result$sample$missing_share <- NULL
     edges <- fit$model$index$edges
@@ -72,7 +82,7 @@ web_result <- function(draws = NULL, rows = 0, codes = "") {
       c(list(edge = fit$model$constructs[edges[k, ]]), as.list(result$answers[k, ]))
     })
     result$sentences <- as.list(result$sentences)
-    result$script <- report_script(fit$model, settings, codes)
+    result$script <- report_script(fit$model, web_state$settings, codes)
     result
   })
 }
@@ -88,15 +98,17 @@ report_script <- function(model, settings, codes = "") {
   paths <- paste0("    c(", text(model$constructs[edges[, 1]]), ", ", text(model$constructs[edges[, 2]]), ")")
   values <- vapply(settings, function(v) deparse(v), "")
   paste(c(
-    "# Mengulang analisis SimpulSEM. Ganti data.csv dengan berkas data asli Anda.",
-    "library(simpulsem)", "",
+    say("# Repeats the SimpulSEM analysis. Replace data.csv with your original data file.",
+        "# Mengulang analisis SimpulSEM. Ganti data.csv dengan file data asli Anda."),
+    "# remotes::install_github(\"madsyair/simpulsem\")",
+    "library(simpulsem)", paste0("set_language(\"", current_language(), "\")"), "",
     paste0("data <- read_survey(\"data.csv\", missing_codes = ", text(codes), ")$data"), "",
     "model <- pls_model(", "  constructs = list(", paste(constructs, collapse = ",\n"), "  ),",
     "  paths = list(", paste(paths, collapse = ",\n"), "  )", ")", "",
     paste0("settings <- list(", paste(names(settings), "=", values, collapse = ", "), ")"),
-    "hasil <- run_analysis(data, model, settings, cores = max(1, parallel::detectCores() - 1))",
-    "hasil$tables", "",
-    "# Pemeriksaan silang dengan paket cSEM: install.packages(\"cSEM\")",
+    "result <- run_analysis(data, model, settings, cores = max(1, parallel::detectCores() - 1))",
+    "result$tables", "",
+    say("# Cross-check with package cSEM: install.packages(\"cSEM\")", "# Cross-check dengan package cSEM: install.packages(\"cSEM\")"),
     "crosscheck_csem(estimate_pls(data, model, settings$scheme, settings$consistent, settings$missing))"
   ), collapse = "\n")
 }

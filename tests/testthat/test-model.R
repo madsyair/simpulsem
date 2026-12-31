@@ -10,7 +10,7 @@ test_that("FR-002: model tersusun dengan urutan kausal dan rute mediasi", {
 
 test_that("FR-002: kesalahan model menyebut bagian yang bermasalah", {
   expect_user_error(pls_model(two[1], list()), "dua konstruk")
-  expect_user_error(pls_model(two, list(c("A", "B"), c("B", "A"))), "putaran")
+  expect_user_error(pls_model(two, list(c("A", "B"), c("B", "A"))), "loop")
   expect_user_error(pls_model(two, list(c("A", "A"))), "dirinya sendiri")
   expect_user_error(pls_model(two, list(c("A", "Z"))), "tidak ada")
   expect_user_error(pls_model(two, list()), "belum terhubung")
@@ -29,5 +29,5 @@ test_that("FR-002: rute mediasi dihitung tanpa ditelusuri dan dibatasi", {
   }
   model <- dense(6)
   expect_length(model$routes, count_routes(model$inner))
-  expect_user_error(dense(16), "500 rute")
+  expect_user_error(dense(16), "500 indirect")
 })

@@ -21,6 +21,7 @@ main.js  ── model.js, data.js (murni)      R + engine.R
 | FR-010 | `interpret_pls()`, `path_answers()` |
 | FR-011 | `display_tables()`, `report.js`, `report_script()` |
 | FR-012 | `webapp.R`, `scripts/build.mjs`, `sw.template.js` |
+| FR-016 | `say()`, `language.js` |
 | FR-013 | `manifest.webmanifest`, `desktop/main.cjs` |
 
 Aturan: inti statistik tidak mengenal web dan hanya memakai R dasar; antarmuka tidak menghitung statistik dan tidak menyimpan ambang; galat untuk pengguna memakai kelas `simpulsem_user_error`; setiap tabel didefinisikan sekali di `tables.R`.

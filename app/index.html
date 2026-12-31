@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob: data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="SimpulSEM: Sistem Interaktif Model PLS Untuk variabel Laten. Gratis, sumber terbuka, dan berjalan di komputer Anda.">
+<meta name="description" content="SimpulSEM: free, open-source PLS-SEM in your browser. English and Indonesian.">
 <title>SimpulSEM</title>
 <link rel="icon" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,44 +14,45 @@
 <header class="top">
   <img src="icon.svg" alt="" width="30" height="30">
   <h1>Simpul<span>SEM</span></h1>
-  <nav aria-label="Tahap">
+  <nav aria-label="Steps" data-id-aria-label="Tahap">
     <button type="button" data-view="data" aria-current="page">1 Data</button>
     <button type="button" data-view="model">2 Model</button>
-    <button type="button" data-view="results">3 Hasil</button>
+    <button type="button" data-view="results" data-id="3 Hasil">3 Results</button>
   </nav>
   <span id="saved" class="muted"></span>
-  <button type="button" id="open-project">Buka proyek</button>
-  <button type="button" id="save-project">Simpan ke berkas</button>
-  <button type="button" id="help">Bantuan</button>
+  <button type="button" id="open-project" data-id="Buka project">Open project</button>
+  <button type="button" id="save-project" data-id="Simpan project">Save project</button>
+  <button type="button" id="help" data-id="Bantuan">Help</button>
+  <select id="language" aria-label="Language / Bahasa"><option value="en">English</option><option value="id">Indonesia</option></select>
 </header>
 <div id="guide" class="guide" role="status">
-  <p id="guide-text">Menyiapkan…</p>
-  <progress id="guide-progress" max="1" value="0" hidden aria-label="Kemajuan perhitungan"></progress>
+  <p id="guide-text"></p>
+  <progress id="guide-progress" max="1" value="0" hidden aria-label="Progress"></progress>
   <button type="button" id="guide-action" class="primary" hidden></button>
-  <button type="button" id="cancel" hidden>Batalkan</button>
+  <button type="button" id="cancel" hidden data-id="Batal">Cancel</button>
 </div>
 
 <main id="view-data">
   <section id="welcome" class="welcome">
     <img src="icon.svg" alt="" width="72" height="72">
-    <h2>Mulai dari data kuesioner Anda</h2>
-    <p>Simpan data dari Excel atau Google Sheets sebagai CSV: baris pertama berisi nama kolom, setiap baris berikutnya satu responden.</p>
+    <h2 data-id="Mulai dari data kuesioner Anda">Start with your survey data</h2>
+    <p data-id="Simpan data dari Excel atau Google Sheets sebagai CSV: baris pertama berisi nama kolom, setiap baris berikutnya satu responden.">Save your Excel or Google Sheets data as CSV: column names in the first row, then one respondent per row.</p>
     <div class="row">
-      <button type="button" class="primary choose-csv">Pilih berkas CSV</button>
-      <button type="button" id="load-example">Coba dengan data contoh</button>
+      <button type="button" class="primary choose-csv" data-id="Pilih file CSV">Choose a CSV file</button>
+      <button type="button" id="load-example" data-id="Coba dengan data contoh">Try the example data</button>
     </div>
-    <p class="muted">Berkas juga bisa diseret ke halaman ini. Data diolah di komputer ini dan tidak dikirim ke mana pun.</p>
-    <p class="muted"><b>SIMPUL</b>: Sistem Interaktif Model PLS Untuk variabel Laten.</p>
+    <p class="muted" data-id="File juga bisa di-drag ke halaman ini. Data diolah di komputer ini dan tidak dikirim ke mana pun.">You can also drop a file on this page. Your data stay on this computer and are never uploaded.</p>
+    <p class="muted"><b>SIMPUL</b>: Sistem Interaktif Model PLS Untuk variabel Laten<span data-id="."> (Interactive PLS Modeling System for Latent Variables).</span></p>
   </section>
   <section id="data-check" class="page" hidden>
-    <div class="heading"><h2>Periksa data</h2>
-      <div class="row"><button type="button" class="choose-csv">Ganti data</button><button type="button" id="new-project">Mulai baru</button></div></div>
+    <div class="heading"><h2 data-id="Periksa data">Check your data</h2>
+      <div class="row"><button type="button" class="choose-csv" data-id="Ganti data">Replace data</button><button type="button" id="new-project" data-id="Mulai baru">Start over</button></div></div>
     <p id="data-summary"></p>
     <div id="data-notices"></div>
     <form id="codes-form" class="row inline">
-      <label for="missing-codes">Kode tidak menjawab</label>
-      <input id="missing-codes" autocomplete="off" placeholder="misalnya -99; -98" aria-describedby="codes-error">
-      <button type="submit">Terapkan</button>
+      <label for="missing-codes" data-id="Kode missing value">Missing value codes</label>
+      <input id="missing-codes" autocomplete="off" placeholder="e.g. -99; -98" data-id-placeholder="misalnya -99; -98" aria-describedby="codes-error">
+      <button type="submit" data-id="Terapkan">Apply</button>
       <span id="codes-error" class="error" role="alert"></span>
     </form>
     <div id="data-table" class="table-wrap" tabindex="0"></div>
@@ -59,82 +60,101 @@
 </main>
 
 <main id="view-model" hidden>
-  <aside aria-label="Butir dan jalur">
+  <aside aria-label="Indicators and paths" data-id-aria-label="Indikator dan jalur">
     <section>
-      <h2>Butir yang belum dipakai</h2>
+      <h2 data-id="Indikator yang belum dipakai">Unused indicators</h2>
       <div id="group-offer"></div>
-      <div id="indicator-list" role="group" aria-label="Butir yang belum dipakai"></div>
+      <div id="indicator-list" role="group" aria-label="Unused indicators" data-id-aria-label="Indikator yang belum dipakai"></div>
       <form id="construct-form">
-        <label class="field" for="construct-name">Nama konstruk</label>
+        <label class="field" for="construct-name" data-id="Nama konstruk">Construct name</label>
         <input id="construct-name" autocomplete="off" maxlength="60">
-        <div class="row"><button type="submit" id="create-construct" disabled>Buat konstruk</button></div>
+        <div class="row"><button type="submit" id="create-construct" disabled></button></div>
       </form>
     </section>
     <section>
-      <h2>Jalur</h2>
+      <h2 data-id="Jalur">Paths</h2>
       <ul id="path-list" class="plain"></ul>
       <form id="path-form">
-        <label class="field" for="path-from">Dari</label><select id="path-from"></select>
-        <label class="field" for="path-to">Ke</label><select id="path-to"></select>
-        <div class="row"><button type="submit">Tambah jalur</button></div>
+        <label class="field" for="path-from" data-id="Dari">From</label><select id="path-from"></select>
+        <label class="field" for="path-to" data-id="Ke">To</label><select id="path-to"></select>
+        <div class="row"><button type="submit" data-id="Tambah jalur">Add path</button></div>
       </form>
     </section>
     <section>
-      <h2>Pengaturan analisis</h2>
-      <label class="field">Metode
-        <select id="consistent"><option value="false">PLS-SEM</option><option value="true">PLS konsisten (PLSc)</option></select></label>
-      <label class="field">Sampel bootstrap
-        <select id="bootstrap"><option value="0">Tanpa bootstrap</option><option value="500">500 (coba cepat)</option><option value="5000">5.000 (untuk laporan)</option><option value="10000">10.000</option></select></label>
-      <details><summary>Lanjutan</summary>
-        <label class="field">Skema bobot
-          <select id="scheme"><option value="path">Path (disarankan)</option><option value="factor">Factor</option><option value="centroid">Centroid</option></select></label>
-        <label class="field">Jawaban kosong
-          <select id="missing"><option value="mean">Ganti dengan rerata</option><option value="casewise">Buang responden</option></select></label>
-        <label class="field">Tingkat kepercayaan
-          <select id="level"><option value="0.9">90%</option><option value="0.95">95%</option><option value="0.99">99%</option></select></label>
-        <label class="field">Benih acak <input id="seed" type="number" min="0" max="1000000000" step="1"></label>
+      <h2 data-id="Pengaturan analisis">Analysis settings</h2>
+      <label class="field" for="consistent" data-id="Metode">Method</label>
+      <select id="consistent"><option value="false">PLS-SEM</option><option value="true">Consistent PLS (PLSc)</option></select>
+      <label class="field" for="bootstrap">Bootstrap samples</label>
+      <select id="bootstrap"><option value="0" data-id="Tanpa bootstrapping">No bootstrapping</option><option value="500" data-id="500 (coba cepat)">500 (quick look)</option><option value="5000" data-id="5000 (untuk laporan)">5000 (for reporting)</option><option value="10000">10000</option></select>
+      <details><summary data-id="Lanjutan">Advanced</summary>
+        <label class="field" for="scheme">Weighting scheme</label>
+        <select id="scheme"><option value="path" data-id="Path (disarankan)">Path (recommended)</option><option value="factor">Factor</option><option value="centroid">Centroid</option></select>
+        <label class="field" for="missing">Missing values</label>
+        <select id="missing"><option value="mean">Mean replacement</option><option value="casewise">Casewise deletion</option></select>
+        <label class="field" for="level">Confidence level</label>
+        <select id="level"><option value="0.9">90%</option><option value="0.95">95%</option><option value="0.99">99%</option></select>
+        <label class="field" for="seed">Random seed</label>
+        <input id="seed" type="number" min="0" max="1000000000" step="1">
       </details>
     </section>
   </aside>
-  <section class="canvas" aria-label="Kanvas model">
+  <section class="canvas" aria-label="Model canvas" data-id-aria-label="Kanvas model">
     <div class="canvas-tools">
-      <button type="button" id="undo">Urungkan</button>
-      <button type="button" id="arrange">Rapikan</button>
-      <button type="button" id="fit">Tampilkan semua</button>
-      <button type="button" id="zoom-out" aria-label="Perkecil">−</button>
-      <button type="button" id="zoom-in" aria-label="Perbesar">+</button>
-      <label><input type="checkbox" id="show-indicators" checked> Butir</label>
+      <button type="button" id="undo">Undo</button>
+      <button type="button" id="arrange" data-id="Rapikan">Tidy up</button>
+      <button type="button" id="fit" data-id="Tampilkan semua">Show all</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <label><input type="checkbox" id="show-indicators" checked> <span data-id="Indikator">Indicators</span></label>
       <span id="result-labels" hidden>
-        <label>Jalur <select id="label-path"></select></label>
-        <label>Konstruk <select id="label-construct"></select></label>
+        <label><span data-id="Jalur">Paths</span> <select id="label-path"></select></label>
+        <label><span data-id="Konstruk">Constructs</span> <select id="label-construct"></select></label>
       </span>
-      <button type="button" id="save-image">Unduh gambar</button>
+      <button type="button" id="save-image" data-id="Download gambar">Download image</button>
     </div>
-    <svg id="board" role="application" aria-label="Diagram model. Panah berpindah antarobjek, Enter memilih, J menarik jalur, Delete menghapus."></svg>
+    <svg id="board" role="application" aria-label="Path model. Arrow keys move between objects, Enter selects, J draws a path, Delete removes." data-id-aria-label="Model jalur. Tombol panah berpindah antarobjek, Enter memilih, J menarik jalur, Delete menghapus."></svg>
     <p id="canvas-hint"></p>
-    <div id="toolbar" class="toolbar" role="toolbar" aria-label="Tindakan objek terpilih" hidden></div>
+    <div id="toolbar" class="toolbar" role="toolbar" aria-label="Actions for the selected object" data-id-aria-label="Tindakan objek terpilih" hidden></div>
   </section>
 </main>
 
 <main id="view-results" hidden></main>
 
 <div id="toast" role="alert" hidden><span></span><button type="button" hidden></button></div>
-<dialog id="help-dialog" aria-labelledby="help-title">
-  <h2 id="help-title">Cara memakai SimpulSEM</h2>
-  <ol>
-    <li><b>Data.</b> Buka CSV, lalu periksa kolom yang terbaca. Jawaban teks dari "Sangat tidak setuju" sampai "Sangat setuju" diubah menjadi 1 sampai 5.</li>
-    <li><b>Konstruk.</b> Konstruk adalah konsep yang tidak terukur langsung, misalnya kepuasan. Centang butir yang mengukurnya, beri nama, lalu tekan Buat konstruk. Butir juga bisa diseret ke kanvas.</li>
-    <li><b>Jalur.</b> Tarik titik jingga di tepi konstruk ke konstruk tujuan, sesuai hipotesis Anda.</li>
-    <li><b>Hitung</b>, lalu baca hasil dari atas ke bawah: pengukuran dahulu, baru hubungan antarkonstruk.</li>
-  </ol>
-  <h3>Reflektif atau formatif?</h3>
-  <p><b>Reflektif:</b> butir adalah gejala konsep. Bila kepuasan naik, semua butirnya ikut naik.</p>
-  <p><b>Formatif:</b> butir adalah penyusun konsep. Pendidikan dan pendapatan menyusun status ekonomi, tetapi tidak harus naik bersama.</p>
-  <h3>Papan ketik di kanvas</h3>
-  <p>Panah berpindah antarobjek, Enter memilih, F2 mengganti nama, J menarik jalur, Delete menghapus, Alt+panah menggeser, Ctrl+Z mengurungkan. Ctrl+roda tetikus memperbesar.</p>
-  <h3>Belum tersedia</h3>
-  <p>Moderasi, konstruk orde tinggi, MGA dan MICOM, IPMA, NCA, FIMIX dan POS, CTA-PLS, dan analisis redundansi.</p>
-  <button type="button" id="help-close" class="primary">Tutup</button>
+<dialog id="help-dialog" aria-label="Help / Bantuan">
+  <div data-language="en">
+    <h2>How to use SimpulSEM</h2>
+    <ol>
+      <li><b>Data.</b> Open a CSV file and check the columns. Text answers from "Strongly disagree" to "Strongly agree" become 1 to 5.</li>
+      <li><b>Constructs.</b> A construct is a concept you cannot measure directly, such as satisfaction. Tick the indicators that measure it, type a name, and press Create construct. You can also drag indicators onto the canvas.</li>
+      <li><b>Paths.</b> Drag the orange dot on a construct to another construct, following your hypotheses.</li>
+      <li><b>Calculate</b>, then read the results from top to bottom: measurement first, then the relationships.</li>
+    </ol>
+    <h3>Reflective or formative?</h3>
+    <p><b>Reflective:</b> indicators are symptoms of the concept. When satisfaction rises, all of them rise.</p>
+    <p><b>Formative:</b> indicators build the concept. Education and income make up socioeconomic status, but need not rise together.</p>
+    <h3>Keyboard on the canvas</h3>
+    <p>Arrow keys move between objects, Enter selects, F2 renames, J draws a path, Delete removes, Alt+arrow moves, Ctrl+Z undoes. Ctrl+wheel zooms.</p>
+    <h3>Not available yet</h3>
+    <p>Moderation, higher-order constructs, MGA and MICOM, IPMA, NCA, FIMIX and POS, CTA-PLS, and redundancy analysis.</p>
+  </div>
+  <div data-language="id" hidden>
+    <h2>Cara memakai SimpulSEM</h2>
+    <ol>
+      <li><b>Data.</b> Buka file CSV, lalu periksa kolomnya. Jawaban teks dari "Sangat tidak setuju" sampai "Sangat setuju" diubah menjadi 1 sampai 5.</li>
+      <li><b>Konstruk.</b> Konstruk adalah konsep yang tidak dapat diukur langsung, misalnya kepuasan. Centang indikator yang mengukurnya, isi nama, lalu tekan Buat konstruk. Indikator juga bisa di-drag ke kanvas.</li>
+      <li><b>Jalur.</b> Drag titik oranye di tepi konstruk ke konstruk tujuan, sesuai hipotesis Anda.</li>
+      <li><b>Hitung</b>, lalu baca hasil dari atas ke bawah: pengukuran dahulu, baru hubungan antarkonstruk.</li>
+    </ol>
+    <h3>Reflektif atau formatif?</h3>
+    <p><b>Reflektif:</b> indikator adalah gejala konsep. Bila kepuasan naik, semua indikatornya ikut naik.</p>
+    <p><b>Formatif:</b> indikator adalah penyusun konsep. Pendidikan dan pendapatan menyusun status sosial ekonomi, tetapi tidak harus naik bersama.</p>
+    <h3>Keyboard di kanvas</h3>
+    <p>Tombol panah berpindah antarobjek, Enter memilih, F2 mengganti nama, J menarik jalur, Delete menghapus, Alt+panah menggeser, Ctrl+Z untuk undo. Ctrl+scroll untuk zoom.</p>
+    <h3>Belum tersedia</h3>
+    <p>Moderasi, higher-order construct, MGA dan MICOM, IPMA, NCA, FIMIX dan POS, CTA-PLS, dan redundancy analysis.</p>
+  </div>
+  <button type="button" id="help-close" class="primary" data-id="Tutup">Close</button>
 </dialog>
 <input type="file" id="csv-input" accept=".csv,.txt,.tsv,.xlsx,.xls,text/csv" hidden>
 <input type="file" id="project-input" accept=".json,application/json" hidden>

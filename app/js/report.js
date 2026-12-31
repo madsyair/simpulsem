@@ -1,8 +1,13 @@
 // Menyajikan hasil: dipakai bersama oleh layar, CSV, dan laporan unduhan.
 import { element } from './dom.js';
-import { formatNumber, formatP } from './format.js';
+import { formatCount, formatNumber, formatP } from './format.js';
+import { currentLanguage, t } from './language.js';
 
-export const STATUS = { bad: 'Perbaiki', warn: 'Tinjau', ok: 'Memadai', info: 'Catatan' };
+const statusText = (status) => ({ bad: t('Fix', 'Perbaiki'), warn: t('Review', 'Tinjau'), ok: t('Good', 'Memadai'), info: t('Note', 'Catatan') })[status];
+const stageText = (stage) => ({
+  solution: t('Solution', 'Solusi'), measurement: t('Measurement model', 'Model pengukuran'), structural: t('Structural model', 'Model struktural'), limits: t('Limits of the conclusions', 'Batas kesimpulan'),
+})[stage];
+export { stageText };
 
 const asList = (value) => [value].flat();
 
@@ -23,47 +28,48 @@ export function tableElement(table) {
   const head = asList(table.labels).map((label, k) => element('th', { scope: 'col', className: table.types[k] === 'text' ? '' : 'number' }, label));
   const body = tableRows(table).map((row) => element('tr', {}, ...row.map(({ value, flag, type }) => {
     const cell = element('td', { className: [type === 'text' ? '' : 'number', flag].filter(Boolean).join(' ') }, cellText(value, type));
-    if (flag) cell.append(element('span', { className: 'flag' }, flag === 'bad' ? ' (perbaiki)' : ' (tinjau)'));
+    if (flag) cell.append(element('span', { className: 'flag' }, ` (${statusText(flag).toLowerCase()})`));
     return cell;
   })));
   return element('div', { className: 'table-wrap', tabIndex: 0, role: 'region', 'aria-label': table.title },
     element('table', {}, element('thead', {}, element('tr', {}, ...head)), element('tbody', {}, ...body)));
 }
 
-// Excel berpengaturan Indonesia memakai titik koma dan desimal koma.
-export function toCsv(table) {
+// Excel berpengaturan Indonesia memakai titik koma dan desimal koma; berpengaturan
+// Inggris memakai koma dan desimal titik.
+export function toCsv(table, separator = t(',', ';')) {
   const cell = (value) => {
     if (value === null || value === undefined) return '';
-    if (typeof value === 'number') return String(value).replace('.', ',');
+    if (typeof value === 'number') return currentLanguage() === 'id' ? String(value).replace('.', ',') : String(value);
     // Kutip tunggal mencegah lembar kerja menjalankan teks sebagai rumus.
     const text = /^[=+@\-\t]/.test(value) ? `'${value}` : value;
-    return /[";\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+    return /[",;\t\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
   };
   const rows = tableRows(table).map((row) => row.map(({ value }) => value));
-  return [asList(table.labels), ...rows].map((row) => row.map(cell).join(';')).join('\r\n');
+  return [asList(table.labels), ...rows].map((row) => row.map(cell).join(separator)).join('\r\n');
 }
 
 export const allTablesCsv = (result) => result.tables.map((table) => `${table.title}\r\n${toCsv(table)}`).join('\r\n\r\n');
 
 export function findingElement({ status, title, text, table }, onOpen) {
-  const link = table && onOpen ? [element('button', { type: 'button', onclick: () => onOpen(table) }, 'Lihat tabel')] : [];
-  return element('li', {}, element('span', { className: `status ${status}` }, STATUS[status]),
+  const link = table && onOpen ? [element('button', { type: 'button', onclick: () => onOpen(table) }, t('See table', 'Lihat tabel'))] : [];
+  return element('li', {}, element('span', { className: `status ${status}` }, statusText(status)),
     element('div', {}, element('b', {}, title), element('p', {}, text), ...link));
 }
 
 export function leadSentence(result) {
   const worst = result.findings.find((f) => f.status === 'bad');
-  if (worst?.stage === 'Perhitungan') return 'Hasil ini belum dapat dipakai.';
-  if (worst) return 'Perbaiki pengukuran dahulu, baru baca hubungan antarkonstruk.';
-  const supported = result.answers.filter((a) => a.verdict.startsWith('Didukung')).length;
-  if (result.answers.every((a) => a.verdict === 'Belum diuji')) return 'Koefisien sudah ada, tetapi ketepatannya belum diuji.';
-  return `${supported} dari ${result.answers.length} jalur didukung data.`;
+  if (worst?.stage === 'solution') return t('These results cannot be used yet.', 'Hasil ini belum dapat dipakai.');
+  if (worst) return t('Fix the measurement model first, then read the relationships.', 'Perbaiki model pengukuran dahulu, baru baca hubungan antarkonstruk.');
+  const supported = result.answers.filter((a) => a.code === 'positive' || a.code === 'negative').length;
+  if (result.answers.every((a) => a.code === 'untested')) return t('The coefficients are ready, but their precision has not been tested.', 'Koefisien sudah ada, tetapi ketepatannya belum diuji.');
+  return t(`${supported} of ${result.answers.length} paths are supported by the data.`, `${supported} dari ${result.answers.length} jalur didukung data.`);
 }
 
 export function answersElement(result) {
-  const interval = ({ lower, upper }) => (typeof lower === 'number' ? `${formatNumber(lower)} sampai ${formatNumber(upper)}` : '–');
+  const interval = ({ lower, upper }) => (typeof lower === 'number' ? `${formatNumber(lower)} ${t('to', 'sampai')} ${formatNumber(upper)}` : '–');
   return element('div', { className: 'table-wrap' }, element('table', {},
-    element('thead', {}, element('tr', {}, ...['Jalur', 'Koefisien', 'Interval', 'Jawaban'].map((t, k) => element('th', { scope: 'col', className: k === 1 || k === 2 ? 'number' : '' }, t)))),
+    element('thead', {}, element('tr', {}, ...[t('Path', 'Jalur'), t('Coefficient', 'Koefisien'), 'Interval', t('Answer', 'Jawaban')].map((text, k) => element('th', { scope: 'col', className: k === 1 || k === 2 ? 'number' : '' }, text)))),
     element('tbody', {}, ...result.answers.map((answer) => {
       const [from, to] = answer.edge;
       return element('tr', { 'data-from': from, 'data-to': to, tabIndex: 0 },
@@ -73,40 +79,46 @@ export function answersElement(result) {
 }
 
 export function methodLines({ settings, sample, version }) {
+  const method = settings.consistent ? 'Consistent PLS (PLSc)' : 'PLS-SEM';
+  const treatment = settings.missing === 'mean' ? 'mean replacement' : 'casewise deletion';
   const lines = [
-    `${settings.consistent ? 'PLS konsisten (PLSc)' : 'PLS-SEM'}, skema bobot ${settings.scheme}, indikator dibakukan.`,
-    `${sample.n_used} dari ${sample.n_total} responden dipakai; ${sample.n_missing} jawaban kosong, ${settings.missing === 'mean' ? 'diganti dengan rerata indikator' : 'respondennya dibuang'}.`,
+    t(`${method}, ${settings.scheme} weighting scheme, standardized indicators.`, `${method}, weighting scheme ${settings.scheme}, indikator distandardisasi.`),
+    t(`${sample.n_used} of ${sample.n_total} respondents used; ${sample.n_missing} missing values, handled by ${treatment}.`,
+      `${sample.n_used} dari ${sample.n_total} responden dipakai; ${sample.n_missing} missing value, ditangani dengan ${treatment}.`),
   ];
   if (settings.bootstrap) {
-    lines.push(`Bootstrap ${settings.bootstrap.toLocaleString('id-ID')} sampel, interval persentil ${formatNumber(settings.level * 100, 0)}%, tanda konstruk diselaraskan dengan sampel asli, benih acak ${settings.seed}.`);
+    const [samples, level] = [formatCount(settings.bootstrap), formatNumber(settings.level * 100, 0)];
+    lines.push(t(`Bootstrapping with ${samples} samples, ${level}% percentile intervals, construct signs aligned with the original sample, random seed ${settings.seed}.`,
+      `Bootstrapping ${samples} sampel, percentile interval ${level}%, tanda konstruk diselaraskan dengan sampel asli, random seed ${settings.seed}.`));
   }
-  lines.push(`Dihitung dengan SimpulSEM ${version}. Mesin versi ini diuji terhadap paket R cSEM dan seminr; skrip R yang diunduh dapat mengulang pemeriksaan itu pada data Anda.`);
+  lines.push(t(`Computed with SimpulSEM ${version}. This engine is tested against the R packages cSEM and seminr; the R script you can download repeats that check on your own data.`,
+    `Dihitung dengan SimpulSEM ${version}. Engine ini diuji terhadap package R cSEM dan seminr; R script yang dapat di-download mengulang pemeriksaan itu pada data Anda.`));
   return lines;
 }
 
 const REPORT_STYLE = `body{font:15px/1.55 system-ui,"Segoe UI",sans-serif;color:#17242d;max-width:960px;margin:2rem auto;padding:0 1rem}
 h1{color:#14506b}h2{margin-top:2rem}table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.5rem 0 1.2rem}th,td{padding:.35rem .6rem;border-bottom:1px solid #cdd7dd;text-align:left}
-.number{text-align:right;font-variant-numeric:tabular-nums}.english{font-style:italic;font-weight:400;color:#4c5d68}td.warn{background:#fbf1de}td.bad{background:#fae6e6}
+.number{text-align:right;font-variant-numeric:tabular-nums}td.warn{background:#fbf1de}td.bad{background:#fae6e6}
 svg{max-width:100%;height:auto}.findings{padding-left:0;list-style:none}.findings li{margin:.6rem 0}.status{font-weight:700;margin-right:.6rem}.findings p{margin:.1rem 0}
 @media print{body{margin:0;max-width:none}h2,h3{break-after:avoid}tr,svg{break-inside:avoid}}`;
 
 /** Laporan mandiri dalam satu berkas HTML. */
 export function reportHtml(result, diagram) {
-  const page = document.implementation.createHTMLDocument('Laporan PLS-SEM');
-  page.documentElement.lang = 'id';
+  const page = document.implementation.createHTMLDocument(t('PLS-SEM report', 'Laporan PLS-SEM'));
+  page.documentElement.lang = currentLanguage();
   page.head.append(element('meta', { charset: 'utf-8' }), element('style', {}, REPORT_STYLE));
   const picture = element('div');
   picture.innerHTML = diagram; // SVG buatan kanvas sendiri; semua teksnya sudah diloloskan
   const heading = (tag, text) => element(tag, {}, text);
   const stages = [...new Set(result.findings.map((f) => f.stage))];
   page.body.append(
-    heading('h1', 'Laporan PLS-SEM'), element('p', {}, element('b', {}, leadSentence(result))), picture, answersElement(result),
-    heading('h2', 'Metode'), element('ul', {}, ...methodLines(result).map((line) => element('li', {}, line))),
+    heading('h1', t('PLS-SEM report', 'Laporan PLS-SEM')), element('p', {}, element('b', {}, leadSentence(result))), picture, answersElement(result),
+    heading('h2', t('Method', 'Metode')), element('ul', {}, ...methodLines(result).map((line) => element('li', {}, line))),
     ...stages.flatMap((stage) => [
-      heading('h2', stage),
+      heading('h2', stageText(stage)),
       element('ul', { className: 'findings' }, ...result.findings.filter((f) => f.stage === stage).map((f) => findingElement(f))),
-      ...result.tables.filter((t) => t.stage === stage).flatMap((t) => [
-        element('h3', {}, `${t.title} `, element('span', { className: 'english' }, `(${t.english})`)), element('p', {}, t.note), tableElement(t),
+      ...result.tables.filter((table) => table.stage === stage).flatMap((table) => [
+        element('h3', {}, table.title), element('p', {}, table.note), tableElement(table),
       ]),
     ]),
   );

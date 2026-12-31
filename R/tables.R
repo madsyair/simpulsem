@@ -10,82 +10,109 @@ flag_loading <- function(x) ifelse(x >= LOADING_GOOD, "", ifelse(x < LOADING_WEA
 flag_vif <- function(x) sub("ok", "", ifelse(is.na(x), "", vif_status(x)))
 flag_htmt <- function(x) ifelse(is.na(x) | x < HTMT_STRICT, "", ifelse(x >= HTMT_LOOSE, "bad", "warn"))
 
-INTERVAL_COLUMNS <- list(
-  se = column("Galat baku"), t = column("t"), p = column("Nilai p", "p"),
-  lower = column("Batas bawah"), upper = column("Batas atas")
-)
+interval_columns <- function() {
+  list(
+    se = column(say("Standard error", "Standard error")), t = column("t"), p = column(say("p value", "p value"), "p"),
+    lower = column(say("Lower bound", "Batas bawah")), upper = column(say("Upper bound", "Batas atas"))
+  )
+}
 
 table_definitions <- function() {
-  parameter <- c(list(parameter = column("Rute", "text"), estimate = column("Estimasi")), INTERVAL_COLUMNS)
+  construct <- column(say("Construct", "Konstruk"), "text")
+  indicator <- column(say("Indicator", "Indikator"), "text")
+  estimate <- column(say("Estimate", "Estimasi"))
+  lower <- column(say("Lower bound", "Batas bawah"))
+  upper <- column(say("Upper bound", "Batas atas"))
+  parameter <- c(list(parameter = column(say("Path", "Jalur"), "text"), estimate = estimate), interval_columns())
+  c(measurement_tables(construct, indicator, lower, upper), structural_tables(construct, indicator, parameter))
+}
+
+measurement_tables <- function(construct, indicator, lower, upper) {
+  reliability_flag <- flag_below(RELIABILITY_GOOD, RELIABILITY_POOR)
   list(
     indicators = list(
-      title = "Indikator", english = "outer loadings, outer weights", stage = "Model pengukuran",
-      note = "Baca muatan untuk konstruk reflektif dan bobot untuk konstruk formatif.",
+      title = "Outer loadings and weights", stage = "measurement",
+      note = say("Read loadings for reflective constructs and weights for formative constructs.",
+                 "Baca loading untuk konstruk reflektif dan weight untuk konstruk formatif."),
       columns = list(
-        indicator = column("Indikator", "text"), construct = column("Konstruk", "text"),
-        loading = column("Muatan", flag = flag_loading), loading_lower = column("Muatan: bawah"),
-        loading_upper = column("Muatan: atas"), weight = column("Bobot"),
-        weight_lower = column("Bobot: bawah"), weight_upper = column("Bobot: atas"), vif = column("VIF")
+        indicator = indicator, construct = construct, loading = column("Loading", flag = flag_loading),
+        loading_lower = column(say("Loading: lower", "Loading: bawah")), loading_upper = column(say("Loading: upper", "Loading: atas")),
+        weight = column("Weight"), weight_lower = column(say("Weight: lower", "Weight: bawah")),
+        weight_upper = column(say("Weight: upper", "Weight: atas")), vif = column("VIF")
       )
     ),
     reliability = list(
-      title = "Reliabilitas dan validitas konvergen", english = "construct reliability and validity",
-      stage = "Model pengukuran",
-      note = "Seberapa konsisten butir mengukur konstruknya. Hanya untuk konstruk reflektif dengan dua butir atau lebih.",
+      title = "Construct reliability and validity", stage = "measurement",
+      note = say("How consistently the indicators measure their construct. Reflective constructs with two or more indicators only.",
+                 "Seberapa konsisten indikator mengukur konstruknya. Hanya untuk konstruk reflektif dengan dua indikator atau lebih."),
       columns = list(
-        construct = column("Konstruk", "text"), alpha = column("Alfa Cronbach", flag = flag_below(RELIABILITY_GOOD)),
-        rho_a = column("rho_A", flag = flag_below(RELIABILITY_GOOD, RELIABILITY_POOR)),
-        rho_c = column("rho_C", flag = flag_below(RELIABILITY_GOOD, RELIABILITY_POOR)),
+        construct = construct, alpha = column("Cronbach's alpha", flag = flag_below(RELIABILITY_GOOD)),
+        rho_a = column("rho_A", flag = reliability_flag), rho_c = column("rho_C (CR)", flag = reliability_flag),
         ave = column("AVE", flag = flag_below(AVE_GOOD))
       )
     ),
     htmt = list(
-      title = "HTMT", english = "heterotrait-monotrait ratio", stage = "Model pengukuran",
-      note = "Apakah dua konstruk benar-benar berbeda. Makin mendekati 1, makin sulit dibedakan.",
-      columns = list(parameter = column("Pasangan konstruk", "text"), estimate = column("HTMT", flag = flag_htmt),
-                     lower = column("Batas bawah"), upper = column("Batas atas"))
+      title = "Heterotrait-monotrait ratio (HTMT)", stage = "measurement",
+      note = say("Whether two constructs are really different. The closer to 1, the harder to tell apart.",
+                 "Apakah dua konstruk benar-benar berbeda. Makin mendekati 1, makin sulit dibedakan."),
+      columns = list(parameter = column(say("Construct pair", "Pasangan konstruk"), "text"),
+                     estimate = column("HTMT", flag = flag_htmt), lower = lower, upper = upper)
     ),
     fornell_larcker = list(
-      title = "Fornell-Larcker", english = "Fornell-Larcker criterion", stage = "Model pengukuran",
-      note = "Akar AVE di diagonal, korelasi antarkonstruk di bawahnya. HTMT lebih peka dan sebaiknya diutamakan."
-    ),
+      title = "Fornell-Larcker criterion", stage = "measurement",
+      note = say("Square root of AVE on the diagonal, construct correlations below. HTMT is more sensitive and should come first.",
+                 "Akar AVE di diagonal, korelasi antarkonstruk di bawahnya. HTMT lebih peka dan sebaiknya diutamakan.")
+    )
+  )
+}
+
+structural_tables <- function(construct, indicator, parameter) {
+  list(
     paths = list(
-      title = "Koefisien jalur", english = "path coefficients", stage = "Model struktural",
-      note = paste(
-        "Bila batas bawah dan batas atas berada di sisi yang sama dari nol, hubungan itu didukung data.",
-        "Nilai p memakai pendekatan t dan dapat sedikit berbeda; keputusan aplikasi memakai interval."
+      title = "Path coefficients", stage = "structural",
+      note = say(
+        paste("If both bounds are on the same side of zero, the data support the relationship.",
+              "The p value uses a t approximation and may differ slightly; decisions here use the interval."),
+        paste("Bila batas bawah dan batas atas berada di sisi yang sama dari nol, hubungan itu didukung data.",
+              "p value memakai pendekatan t dan dapat sedikit berbeda; keputusan aplikasi memakai interval.")
       ),
-      columns = c(list(from = column("Dari", "text"), to = column("Ke", "text"), estimate = column("Koefisien")),
-                  INTERVAL_COLUMNS, list(f2 = column("f\u00b2"), vif = column("VIF", flag = flag_vif)))
+      columns = c(
+        list(from = column(say("From", "Dari"), "text"), to = column(say("To", "Ke"), "text"), estimate = column(say("Coefficient", "Koefisien"))),
+        interval_columns(), list(f2 = column("f\u00b2"), vif = column("VIF", flag = flag_vif))
+      )
     ),
     r2 = list(
-      title = "R\u00b2", english = "R-square", stage = "Model struktural",
-      note = "Bagian ragam konstruk yang dijelaskan prediktornya. Besar kecilnya bergantung pada bidang ilmu.",
-      columns = list(construct = column("Konstruk", "text"), r2 = column("R\u00b2"), r2_adjusted = column("R\u00b2 terkoreksi"))
+      title = "R-square", stage = "structural",
+      note = say("Share of a construct's variance explained by its predictors. What counts as high depends on the field.",
+                 "Bagian varians konstruk yang dijelaskan prediktornya. Besar kecilnya bergantung pada bidang ilmu."),
+      columns = list(construct = construct, r2 = column("R\u00b2"), r2_adjusted = column("Adjusted R\u00b2"))
     ),
     indirect = list(
-      title = "Pengaruh tidak langsung", english = "specific indirect effects", stage = "Model struktural",
-      note = "Pengaruh yang melewati konstruk perantara (mediasi).",
-      columns = c(parameter, list(type = column("Jenis mediasi", "text")))
+      title = "Specific indirect effects", stage = "structural",
+      note = say("Effects that run through a mediator.", "Pengaruh yang melewati mediator."),
+      columns = c(parameter, list(type = column(say("Type of mediation", "Jenis mediasi"), "text")))
     ),
     total = list(
-      title = "Pengaruh total", english = "total effects", stage = "Model struktural",
-      note = "Pengaruh langsung ditambah semua pengaruh tidak langsung.", columns = parameter
+      title = "Total effects", stage = "structural",
+      note = say("The direct effect plus all indirect effects.", "Direct effect ditambah semua indirect effect."), columns = parameter
     ),
     prediction = list(
-      title = "PLSpredict", english = "PLSpredict", stage = "Model struktural",
-      note = "Galat saat menebak jawaban responden yang tidak dipakai membangun model. LM adalah regresi linear sebagai pembanding.",
+      title = "PLSpredict", stage = "structural",
+      note = say("Error when predicting respondents who were not used to build the model. LM is the linear regression benchmark.",
+                 "Error saat memprediksi responden yang tidak dipakai membangun model. LM adalah linear regression sebagai benchmark."),
       columns = list(
-        indicator = column("Indikator", "text"), construct = column("Konstruk", "text"),
-        q2_predict = column("Q\u00b2predict"), rmse_pls = column("RMSE PLS"), rmse_lm = column("RMSE LM"),
-        mae_pls = column("MAE PLS"), mae_lm = column("MAE LM")
+        indicator = indicator, construct = construct, q2_predict = column("Q\u00b2predict"), rmse_pls = column("RMSE PLS"),
+        rmse_lm = column("RMSE LM"), mae_pls = column("MAE PLS"), mae_lm = column("MAE LM")
       )
     ),
     fit = list(
-      title = "SRMR", english = "standardized root mean square residual", stage = "Model struktural",
-      note = paste0(
-        "Selisih korelasi data dan korelasi menurut model. Model jenuh hanya menguji pengukuran, model estimasi ikut menguji panah. ",
-        "Pedoman di bawah ", number_id(SRMR_GUIDE, 2), " berasal dari CB-SEM dan masih diperdebatkan untuk PLS-SEM."
+      title = "Model fit (SRMR)", stage = "structural",
+      note = say(
+        paste("Difference between the observed and model-implied correlations. The saturated model tests only the measurement;",
+              "the estimated model also tests the arrows. The guideline of %s comes from CB-SEM and is debated for PLS-SEM."),
+        paste("Selisih korelasi data dan korelasi menurut model. Saturated model hanya menguji pengukuran,",
+              "estimated model ikut menguji panah. Pedoman di bawah %s berasal dari CB-SEM dan masih diperdebatkan untuk PLS-SEM."),
+        number_text(SRMR_GUIDE, 2)
       ),
       columns = list(measure = column("Model", "text"), value = column("SRMR"))
     )
@@ -106,7 +133,7 @@ result_tables <- function(fit, bootstrap = NULL, prediction = NULL) {
     stats::setNames(bootstrap$tables[[group]][c("lower", "upper")], paste0(prefix, c("_lower", "_upper")))
   }
   indirect <- parameter_table("specific")
-  if (!is.null(bootstrap)) indirect$type <- mediation_types(fit, bootstrap)
+  if (!is.null(bootstrap)) indirect$type <- mediation_text(mediation_types(fit, bootstrap))
   implied <- implied_correlation(fit$correlation, fit$paths, model)
   list(
     indicators = cbind(
@@ -124,7 +151,7 @@ result_tables <- function(fit, bootstrap = NULL, prediction = NULL) {
     ),
     r2 = data.frame(construct = names(fit$r2), r2 = unname(fit$r2), r2_adjusted = unname(adjusted_r2(fit))),
     indirect = indirect, total = parameter_table("total"), prediction = prediction,
-    fit = data.frame(measure = c("Model jenuh", "Model estimasi"), value = c(
+    fit = data.frame(measure = c("Saturated model", "Estimated model"), value = c(
       srmr(fit$r, fit$loadings, fit$correlation, model), srmr(fit$r, fit$loadings, implied, model)
     )),
     formative_items = which(model$mode[rep(model$constructs, lengths(model$block))] == "formative", useNames = FALSE)
@@ -150,14 +177,14 @@ display_tables <- function(tables) {
     definition <- definitions[[key]]
     columns <- definition$columns[names(data)]
     if (is.null(definition$columns)) {
-      columns <- c(list(column("Konstruk", "text")), lapply(names(data)[-1], column))
+      columns <- c(list(column(say("Construct", "Konstruk"), "text")), lapply(names(data)[-1], column))
     }
     flags <- Map(function(values, col) {
       if (is.null(col$flag)) rep("", length(values)) else col$flag(values)
     }, unname(as.list(data)), unname(columns))
     if (key == "indicators") flags[[3]][tables$formative_items] <- ""
     list(
-      key = key, title = definition$title, english = definition$english, stage = definition$stage,
+      key = key, title = definition$title, stage = definition$stage,
       note = definition$note, keys = names(data), labels = vapply(columns, function(col) col$label, "", USE.NAMES = FALSE),
       types = vapply(columns, function(col) col$type, "", USE.NAMES = FALSE),
       values = unname(as.list(data)), flags = flags

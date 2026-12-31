@@ -1,5 +1,6 @@
 // Kanvas model: menggambar SVG dan menerjemahkan tindakan pengguna menjadi
 // perintah. Kanvas tidak mengubah model sendiri.
+import { t } from './language.js';
 import { indicatorBoxes, pointAt, routePaths, SIZE, wrapText } from './layout.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -95,7 +96,7 @@ export class Canvas {
     const curve = `M${start.x} ${start.y}Q${bend.x} ${bend.y} ${end.x} ${end.y}`;
     const group = svg('g', {
       class: this.className(target, result?.uncertain && 'uncertain'), 'data-type': 'path', 'data-from': from, 'data-to': to,
-      role: 'button', tabindex: -1, 'aria-label': `Jalur dari ${from} ke ${to}${result?.text ? `, ${result.text}` : ''}`,
+      role: 'button', tabindex: -1, 'aria-label': t(`Path from ${from} to ${to}`, `Jalur dari ${from} ke ${to}`) + (result?.text ? `, ${result.text}` : ''),
     }, svg('path', { d: curve, class: 'shown', 'marker-end': 'url(#arrow)' }), svg('path', { d: curve, class: 'hit' }));
     if (result?.text) group.append(svg('text', { x: label.x, y: label.y, class: 'label' }, result.text));
     return group;
@@ -109,7 +110,8 @@ export class Canvas {
     const group = svg('g', {
       class: this.className(target, construct.mode, blocked && 'dimmed'), 'data-type': 'construct', 'data-name': construct.name,
       role: 'button', tabindex: -1,
-      'aria-label': `Konstruk ${construct.name}, ${construct.mode === 'formative' ? 'formatif' : 'reflektif'}, ${construct.indicators.length} butir${value ? `, ${value}` : ''}`,
+      'aria-label': [construct.name, construct.mode === 'formative' ? t('formative construct', 'konstruk formatif') : t('reflective construct', 'konstruk reflektif'),
+        t(`${construct.indicators.length} indicators`, `${construct.indicators.length} indikator`), value].filter(Boolean).join(', '),
     });
     if (showIndicators) group.append(...indicatorBoxes(model, construct).map((box) => this.drawIndicator(construct, box)));
     const at = { cx: construct.x, cy: construct.y };
@@ -236,7 +238,7 @@ export class Canvas {
   carry(event, names) {
     const ghost = document.createElement('div');
     ghost.className = 'ghost';
-    ghost.textContent = names.length === 1 ? this.current.label(names[0]) : `${names.length} butir`;
+    ghost.textContent = names.length === 1 ? this.current.label(names[0]) : t(`${names.length} indicators`, `${names.length} indikator`);
     this.track(event, (next) => {
       if (!ghost.isConnected) document.body.append(ghost);
       ghost.style.left = `${next.clientX + 12}px`;

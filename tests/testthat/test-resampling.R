@@ -31,7 +31,7 @@ test_that("FR-007: masukan di luar batas ditolak", {
   fit <- example_fit()
   expect_user_error(bootstrap_pls(fit, 10), "antara 100")
   expect_user_error(bootstrap_pls(fit, 100.5), "bilangan bulat")
-  expect_user_error(bootstrap_pls(fit, 100, level = 1), "Tingkat kepercayaan")
+  expect_user_error(bootstrap_pls(fit, 100, level = 1), "Confidence level")
 })
 
 test_that("FR-008 F-07: tolok ukur LM sama dengan lm() dan tanpa kebocoran data uji", {
@@ -48,7 +48,7 @@ test_that("FR-008 F-07: tolok ukur LM sama dengan lm() dan tanpa kebocoran data 
   expect_equal(drop(predicted$mean), rep(mean(train[, "LOY1"]), 20))
   # Nilai endogen pada data uji tidak boleh memengaruhi prediksi.
   changed <- test
-  changed[, c("LOY1", "PUAS1")] <- 7
+  changed[, c("LOY1", "SAT1")] <- 7
   again <- predict_fold(train, changed, model, settings, source, "LOY1")
   expect_equal(again$pls, predicted$pls)
 })

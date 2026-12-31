@@ -1,6 +1,7 @@
 // Mesin statistik: R versi WebAssembly di beberapa pekerja. Tidak ada data
 // yang keluar dari peramban.
 import { ChannelType, WebR } from '../webr/webr.js';
+import { currentLanguage } from './language.js';
 
 // Setiap pekerja memuat R sendiri (sekitar 100 MB memori), jadi dibatasi.
 const MAX_WORKERS = 6;
@@ -34,6 +35,11 @@ const worker = (index) => {
 
 export const start = () => worker(0);
 
+/** Bahasa pesan dari mesin R. */
+async function speak(webR) {
+  await webR.evalRVoid('set_language(language)', { env: { language: currentLanguage() } });
+}
+
 async function call(webR, expression, env = {}) {
   const reply = JSON.parse(await webR.evalRString(expression, { env }));
   if (!reply.ok) throw new Error(reply.message);
@@ -45,6 +51,7 @@ const columnsToData = ({ columns, values }) =>
 
 export async function importCsv(bytes) {
   const webR = await worker(0);
+  await speak(webR);
   await webR.FS.writeFile(DATA_FILE, bytes);
   const survey = await call(webR, `web_import("${DATA_FILE}")`);
   return { ...survey, data: columnsToData(survey) };
@@ -82,6 +89,13 @@ async function runChunk(webR, chunk, size) {
   }
 }
 
+/** Menyajikan hasil terakhir dalam bahasa yang sedang dipilih, tanpa menghitung ulang. */
+export async function present(codes) {
+  const main = await worker(0);
+  await speak(main);
+  return call(main, 'web_present(codes)', { codes });
+}
+
 /**
  * Menghitung model. Potongan bootstrap dibagi ke pekerja yang sedang luang;
  * hasilnya disusun menurut nomor potongan, jadi tidak bergantung pada
@@ -94,6 +108,7 @@ async function runChunk(webR, chunk, size) {
 export async function analyse({ data, model, settings, codes }, onProgress, signal) {
   const env = estimateArguments(data, model, settings);
   const main = await worker(0);
+  await speak(main);
   const { chunks } = await call(main, ESTIMATE, env);
   const draws = new Array(chunks.length);
   const total = chunks.reduce((sum, size) => sum + size, 0);
@@ -128,7 +143,7 @@ export async function analyse({ data, model, settings, codes }, onProgress, sign
   for (let chunk = 0; chunk < chunks.length; chunk += 1) {
     draws[chunk] ??= await runChunk(main, chunk + 1, chunks[chunk]);
   }
-  if (!chunks.length) return call(main, 'web_result(codes = codes)', { codes });
-  const flat = draws.flat().map((v) => v ?? NaN);
-  return call(main, 'web_result(draws, rows, codes)', { draws: flat, rows: total, codes });
+  if (chunks.length) await call(main, 'web_result(draws, rows)', { draws: draws.flat().map((v) => v ?? NaN), rows: total });
+  else await call(main, 'web_result()');
+  return present(codes);
 }

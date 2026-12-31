@@ -11,20 +11,20 @@
 #' @examples
 #' pls_model(
 #'   constructs = list(
-#'     list(name = "Citra", mode = "reflective", indicators = c("c1", "c2")),
+#'     list(name = "Image", mode = "reflective", indicators = c("c1", "c2")),
 #'     list(name = "Loyal", mode = "reflective", indicators = c("l1", "l2"))
 #'   ),
-#'   paths = list(c("Citra", "Loyal"))
+#'   paths = list(c("Image", "Loyal"))
 #' )
 #' @export
 pls_model <- function(constructs, paths) {
-  if (length(constructs) < 2) stop_user("Model memerlukan paling sedikit dua konstruk.")
+  if (length(constructs) < 2) stop_user(say("The model needs at least two constructs.", "Model memerlukan paling sedikit dua konstruk."))
   names <- vapply(constructs, function(k) as_text(k$name), "")
   check_construct_names(names)
   modes <- vapply(constructs, function(k) as_text(k$mode), "")
   bad_mode <- !modes %in% c("reflective", "formative")
   if (any(bad_mode)) {
-    stop_user("Jenis pengukuran tidak dikenal pada konstruk: ", quote_list(names[bad_mode]))
+    stop_user(say("Unknown measurement type for: ", "Jenis pengukuran tidak dikenal pada konstruk: "), quote_list(names[bad_mode]))
   }
   indicators <- lapply(constructs, function(k) as.character(unlist(k$indicators)))
   check_indicators(names, indicators)
@@ -36,7 +36,10 @@ pls_model <- function(constructs, paths) {
   outer[cbind(seq_along(item), block)] <- 1
 
   if (count_routes(inner) > MAX_ROUTES) {
-    stop_user("Model punya lebih dari ", MAX_ROUTES, " rute mediasi. Kurangi jalur yang tidak didukung teori.")
+    stop_user(say(
+      "The model has more than %d indirect paths. Remove paths that theory does not support.",
+      "Model punya lebih dari %d indirect path. Kurangi jalur yang tidak didukung teori.", MAX_ROUTES
+    ))
   }
   model <- structure(
     list(
@@ -70,19 +73,19 @@ count_routes <- function(inner) {
 }
 
 check_construct_names <- function(names) {
-  if (any(!nzchar(names))) stop_user("Setiap konstruk harus punya nama.")
+  if (any(!nzchar(names))) stop_user(say("Every construct needs a name.", "Setiap konstruk harus punya nama."))
   if (anyDuplicated(names)) {
-    stop_user("Nama konstruk harus unik: ", quote_list(unique(names[duplicated(names)])))
+    stop_user(say("Construct names must be unique: ", "Nama konstruk harus unik: "), quote_list(unique(names[duplicated(names)])))
   }
 }
 
 check_indicators <- function(names, indicators) {
   empty <- names[lengths(indicators) == 0]
-  if (length(empty)) stop_user("Konstruk belum punya indikator: ", quote_list(empty))
+  if (length(empty)) stop_user(say("Constructs without indicators: ", "Konstruk belum punya indikator: "), quote_list(empty))
   all_items <- unlist(indicators)
   if (anyDuplicated(all_items)) {
     stop_user(
-      "Satu indikator hanya boleh dipakai oleh satu konstruk: ",
+      say("An indicator can belong to only one construct: ", "Satu indikator hanya boleh dipakai oleh satu konstruk: "),
       quote_list(unique(all_items[duplicated(all_items)]))
     )
   }
@@ -94,14 +97,16 @@ path_matrix <- function(names, paths) {
   for (path in paths) {
     path <- trimws(as.character(unlist(path)))
     if (length(path) != 2 || !all(path %in% names)) {
-      stop_user("Jalur merujuk ke konstruk yang tidak ada: ", quote_list(path))
+      stop_user(say("A path refers to a construct that does not exist: ", "Jalur merujuk ke konstruk yang tidak ada: "), quote_list(path))
     }
-    if (path[1] == path[2]) stop_user("Konstruk tidak boleh menunjuk dirinya sendiri: ", path[1])
+    if (path[1] == path[2]) {
+      stop_user(say("A construct cannot point to itself: ", "Konstruk tidak boleh menunjuk dirinya sendiri: "), path[1])
+    }
     inner[path[1], path[2]] <- 1
   }
   isolated <- names[rowSums(inner) + colSums(inner) == 0]
   if (length(isolated)) {
-    stop_user("Konstruk belum terhubung dengan jalur apa pun: ", quote_list(isolated))
+    stop_user(say("Constructs without any path: ", "Konstruk belum terhubung dengan jalur apa pun: "), quote_list(isolated))
   }
   inner
 }
@@ -115,8 +120,10 @@ causal_order <- function(inner) {
     incoming <- colSums(inner[remaining, remaining, drop = FALSE])
     ready <- remaining[incoming == 0]
     if (!length(ready)) {
-      stop_user("Jalur membentuk putaran di antara: ", quote_list(remaining),
-                ". Hapus salah satu jalurnya.")
+      stop_user(say(
+        "The paths form a loop between %s. Remove one of them.",
+        "Jalur membentuk loop di antara %s. Hapus salah satu jalurnya.", quote_list(remaining)
+      ))
     }
     ordered <- c(ordered, ready)
     remaining <- setdiff(remaining, ready)
