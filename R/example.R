@@ -2,7 +2,8 @@
 #'
 #' Data buatan untuk belajar dan menguji pemasangan; bukan data penelitian.
 #' Koefisien populasi: Kualitas ke Kepuasan 0,5; Citra ke Kepuasan 0,3;
-#' Kepuasan ke Loyalitas 0,6. Muatan faktor semuanya 0,8.
+#' Kepuasan ke Loyalitas 0,6. Muatan faktor semuanya 0,8. PLS baku memberi
+#' koefisien lebih kecil karena galat ukur; PLSc mendekati nilai populasi.
 #'
 #' @param n Banyaknya responden.
 #' @param seed Benih acak.
@@ -40,14 +41,14 @@ example_survey <- function(n = 250, seed = 2027) {
 likert <- function(x) pmin(7, pmax(1, round(4 + 1.3 * x)))
 
 # Menjalankan kode dengan benih tetap tanpa mengubah keadaan acak pengguna.
-with_seed <- function(seed, code) {
-  had_seed <- exists(".Random.seed", globalenv(), inherits = FALSE)
-  if (had_seed) {
-    old <- get(".Random.seed", globalenv())
-    on.exit(assign(".Random.seed", old, globalenv()))
-  } else {
-    on.exit(rm(".Random.seed", envir = globalenv()))
-  }
-  set.seed(seed)
+# Pembangkit dikunci supaya hasil sama di semua versi R dan di WebAssembly.
+with_seed <- function(seed, code, kind = "Mersenne-Twister") {
+  old_kind <- RNGkind()
+  old_seed <- get0(".Random.seed", globalenv(), inherits = FALSE)
+  on.exit({
+    do.call(RNGkind, as.list(old_kind))
+    if (is.null(old_seed)) rm(".Random.seed", envir = globalenv()) else assign(".Random.seed", old_seed, globalenv())
+  })
+  set.seed(seed, kind, "Inversion", "Rejection")
   force(code)
 }

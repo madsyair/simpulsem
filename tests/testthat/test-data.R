@@ -8,7 +8,8 @@ write_csv <- function(...) {
 test_that("FR-001: pemisah dan desimal Indonesia maupun Inggris terbaca", {
   semicolon <- read_survey(write_csv("x;y;kota", "1,5;2;Solo", "2,5;-99;Tegal"), -99)
   expect_equal(semicolon$data, data.frame(x = c(1.5, 2.5), y = c(2, NA)))
-  expect_equal(semicolon$ignored, "kota")
+  expect_equal(semicolon$ignored, data.frame(column = "kota", row = 2L, example = "Solo"))
+  expect_equal(semicolon$n_missing, 1)
   comma <- read_survey(write_csv("\ufeffx,y", "1.5,2", "2.5,"))
   expect_equal(comma$data, data.frame(x = c(1.5, 2.5), y = c(2, NA)))
 })
@@ -17,14 +18,15 @@ test_that("FR-001: berkas bermasalah ditolak dengan alasan", {
   expect_user_error(read_survey(write_csv("x,y")), "satu baris data")
   expect_user_error(read_survey(write_csv("x,x", "1,2")), "ganda")
   expect_user_error(read_survey(write_csv("x,y", "a,b")), "kolom angka")
-  expect_user_error(read_survey(write_csv("x,", "1,2")), "tanpa nama")
+  expect_user_error(read_survey(write_csv("x,", "1,2")), "tidak punya nama")
 })
 
 test_that("FR-003: nilai kosong ditangani sesuai pilihan dan dilaporkan", {
   example <- example_survey(60)
   example$data$KUA1[1:5] <- NA
   mean_fit <- estimate_pls(example$data, example$model)
-  expect_equal(mean_fit$sample, list(n_total = 60L, n_used = 60L, n_missing = 5L))
+  expect_equal(mean_fit$sample[1:3], list(n_total = 60L, n_used = 60L, n_missing = 5L))
+  expect_equal(mean_fit$sample$missing_share[["KUA1"]], 5 / 60)
   casewise <- estimate_pls(example$data, example$model, missing = "casewise")
   expect_equal(casewise$n, 55L)
   complete <- estimate_pls(example$data[-(1:5), ], example$model)
@@ -46,4 +48,35 @@ test_that("FR-003: data yang tidak dapat dihitung ditolak", {
   formative <- example$model
   formative$mode["Kualitas"] <- "formative"
   expect_user_error(estimate_pls(twin, formative), "kolinear")
+})
+
+test_that("FR-001: pengodean huruf dan pemisah berlebih tidak menggeser kolom", {
+  file <- tempfile()
+  writeBin(iconv("nama;x\ncaf\u00e9;1\nb;2", "UTF-8", "CP1252", toRaw = TRUE)[[1]], file)
+  expect_equal(read_survey(file)$data$x, c(1, 2))
+  writeBin(c(as.raw(c(0xff, 0xfe)), iconv("x\ty\n1\t2\n3\t4", "UTF-8", "UTF-16LE", toRaw = TRUE)[[1]]), file)
+  expect_equal(read_survey(file)$data, data.frame(x = c(1, 3), y = c(2, 4)))
+  expect_equal(read_survey(write_csv("x;y;", "1;2;", "3;4;"))$data, data.frame(x = c(1, 3), y = c(2, 4)))
+  expect_equal(read_survey(write_csv("x;y", "1;2;", "3;4;"))$data, data.frame(x = c(1, 3), y = c(2, 4)))
+  expect_user_error(read_survey(write_csv("x;y", "1;2;9", "3;4")), "Baris 2")
+  expect_equal(read_survey(write_csv("\"Saya puas, sekali\",y", "1,2", "\"3\",4"))$data[[1]], c(1, 3))
+  writeBin(as.raw(c(0x50, 0x4b, 3, 4)), file)
+  expect_user_error(read_survey(file), "berkas Excel")
+})
+
+test_that("FR-001: jawaban Likert dikodekan hanya bila skalanya jelas", {
+  full <- read_survey(write_csv("a,b", "Setuju,Tidak setuju", "Netral,", "sangat setuju,Sangat Tidak Setuju"))
+  expect_equal(full$data, data.frame(a = c(4, 3, 5), b = c(2, NA, 1)))
+  expect_equal(full$coded, c("a", "b"))
+  expect_user_error(read_survey(write_csv("a", "Setuju", "Tidak setuju")), "Setuju = 4")
+  mixed <- read_survey(write_csv("a,b", "4,1", "Setuju,2"))
+  expect_equal(mixed$ignored, data.frame(column = "a", row = 3L, example = "Setuju"))
+})
+
+test_that("FR-001: kode kosong diterima dengan berbagai pemisah dan dugaan kode ditawarkan", {
+  expect_equal(parse_codes("-99; -98"), c(-99, -98))
+  expect_equal(parse_codes("\u221299 98,97"), c(-99, 98, 97))
+  expect_user_error(parse_codes("-99; kosong"), "kosong")
+  expect_equal(suspect_codes(data.frame(a = c(1, 5, -99), b = c(2, 3, 99))), c(-99, 99))
+  expect_length(suspect_codes(data.frame(umur = c(17, 66, 99))), 0)
 })

@@ -4,13 +4,7 @@
 \alias{bootstrap_pls}
 \title{Bootstrap model PLS-SEM}
 \usage{
-bootstrap_pls(
-  fit,
-  samples = 5000,
-  level = 0.95,
-  seed = 123,
-  progress = function(share) NULL
-)
+bootstrap_pls(fit, samples = 5000, level = 0.95, seed = 123, cores = 1)
 }
 \arguments{
 \item{fit}{Hasil \code{\link[=estimate_pls]{estimate_pls()}}.}
@@ -19,17 +13,20 @@ bootstrap_pls(
 
 \item{level}{Tingkat kepercayaan interval.}
 
-\item{seed}{Benih acak; benih yang sama memberi hasil yang sama.}
+\item{seed}{Benih acak; benih yang sama memberi hasil yang sama berapa pun
+\code{cores}.}
 
-\item{progress}{Fungsi yang menerima angka 0 sampai 1.}
+\item{cores}{Banyaknya inti prosesor.}
 }
 \value{
 Objek kelas \code{pls_bootstrap}.
 }
 \description{
 Responden diambil ulang dengan pengembalian dan model diestimasi ulang
-sepenuhnya. Interval kepercayaan memakai metode persentil; nilai p memakai
-distribusi t dengan derajat bebas banyaknya sampel berhasil dikurangi satu.
+sepenuhnya, termasuk penggantian nilai kosong. Tanda konstruk disamakan
+dengan sampel asli. Interval kepercayaan memakai metode persentil; nilai p
+memakai pendekatan t dan karena itu dapat sedikit berbeda dari kesimpulan
+interval.
 }
 \examples{
 contoh <- example_survey(100)

@@ -24,28 +24,37 @@ DEFAULT_TOLERANCE <- 1e-7
 #' @export
 estimate_pls <- function(data, model, scheme = "path", consistent = FALSE, missing = "mean") {
   if (!inherits(model, "pls_model")) stop_user("`model` harus dibuat dengan pls_model().")
-  check_choice(scheme, "Skema bobot", c("path", "factor", "centroid"))
+  check_choice(scheme, "Skema bobot", SCHEMES)
   prepared <- prepare_data(data, model, missing)
   fit <- fit_matrix(prepared$x, model, list(scheme = scheme, consistent = isTRUE(consistent)))
-  fit$sample <- prepared[c("n_total", "n_used", "n_missing")]
+  fit$raw <- prepared$x
+  fit$sample <- prepared[c("n_total", "n_used", "n_missing", "missing_share")]
   fit$settings$missing <- missing
   fit
 }
 
-# Inti estimasi untuk matriks tanpa nilai kosong; dipakai ulang oleh bootstrap
-# dan PLSpredict.
-fit_matrix <- function(x, model, settings) {
-  scaled <- standardise(x)
+# Inti estimasi; dipakai ulang oleh bootstrap dan PLSpredict. `x` boleh memuat
+# NA, yang diganti dengan rerata sampel ini.
+fit_matrix <- function(x, model, settings, reference = NULL) {
+  scaled <- standardise(impute_mean(x))
   r <- crossprod(scaled$z) / (nrow(x) - 1)
-  outer <- outer_weights(r, model, settings$scheme, DEFAULT_MAX_ITERATIONS, DEFAULT_TOLERANCE)
+  c(list(z = scaled$z), fit_correlation(r, nrow(x), model, settings, reference)) |>
+    append(list(scaling = scaled[c("mean", "sd")])) |>
+    structure(class = "pls_fit")
+}
+
+fit_correlation <- function(r, n, model, settings, reference = NULL) {
+  outer <- outer_weights(r, model, settings$scheme, DEFAULT_MAX_ITERATIONS, DEFAULT_TOLERANCE, reference)
   weights <- outer$weights
   cross <- r %*% weights
   correlation <- crossprod(weights, cross)
   dimnames(cross) <- dimnames(weights) <- dimnames(model$outer)
   loadings <- cross * model$outer
 
-  multi_reflective <- model$mode == "reflective" & lengths(model$block) > 1
-  reliability <- vapply(which(multi_reflective), function(j) {
+  # Bootstrap PLS baku tidak memerlukan reliabilitas; melewatinya menghemat waktu.
+  needed <- settings$consistent || is.null(reference)
+  multi_reflective <- which(needed & model$mode == "reflective" & lengths(model$block) > 1)
+  reliability <- vapply(multi_reflective, function(j) {
     rows <- model$block[[j]]
     rho_a(weights[rows, j], r[rows, rows])
   }, 0)
@@ -54,18 +63,29 @@ fit_matrix <- function(x, model, settings) {
     loadings <- corrected$loadings
     correlation <- corrected$correlation
   }
-  structural <- structural_model(correlation, model$inner)
-
-  structure(
-    c(
-      list(model = model, settings = settings, n = nrow(x), scaling = scaled[c("mean", "sd")],
-           z = scaled$z, r = r, weights = weights, loadings = loadings, cross_loadings = cross,
-           correlation = correlation, iterations = outer$iterations, converged = outer$converged,
-           reliability = reliability_table(r, loadings, reliability, model)),
-      structural
-    ),
-    class = "pls_fit"
+  c(
+    list(model = model, settings = settings, n = n, r = r, weights = weights, loadings = loadings,
+         cross_loadings = cross, correlation = correlation, iterations = outer$iterations,
+         converged = outer$converged, rho_a = reliability,
+         reliability = if (is.null(reference)) reliability_table(r, loadings, reliability, model)),
+    structural_model(correlation, model$inner)
   )
+}
+
+# Alasan solusi tidak sah secara statistik; kosong bila sah. PLS baku selalu
+# sah karena korelasinya berasal dari skor nyata, sedangkan koreksi PLSc dapat
+# menghasilkan korelasi yang mustahil.
+inadmissible_reasons <- function(fit) {
+  slack <- 1e-8
+  eigenvalues <- eigen(fit$correlation, symmetric = TRUE, only.values = TRUE)$values
+  checks <- c(
+    "matriks korelasi konstruk tidak definit positif" = min(eigenvalues) < -slack,
+    "ada korelasi konstruk di atas 1" = any(abs(fit$correlation) > 1 + slack),
+    "ada muatan di atas 1" = any(abs(fit$loadings) > 1 + slack),
+    "ada rho_A di atas 1" = any(fit$rho_a > 1 + slack),
+    "ada R kuadrat di luar 0 sampai 1" = any(fit$r2 > 1 + slack | fit$r2 < -slack)
+  )
+  names(checks)[checks]
 }
 
 # Koreksi atenuasi PLSc (F-05). Korelasi terkoreksi di atas 1 berarti solusi
@@ -102,35 +122,48 @@ adjusted_r2 <- function(fit) {
   1 - (1 - fit$r2) * (fit$n - 1) / (fit$n - predictors - 1)
 }
 
-# Parameter sebagai vektor bernama per kelompok; susunannya sama untuk setiap
-# sampel sehingga dapat ditumpuk oleh bootstrap.
-parameter_groups <- function(fit) {
-  model <- fit$model
-  edges <- which(model$inner > 0, arr.ind = TRUE)
-  reach <- which(solve(diag(nrow(model$inner)) - model$inner) - diag(nrow(model$inner)) > 0,
-                 arr.ind = TRUE)
-  label <- function(index) {
-    path_label(model$constructs[index[, 1]], model$constructs[index[, 2]])
-  }
-  cells <- cbind(seq_along(model$item), rep(seq_along(model$block), lengths(model$block)))
-  pairs <- which(lower.tri(fit$correlation), arr.ind = TRUE)
-  htmt <- stats::setNames(
-    htmt_matrix(fit$r, model)[pairs],
-    paste(model$constructs[pairs[, 2]], "<->", model$constructs[pairs[, 1]])
-  )
+# Posisi setiap parameter. Dihitung sekali per model karena dipakai ribuan kali
+# oleh bootstrap.
+parameter_index <- function(model) {
+  names <- model$constructs
+  size <- length(names)
+  label <- function(cells) path_label(names[cells[, 1]], names[cells[, 2]])
+  edges <- which(model$inner > 0, arr.ind = TRUE, useNames = FALSE)
+  walks <- solve(diag(size) - model$inner) - diag(size)
+  reach <- which(walks > 0.5, arr.ind = TRUE, useNames = FALSE)
+  pairs <- which(lower.tri(model$inner), arr.ind = TRUE, useNames = FALSE)
+  reflective <- model$mode == "reflective"
+  pairs <- pairs[reflective[pairs[, 1]] & reflective[pairs[, 2]], , drop = FALSE]
   list(
-    paths = stats::setNames(fit$paths[edges], label(edges)),
-    specific = stats::setNames(
-      vapply(model$routes, function(route) {
-        prod(fit$paths[cbind(route[-length(route)], route[-1])])
-      }, 0),
-      vapply(model$routes, paste, "", collapse = ARROW)
-    ),
-    total = stats::setNames(fit$total[reach], label(reach)),
-    loadings = stats::setNames(fit$loadings[cells], model$item),
-    weights = stats::setNames(fit$weights[cells], model$item),
-    htmt = htmt[!is.na(htmt)]
+    edges = edges, reach = reach, pairs = pairs,
+    cells = cbind(seq_along(model$item), rep(seq_len(size), lengths(model$block))),
+    routes = lapply(model$routes, function(route) {
+      position <- match(route, names)
+      cbind(position[-length(position)], position[-1])
+    }),
+    labels = list(
+      paths = label(edges), specific = vapply(model$routes, paste, "", collapse = ARROW),
+      total = label(reach), loadings = model$item, weights = model$item,
+      htmt = paste(names[pairs[, 2]], "<->", names[pairs[, 1]], recycle0 = TRUE)
+    )
   )
+}
+
+# Nilai parameter per kelompok, urutannya mengikuti parameter_index()$labels.
+parameter_values <- function(fit) {
+  index <- fit$model$index
+  list(
+    paths = fit$paths[index$edges],
+    specific = vapply(index$routes, function(route) prod(fit$paths[route]), 0),
+    total = fit$total[index$reach],
+    loadings = fit$loadings[index$cells],
+    weights = fit$weights[index$cells],
+    htmt = if (nrow(index$pairs)) htmt_matrix(fit$r, fit$model)[index$pairs] else numeric(0)
+  )
+}
+
+parameter_groups <- function(fit) {
+  Map(stats::setNames, parameter_values(fit), fit$model$index$labels)
 }
 
 #' @export

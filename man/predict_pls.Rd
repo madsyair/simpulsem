@@ -21,7 +21,8 @@ predict_pls(fit, folds = 10, repetitions = 10, seed = 123)
 \description{
 Data dibagi menjadi beberapa lipatan. Indikator konstruk endogen diprediksi
 hanya dari indikator konstruk eksogen, lalu dibandingkan dengan regresi
-linear (LM) dan rerata data latih.
+linear (LM) dan rerata data latih. Nilai kosong diganti dengan rerata data
+latih, dan sel uji yang kosong tidak ikut dinilai.
 }
 \examples{
 contoh <- example_survey(100)

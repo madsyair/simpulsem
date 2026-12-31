@@ -1,0 +1,130 @@
+# Jembatan antara antarmuka peramban dan mesin statistik. Fungsi web_* dipanggil
+# oleh inst/app/js/engine.js di R versi WebAssembly. Masukan berupa vektor datar
+# supaya tidak bergantung pada paket JSON; keluaran berupa teks JSON.
+web_state <- new.env(parent = emptyenv())
+
+# Menangkap galat pengguna sebagai data; galat lain dibiarkan naik.
+web_reply <- function(code) {
+  to_json(tryCatch(list(ok = TRUE, value = code), jalurpls_user_error = function(e) {
+    list(ok = FALSE, message = conditionMessage(e))
+  }))
+}
+
+web_import <- function(file, codes) {
+  web_reply({
+    survey <- read_survey(file, codes)
+    list(columns = as.list(names(survey$data)), values = unname(as.list(survey$data)),
+         ignored = unname(split(survey$ignored, seq_len(nrow(survey$ignored)))),
+         coded = as.list(survey$coded), suspects = as.list(suspect_codes(survey$data)),
+         n_missing = survey$n_missing)
+  })
+}
+
+web_example <- function() {
+  web_reply({
+    example <- example_survey()
+    model <- example$model
+    list(
+      columns = as.list(names(example$data)), values = unname(as.list(example$data)),
+      constructs = lapply(model$constructs, function(name) {
+        list(name = name, mode = model$mode[[name]], indicators = as.list(model$indicators[[name]]))
+      }),
+      paths = lapply(seq_len(nrow(model$index$edges)), function(k) as.list(model$constructs[model$index$edges[k, ]]))
+    )
+  })
+}
+
+# Mengestimasi dan mengingat model. Dipanggil di setiap pekerja paralel.
+web_estimate <- function(values, items, names, modes, sizes, from, to, settings) {
+  web_reply({
+    web_state$settings <- complete_settings(settings)
+    values[is.nan(values)] <- NA
+    data <- as.data.frame(matrix(values, ncol = length(items)))
+    names(data) <- items
+    indicators <- split(items, rep(factor(seq_along(names)), sizes))
+    model <- pls_model(
+      Map(function(name, mode, item) list(name = name, mode = mode, indicators = item), names, modes, indicators),
+      Map(c, from, to)
+    )
+    chosen <- web_state$settings
+    web_state$fit <- estimate_pls(data, model, chosen$scheme, chosen$consistent, chosen$missing)
+    usable <- judge_solution(web_state$fit)$status != "bad"
+    list(chunks = as.list(if (usable && chosen$bootstrap > 0) chunk_sizes(chosen$bootstrap)))
+  })
+}
+
+# Hasil potongan dikirim sebagai matriks datar agar cepat berpindah antarpekerja.
+web_chunk <- function(chunk, size) {
+  as.vector(t(bootstrap_chunk(web_state$fit, chunk, size, web_state$settings$seed)))
+}
+
+web_result <- function(draws = NULL, rows = 0, codes = "") {
+  web_reply({
+    fit <- web_state$fit
+    settings <- web_state$settings
+    bootstrap <- if (length(draws)) {
+      bootstrap_summary(fit, matrix(draws, nrow = rows, byrow = TRUE), settings$level, settings$seed)
+    }
+    result <- analysis_result(fit, settings, bootstrap)
+    result$tables <- display_tables(result$tables)
+    result$sample$missing_share <- NULL
+    result$answers <- unname(split(result$answers, seq_len(nrow(result$answers))))
+    result$sentences <- as.list(result$sentences)
+    result$script <- report_script(fit$model, settings, codes)
+    result
+  })
+}
+
+# Skrip R yang menghitung ulang analisis dan memeriksanya dengan cSEM.
+report_script <- function(model, settings, codes = "") {
+  text <- function(x) encodeString(x, quote = "\"")
+  constructs <- vapply(seq_along(model$constructs), function(j) {
+    paste0("    list(name = ", text(model$constructs[j]), ", mode = ", text(model$mode[[j]]),
+           ",\n         indicators = c(", paste(text(model$indicators[[j]]), collapse = ", "), "))")
+  }, "")
+  edges <- model$index$edges
+  paths <- paste0("    c(", text(model$constructs[edges[, 1]]), ", ", text(model$constructs[edges[, 2]]), ")")
+  values <- vapply(settings, function(v) deparse(v), "")
+  paste(c(
+    "# Mengulang analisis JalurPLS. Ganti data.csv dengan berkas data asli Anda.",
+    "library(jalurpls)", "",
+    paste0("data <- read_survey(\"data.csv\", missing_codes = ", text(codes), ")$data"), "",
+    "model <- pls_model(", "  constructs = list(", paste(constructs, collapse = ",\n"), "  ),",
+    "  paths = list(", paste(paths, collapse = ",\n"), "  )", ")", "",
+    paste0("settings <- list(", paste(names(settings), "=", values, collapse = ", "), ")"),
+    "hasil <- run_analysis(data, model, settings, cores = max(1, parallel::detectCores() - 1))",
+    "hasil$tables", "",
+    "# Pemeriksaan silang dengan paket cSEM: install.packages(\"cSEM\")",
+    "crosscheck_csem(estimate_pls(data, model, settings$scheme, settings$consistent, settings$missing))"
+  ), collapse = "\n")
+}
+
+# Penulis JSON kecil: list bernama menjadi objek, list tanpa nama dan vektor
+# lebih dari satu nilai menjadi larik, nilai tunggal menjadi skalar.
+to_json <- function(x) {
+  if (is.null(x)) return("null")
+  if (is.list(x)) {
+    parts <- vapply(x, to_json, "")
+    if (is.null(names(x))) return(paste0("[", paste(parts, collapse = ","), "]"))
+    return(paste0("{", paste0(json_string(names(x)), ":", parts, collapse = ","), "}"))
+  }
+  parts <- if (is.logical(x)) {
+    ifelse(is.na(x), "null", ifelse(x, "true", "false"))
+  } else if (is.numeric(x)) {
+    ifelse(is.finite(x), format_exact(x), "null")
+  } else {
+    ifelse(is.na(x), "null", json_string(as.character(x)))
+  }
+  if (length(x) == 1) parts else paste0("[", paste(parts, collapse = ","), "]")
+}
+
+format_exact <- function(x) vapply(x, function(v) format(v, digits = 17, scientific = NA), "", USE.NAMES = FALSE)
+
+json_string <- function(x) {
+  x <- gsub("\\", "\\\\", enc2utf8(x), fixed = TRUE)
+  x <- gsub("\"", "\\\"", x, fixed = TRUE)
+  x <- gsub("\n", "\\n", x, fixed = TRUE)
+  x <- gsub("\r", "\\r", x, fixed = TRUE)
+  x <- gsub("\t", "\\t", x, fixed = TRUE)
+  paste0("\"", gsub("[[:cntrl:]]", " ", x), "\"")
+}

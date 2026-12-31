@@ -35,7 +35,10 @@ pls_model <- function(constructs, paths) {
   outer <- matrix(0, length(item), length(names), dimnames = list(item, names))
   outer[cbind(seq_along(item), block)] <- 1
 
-  structure(
+  if (count_routes(inner) > MAX_ROUTES) {
+    stop_user("Model punya lebih dari ", MAX_ROUTES, " rute mediasi. Kurangi jalur yang tidak didukung teori.")
+  }
+  model <- structure(
     list(
       constructs = names,
       mode = stats::setNames(modes, names),
@@ -51,6 +54,19 @@ pls_model <- function(constructs, paths) {
     ),
     class = "pls_model"
   )
+  model$index <- parameter_index(model)
+  model
+}
+
+# Batas ini jauh di atas model penelitian biasa; model padat dengan 16 konstruk
+# punya puluhan ribu rute dan akan membekukan komputer.
+MAX_ROUTES <- 500
+
+# Banyaknya jalan berarah dengan dua panah atau lebih, tanpa menelusurinya.
+count_routes <- function(inner) {
+  order <- causal_order(inner)
+  walks <- solve(diag(nrow(inner)) - inner[order, order])
+  sum(walks) - nrow(inner) - sum(inner)
 }
 
 check_construct_names <- function(names) {
@@ -76,7 +92,7 @@ check_indicators <- function(names, indicators) {
 path_matrix <- function(names, paths) {
   inner <- matrix(0, length(names), length(names), dimnames = list(names, names))
   for (path in paths) {
-    path <- as.character(unlist(path))
+    path <- trimws(as.character(unlist(path)))
     if (length(path) != 2 || !all(path %in% names)) {
       stop_user("Jalur merujuk ke konstruk yang tidak ada: ", quote_list(path))
     }

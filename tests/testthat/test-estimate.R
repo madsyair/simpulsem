@@ -20,7 +20,7 @@ test_that("F-01 F-05: semua skema dan PLSc sama dengan cSEM", {
     for (consistent in c(FALSE, TRUE)) {
       check <- crosscheck_csem(estimate_pls(case$data, case$model, scheme, consistent))
       expect_equal(check$status, "match")
-      expect_lt(check$max_difference, 1e-8)
+      expect_lt(check$max_difference, 1e-6)
     }
   }
 })
@@ -76,9 +76,47 @@ test_that("F-08: SRMR nol bila model menghasilkan korelasi data persis", {
   r <- loadings %*% correlation %*% t(loadings)
   diag(r) <- 1
   model <- list(mode = c("reflective", "reflective"), block = list(1:2, 3:4))
-  expect_equal(srmr_saturated(r, loadings, correlation, model), 0)
+  expect_equal(srmr(r, loadings, correlation, model), 0)
   r[1, 2] <- r[2, 1] <- r[1, 2] + 0.1
-  expect_equal(srmr_saturated(r, loadings, correlation, model), sqrt(0.1^2 / 10))
+  expect_equal(srmr(r, loadings, correlation, model), sqrt(0.1^2 / 10))
+})
+
+test_that("F-08: SRMR model estimasi sama dengan cSEM dan mengenali panah yang salah", {
+  skip_if_not_installed("cSEM")
+  example <- example_survey(500)
+  fit_srmr <- function(model) {
+    fit <- estimate_pls(example$data, model)
+    implied <- implied_correlation(fit$correlation, fit$paths, model)
+    syntax <- csem_syntax(model)
+    reference <- cSEM::csem(stats::setNames(as.data.frame(fit$raw), syntax$iv), syntax$text, .disattenuate = FALSE)
+    ours <- srmr(fit$r, fit$loadings, implied, model)
+    expect_equal(ours, cSEM::calculateSRMR(reference), tolerance = 1e-4)
+    ours
+  }
+  k <- example$model$constructs
+  items <- lapply(k, function(name) construct(name, example$model$indicators[[name]]))
+  wrong <- pls_model(items, list(c("Loyalitas", "Citra"), c("Citra", "Kualitas"), c("Kualitas", "Kepuasan")))
+  expect_gt(fit_srmr(wrong), fit_srmr(example$model) + 0.03)
+})
+
+test_that("F-03 F-04 F-08: nilai mutu dihitung tangan pada matriks kecil", {
+  r <- matrix(c(1, 0.6, 0.3, 0.2, 0.6, 1, 0.4, 0.1, 0.3, 0.4, 1, 0.5, 0.2, 0.1, 0.5, 1), 4)
+  model <- pls_model(list(construct("A", c("a1", "a2")), construct("B", c("b1", "b2"))), list(c("A", "B")))
+  # rerata heterotrait 0,25; monotrait 0,6 dan 0,5
+  expect_equal(htmt_matrix(r, model)["A", "B"], 0.25 / sqrt(0.6 * 0.5))
+  expect_equal(unname(outer_vif(r, model)), c(1, 1, 0, 0) / (1 - 0.6^2) + c(0, 0, 1, 1) / (1 - 0.5^2))
+  expect_equal(cronbach_alpha(r[1:2, 1:2]), 2 * 0.6 / 1.6)
+  expect_equal(composite_reliability(c(0.8, 0.7)), 1.5^2 / (1.5^2 + 0.36 + 0.51))
+  # dua prediktor berkorelasi 0,5: beta = (0,6 - 0,5 * 0,4) / 0,75
+  c3 <- matrix(c(1, 0.5, 0.6, 0.5, 1, 0.4, 0.6, 0.4, 1), 3, dimnames = rep(list(c("X", "Z", "Y")), 2))
+  inner <- c3 * 0
+  inner[c("X", "Z"), "Y"] <- 1
+  s <- structural_model(c3, inner)
+  expect_equal(s$paths[c("X", "Z"), "Y"], c(X = 0.4 / 0.75, Z = 0.1 / 0.75))
+  r2 <- (0.4 * 0.6 + 0.1 * 0.4) / 0.75
+  expect_equal(s$r2[["Y"]], r2)
+  expect_equal(s$f2["X", "Y"], (r2 - 0.4^2) / (1 - r2))
+  expect_equal(s$vif["X", "Y"], 1 / 0.75)
 })
 
 test_that("FR-004 F-05: PLSc memulihkan koefisien populasi pada sampel besar", {

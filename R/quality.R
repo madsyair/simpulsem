@@ -62,9 +62,24 @@ outer_vif <- function(r, model) {
   stats::setNames(unlist(values), model$item)
 }
 
-# SRMR model jenuh: semua konstruk boleh berkorelasi bebas. Blok reflektif
+# Korelasi konstruk yang tersirat oleh jalur: konstruk eksogen bebas
+# berkorelasi, galat konstruk endogen tidak saling berkorelasi.
+implied_correlation <- function(correlation, paths, model) {
+  implied <- correlation
+  done <- model$exogenous
+  for (target in setdiff(model$order, model$exogenous)) {
+    source <- names(which(model$inner[, target] > 0))
+    covariance <- drop(paths[source, target] %*% implied[source, done, drop = FALSE])
+    implied[target, done] <- implied[done, target] <- covariance
+    done <- c(done, target)
+  }
+  implied
+}
+
+# SRMR (F-08). Dengan korelasi konstruk empiris hasilnya SRMR model jenuh;
+# dengan implied_correlation() hasilnya SRMR model estimasi. Blok reflektif
 # mengikuti model faktor bersama, blok formatif model komposit.
-srmr_saturated <- function(r, loadings, correlation, model) {
+srmr <- function(r, loadings, correlation, model) {
   implied <- loadings %*% correlation %*% t(loadings)
   for (j in which(model$mode == "formative")) {
     rows <- model$block[[j]]

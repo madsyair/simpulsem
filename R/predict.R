@@ -2,7 +2,8 @@
 #'
 #' Data dibagi menjadi beberapa lipatan. Indikator konstruk endogen diprediksi
 #' hanya dari indikator konstruk eksogen, lalu dibandingkan dengan regresi
-#' linear (LM) dan rerata data latih.
+#' linear (LM) dan rerata data latih. Nilai kosong diganti dengan rerata data
+#' latih, dan sel uji yang kosong tidak ikut dinilai.
 #'
 #' @param fit Hasil [estimate_pls()].
 #' @param folds Banyaknya lipatan.
@@ -19,7 +20,7 @@ predict_pls <- function(fit, folds = 10, repetitions = 10, seed = 123) {
   check_number(folds, "Banyaknya lipatan", 2, min(fit$n, 50), whole = TRUE)
   check_number(repetitions, "Banyaknya pengulangan", 1, 50, whole = TRUE)
   model <- fit$model
-  x <- scale_columns(fit$z, fit$scaling$sd) + rep(fit$scaling$mean, each = fit$n)
+  x <- fit$raw
   source <- unlist(model$indicators[model$exogenous])
   target <- unlist(model$indicators[intersect(model$order, model$endogenous)], use.names = FALSE)
   squared <- absolute <- list(pls = 0, lm = 0, mean = 0)
@@ -30,12 +31,13 @@ predict_pls <- function(fit, folds = 10, repetitions = 10, seed = 123) {
                                 model, fit$settings, source, target)
       for (method in names(squared)) {
         error <- x[fold == k, target, drop = FALSE] - predicted[[method]]
+        error[is.na(error)] <- 0
         squared[[method]] <- squared[[method]] + colSums(error^2)
         absolute[[method]] <- absolute[[method]] + colSums(abs(error))
       }
     }
   })
-  size <- fit$n * repetitions
+  size <- colSums(!is.na(x[, target, drop = FALSE])) * repetitions
   data.frame(
     indicator = target,
     construct = rep(names(model$indicators), lengths(model$indicators))[match(target, model$item)],
@@ -47,6 +49,8 @@ predict_pls <- function(fit, folds = 10, repetitions = 10, seed = 123) {
 
 predict_fold <- function(train, test, model, settings, source, target) {
   fit <- fit_matrix(train, model, settings)
+  train <- impute_mean(train, fit$scaling$mean)
+  test <- impute_mean(test, fit$scaling$mean)
   z <- scale_columns(test - rep(fit$scaling$mean, each = nrow(test)), 1 / fit$scaling$sd)
   scores <- z %*% fit$weights
   for (name in intersect(model$order, model$endogenous)) {

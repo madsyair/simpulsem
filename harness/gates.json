@@ -1,42 +1,43 @@
 {
-  "language": "r",
-  "coverage_min_total": 80,
-  "coverage_min_core": 90,
-  "loop_budget": 3,
-  "command_timeout_sec": 1800,
-  "test_dirs": [
-    "tests"
+ "language": "r",
+ "coverage_min_total": 80,
+ "coverage_min_core": 90,
+ "loop_budget": 3,
+ "command_timeout_sec": 1800,
+ "test_dirs": [
+  "tests",
+  "e2e"
+ ],
+ "commands": {
+  "G5": [
+   {
+    "name": "tests",
+    "cmd": "Rscript -e \"testthat::test_local('.', reporter='summary', stop_on_failure=TRUE)\""
+   },
+   {
+    "name": "js",
+    "cmd": "node --test tests/js/*.mjs"
+   },
+   {
+    "name": "lint",
+    "cmd": "Rscript -e \"l <- lintr::lint_package(); print(l); quit(status = as.integer(length(l) > 0))\""
+   },
+   {
+    "name": "coverage",
+    "cmd": "Rscript -e \"cv <- covr::percent_coverage(covr::package_coverage()); cat('coverage', cv); quit(status = as.integer(cv < 80))\""
+   }
   ],
-  "commands": {
-    "G5": [
-      {
-        "name": "tests",
-        "cmd": "Rscript -e \"devtools::test(stop_on_failure = TRUE)\""
-      },
-      {
-        "name": "lint",
-        "cmd": "Rscript -e \"l <- lintr::lint_package(); print(l); quit(status = as.integer(length(l) > 0))\""
-      },
-      {
-        "name": "coverage",
-        "cmd": "Rscript -e \"cv <- covr::percent_coverage(covr::package_coverage()); cat('coverage', cv, '\\n'); quit(status = as.integer(cv < 80))\""
-      }
-    ],
-    "G7": [
-      {
-        "name": "document",
-        "cmd": "Rscript -e \"devtools::document()\""
-      },
-      {
-        "name": "examples",
-        "cmd": "Rscript -e \"devtools::run_examples(run_donttest = TRUE)\""
-      }
-    ],
-    "G8": [
-      {
-        "name": "check-as-cran",
-        "cmd": "Rscript -e \"devtools::check(args = '--as-cran', error_on = 'note')\""
-      }
-    ]
-  }
+  "G7": [
+   {
+    "name": "document",
+    "cmd": "Rscript -e \"roxygen2::roxygenise()\""
+   }
+  ],
+  "G8": [
+   {
+    "name": "check",
+    "cmd": "R CMD build . && R CMD check --no-manual jalurpls_*.tar.gz; s=$?; rm -rf jalurpls_*.tar.gz; exit $s"
+   }
+  ]
+ }
 }

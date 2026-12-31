@@ -30,6 +30,9 @@ check_number <- function(value, label, lower, upper, whole = FALSE) {
   stop_user(label, " harus berupa ", kind, " antara ", lower, " dan ", upper, ".")
 }
 
+SCHEMES <- c("path", "factor", "centroid")
+MISSING_METHODS <- c("mean", "casewise")
+
 check_choice <- function(value, label, choices) {
   if (!is.character(value) || length(value) != 1 || !value %in% choices) {
     stop_user(label, " harus salah satu dari: ", paste(choices, collapse = ", "), ".")

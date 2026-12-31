@@ -17,7 +17,8 @@ example_survey(n = 250, seed = 2027)
 \description{
 Data buatan untuk belajar dan menguji pemasangan; bukan data penelitian.
 Koefisien populasi: Kualitas ke Kepuasan 0,5; Citra ke Kepuasan 0,3;
-Kepuasan ke Loyalitas 0,6. Muatan faktor semuanya 0,8.
+Kepuasan ke Loyalitas 0,6. Muatan faktor semuanya 0,8. PLS baku memberi
+koefisien lebih kecil karena galat ukur; PLSc mendekati nilai populasi.
 }
 \examples{
 str(example_survey(50)$data)

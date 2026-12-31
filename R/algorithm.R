@@ -9,11 +9,20 @@ unit_variance <- function(weights, r) {
 # Bobot dalam (inner weights) untuk ketiga skema baku.
 inner_weights <- function(correlation, inner, scheme) {
   adjacent <- inner + t(inner)
-  if (scheme == "factor") return(correlation * adjacent)
-  if (scheme == "centroid") return(sign(correlation) * adjacent)
-  weights <- correlation * t(inner)
+  switch(scheme,
+    path = path_weights(correlation, inner),
+    factor = correlation * adjacent,
+    centroid = sign(correlation) * adjacent,
+    stop("Skema bobot tidak dikenal: ", scheme)
+  )
+}
+
+# Pendahulu diberi bobot regresi, penerus diberi bobot korelasi.
+path_weights <- function(correlation, inner) {
+  weights <- correlation * (inner + t(inner))
   for (target in which(colSums(inner) > 0)) {
     source <- which(inner[, target] > 0)
+    if (length(source) == 1) next # bobot regresi satu prediktor = korelasinya
     weights[source, target] <- solve_user(
       correlation[source, source, drop = FALSE], correlation[source, target],
       paste0("Prediktor konstruk \"", colnames(inner)[target], "\" kolinear sempurna.")
@@ -26,9 +35,12 @@ solve_user <- function(a, b, message) {
   tryCatch(solve(a, b), error = function(e) stop_user(message))
 }
 
-outer_weights <- function(r, model, scheme, max_iterations, tolerance) {
+# `reference` adalah bobot sampel asli. Bootstrap memakainya sebagai titik
+# awal, sehingga iterasinya lebih sedikit, dan untuk menyamakan tanda konstruk
+# antarsampel.
+outer_weights <- function(r, model, scheme, max_iterations, tolerance, reference = NULL) {
   formative <- which(model$mode == "formative")
-  weights <- unit_variance(model$outer, r)
+  weights <- unit_variance(reference %||% model$outer, r)
   converged <- FALSE
   iteration <- 0
   while (!converged && iteration < max_iterations) {
@@ -49,12 +61,13 @@ outer_weights <- function(r, model, scheme, max_iterations, tolerance) {
     weights <- updated
     converged <- change < tolerance
   }
-  list(weights = orient(weights, r, model$outer), iterations = iteration, converged = converged)
+  list(weights = orient(weights, r, reference %||% model$outer), iterations = iteration, converged = converged)
 }
 
-# Tanda konstruk tidak teridentifikasi; arahkan ke mayoritas indikatornya.
-orient <- function(weights, r, outer) {
-  direction <- sign(colSums(outer * (r %*% weights)))
+# Tanda konstruk tidak teridentifikasi. Skor diarahkan agar berkorelasi positif
+# dengan skor acuan: jumlah indikatornya, atau bobot sampel asli.
+orient <- function(weights, r, reference) {
+  direction <- sign(colSums(reference * (r %*% weights)))
   direction[direction == 0] <- 1
   scale_columns(weights, direction)
 }

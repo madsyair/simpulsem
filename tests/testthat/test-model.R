@@ -20,3 +20,14 @@ test_that("FR-002: kesalahan model menyebut bagian yang bermasalah", {
   expect_user_error(pls_model(list(two[[1]], construct("", "b1")), list()), "nama")
   expect_user_error(pls_model(list(two[[1]], construct("B", "b1", "lain")), list()), "Jenis")
 })
+
+test_that("FR-002: rute mediasi dihitung tanpa ditelusuri dan dibatasi", {
+  dense <- function(n) {
+    names <- paste0("K", seq_len(n))
+    pairs <- utils::combn(names, 2, simplify = FALSE)
+    pls_model(lapply(names, function(k) construct(k, paste0(k, "i"))), pairs)
+  }
+  model <- dense(6)
+  expect_length(model$routes, count_routes(model$inner))
+  expect_user_error(dense(16), "500 rute")
+})

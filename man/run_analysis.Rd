@@ -4,12 +4,7 @@
 \alias{run_analysis}
 \title{Menjalankan seluruh analisis}
 \usage{
-run_analysis(
-  data,
-  model,
-  settings = list(),
-  progress = function(share, stage) NULL
-)
+run_analysis(data, model, settings = list(), cores = 1)
 }
 \arguments{
 \item{data}{\code{data.frame} indikator.}
@@ -17,15 +12,16 @@ run_analysis(
 \item{model}{Hasil \code{\link[=pls_model]{pls_model()}}.}
 
 \item{settings}{Daftar pengaturan: \code{scheme}, \code{consistent}, \code{missing},
-\code{bootstrap} (0 bila tidak dijalankan), \code{level}, \code{seed}, \code{predict}.}
+\code{bootstrap} (0 bila tidak dijalankan), \code{level}, dan \code{seed}.}
 
-\item{progress}{Fungsi yang menerima angka 0 sampai 1 dan nama tahap.}
+\item{cores}{Banyaknya inti prosesor untuk bootstrap.}
 }
 \value{
-\code{list} berisi tabel hasil, temuan, laporan HTML, dan skrip R.
+\code{list} berisi \code{tables}, \code{findings}, \code{answers}, \code{sentences},
+\code{settings}, dan \code{sample}.
 }
 \description{
-Fungsi yang sama dipakai oleh antarmuka grafis, sehingga hasil di layar
+Langkahnya sama persis dengan aplikasi grafis, sehingga hasil di layar
 dapat diulang dari R.
 }
 \examples{

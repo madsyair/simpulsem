@@ -1,5 +1,6 @@
 # Selisih terbesar yang masih dianggap pembulatan iterasi, bukan beda hasil.
 CROSSCHECK_TOLERANCE <- 1e-4
+CSEM_TOLERANCE <- 1e-9
 
 #' Memeriksa hasil dengan paket cSEM
 #'
@@ -25,14 +26,12 @@ crosscheck_csem <- function(fit) {
     return(crosscheck_result("unavailable", NA, paste("cSEM tidak dapat menghitung model ini:",
                                                       conditionMessage(reference))))
   }
-  difference <- max(
-    abs(reference$weights - fit$weights),
-    abs(reference$paths - fit$paths),
-    abs(reference$loadings - fit$loadings)
-  )
+  difference <- max(vapply(names(reference), function(name) {
+    max(abs(reference[[name]] - fit[[name]]), 0, na.rm = TRUE)
+  }, 0))
   if (is.finite(difference) && difference < CROSSCHECK_TOLERANCE) {
     crosscheck_result("match", difference, paste(
-      "Bobot, muatan, dan koefisien jalur sama dengan hasil paket cSEM",
+      "Bobot, muatan, jalur, R\u00b2, dan f\u00b2 sama dengan hasil paket cSEM",
       as.character(utils::packageVersion("cSEM"))
     ))
   } else {
@@ -62,20 +61,28 @@ csem_syntax <- function(model) {
 
 estimate_csem <- function(fit) {
   syntax <- csem_syntax(fit$model)
-  data <- as.data.frame(fit$z)
+  data <- as.data.frame(impute_mean(fit$raw))
   names(data) <- syntax$iv
   scheme <- c(path = "path", factor = "factorial", centroid = "centroid")[[fit$settings$scheme]]
-  result <- suppressWarnings(cSEM::csem(
+  reference <- suppressWarnings(cSEM::csem(
     data, syntax$text, .PLS_weight_scheme_inner = scheme,
     .disattenuate = fit$settings$consistent, .iter_max = DEFAULT_MAX_ITERATIONS,
-    .tolerance = DEFAULT_TOLERANCE
-  ))$Estimates
+    .tolerance = CSEM_TOLERANCE
+  ))
+  result <- reference$Estimates
   weights <- t(result$Weight_estimates[syntax$lv, syntax$iv, drop = FALSE])
   loadings <- t(result$Loading_estimates[syntax$lv, syntax$iv, drop = FALSE])
   # cSEM menyusun jalur dengan baris = tujuan.
   paths <- t(result$Path_estimates[syntax$lv, syntax$lv, drop = FALSE])
+  endogenous <- match(names(fit$r2), fit$model$constructs)
+  f2 <- fit$f2
+  csem_f2 <- cSEM::assess(reference, "f2")$F2
+  for (target in endogenous) {
+    source <- which(fit$model$inner[, target] > 0)
+    f2[source, target] <- csem_f2[syntax$lv[target], syntax$lv[source]]
+  }
   flip <- ifelse(colSums(weights * fit$weights) < 0, -1, 1)
   list(weights = scale_columns(weights, flip),
        loadings = scale_columns(loadings * fit$model$outer, flip),
-       paths = paths * tcrossprod(flip))
+       paths = paths * tcrossprod(flip), r2 = result$R2[syntax$lv[endogenous]], f2 = f2)
 }

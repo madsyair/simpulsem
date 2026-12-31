@@ -4,7 +4,7 @@
 \alias{interpret_pls}
 \title{Menilai hasil dalam bahasa sehari-hari}
 \usage{
-interpret_pls(fit, bootstrap = NULL, prediction = NULL)
+interpret_pls(fit, bootstrap = NULL, prediction = NULL, level = 0.95)
 }
 \arguments{
 \item{fit}{Hasil \code{\link[=estimate_pls]{estimate_pls()}}.}
@@ -12,14 +12,17 @@ interpret_pls(fit, bootstrap = NULL, prediction = NULL)
 \item{bootstrap}{Hasil \code{\link[=bootstrap_pls]{bootstrap_pls()}} atau \code{NULL}.}
 
 \item{prediction}{Hasil \code{\link[=predict_pls]{predict_pls()}} atau \code{NULL}.}
+
+\item{level}{Tingkat kepercayaan untuk menilai ukuran sampel.}
 }
 \value{
-Daftar temuan; \code{status} bernilai \code{"ok"}, \code{"warn"}, \code{"bad"}, atau
-\code{"info"}.
+Daftar temuan berisi \code{status} (\code{"ok"}, \code{"warn"}, \code{"bad"}, atau
+\code{"info"}), \code{title}, \code{text}, \code{table} (tabel yang terkait), dan \code{stage}.
 }
 \description{
-Setiap temuan berisi status, judul, dan penjelasan apa artinya serta apa
-yang sebaiknya dilakukan. Penilaian ini membantu membaca hasil, tetapi
+Penilaian mengikuti urutan baku: sah tidaknya solusi, model pengukuran,
+lalu model struktural. Bila pengukuran bermasalah, hasil struktural tidak
+pernah dinyatakan memadai. Penilaian ini membantu membaca hasil, tetapi
 tidak menggantikan pertimbangan teori.
 }
 \examples{

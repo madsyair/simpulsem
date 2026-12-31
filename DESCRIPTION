@@ -1,18 +1,19 @@
 Package: jalurpls
 Title: Aplikasi PLS-SEM Terbuka Berbasis Antarmuka Grafis
-Version: 0.1.0
-Authors@R: person("Tim", "JalurPLS", role = c("aut", "cre"), email = "jalurpls@example.org")
-Description: Mesin statistik dan aplikasi grafis berbahasa Indonesia untuk
-    partial least squares structural equation modeling (PLS-SEM). Pengguna
-    menggambar model di kanvas, sedangkan estimasi, bootstrap, PLSpredict,
-    dan pemeriksaan silang dengan paket cSEM dikerjakan oleh R. Aplikasi
-    berjalan di komputer pribadi maupun di server kampus.
+Version: 0.2.0
+Authors@R: c(
+    person("Tim", "JalurPLS", role = c("aut", "cre"), email = "jalurpls@example.org"),
+    person("Nicholas", "Martin", role = "cph", comment = "algoritma inti dari PLS Studio, GPL-3"))
+Description: Mesin statistik untuk partial least squares structural equation
+    modeling (PLS-SEM) beserta penilaian hasil berbahasa Indonesia. Mesin yang
+    sama berjalan di dalam aplikasi JalurPLS lewat WebAssembly, sehingga
+    analisis di peramban dapat diulang persis dari R.
 License: GPL (>= 3)
 Encoding: UTF-8
 Language: id
 Depends: R (>= 4.1.0)
-Imports: callr, httpuv, jsonlite, openssl, parallel, stats, utils
-Suggests: cSEM, seminr, testthat (>= 3.0.0), withr
+Imports: parallel, stats, utils
+Suggests: cSEM, jsonlite, seminr, testthat (>= 3.0.0), withr
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.1

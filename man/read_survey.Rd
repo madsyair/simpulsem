@@ -9,16 +9,20 @@ read_survey(file, missing_codes = NULL)
 \arguments{
 \item{file}{Lokasi berkas CSV dengan nama kolom di baris pertama.}
 
-\item{missing_codes}{Nilai yang dianggap kosong, misalnya \code{-99}.}
+\item{missing_codes}{Nilai yang dianggap kosong: vektor angka, atau teks
+seperti \code{"-99; -98"}.}
 }
 \value{
-\code{list} berisi \code{data} (kolom angka) dan \code{ignored} (nama kolom yang
-bukan angka).
+\code{list} berisi \code{data} (kolom angka), \code{ignored} (\code{data.frame} kolom
+yang tidak dipakai beserta contoh isinya), \code{coded} (kolom Likert yang
+dikodekan), dan \code{n_missing} (banyaknya sel kosong).
 }
 \description{
-Pemisah kolom (koma, titik koma, atau tab) dan tanda desimal dikenali
-otomatis. Kolom yang bukan angka tetap dilaporkan agar pengguna tahu
-mengapa kolom itu tidak dapat dipakai.
+Pemisah kolom (koma, titik koma, atau tab), tanda desimal, dan pengodean
+huruf dikenali otomatis. Jawaban teks "Sangat tidak setuju" sampai "Sangat
+setuju" diubah menjadi 1 sampai 5 bila berkas juga memuat jawaban tengah
+("Netral" atau "Ragu-ragu"); tanpa jawaban tengah skalanya mungkin empat
+tingkat, jadi tidak ditebak.
 }
 \examples{
 f <- tempfile(fileext = ".csv")
