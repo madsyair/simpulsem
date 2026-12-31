@@ -28,6 +28,7 @@ crosscheck_csem <- function(fit) {
                                                       conditionMessage(reference))))
   }
   difference <- max(vapply(names(reference), function(name) {
+    if (!identical(is.na(as.vector(reference[[name]])), is.na(as.vector(fit[[name]])))) return(Inf)
     max(abs(reference[[name]] - fit[[name]]), 0, na.rm = TRUE)
   }, 0))
   if (is.finite(difference) && difference < CROSSCHECK_TOLERANCE) {

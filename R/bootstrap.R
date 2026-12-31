@@ -32,6 +32,7 @@ DRAW_INADMISSIBLE <- 2
 #' @export
 bootstrap_pls <- function(fit, samples = 5000, level = 0.95, seed = 123, cores = 1) {
   check_bootstrap(samples, level, seed)
+  check_number(cores, say("The number of cores", "Jumlah core"), 1, 1024, whole = TRUE)
   force(fit) # proses lain tidak dapat melihat variabel pemanggil
   sizes <- chunk_sizes(samples)
   chunks <- seq_along(sizes)

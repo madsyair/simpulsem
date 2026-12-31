@@ -66,3 +66,13 @@ test_that("P1: nama konstruk yang sama dengan nama kolom tidak mengubah judul", 
   expect_equal(table$types, c("text", "number", "number"))
   expect_false(anyNA(diag(as.matrix(as.data.frame(table$values[-1])))))
 })
+
+test_that("R14: perhitungan yang dibatalkan tidak mengubah hasil sebelumnya", {
+  skip_if_not_installed("jsonlite")
+  example <- example_survey(80)
+  run_web(example, list(bootstrap = 100))
+  web_result(web_chunk(1, 100), 100)
+  before <- web_present()
+  run_web(example, list(bootstrap = 100, consistent = TRUE))
+  expect_identical(web_present(), before)
+})

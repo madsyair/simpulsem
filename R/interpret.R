@@ -387,7 +387,12 @@ judge_sample <- function(fit, level) {
 
 # Aturan Shmueli dkk. (2019), dinilai per konstruk endogen.
 judge_prediction <- function(fit, prediction) {
-  if (is.null(prediction)) return(list())
+  if (is.null(prediction)) {
+    return(list(finding("info", say("PLSpredict is not available", "PLSpredict tidak tersedia"), say(
+      "Prediction was not run, or it failed in one of the folds, which happens with small samples.",
+      "Prediksi tidak dijalankan, atau gagal di salah satu fold, yang dapat terjadi pada sampel kecil."
+    ))))
+  }
   blocks <- split(prediction, factor(prediction$construct, unique(prediction$construct)))
   none <- vapply(blocks, function(rows) all(rows$q2_predict <= 0), NA)
   verdicts <- vapply(blocks, function(rows) {

@@ -80,3 +80,10 @@ test_that("FR-001: kode kosong diterima dengan berbagai pemisah dan dugaan kode 
   expect_equal(suspect_codes(data.frame(a = c(1, 5, -99), b = c(2, 3, 99))), c(-99, 99))
   expect_length(suspect_codes(data.frame(umur = c(17, 66, 99))), 0)
 })
+
+test_that("R15 R18: pemisah ribuan dikenali dan skala tujuh tingkat tidak ditebak", {
+  expect_equal(read_survey(write_csv("x;y", "750;1,5", "1.500;2", "12.250;3"))$data$x, c(750, 1500, 12250))
+  expect_equal(read_survey(write_csv("x;y", "1.5;2", "2.25;3"))$data$x, c(1.5, 2.25))
+  seven <- write_csv("a,b,c", "Agree,Slightly agree,1", "Neutral,Agree,2")
+  expect_equal(names(read_survey(seven)$data), "c")
+})

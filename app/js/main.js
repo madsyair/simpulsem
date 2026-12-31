@@ -160,6 +160,8 @@ function changesSince(snapshot) {
 const partText = (part) => ({ data: 'data', model: 'model', settings: t('settings', 'pengaturan') })[part];
 
 async function calculate() {
+  if (state.running) return;
+  await pendingRename;
   if (!Number.isInteger(state.settings.seed) || state.settings.seed < 0) throw new Error(t('The random seed must be a whole number, e.g. 123.', 'Random seed harus bilangan bulat, misalnya 123.'));
   const controller = new AbortController();
   const signed = signature();
@@ -393,6 +395,8 @@ function renderHint() {
 
 // ---- Bilah kecil di atas objek terpilih ----
 let toolbarFor = null;
+// Perhitungan dan penyimpanan menunggu nama yang baru diketik diterapkan.
+let pendingRename = Promise.resolve();
 function renderToolbar() {
   const bar = byId('toolbar');
   const { selection } = state;
@@ -423,13 +427,13 @@ function toolbarContent(selection, construct) {
       changeModel(next);
     } catch (error) { input.value = construct.name; throw error; }
   });
-  input.addEventListener('change', rename);
+  input.addEventListener('change', () => { pendingRename = rename(); });
   input.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') { input.blur(); canvas.focusTarget(state.selection); }
     if (event.key === 'Escape') { input.value = construct.name; input.blur(); }
   });
   const mode = (value, text) => button(text, () => changeModel(edit.updateConstruct(model(), construct.name, { mode: value })), { 'aria-pressed': String(construct.mode === value) });
-  return [input, mode('reflective', t('Reflective', 'Reflektif')), mode('formative', t('Formative', 'Formatif')), button(t('Draw path', 'Tarik jalur'), () => canvas.connect(construct.name)), remove];
+  return [input, mode('reflective', t('Reflective', 'Reflektif')), mode('formative', t('Formative', 'Formatif')), button(t('Draw path', 'Tarik jalur'), async () => { await pendingRename; canvas.connect(state.selection.name); }), remove];
 }
 
 function placeToolbar() {
@@ -516,7 +520,7 @@ const serialise = () => ({ format: PROJECT_FORMAT, ...state.project, settings: s
 function restore(project) {
   const cleanModel = isData(project?.raw) && edit.validModel(project.model, project.raw);
   if (project?.format !== PROJECT_FORMAT || !cleanModel) throw new Error(t('This is not a SimpulSEM project, or the file is damaged.', 'File ini bukan project SimpulSEM atau isinya rusak.'));
-  const list = (value) => (Array.isArray(value) ? value : []);
+  const list = (value) => (Array.isArray(value) ? value.filter((item) => item !== null && item !== undefined) : []);
   const codes = typeof project.codes === 'string' ? project.codes : '';
   parseCodes(codes);
   state.undo = [];
@@ -531,21 +535,30 @@ function restore(project) {
   showView(cleanModel.constructs.length ? 'model' : 'data');
 }
 
+// Dua tab memakai tempat simpan yang sama. Tab yang terakhir dibuka memegang
+// autosave; tab lain memberi tahu pengguna alih-alih menimpa.
+const tabs = new BroadcastChannel('simpulsem');
+let ownsAutosave = true;
+tabs.addEventListener('message', () => { ownsAutosave = false; state.saveNote = 'elsewhere'; renderSaveNote(); });
+
 let saveTimer;
 function scheduleSave() {
   state.unsaved = true;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(async () => {
-    try {
-      if (state.project.raw) await store.saveProject(serialise()); else await store.deleteProject();
-      state.unsaved = false;
-      state.saveNote = state.project.raw ? 'saved' : '';
-    } catch (error) {
-      console.warn(error);
-      state.saveNote = 'failed';
-    }
-    renderSaveNote();
-  }, AUTOSAVE_DELAY);
+  if (ownsAutosave) saveTimer = setTimeout(saveNow, AUTOSAVE_DELAY);
+}
+
+async function saveNow() {
+  clearTimeout(saveTimer);
+  try {
+    if (state.project.raw) await store.saveProject(serialise()); else await store.deleteProject();
+    state.unsaved = false;
+    state.saveNote = state.project.raw ? 'saved' : '';
+  } catch (error) {
+    console.warn(error);
+    state.saveNote = 'failed';
+  }
+  renderSaveNote();
 }
 
 function newProject() {
@@ -559,7 +572,8 @@ function newProject() {
   toast(t('Your work was removed from this computer.', 'Pekerjaan dihapus dari komputer ini.'), { action: { label: 'Undo', run: () => { state.project = before; scheduleSave(); render(); } } });
 }
 
-function saveToFile() {
+async function saveToFile() {
+  await pendingRename;
   if (!state.project.raw) throw new Error(t('There is nothing to save yet.', 'Belum ada yang bisa disimpan.'));
   download('project.simpulsem.json', JSON.stringify(serialise()), 'application/json');
 }
@@ -602,7 +616,7 @@ async function changeLanguage(next) {
 }
 
 function renderSaveNote() {
-  byId('saved').textContent = { saved: t('Saved in this browser', 'Tersimpan di browser ini'), failed: t('Autosave is off', 'Autosave tidak aktif') }[state.saveNote] ?? '';
+  byId('saved').textContent = { saved: t('Saved in this browser', 'Tersimpan di browser ini'), failed: t('Autosave is off', 'Autosave tidak aktif'), elsewhere: t('Open in another tab: autosave is off here', 'Terbuka di tab lain: autosave di sini tidak aktif') }[state.saveNote] ?? '';
 }
 
 function install() {
@@ -626,9 +640,11 @@ function install() {
   byId('show-indicators').addEventListener('change', () => { renderCanvas(); canvas.fit(); });
   byId('construct-form').addEventListener('submit', guarded(createFromForm));
   byId('path-form').addEventListener('submit', guarded((event) => { event.preventDefault(); changeModel(edit.addPath(model(), byId('path-from').value, byId('path-to').value)); }));
+  byId('missing-codes').addEventListener('change', () => byId('codes-form').requestSubmit());
   byId('codes-form').addEventListener('submit', (event) => {
     event.preventDefault();
     byId('codes-error').textContent = '';
+    if (byId('missing-codes').value.trim() === state.project.codes) return;
     try { applyCodesText(byId('missing-codes').value); } catch (error) { byId('codes-error').textContent = error.message; }
   });
   settingControls.forEach((id) => byId(id).addEventListener('change', readSettings));
@@ -651,6 +667,7 @@ function install() {
     if (file) await (file.name.endsWith('.json') ? openProjectFile(file) : openCsv(file));
   }));
   // Hanya mengingatkan bila perubahan terakhir belum sempat disimpan.
+  addEventListener('visibilitychange', () => { if (document.hidden && state.unsaved && ownsAutosave) saveNow(); });
   addEventListener('beforeunload', (event) => { if (state.unsaved && state.project.raw) event.preventDefault(); });
 }
 
@@ -659,6 +676,7 @@ async function begin() {
   install();
   writeSettings();
   render();
+  tabs.postMessage('opened');
   engine.start().catch((error) => { console.warn(error); toast(t('The R engine did not load. Reload the page; the browser must support WebAssembly.', 'Engine R gagal dimuat. Reload halaman; browser harus mendukung WebAssembly.'), { isError: true }); });
   const saved = await store.loadProject().catch(() => null);
   if (saved && !state.project.raw) {

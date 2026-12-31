@@ -142,9 +142,17 @@ guess_separator <- function(header) {
   if (max(counts) == 0) "," else candidates[which.max(counts)]
 }
 
+# Pada file dengan desimal koma, titik yang selalu diikuti tepat tiga angka
+# adalah pemisah ribuan (1.500 berarti seribu lima ratus).
+THOUSANDS <- "^-?[1-9][0-9]{0,2}(\\.[0-9]{3})+(,[0-9]+)?$"
+
 to_number <- function(x, decimal_comma) {
   x <- sub("^\u2212", "-", x)
-  if (decimal_comma) x <- sub(",", ".", x, fixed = TRUE)
+  if (decimal_comma) {
+    dotted <- grepl(".", x, fixed = TRUE) & !is.na(x)
+    if (any(dotted) && all(grepl(THOUSANDS, x[dotted]))) x <- gsub(".", "", x, fixed = TRUE)
+    x <- sub(",", ".", x, fixed = TRUE)
+  }
   suppressWarnings(as.numeric(x))
 }
 
@@ -159,7 +167,14 @@ likert_columns <- function(columns) {
   coded <- lapply(columns, function(x) unname(LIKERT_CODES[tolower(x)]))
   recognised <- mapply(function(code, x) all(is.na(x) | !is.na(code)), coded, columns)
   coded <- coded[recognised]
-  if (any(unlist(coded) == 3, na.rm = TRUE)) coded else list()
+  # Kolom yang hanya sebagian jawabannya dikenali menandakan skala lain,
+  # misalnya tujuh tingkat; jangan menebak.
+  partial <- vapply(recognised_part(columns), function(share) share > 0 && share < 1, NA)
+  if (any(unlist(coded) == 3, na.rm = TRUE) && !any(partial)) coded else list()
+}
+
+recognised_part <- function(columns) {
+  lapply(columns, function(x) mean(tolower(x[!is.na(x)]) %in% names(LIKERT_CODES)))
 }
 
 # Menunjukkan sel pertama yang membuat kolom tidak dapat dibaca sebagai angka.

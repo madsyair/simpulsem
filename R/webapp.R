@@ -33,10 +33,12 @@ web_example <- function() {
   })
 }
 
-# Mengestimasi dan mengingat model. Dipanggil di setiap pekerja paralel.
+# Mengestimasi model sebagai calon. Calon baru menjadi hasil di web_result(),
+# sehingga perhitungan yang dibatalkan tidak mencampuri hasil sebelumnya.
+# Dipanggil di setiap pekerja paralel.
 web_estimate <- function(values, items, names, modes, sizes, from, to, settings) {
   web_reply({
-    web_state$settings <- complete_settings(settings)
+    chosen <- complete_settings(settings)
     values[is.nan(values)] <- NA
     data <- as.data.frame(matrix(values, ncol = length(items)))
     names(data) <- items
@@ -45,26 +47,27 @@ web_estimate <- function(values, items, names, modes, sizes, from, to, settings)
       Map(function(name, mode, item) list(name = name, mode = mode, indicators = item), names, modes, indicators),
       Map(c, from, to)
     )
-    chosen <- web_state$settings
-    web_state$fit <- estimate_pls(data, model, chosen$scheme, chosen$consistent, chosen$missing)
-    usable <- judge_solution(web_state$fit)$status != "bad"
+    fit <- estimate_pls(data, model, chosen$scheme, chosen$consistent, chosen$missing)
+    web_state$pending <- list(fit = fit, settings = chosen)
+    usable <- is_usable(fit)
     list(chunks = as.list(if (usable && chosen$bootstrap > 0) chunk_sizes(chosen$bootstrap)))
   })
 }
 
 # Hasil potongan dikirim sebagai matriks datar agar cepat berpindah antarpekerja.
 web_chunk <- function(chunk, size) {
-  as.vector(t(bootstrap_chunk(web_state$fit, chunk, size, web_state$settings$seed)))
+  as.vector(t(bootstrap_chunk(web_state$pending$fit, chunk, size, web_state$pending$settings$seed)))
 }
 
 web_result <- function(draws = NULL, rows = 0) {
   web_reply({
-    fit <- web_state$fit
-    settings <- web_state$settings
-    web_state$bootstrap <- if (length(draws)) {
+    fit <- web_state$pending$fit
+    settings <- web_state$pending$settings
+    bootstrap <- if (length(draws)) {
       bootstrap_summary(fit, matrix(draws, nrow = rows, byrow = TRUE), settings$level, settings$seed)
     }
-    web_state$prediction <- try_prediction(fit, settings$seed)
+    web_state$final <- list(fit = fit, settings = settings, bootstrap = bootstrap,
+                            prediction = try_prediction(fit, settings$seed))
     TRUE
   })
 }
@@ -73,8 +76,9 @@ web_result <- function(draws = NULL, rows = 0) {
 # menghitung ulang.
 web_present <- function(codes = "") {
   web_reply({
-    fit <- web_state$fit
-    result <- analysis_result(fit, web_state$settings, web_state$bootstrap, web_state$prediction)
+    final <- web_state$final
+    fit <- final$fit
+    result <- analysis_result(fit, final$settings, final$bootstrap, final$prediction)
     result$tables <- display_tables(result$tables)
     result$sample$missing_share <- NULL
     edges <- fit$model$index$edges
@@ -82,7 +86,7 @@ web_present <- function(codes = "") {
       c(list(edge = fit$model$constructs[edges[k, ]]), as.list(result$answers[k, ]))
     })
     result$sentences <- as.list(result$sentences)
-    result$script <- report_script(fit$model, web_state$settings, codes)
+    result$script <- report_script(fit$model, final$settings, codes)
     result
   })
 }

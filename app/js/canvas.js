@@ -80,8 +80,14 @@ export class Canvas {
       ...model.constructs.map((construct) => this.drawConstruct(construct)),
     );
     this.updateTabStop(focused);
-    if (focused) this.focusTarget(focused);
+    if (focused) this.restoreFocus(focused);
     this.applyView();
+  }
+
+  // Setelah objek terfokus dihapus, fokus pindah ke objek lain di kanvas.
+  restoreFocus(target) {
+    const node = this.nodeOf(target) ?? this.scene.querySelector('[tabindex="0"]') ?? this.board;
+    node.focus({ preventScroll: true });
   }
 
   className(target, ...extra) {
@@ -384,6 +390,6 @@ export class Canvas {
     const [x, y, width, height] = [box.x - 20, box.y - 20, box.width + 40, box.height + 40];
     const picture = svg('svg', { xmlns: NS, width, height, viewBox: `${x} ${y} ${width} ${height}` }, this.definitions(), scene);
     // Id penanda panah harus unik karena gambar ini tampil bersama kanvas.
-    return new XMLSerializer().serializeToString(picture).replaceAll('arrow', 'picture-arrow');
+    return new XMLSerializer().serializeToString(picture).replaceAll(/(id="|url\(#)(arrow(?:-thin)?)(?=[")])/g, '$1picture-$2');
   }
 }

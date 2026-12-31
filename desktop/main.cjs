@@ -34,8 +34,13 @@ function createWindow() {
   });
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', (event, url) => { if (!url.startsWith(ORIGIN)) event.preventDefault(); });
-  // Tanpa ini Electron membatalkan penutupan jendela tanpa bertanya.
-  window.webContents.on('will-prevent-unload', (event) => event.preventDefault());
+  // Halaman menahan penutupan bila perubahan terakhir belum disimpan. Beri
+  // waktu sebentar untuk autosave, lalu tutup.
+  let closing = false;
+  window.webContents.on('will-prevent-unload', (event) => {
+    if (closing) event.preventDefault();
+    else { closing = true; setTimeout(() => window.close(), 1500); }
+  });
   window.loadURL(`${ORIGIN}/`);
 }
 

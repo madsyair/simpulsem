@@ -48,6 +48,8 @@ function canReach(model, start, goal, seen = new Set()) {
 
 /** Alasan jalur tidak boleh dibuat, atau null. */
 export function pathProblem(model, from, to) {
+  const missing = [from, to].find((name) => !findConstruct(model, name));
+  if (missing !== undefined) return t(`Construct "${missing}" no longer exists.`, `Konstruk "${missing}" sudah tidak ada.`);
   if (from === to) return t('A construct cannot point to itself.', 'Konstruk tidak bisa dihubungkan ke dirinya sendiri.');
   if (model.paths.some((p) => p[0] === from && p[1] === to)) return t(`The path ${from} → ${to} already exists.`, `Jalur ${from} → ${to} sudah ada.`);
   if (canReach(model, to, from)) {
