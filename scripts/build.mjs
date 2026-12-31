@@ -18,7 +18,7 @@ cpSync(path.join(webr, '..', 'LICENSE.md'), path.join(dist, 'LICENSE-WebR.md'));
 
 // crosscheck.R memerlukan cSEM, yang hanya tersedia di R biasa.
 const sources = readdirSync(path.join(root, 'R')).filter((file) => file.endsWith('.R') && file !== 'crosscheck.R');
-writeFileSync(path.join(dist, 'engine.R'), sources.map((file) => readFileSync(path.join(root, 'R', file), 'utf8')).join('\n'));
+writeFileSync(path.join(dist, 'engine.R'), sources.map((file) => readFileSync(path.join(root, 'R', file), 'utf8')).join('\n').replaceAll('\r\n', '\n'));
 
 // WebR membaca berkas kecil ini dengan XMLHttpRequest sinkron, yang tidak
 // dilayani service worker. Isinya disisipkan ke pekerja supaya aplikasi dapat

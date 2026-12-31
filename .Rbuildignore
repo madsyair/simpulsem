@@ -13,3 +13,4 @@
 ^CITATION\.cff$
 ^LICENSE\.md$
 ^tests/js$
+^\.gitattributes$
