@@ -21,10 +21,34 @@ All computation happens on your device, using R compiled to WebAssembly. Your da
 
 Text answers such as "Strongly agree" or your own abbreviations can be turned into numbers in the app.
 
-## Desktop
+## Installation
 
-- **Easiest:** open the link above in Chrome or Edge and choose *Install SimpulSEM* in the address bar. It works offline.
-- **Standalone app:** download the ZIP from [Releases](https://github.com/madsyair/simpulsem/releases), extract everything, and open `SimpulSEM.exe` (Windows), `SimpulSEM.app` (macOS), or `SimpulSEM` (Linux). The app is not code-signed, so Windows shows a SmartScreen notice and macOS asks for permission in Privacy & Security.
+SimpulSEM comes in three forms. Pick the one that suits you; all of them give the same numbers.
+
+### 1. In the browser (nothing to install)
+
+Open https://madsyair.github.io/simpulsem/ in Chrome or Edge. The first visit downloads about 20 MB; after that the app also works offline.
+
+### 2. As a desktop app
+
+- **Install from the browser (easiest):** open the link above in Chrome or Edge and choose *Install SimpulSEM* in the address bar. It gets its own icon and window and works offline.
+- **Standalone app:** download the ZIP for your system from [Releases](https://github.com/madsyair/simpulsem/releases):
+  - Windows: `SimpulSEM-win32-x64.zip`, then open `SimpulSEM.exe`
+  - macOS (Apple silicon): `SimpulSEM-darwin-arm64.zip`; macOS (Intel): `SimpulSEM-darwin-x64.zip`, then open `SimpulSEM.app`
+  - Linux: `SimpulSEM-linux-x64.zip`, then run `SimpulSEM`
+
+  Extract everything before opening it. The app is not code-signed, so Windows shows a SmartScreen notice (choose *More info* → *Run anyway*) and macOS asks for permission in *System Settings → Privacy & Security*.
+
+### 3. As an R package
+
+The statistical engine is an R package (R 4.1 or later). Install it from GitHub:
+
+```r
+install.packages("remotes")
+remotes::install_github("madsyair/simpulsem")
+```
+
+or, with pak, `pak::pak("madsyair/simpulsem")`. To cross-check results against cSEM and seminr, also install those packages: `install.packages(c("cSEM", "seminr"))`.
 
 ## What is included
 
@@ -49,8 +73,9 @@ Before you report important results, download the R script from the Results page
 
 ## Use the engine from R
 
+After [installing the package](#3-as-an-r-package):
+
 ```r
-remotes::install_github("madsyair/simpulsem")
 library(simpulsem)
 example <- example_survey()
 result <- run_analysis(example$data, example$model, list(bootstrap = 1000), cores = 2)
