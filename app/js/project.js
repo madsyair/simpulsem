@@ -33,6 +33,7 @@ export function restore(project) {
     import: Object.fromEntries(Object.keys(blankImport()).map((key) => [key, list(project.import?.[key])])),
   };
   forgetFile();
+  app.cancel();
   byId('toast').hidden = true; // pesan untuk project sebelumnya
   app.showView(cleanModel.constructs.length ? 'model' : 'data');
 }

@@ -43,9 +43,12 @@ judge_moderation <- function(fit, bootstrap) {
 # Moderator dengan dua nilai (misalnya 0/1): -1 SD dan +1 SD bukan kelompok yang
 # ada, jadi slope kedua kelompoknya disebutkan.
 group_text <- function(fit, row) {
-  scores <- construct_scores(fit)[, row$moderator]
-  values <- sort(unique(round(scores, 8)))
-  if (is_quadratic(row) || length(values) != 2) return("")
+  item <- fit$model$indicators[[row$moderator]]
+  if (is_quadratic(row) || length(item) != 1) return("")
+  # Dari data mentah: missing value yang diganti rerata bukan nilai ketiga.
+  values <- sort(unique(fit$raw[, item]))
+  if (length(values) != 2) return("")
+  values <- sort((values - fit$scaling$mean[[item]]) / fit$scaling$sd[[item]] * fit$weights[item, row$moderator])
   slope <- fit$paths[row$predictor, row$target] + values * fit$paths[row$term, row$target]
   say(" %s has only two values, so read these instead of \u22121 SD and +1 SD: the coefficient is %s in the lower group and %s in the higher group.",
       " %s hanya punya dua nilai, jadi bacalah ini sebagai ganti \u22121 SD dan +1 SD: koefisiennya %s di kelompok bernilai rendah dan %s di kelompok bernilai tinggi.",

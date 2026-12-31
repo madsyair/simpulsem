@@ -253,3 +253,33 @@ test_that("F-10 FR-008 higher-order construct endogen dijelaskan di PLSpredict",
   fit <- list(model = list(endogenous = "H", indicators = list(H = c("A", "B")), measured = list(parts = c("A", "B"))))
   expect_match(judge_prediction(fit, NULL)[[1]]$text, "Higher-order")
 })
+
+test_that("F-09 interaksi di jalur langsung tidak membuat indirect effect bersyarat", {
+  set_language("en")
+  on.exit(set_language("id"))
+  one <- function(name) list(name = name, mode = "reflective", indicators = tolower(name))
+  model <- pls_model(lapply(c("X", "W", "M", "Y"), one), list(c("X", "M"), c("M", "Y"), c("X", "Y"), c("W", "Y")), list(c("X", "W", "Y")))
+  set.seed(5)
+  x <- rnorm(400)
+  w <- rnorm(400)
+  m <- 0.5 * x + rnorm(400)
+  result <- run_analysis(data.frame(x, w, m, y = 0.5 * m + 0.3 * x * w + rnorm(400)), model, list(bootstrap = 200, seed = 1))
+  expect_match(result$tables$indirect$type[1], "significant; type depends")
+  titles <- vapply(result$findings, function(f) f$title, "")
+  expect_true("Significant mediation" %in% titles)
+})
+
+test_that("F-09 moderator dua nilai tetap dikenali bila ada sel kosong", {
+  data <- local_people(share = 0.3)
+  data$w[1:5] <- NA
+  model <- local_model(list(c("X", "W", "M")))
+  expect_true(nzchar(group_text(estimate_pls(data, model), model$interactions[1, ])))
+})
+
+test_that("FR-009 F-09 toleransi cSEM longgar hanya untuk persamaan yang memuat interaksi", {
+  fit <- estimate_pls(local_people(), local_model(list(c("X", "W", "M"))))
+  tolerance <- matrix(crosscheck_tolerance(fit, "paths"), nrow(fit$paths), dimnames = dimnames(fit$paths))
+  expect_gt(tolerance["X", "M"], CROSSCHECK_TOLERANCE)
+  expect_equal(tolerance["M", "Y"], CROSSCHECK_TOLERANCE)
+  expect_equal(crosscheck_tolerance(fit, "weights"), CROSSCHECK_TOLERANCE)
+})

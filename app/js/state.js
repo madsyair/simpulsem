@@ -7,8 +7,8 @@ import { DEFAULT_SETTINGS } from './settings.js';
 const UNDO_LIMIT = 100;
 const FOCUS_AREAS = '#toolbar, #path-list, #construct-form, #higher-form';
 
-/** Diisi main.js: menggambar ulang, pindah tahap, dan menandai perubahan yang perlu disimpan. */
-export const app = { render: () => {}, renderGuide: () => {}, setGuide: () => {}, showView: () => {}, changed: () => {} };
+/** Diisi main.js: menggambar ulang, pindah tahap, menandai perubahan yang perlu disimpan, dan membatalkan mode Hubungkan. */
+export const app = { render: () => {}, renderGuide: () => {}, setGuide: () => {}, showView: () => {}, changed: () => {}, cancel: () => {} };
 
 // raw: data asli dari berkas; import: catatan pembacaan berkas; answers: angka
 // untuk jawaban teks; manual: pengguna sudah menata sendiri letak konstruk.

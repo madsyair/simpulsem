@@ -58,11 +58,11 @@ export async function presentAgain() {
   const output = withCodes(await engine.present(snapshot.source));
   if (state.snapshot !== snapshot) return;
   state.snapshot = { ...snapshot, output, labels: resultLabels(output), language };
-  if (modelIsFresh()) state.snapshot.diagram = '';
   app.render();
 }
 
 /** Diagram laporan digambar begitu model di kanvas sama dengan model hasil. */
 export function completeDiagram() {
-  if (modelIsFresh() && !state.snapshot.diagram) state.snapshot.diagram = pictureOfModel();
+  if (!modelIsFresh() || state.snapshot.diagramLanguage === state.snapshot.language) return;
+  Object.assign(state.snapshot, { diagram: pictureOfModel(), diagramLanguage: state.snapshot.language });
 }

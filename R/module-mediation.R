@@ -8,25 +8,27 @@ mediation_types <- function(fit, bootstrap) {
   vapply(seq_along(model$routes), function(k) {
     route <- model$routes[[k]]
     if (is_conditional(model, route)) return("conditional")
+    direct_varies <- length(conditioned_on(model, route[1], route[length(route)])) > 0
     direct <- match(path_label(route[1], route[length(route)]), paths$parameter)
     if (includes_zero(indirect[k, ])) return("unsupported")
     if (is.na(direct)) return("unclassified")
+    if (direct_varies) return("varies")
     if (includes_zero(paths[direct, ])) return("full")
     if (sign(paths$estimate[direct]) == sign(indirect$estimate[k])) "complementary" else "competitive"
   }, "")
 }
 
-# Rute bersyarat: salah satu jalurnya, atau jalur langsungnya, punya interaksi.
+# Rute bersyarat: salah satu jalurnya punya interaksi. Interaksi di jalur
+# langsung tidak mengubah indirect effect, hanya jenis mediasinya.
 is_conditional <- function(model, route) {
-  from <- c(route[-length(route)], route[1])
-  to <- c(route[-1], route[length(route)])
-  any(lengths(Map(function(a, b) conditioned_on(model, a, b), from, to)) > 0)
+  any(lengths(Map(function(a, b) conditioned_on(model, a, b), route[-length(route)], route[-1])) > 0)
 }
 
 mediation_text <- function(types) {
   texts <- c(
     conditional = say("not classified; depends on an interaction", "tidak diklasifikasikan; bergantung pada interaksi"),
     unsupported = say("not significant", "tidak signifikan"),
+    varies = say("significant; type depends on the interaction on the direct path", "signifikan; jenisnya bergantung pada interaksi di jalur langsung"),
     unclassified = say("significant; type unknown without a direct path", "signifikan; jenisnya tidak dapat ditentukan tanpa jalur langsung"),
     full = say("indirect-only; the direct path is not significant", "indirect-only; jalur langsungnya tidak signifikan"),
     complementary = say("complementary (partial mediation)", "complementary (partial mediation)"),

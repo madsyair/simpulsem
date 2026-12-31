@@ -90,7 +90,7 @@ function renderResults() {
 }
 
 // ---- Pemasangan ----
-Object.assign(app, { render, renderGuide, setGuide, showView, changed: scheduleSave });
+Object.assign(app, { render, renderGuide, setGuide, showView, changed: scheduleSave, cancel: () => canvas.connect(null) });
 
 const onClick = (id, action) => byId(id).addEventListener('click', guarded(action));
 const onFile = (id, action) => byId(id).addEventListener('change', guarded(async (event) => {

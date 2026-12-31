@@ -16,3 +16,7 @@ Tiga pemeriksa independen pada salinan beku (ebf261e dan perbaikan titik jalur).
 | GUI-3, GUI-4, GUI-5, GUI-7 | major | Toolbar saat digulir, layar sempit, letak tanda x², gambar manual | Diperbaiki |
 | ST-7 sampai ST-11, JS-6 sampai JS-9, JS-11, GUI-8 sampai GUI-12 | minor | | Diperbaiki |
 | JS-12 | minor | Impor melingkar; baris panjang | Impor diperbaiki; batas panjang baris JavaScript belum dipasang |
+
+## Putaran 2 (verifikator independen, f53c816)
+
+Klaim blocker terbukti diperbaiki. Temuan baru: V-1 (major: interaksi di jalur langsung membuat indirect effect disebut bersyarat), V-2 (bahasa diagram laporan), V-3 (mode Hubungkan terbawa ke project lain), V-4 (moderator dua nilai dengan sel kosong), V-5 (toleransi cSEM). Semua diperbaiki; V-1, V-4, dan V-5 disertai uji. Perbaikan putaran 2 dibuktikan oleh uji otomatis, belum ditinjau ulang secara independen.

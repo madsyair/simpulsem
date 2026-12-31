@@ -38,10 +38,10 @@ crosscheck_csem <- function(fit) {
     if (!identical(is.na(as.vector(reference[[name]])), is.na(as.vector(fit[[name]])))) return(Inf)
     max(abs(reference[[name]] - fit[[name]]), 0, na.rm = TRUE)
   }, 0)
-  # Interaksi hanya mengubah regresi struktural, bukan weight dan loading.
-  loose <- !is.null(fit$model$interactions) & names(reference) %in% c("paths", "r2")
-  matches <- all(is.finite(difference) & difference < CROSSCHECK_TOLERANCE + loose * INTERACTION_TOLERANCE / fit$n)
   difference <- max(difference)
+  matches <- is.finite(difference) && all(vapply(names(reference), function(name) {
+    all(abs(reference[[name]] - fit[[name]]) < crosscheck_tolerance(fit, name), na.rm = TRUE)
+  }, NA))
   if (matches) {
     crosscheck_result("match", difference, paste(
       if (is.null(reference$f2)) {
@@ -57,6 +57,19 @@ crosscheck_csem <- function(fit) {
                       say("The results differ from cSEM. Do not report them before finding out why.",
                           "Hasil berbeda dari cSEM. Jangan dilaporkan sebelum diperiksa."))
   }
+}
+
+# Interaksi hanya mengubah regresi struktural konstruk tujuannya; weight,
+# loading, dan persamaan lain tetap diperiksa ketat.
+crosscheck_tolerance <- function(fit, name) {
+  loose <- INTERACTION_TOLERANCE / fit$n
+  affected <- unique(fit$model$interactions$target)
+  extra <- switch(name,
+    paths = rep(loose * colnames(fit$paths) %in% affected, each = nrow(fit$paths)),
+    r2 = loose * names(fit$r2) %in% affected,
+    0
+  )
+  CROSSCHECK_TOLERANCE + extra
 }
 
 crosscheck_result <- function(status, difference, message) {
