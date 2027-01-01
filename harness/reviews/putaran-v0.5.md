@@ -45,3 +45,17 @@ Uji acak dengan seed baru: 3.497 dari 3.500 sama; tiga sisanya berakhir tanpa re
 | Diagram di laporan memakai nomor P lama, tabelnya nomor baru | major | Keduanya digambar ulang bersama; hasil yang usang dibiarkan |
 | Bunyi pertanyaan membuat baris indikator setinggi 1.262 piksel | major | Satu baris di bawah nama, selebihnya di tooltip |
 | 8 temuan minor: HTMT tak hingga dan interval lebar belum dijelaskan, label kelompok di Hasil, rho_A untuk "NA", nomor urut memicu peringatan kunci, kalimat Inggris | minor | Diperbaiki; saran menggabung ulang file ketika namanya ganda belum ditambahkan |
+
+## Putaran 4 (2027-01-01): GUI LOLOS, kode CHANGES-REQUESTED
+
+| Temuan | Tingkat | Tindakan |
+|---|---|---|
+| Label kelompok yang diperbaiki sesudah menghitung tidak membuat hasil usang, sehingga nama kelompok di laporan dapat tertukar | major | Label ikut dalam sidik hasil |
+| Mengganti bahasa pada hasil yang usang menomori ulang tabel tanpa diagramnya | minor | Nomor yang tampil dipertahankan |
+| Bunyi pertanyaan terpotong di daftar indikator | minor | Dua baris |
+
+## Putaran 5 (2027-01-01): LOLOS
+
+Kode: tidak ada blocker atau major. GUI sudah lolos pada putaran 4. Minor yang dibiarkan: memberi label pada kelompok ketiga menandai hasil usang; pesan nama kolom ganda belum menyarankan menggabung ulang filenya.
+
+Sesudahnya dicoba 20 file `.sav` dan `.zsav` dari kumpulan uji haven, pyreadstat, dan ReadStat; 15 di antaranya disimpan oleh IBM SPSS Statistics 21 sampai 27. Isinya dibandingkan dengan pyreadstat. Dua cacat diperbaiki: file tanpa catatan sambungan teks terbaca bergeser, dan huruf terakhir yang terpotong tampil sebagai tanda galat. Perbedaan yang tersisa disengaja: triwulan ditulis sebagai tanggal, dan teks yang dinyatakan missing value menjadi kosong. Satu file (`datetime.sav`) ditolak pyreadstat karena memuat tanggal yang mustahil; nilai lainnya sama dengan yang diharapkan uji haven.

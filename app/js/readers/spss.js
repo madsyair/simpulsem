@@ -56,8 +56,11 @@ function readDictionary(reader) {
   const slots = []; // satu entri per elemen; null untuk sambungan teks panjang
   const labels = [];
   const more = {};
+  let rest = 0; // sambungan teks yang belum ditulis; sebagian program lupa menulisnya
+  const fill = () => { while (rest > 0) { slots.push(null); rest -= 1; } };
   for (;;) {
     const kind = reader.int();
+    if (kind !== 2) fill();
     if (kind === 999) { reader.skip(4); break; }
     if (kind === 2) {
       const width = reader.int();
@@ -69,8 +72,10 @@ function readDictionary(reader) {
       let label = null;
       if (hasLabel) { const size = reader.int(); label = reader.raw(size); reader.skip((4 - (size % 4)) % 4); }
       const codes = Array.from({ length: Math.abs(missing) }, () => (width ? reader.raw(8) : reader.double()));
+      if (width >= 0) fill();
       if (width >= 0) slots.push({ width, name, label, format: (format >> 16) & 0xff, missing, codes, values: [], slot: slots.length });
-      else slots.push(null);
+      else { slots.push(null); rest = Math.max(0, rest - 1); }
+      if (width > 0) rest = Math.ceil(width / 8) - 1;
     } else if (kind === 3) {
       const list = Array.from({ length: reader.int() }, () => {
         const value = reader.raw(8);
@@ -220,7 +225,8 @@ export async function readSpss(bytes) {
             const whole = new Uint8Array(pieces.reduce((sum, piece) => sum + piece.length, 0));
             let at = 0;
             for (const piece of pieces) { whole.set(piece, at); at += piece.length; }
-            return blankText(text(whole), codes);
+            // Huruf terakhir bisa terpotong di tengah bila teksnya lebih panjang daripada lebar variabel.
+            return blankText(text(whole).replace(/\ufffd+$/, ''), codes);
           }) });
         k += parts.length - 1;
       }

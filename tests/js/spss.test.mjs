@@ -40,3 +40,8 @@ test('FR-034: kolom sesudah teks selebar 253 sampai 255 huruf tidak hilang', asy
   assert.deepEqual(['t253', 't255', 't254', 't300'].map((name) => c[name].values[5].length), [253, 255, 254, 300]);
   assert.deepEqual([c.u1.values[5], c.u2.values[5]], [5, 15]);
 });
+
+test('FR-034: file tanpa catatan sambungan teks tetap terbaca benar', async () => {
+  const c = await read('tanpa-sambungan.sav'); // dari ReadStat (lisensi MIT), resources/sav_missing_continuations.sav
+  assert.deepEqual([c.num1.values, c.num2.values], [[12, 213], [34, 12]]);
+});

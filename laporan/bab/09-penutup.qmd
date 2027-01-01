@@ -4,7 +4,7 @@ Laporan ini dimulai dari keadaan sederhana: mahasiswa mempunyai data kuesioner d
 
 ## Jawaban atas rumusan masalah {#sec-jawaban}
 
-**Kebutuhan.** Agar dapat menggantikan SmartPLS untuk pekerjaan dasar, aplikasi harus melakukan lebih dari menghitung. Aplikasi perlu menerima data apa adanya, menuntun penyusunan model, menilai pengukuran sebelum hubungan, menjelaskan hasilnya, dan dapat diperiksa ulang. Kebutuhan itu dirumuskan menjadi 36 kebutuhan fungsional dan 5 kebutuhan nonfungsional yang semuanya punya kriteria penerimaan (@sec-kebutuhan). Menurut @tbl-ev-fr, sebagian besar terpenuhi. FR-009, FR-010, FR-013, FR-015, FR-028, FR-034, dan NFR-004 baru terpenuhi sebagian.
+**Kebutuhan.** Agar dapat menggantikan SmartPLS untuk pekerjaan dasar, aplikasi harus melakukan lebih dari menghitung. Aplikasi perlu menerima data apa adanya, menuntun penyusunan model, menilai pengukuran sebelum hubungan, menjelaskan hasilnya, dan dapat diperiksa ulang. Kebutuhan itu dirumuskan menjadi 36 kebutuhan fungsional dan 5 kebutuhan nonfungsional yang semuanya punya kriteria penerimaan (@sec-kebutuhan). Menurut @tbl-ev-fr, sebagian besar terpenuhi. FR-009, FR-010, FR-013, FR-015, FR-028, dan NFR-004 baru terpenuhi sebagian.
 
 **Dari teori ke kode.** Dua puluh rumus, F-01 sampai F-20, ditelusuri dari sumbernya ke algoritma, fungsi, dan uji (@sec-teori-dasar, @sec-teori-lanjut, @sec-data-editor, dan @sec-lamp-matriks). Gagasan yang membuatnya ringkas adalah bahwa hampir seluruh PLS-SEM dapat dihitung dari korelasi antarindikator, tanpa menyentuh data responden berulang kali. Kebenaran rumusnya tidak disimpulkan dari satu bukti. Setiap rumus diperiksa dengan satu atau beberapa pembanding: angka terbit, paket lain, implementasi terpisah, hitungan tangan, atau simulasi.
 
@@ -22,7 +22,7 @@ Pertama, tidak ada pengamatan terhadap pengguna sungguhan. Aplikasi yang hitunga
 
 Kedua, metode yang tersedia belum lengkap. Peneliti yang memerlukan PLSc untuk model berinteraksi, perbandingan tiga kelompok, NCA, atau analisis heterogenitas masih memerlukan perangkat lain.
 
-Ketiga, pemeriksanya agen sejenis. Pada versi `r h$versi`, dua putaran pertama menemukan enam *blocker*, sebagian di antaranya lahir dari perbaikan putaran sebelumnya, dan tinjauan baru lolos pada putaran keenam, batas yang ditetapkan. Kesalahan lain yang belum ditemukan tetap mungkin ada. Laporan gerbang mutu juga belum dibuat ulang untuk versi ini (@sec-harness).
+Ketiga, pemeriksanya agen sejenis. Pada versi `r h$versi`, dua putaran pertama menemukan dua *blocker*, salah satunya cacat yang lolos dari semua tinjauan sejak versi 0.1. Sebagian temuan berikutnya lahir dari perbaikan putaran sebelumnya. Kesalahan lain yang belum ditemukan tetap mungkin ada. Laporan gerbang mutu juga belum dibuat ulang untuk versi ini (@sec-harness).
 
 Di luar itu, aplikasi tidak dapat memperbaiki rancangan penelitian. Koefisien yang dihitung dengan benar dari data yang buruk tetap tidak menjawab pertanyaan penelitian, dan hubungan dalam satu survei tidak menunjukkan sebab-akibat.
 
