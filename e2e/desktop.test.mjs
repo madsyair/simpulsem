@@ -54,5 +54,6 @@ test('jendela desktop menghitung tanpa internet dan menyimpan pekerjaan', { skip
   app = await launch(file);
   page = await app.firstWindow();
   await page.waitForFunction(() => /3 respondents/.test(document.querySelector('#data-summary').textContent), null, { timeout: 60000 });
+  await page.waitForTimeout(1500); // autosave
   await app.close();
 });
