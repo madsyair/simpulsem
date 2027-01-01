@@ -28,7 +28,7 @@ Langkah 2 tampak berlebihan sampai dicoba. Pada tinjauan pertama, seorang pemeri
 
 ## Satu alat, satu kontrak {#sec-kontrak-alat}
 
-Menu Siapkan data memuat alat pada @tbl-alat. Alat yang mengubah data, yaitu kelompok Kolom dan Responden, mematuhi kontrak yang sama, seperti modul analisis di @sec-kontrak-modul: menyusun formulirnya, menjalankan perubahan, menulis kalimat untuk riwayat, dan menulis padanannya dalam R.
+Menu Siapkan data memuat alat pada @tbl-alat. Alat yang mengubah data, yaitu kelompok Kolom dan Responden, mematuhi kontrak yang sama, seperti modul analisis di @sec-kontrak-modul: menyusun formulirnya, menjalankan perubahan, menulis kalimat untuk riwayat, dan menulis padanannya dalam R. Gabung file memakai kontrak langkah yang sama, tetapi formulirnya dialog sendiri (@sec-file-lain).
 
 | Kelompok | Alat |
 |:---|:--------------------|
@@ -148,4 +148,4 @@ Hasil analisis dapat diunduh sebagai paket berisi R script, data, dan laporan da
 
 ## Batas {#sec-data-batas}
 
-Gabung file menuntut nama kolom yang sama persis; kolom yang namanya berbeda harus diganti namanya dahulu. Satu sel tidak dapat berisi rumus. Saringan hanya memakai satu syarat per langkah; syarat "dan" ditulis sebagai dua langkah, sedangkan syarat "atau" antarkolom belum tersedia. Semua uji dijalankan di Chromium.
+Gabung file mencocokkan nama kolom tanpa membedakan huruf besar dan kecil; kolom yang namanya berbeda menjadi kolom baru. Satu sel tidak dapat berisi rumus. Saringan hanya memakai satu syarat per langkah; syarat "dan" ditulis sebagai dua langkah, sedangkan syarat "atau" antarkolom belum tersedia. Semua uji dijalankan di Chromium.

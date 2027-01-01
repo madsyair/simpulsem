@@ -1,3 +1,5 @@
+# Sidik md5 keluaran PLS. Bandingkan dua versi di mesin yang sama; sidik di
+# angka-pls-0.4.txt dibuat dengan R 4.3.3 di Linux dan dapat berbeda di mesin lain.
 suppressMessages(pkgload::load_all(".",quiet=TRUE)); library(tools)
 d<-seminr::corp_rep_data; d[d==-99]<-NA; b<-function(a,n)paste0(a,"_",1:n); k<-function(n,i,m="reflective")list(name=n,mode=m,indicators=i)
 C<-list(k("QUAL",b("qual",8),"formative"),k("PERF",b("perf",5),"formative"),k("COMP",b("comp",3)),k("LIKE",b("like",3)),k("CUSA","cusa"),k("CUSL",b("cusl",3)))

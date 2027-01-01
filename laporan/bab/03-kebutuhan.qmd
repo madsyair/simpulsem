@@ -10,7 +10,7 @@ Tinjauan dengan sudut pandang pemula mengungkap keadaan yang memengaruhi kebutuh
 
 ## Kebutuhan fungsional {#sec-fr}
 
-Kebutuhan fungsional (*functional requirement*, FR) menyatakan apa yang dapat dilakukan aplikasi. Jumlahnya 22 dan di bawah ini dikelompokkan menurut fungsinya. Kriteria penerimaannya diringkas dari `harness/01-requirements.md`.
+Kebutuhan fungsional (*functional requirement*, FR) menyatakan apa yang dapat dilakukan aplikasi. Jumlahnya 36 dan di bawah ini dikelompokkan menurut fungsinya. Kriteria penerimaannya diringkas dari `harness/01-requirements.md`.
 
 Kelompok pertama (@tbl-fr-model) menyangkut data dan penyusunan model.
 
@@ -101,11 +101,11 @@ NFR-002 dan NFR-003 dipenuhi oleh satu keputusan, yaitu menghapus server hitung.
 
 ## Kebutuhan data {#sec-data}
 
-Aplikasi menerima file `.csv`, `.txt`, `.tsv`, atau `.xlsx` berukuran paling besar 30 MB. Baris pertama berisi nama kolom yang tidak boleh kosong atau kembar, dan setiap baris berikutnya mewakili satu responden. Dari sebuah *workbook* Excel, yang dibaca adalah *sheet* terlihat yang pertama.
+Aplikasi menerima file `.csv`, `.txt`, `.tsv`, `.xlsx`, `.sav`, atau `.zsav` berukuran paling besar 30 MB. Baris pertama berisi nama kolom yang tidak boleh kosong atau kembar, dan setiap baris berikutnya mewakili satu responden. Dari sebuah *workbook* Excel, yang dibaca adalah *sheet* terlihat yang pertama.
 
 Kolom indikator harus berupa angka. Jawaban Likert yang dikenali diubah menjadi angka secara otomatis, sedangkan jawaban teks lain diberi angka oleh pengguna lewat dialog. Jawaban kosong boleh berupa sel kosong atau kode yang disebutkan pengguna, lalu ditangani dengan *mean replacement* atau *casewise deletion*. Engine menolak data dengan responden terpakai kurang dari 10, indikator tanpa nilai, atau indikator yang jawabannya sama untuk semua responden. Batas itu hanya syarat agar perhitungan dapat dijalankan; kecukupan ukuran sampel dinilai terpisah di hasil analisis.
 
-Untuk perbandingan kelompok diperlukan satu kolom tambahan berisi teks atau angka, dengan 2 sampai 12 kelompok berbeda. Pengguna memilih dua di antaranya. IPMA memerlukan skala jawaban, misalnya 1 sampai 7, atau batas yang diambil dari data.
+Untuk perbandingan kelompok diperlukan satu kolom tambahan berisi teks atau angka, dengan 2 sampai 12 kelompok berbeda. Pengguna memilih dua di antaranya. IPMA memerlukan skala jawaban, misalnya 1 sampai 7, skala setiap kolom dari tabel Variabel, atau batas yang diambil dari data.
 
 Demonstrasi dan pengujian memakai data reputasi perusahaan `corp_rep_data` dari paket seminr [@seminr], yang memuat `r h$n` responden. Data ini dipilih karena buku @hair2022 dan dokumentasi SmartPLS memakai kasus yang sama, sehingga angkanya dapat dibandingkan dengan angka terbit.
 

@@ -59,3 +59,9 @@ Uji acak dengan seed baru: 3.497 dari 3.500 sama; tiga sisanya berakhir tanpa re
 Kode: tidak ada blocker atau major. GUI sudah lolos pada putaran 4. Minor yang dibiarkan: memberi label pada kelompok ketiga menandai hasil usang; pesan nama kolom ganda belum menyarankan menggabung ulang filenya.
 
 Sesudahnya dicoba 20 file `.sav` dan `.zsav` dari kumpulan uji haven, pyreadstat, dan ReadStat; 15 di antaranya disimpan oleh IBM SPSS Statistics 21 sampai 27. Isinya dibandingkan dengan pyreadstat. Dua cacat diperbaiki: file tanpa catatan sambungan teks terbaca bergeser, dan huruf terakhir yang terpotong tampil sebagai tanda galat. Perbedaan yang tersisa disengaja: triwulan ditulis sebagai tanggal, dan teks yang dinyatakan missing value menjadi kosong. Satu file (`datetime.sav`) ditolak pyreadstat karena memuat tanggal yang mustahil; nilai lainnya sama dengan yang diharapkan uji haven.
+
+Hasil akhir (R 4.3.3, Linux): R CMD check tanpa catatan, 53 uji JavaScript, 34 uji browser, dan uji desktop lulus.
+
+## Laporan 0.5 (2027-01-01)
+
+Putaran 1: BELUM, 9 major (kalimat lama tentang SPSS dan jumlah kebutuhan, uraian metode tiruan, jumlah file IPMA, unsur `needs`, status ADR, fungsi yang sudah tidak ada, cakupan modul seretan). Semua diperbaiki.

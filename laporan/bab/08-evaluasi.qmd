@@ -148,7 +148,7 @@ tabel(data.frame(
 ), c("Tempat", "Banyak uji", "Yang diperiksa"))
 ```
 
-Ketika bab ini ditulis (1 Januari 2027), uji engine R, logika antarmuka, dan browser dijalankan, dan semuanya lulus tanpa ada yang dilewati. Uji browser dijalankan sebelum penyesuaian terakhir pada tata letak kanvas. Uji desktop memerlukan aplikasi yang sudah dikemas. Uji itu dijalankan alur kerja rilis di Windows, macOS, dan Linux, dan untuk versi `r h$versi` sudah lulus di Linux. Windows dan macOS menunggu rilis.
+Ketika bab ini ditulis (1 Januari 2027), uji engine R, logika antarmuka, dan browser dijalankan, dan semuanya lulus tanpa ada yang dilewati. Uji desktop memerlukan aplikasi yang sudah dikemas. Uji itu dijalankan alur kerja rilis di Windows, macOS, dan Linux, dan untuk versi `r h$versi` sudah lulus di Linux. Windows dan macOS menunggu rilis.
 
 Banyaknya uji tidak sama dengan kekuatannya. Seperti diuraikan di @sec-vmodel, 14 dari 31 kerusakan yang sengaja dibuat masih lolos pada putaran kedua versi 0.1. Celah yang dilaporkan saat itu sudah ditutup dengan uji baru, tetapi uji mutasi tidak diulang untuk seluruh engine. Bagian kode yang rusak tanpa ketahuan uji masih mungkin ada.
 
