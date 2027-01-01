@@ -1,6 +1,6 @@
 // Tahap Data: membuka file, jawaban teks, kode missing value, dan ringkasan.
 import { countCode, parseCodes, summarise } from './data.js';
-import { changeDataset } from './data-edit.js';
+import { addDataStep, changeDataset } from './data-edit.js';
 import { datasetFromColumns, datasetFromFile, derive, emptyDataset, withAnswers } from './dataset.js';
 import { byId, element, guarded, toast } from './dom.js';
 import * as engine from './engine.js';
@@ -12,7 +12,7 @@ import { renderHistory } from './history.js';
 import { plural, t } from './language.js';
 import { arrange } from './layout.js';
 import * as edit from './model.js';
-import { roleOf } from './prepare/table.js';
+import { parseCell, roleOf } from './prepare/table.js';
 import { checkedDataset, openProject } from './project.js';
 import { renderSheet, showCell } from './sheet.js';
 import { app, blankProject, commit, currentData, label, model, prepared, state, undoAction } from './state.js';
@@ -73,7 +73,6 @@ function replaceData(dataset, extras = {}) {
   const keptComparison = validComparison(comparison, { data: data.raw, categories: data.categories, model: nextModel });
   const lostGroups = comparison && !keptComparison ? t(' The group comparison was switched off because its column or groups are not in the new data.', ' Perbandingan kelompok dimatikan karena kolom atau kelompoknya tidak ada di data baru.') : '';
   state.checked.clear();
-  state.seen = false;
   commit({ ...blankProject(), dataset, codes, ...extras, comparison: keptComparison, model: nextModel, manual: matches ? manual : false });
   if (had) {
     toast((matches === had ? t('Data replaced; your model is kept.', 'Data diganti dan model dipertahankan.')
@@ -102,7 +101,6 @@ export async function openExample() {
   app.setGuide(t('Preparing the example data…', 'Menyiapkan data contoh…'));
   const { data, model: example } = await engine.loadExample();
   state.undo = [];
-  state.seen = false;
   commit({ ...blankProject(), dataset: datasetFromColumns(data, {}, {}), model: arrange(example) });
   app.showView('model');
 }
@@ -172,7 +170,15 @@ function renderOverview() {
   const named = new Map(table.columns.map((c) => [c.name, c]));
   const isWaiting = (name) => named.has(name) && named.get(name).type === 'text' && roleOf(table, named.get(name)) === 'unused';
   const groupNames = Object.keys(categories);
-  const unused = notes.ignored.filter((c) => isWaiting(c.column) && !groupNames.includes(c.column));
+  // Kolom yang tadinya teks karena beberapa sel: yang sudah diperbaiki tinggal diubah tipenya.
+  const waitingColumns = notes.ignored.filter((c) => isWaiting(c.column) && !groupNames.includes(c.column)).map((c) => {
+    const values = table.cells[named.get(c.column).id];
+    const wrong = values.findIndex((v) => v !== null && !parseCell(v, 'number'));
+    return { column: c.column, id: named.get(c.column).id, ready: wrong < 0 && values.some((v) => v !== null), respondent: table.rows[wrong], example: values[wrong] };
+  });
+  const ready = waitingColumns.filter((c) => c.ready);
+  const unused = waitingColumns.filter((c) => !c.ready && c.respondent !== undefined);
+  const fileRow = (row) => state.project.dataset.line?.[row - 1] ?? row;
   const identity = table.columns.filter((c) => roleOf(table, c) === 'identifier');
   const waiting = table.columns.filter((c) => isWaiting(c.name)).flatMap((c) => table.cells[c.id]);
   const still = new Set(waiting.map((v) => String(v).toLowerCase()));
@@ -189,14 +195,16 @@ function renderOverview() {
       `Titik dibaca sebagai pemisah ribuan, jadi 1.500 berarti 1500, pada: ${notes.thousands.join(', ')}. Bila itu desimal, simpan ulang file dengan desimal koma.`))] : []),
     ...(open.length ? [notice('warn', t('Some questions are not used because their text answers have no numbers yet.', 'Sebagian pertanyaan belum dipakai karena jawaban teksnya belum punya angka.'),
       button(t('Give the answers numbers', 'Beri angka pada jawaban'), () => askAnswers(state.project.dataset, open)))] : []),
+    ...ready.map((c) => notice('warn', t(`${c.column} now contains only numbers, but is still text.`, `${c.column} sekarang hanya berisi angka, tetapi masih bertipe teks.`),
+      button(t(`Change ${c.column} to Number`, `Ubah ${c.column} menjadi Angka`), () => addDataStep('variable', { columns: [c.id], changes: { type: 'number' } })))),
     ...coded.map(({ columns, codes: numbersOf }) => notice('', t(`Text answers converted to numbers in ${plural(columns.length, 'column')}: `, `Jawaban teks diubah menjadi angka di ${columns.length} kolom: `)
       + `${Object.entries(numbersOf).sort((a, b) => a[1] - b[1]).map(([text, value]) => `${text} = ${value}`).join(', ')}.`)),
     ...(groupNames.length ? [notice('', t(`Can be used to compare groups: ${groupNames.join(', ')}. Choose the groups in the Model step.`, `Dapat dipakai untuk membandingkan kelompok: ${groupNames.join(', ')}. Pilih kelompoknya di tahap Model.`))] : []),
     ...(identity.length ? [notice('', t(`Looks like personal identity, so it is hidden on screen and left out of reports and R scripts: ${identity.map((c) => c.name).join(', ')}. Change the role under Variables if this is wrong.`,
-      `Tampak seperti identitas pribadi, jadi disamarkan di layar dan tidak ikut ke laporan dan skrip R: ${identity.map((c) => c.name).join(', ')}. Ubah perannya di Variabel bila keliru.`))] : []),
+      `Tampak seperti identitas pribadi, jadi disamarkan di layar dan tidak ikut ke laporan dan R script: ${identity.map((c) => c.name).join(', ')}. Ubah perannya di Variabel bila keliru.`))] : []),
     ...(unused.length ? [element('details', { className: 'notice', open: unused.length < 12 },
       element('summary', {}, t(`Not used because of text values: ${plural(unused.length, 'column')}`, `${unused.length} kolom tidak dipakai karena berisi teks`)),
-      element('ul', {}, ...unused.map((c) => element('li', {}, t(`${c.column}: row ${c.row} contains "${c.example}"`, `${c.column}: baris ${c.row} berisi "${c.example}"`)))),
+      element('ul', {}, ...unused.map((c) => element('li', {}, t(`${c.column}: row ${fileRow(c.respondent)} contains "${c.example}"`, `${c.column}: baris ${fileRow(c.respondent)} berisi "${c.example}"`)))),
       element('p', { className: 'muted' }, t('If a column should be numeric, fix that cell under Data table, then change its type under Variables.', 'Bila seharusnya angka, perbaiki sel itu di Isi data, lalu ubah tipenya di Variabel.')))] : []),
   );
   const cell = (value, isNumber) => element('td', { className: isNumber ? 'number' : '' }, value);

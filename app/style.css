@@ -118,3 +118,5 @@ dialog { max-width: 660px; border: 0; border-radius: 12px; padding: 1.5rem; colo
 @media (max-width: 900px) {
   .sheet { height: 60vh; } .sheet-bar { flex-wrap: wrap; } .sheet-bar label { flex-basis: 100%; } #prepare-list { grid-template-columns: 1fr; } .steps li > div { width: calc(100% - 3rem); }
 }
+#tool-dialog select, #tool-dialog input:not([type=checkbox]) { max-width: 100%; } #tool-reason { scroll-margin-bottom: 5rem; } .sheet [role=columnheader] { font-size: .92em; }
+@media (max-width: 600px) { #toast { left: 4vw; right: 4vw; transform: none; max-width: none; } .top { padding: .3rem .6rem; gap: .35rem; } .top button, .top select { min-height: 30px; padding: .1rem .5rem; } .top select { max-width: 9rem; } .guide { flex-wrap: wrap; padding: .3rem .6rem; } .page { padding: .8rem; } }

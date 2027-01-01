@@ -78,6 +78,7 @@
       </form>
       <div id="sheet-grid" class="sheet" role="grid" tabindex="0" aria-label="Data table" data-id-aria-label="Isi data" aria-multiselectable="true"></div>
       <div class="row">
+        <button type="button" id="sheet-sort" data-id="Urutkan">Sort</button>
         <button type="button" id="row-add" data-id="Tambah responden">Add respondent</button>
         <button type="button" id="row-drop" data-id="Hapus responden">Remove respondent</button>
         <button type="button" id="column-add" data-id="Tambah kolom">Add column</button>
@@ -250,6 +251,7 @@
   <form id="reason-form">
     <h2 id="reason-text"></h2>
     <label class="field" for="reason" data-id="Alasan (masuk ke laporan)">Reason (will appear in the report)</label><input id="reason" autocomplete="off" maxlength="300">
+    <p id="reason-late" class="notice warn" data-id="Anda sudah melihat hasil. Menghapus responden sesudahnya dicatat di laporan.">You have already seen results. Removing respondents now will be noted in the report.</p>
     <div class="row"><button type="submit" class="primary" data-id="Hapus">Remove</button><button type="button" id="reason-cancel" data-id="Batal">Cancel</button></div>
   </form>
 </dialog>

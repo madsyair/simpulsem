@@ -8,7 +8,7 @@ import { t } from './language.js';
 import * as edit from './model.js';
 import { withoutIdentities } from './prepare/replay.js';
 import { validSettings, writeSettings } from './settings.js';
-import { app, blankImport, blankProject, commit, state } from './state.js';
+import { app, blankImport, blankProject, commit, restoreVersions, state, versions } from './state.js';
 import * as store from './store.js';
 import { renameFinished } from './toolbar.js';
 
@@ -18,7 +18,7 @@ const AUTOSAVE_DELAY = 1000;
 // metode lain, misalnya CB-SEM, dikenali dan tidak dihitung sebagai PLS (ADR-010).
 const METHOD = 'pls';
 
-const serialise = () => ({ format: PROJECT_FORMAT, method: METHOD, ...state.project, settings: state.settings, seen: state.seen });
+const serialise = () => ({ format: PROJECT_FORMAT, method: METHOD, ...state.project, settings: state.settings, versions: versions() });
 
 /** Kolom teks dari project format 3: teks atau null sepanjang datanya. */
 function oldCategories({ categories, raw }) {
@@ -35,7 +35,8 @@ function migrate(project) {
   const used = new Set((project.model?.constructs ?? []).flatMap((c) => c?.indicators ?? []));
   const give = (list, role, data) => (list.length ? addStep(data, 'variable', { columns: list.map((c) => c.id), changes: { role } }) : data);
   const hidden = dataset.columns.filter((c) => used.has(c.name) && !Object.hasOwn(derive({ dataset, codes: '' }).raw, c.name));
-  const groups = dataset.columns.filter((c) => c.type === 'text' && !Object.hasOwn(derive({ dataset, codes: '' }).categories, c.name));
+  const isOpen = (c) => { const { raw, categories } = derive({ dataset, codes: '' }); return Object.hasOwn(c.type === 'text' ? categories : raw, c.name); };
+  const groups = dataset.columns.filter((c) => !used.has(c.name) && (c.type === 'text' || c.name === project.comparison?.column) && !isOpen(c));
   return give(groups, 'group', give(hidden, 'indicator', dataset));
 }
 
@@ -61,7 +62,7 @@ export function restore(project) {
   state.undo = [];
   state.snapshot = null;
   state.selection = null;
-  state.seen = project.seen === true;
+  restoreVersions(dataset.cells, list(project.versions).filter((v) => typeof v === 'string'));
   state.settings = validSettings(project.settings);
   writeSettings(state.settings);
   state.project = {
@@ -105,7 +106,6 @@ export function newProject() {
   state.undo = [];
   state.snapshot = null;
   state.selection = null;
-  state.seen = false;
   const before = state.project;
   commit(blankProject());
   state.undo = [];
@@ -155,5 +155,8 @@ export async function restoreLast() {
   try {
     restore(saved);
     toast(t('Your last project was restored.', 'Project terakhir dibuka kembali.'), { action: { label: t('Start over', 'Mulai baru'), run: newProject } });
-  } catch (error) { console.warn(error); }
+  } catch (error) {
+    console.warn(error);
+    toast(t(`Your last project could not be restored. ${error.message}`, `Project terakhir tidak dapat dibuka kembali. ${error.message}`), { isError: true });
+  }
 }

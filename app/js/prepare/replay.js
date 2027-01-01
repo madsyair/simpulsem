@@ -73,7 +73,7 @@ export function replay(dataset, codes = []) {
 
 /** Id kolom baru yang belum pernah dipakai, termasuk oleh langkah yang dimatikan. */
 export function idMaker(dataset) {
-  const used = [...dataset.columns.map((c) => c.id), ...dataset.steps.flatMap((s) => toolOf(s.tool)?.creates?.(s.options) ?? [])];
+  const used = [...dataset.columns.map((c) => c.id), ...dataset.steps.flatMap(({ tool, options }) => [...toolOf(tool).uses(options), ...(toolOf(tool).creates?.(options) ?? [])])];
   let last = used.reduce((most, id) => Math.max(most, Number(id.slice(1)) || 0), 0);
   return () => { last += 1; return `c${last}`; };
 }
@@ -83,39 +83,41 @@ export function nextRow(dataset) {
   return dataset.steps.filter((s) => s.tool === 'addRows').flatMap((s) => s.options.rows).reduce((most, row) => Math.max(most, row), Object.values(dataset.cells)[0].length) + 1;
 }
 
-/** Semua kolom yang pernah ada dan berperan identitas pada kemunculan terakhirnya. */
+/** Semua kolom yang pernah ada dan berperan identitas pada kemunculan terakhirnya, beserta salinannya. */
 export function identityColumns(dataset, codes) {
   const { table, trail } = replay(dataset, codes);
   const last = new Map();
-  for (const state of [...trail.map(({ before }) => before), table]) for (const column of state.columns) last.set(column.id, roleOf(state, column));
-  return new Set([...last].filter(([, role]) => role === 'identifier').map(([id]) => id));
+  for (const state of [...trail.map(({ before }) => before), table]) for (const column of state.columns) last.set(column.id, { column, role: roleOf(state, column) });
+  const hidden = new Set([...last].filter(([, { role }]) => role === 'identifier').map(([id]) => id));
+  for (const [id, { column }] of last) if (!column.role && hidden.has(column.copies)) hidden.add(id);
+  return hidden;
 }
 
 /**
- * Dataset tanpa kolom identitas, dengan hasil akhir yang sama. Langkah yang
- * bergantung pada kolom itu ditulis ulang: penghapusan responden menjadi daftar
- * nomor, dan kolom turunannya menjadi kolom ketikan.
+ * Dataset untuk dibagikan: hanya langkah yang berlaku, tanpa kolom identitas,
+ * dengan hasil akhir yang sama. Langkah yang bergantung pada kolom itu ditulis
+ * ulang: penghapusan responden menjadi daftar nomor, dan kolom turunannya
+ * menjadi kolom ketikan.
+ * @param {Set<string>} [also] kolom lain yang juga harus dibuang
  */
-export function withoutIdentities(dataset, codes) {
-  const hidden = identityColumns(dataset, codes);
-  if (!hidden.size) return dataset;
-  const trail = new Map(replay(dataset, codes).trail.map((entry) => [entry.step, entry]));
-  const steps = dataset.steps.flatMap((step) => {
+export function withoutIdentities(dataset, codes, also = new Set()) {
+  const hidden = new Set([...identityColumns(dataset, codes), ...also]);
+  const steps = replay(dataset, codes).trail.flatMap(({ step: original, options, before, after }) => {
+    const step = { ...original, options };
     const tool = toolOf(step.tool);
-    if (![...tool.uses(step.options), ...(tool.creates?.(step.options) ?? [])].some((id) => hidden.has(id))) return [step];
+    if (![...tool.uses(options), ...(tool.creates?.(options) ?? [])].some((id) => hidden.has(id))) return [step];
     if (tool.only) {
-      const options = tool.only(step.options, (id) => !hidden.has(id));
-      return tool.uses(options).length ? [{ ...step, options }] : [];
+      const rest = tool.only(options, (id) => !hidden.has(id));
+      return tool.uses(rest).length ? [{ ...step, options: rest }] : [];
     }
-    const done = trail.get(step);
-    if (!done) return [];
     if (tool.effect === 'rows') {
-      const kept = new Set(done.after.rows);
-      return [{ ...step, tool: 'dropRows', options: { rows: done.before.rows.filter((row) => !kept.has(row)) } }];
+      const kept = new Set(after.rows);
+      const rows = before.rows.filter((row) => !kept.has(row));
+      return rows.length ? [{ ...step, tool: 'dropRows', options: { rows } }] : [];
     }
-    const made = tool.creates(step.options).filter((id) => !hidden.has(id)).map((id) => columnOf(done.after, id));
+    const made = tool.creates(options).filter((id) => !hidden.has(id)).map((id) => columnOf(after, id));
     if (!made.length) return [];
-    const filled = made.flatMap((c) => done.after.cells[c.id].map((v, k) => [done.after.rows[k], c.id, v]).filter(([, , v]) => v !== null));
+    const filled = made.flatMap((c) => after.cells[c.id].map((v, k) => [after.rows[k], c.id, v]).filter(([, , v]) => v !== null));
     return [
       { ...step, tool: 'addColumns', options: { ids: made.map((c) => c.id), names: made.map((c) => c.name), types: made.map((c) => c.type) } },
       ...(filled.length ? [{ ...step, id: `${step.id}-isi`, tool: 'edit', options: { cells: filled } }] : []),
@@ -139,7 +141,7 @@ export function preparationCode(dataset, codes, quote, vector) {
   const classes = dataset.columns.map((c) => (c.type === 'number' ? 'numeric' : 'character'));
   const start = { columns: dataset.columns };
   return [
-    `data <- utils::read.csv("data.csv", check.names = FALSE, na.strings = "", encoding = "UTF-8",\n  colClasses = ${vector(classes)})`,
+    `data <- utils::read.csv("data.csv", check.names = FALSE, na.strings = "", encoding = "UTF-8",\n  blank.lines.skip = FALSE, colClasses = ${vector(classes)})`,
     ...(dataset.columns.length === 1 ? [`names(data) <- ${quote(dataset.columns[0].name)}`] : []),
     ...blank(start, dataset.columns.map((c) => c.id)),
     ...trail.flatMap(({ step, options, before, after }) => {

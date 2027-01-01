@@ -200,11 +200,11 @@ export function addHigher(model, components, position, name) {
 export const releaseComponent = (model, higher, component) =>
   updateConstruct(model, higher, { components: findConstruct(model, higher).components.filter((n) => n !== component) });
 
-/** Kelompok butir bernama KUA1, KUA2, ...; kunci peta adalah awalannya. */
+/** Kelompok butir bernama KUA1, KUA2, ..., termasuk hasil balik skor KUA3_r; kunci peta adalah awalannya. */
 export function prefixGroups(indicators) {
   const groups = new Map();
   for (const indicator of indicators) {
-    const prefix = /^(.*?\D)[\s_.-]*\d+$/.exec(indicator)?.[1].replace(/[\s_.-]+$/, '');
+    const prefix = /^(.*?\D)[\s_.-]*\d+(_r\d*)?$/.exec(indicator)?.[1].replace(/[\s_.-]+$/, '');
     if (prefix) groups.set(prefix, [...(groups.get(prefix) ?? []), indicator]);
   }
   return new Map([...groups].filter(([, items]) => items.length > 1));

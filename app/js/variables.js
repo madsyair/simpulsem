@@ -18,21 +18,22 @@ const codes = (text) => text.split(/[;\s]+/).filter(Boolean).map(number);
 function field(column, title, value, change, { options, guessed } = {}) {
   const label = `${title}: ${column.name}`;
   const save = (event) => {
-    try { addDataStep('variable', { columns: [column.id], changes: change(event.target.value) }); } catch (error) { event.target.value = value; toast(error.message, { isError: true }); }
+    try { addDataStep('variable', { columns: [column.id], changes: change(event.target.value) }); } catch (error) { event.target.value = guessed ? '' : value; toast(error.message, { isError: true }); }
   };
   const key = `${column.id}-${title}`;
   if (options) {
     return element('td', {}, element('select', { 'aria-label': label, 'data-key': key, className: guessed ? 'guessed' : '', title: guessed ? t('Suggested from the contents; choose to confirm', 'Usulan dari isi kolom; pilih untuk menetapkan') : '', onchange: save },
-      ...Object.entries(options).map(([name, text]) => element('option', { value: name, selected: name === value }, guessed && name === value ? `${text}?` : text))));
+      ...(guessed ? [element('option', { value: '', selected: true, disabled: true }, `${options[value]}?`)] : []),
+      ...Object.entries(options).map(([name, text]) => element('option', { value: name, selected: !guessed && name === value }, text))));
   }
-  return element('td', {}, element('input', { value, 'aria-label': label, 'data-key': key, autocomplete: 'off', onchange: save }));
+  return element('td', {}, element('input', { value, title: value, 'aria-label': label, 'data-key': key, autocomplete: 'off', onchange: save }));
 }
 
 const choices = (list, text) => Object.fromEntries(list.map((name) => [name, text(name)]));
 
 export function renderVariables() {
   const { table, categories } = prepared();
-  const titles = [t('Name', 'Nama'), 'Label', t('Type', 'Tipe'), t('Role', 'Peran'), t('Measurement', 'Skala ukur'), t('Lowest', 'Terendah'), t('Highest', 'Tertinggi'), t('Value labels', 'Label nilai'), t('Missing codes', 'Kode missing')];
+  const titles = [t('Name', 'Nama'), 'Label', t('Type', 'Tipe'), t('Role', 'Peran'), t('Measurement', 'Skala pengukuran'), t('Lowest', 'Terendah'), t('Highest', 'Tertinggi'), t('Value labels', 'Label nilai'), t('Missing codes', 'Kode missing')];
   const [name, label, type, role, measure, low, high, values, missing] = titles;
   const text = (value) => (value === undefined ? '' : String(value));
   const holder = byId('variables-table');

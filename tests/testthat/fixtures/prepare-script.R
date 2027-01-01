@@ -1,5 +1,5 @@
 data <- utils::read.csv("data.csv", check.names = FALSE, na.strings = "", encoding = "UTF-8",
-  colClasses = c("numeric", "numeric", "character", "numeric", "character", "character", "character"))
+  blank.lines.skip = FALSE, colClasses = c("numeric", "numeric", "character", "numeric", "character", "character", "character"))
 data <- set_missing(data, -99, c("KP1", "KP2", "Umur"))
 data <- set_missing(data, 1, "KP2")
 data <- code_text(data, "Puas", c("Tidak setuju" = 2, "Netral" = 3, "Sangat setuju" = 5))

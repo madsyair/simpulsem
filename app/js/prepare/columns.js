@@ -2,7 +2,7 @@
 // pernah ditimpa; hasilnya selalu kolom baru.
 import { t } from '../language.js';
 import { call, quote, vector } from './rcode.js';
-import { appendColumns, checkName, columnOf, freeName, indicatorsOf, MEASURES, measureText, names, parseCell, requireColumns, ROLES, roleOf, roleText, withColumns } from './table.js';
+import { appendColumns, checkName, columnOf, freeName, indicatorsOf, isNumber, MEASURES, measureText, names, parseCell, requireColumns, ROLES, roleOf, roleText, textOf, withColumns } from './table.js';
 
 const numeric = (table) => table.columns.filter((c) => c.type === 'number' && roleOf(table, c) !== 'identifier');
 const nameField = (initial) => ({ key: 'name', type: 'text', label: t('Name of the new column', 'Nama kolom baru'), initial });
@@ -29,8 +29,11 @@ export const properties = {
   hint: () => t('Only what you fill in is changed.', 'Hanya yang diisi yang diubah.'),
   fields(table) {
     const keep = t('Leave as is', 'Biarkan');
+    const questions = indicatorsOf(table).map((c) => c.id);
+    const { low, high } = guessScale(table, questions);
+    const fits = (id) => table.cells[id].every((v) => v === null || (v >= low && v <= high));
     return [
-      { key: 'columns', type: 'columns', label: t('Columns', 'Kolom'), columns: table.columns, initial: indicatorsOf(table).map((c) => c.id) },
+      { key: 'columns', type: 'columns', label: t('Columns', 'Kolom'), columns: table.columns, initial: questions.filter(fits) },
       { key: 'low', type: 'number', label: t('Lowest possible answer', 'Jawaban terendah yang mungkin'), optional: true, initial: ({ columns }) => guessScale(table, columns).low },
       { key: 'high', type: 'number', label: t('Highest possible answer', 'Jawaban tertinggi yang mungkin'), optional: true, initial: ({ columns }) => guessScale(table, columns).high },
       { key: 'role', type: 'choice', label: t('Role', 'Peran'), options: { '': keep, ...Object.fromEntries(ROLES.map((r) => [r, roleText(r)])) } },
@@ -65,7 +68,7 @@ export const reverse = {
   },
   uses: ({ columns }) => columns, creates: ({ ids }) => ids,
   apply(table, { columns, low, high, ids, names: titles }) {
-    requireColumns(table, columns);
+    requireColumns(table, columns, isNumber);
     const added = columns.map((id, j) => {
       const source = columnOf(table, id);
       const values = table.cells[id].map((v, k) => {
@@ -97,7 +100,7 @@ export const recode = {
   ],
   build({ column, map, name }, table, newId) {
     const source = columnOf(table, column);
-    const pairs = map.filter(([from, to]) => String(from) !== to.trim()).map(([from, to]) => [from, parseCell(to, 'text').value]);
+    const pairs = map.filter(([from, to]) => String(textOf(from)) !== to.trim()).map(([from, to]) => [from, parseCell(to, 'text').value]);
     if (!pairs.length) throw new Error(t('Change at least one value.', 'Ubah paling sedikit satu nilai.'));
     const changed = new Map(pairs);
     const results = distinct(table.cells[column]).map((v) => (changed.has(v) ? changed.get(v) : v)).filter((v) => v !== null);
@@ -106,7 +109,7 @@ export const recode = {
   },
   uses: ({ column }) => [column], creates: ({ ids }) => ids,
   apply(table, { column, from, to, type, ids, names: titles }) {
-    requireColumns(table, [column]);
+    requireColumns(table, [column], (kind) => isNumber(kind) === (typeof from[0] === 'number'));
     const map = new Map(from.map((v, k) => [v, to[k]]));
     const values = table.cells[column].map((v, k) => {
       const next = map.has(v) ? map.get(v) : v;
@@ -114,9 +117,9 @@ export const recode = {
       if (!parsed) throw new Error(t(`Respondent ${table.rows[k]} has "${next}", which has no new value yet.`, `Responden ${table.rows[k]} berisi "${next}", yang belum punya nilai baru.`));
       return parsed.value;
     });
-    return appendColumns(table, [derived(table, ids[0], titles[0], type, values)]);
+    return appendColumns(table, [derived(table, ids[0], titles[0], type, values, { copies: column })]);
   },
-  sentence: ({ column, from, to, names: titles }, table) => t(`${names(table, [column])} recoded into ${titles[0]}: `, `${names(table, [column])} diubah kodenya menjadi ${titles[0]}: `) + from.map((v, k) => `${v} → ${to[k] ?? t('blank', 'kosong')}`).join(', '),
+  sentence: ({ column, from, to, names: titles }, table, isPrivate) => t(`${names(table, [column])} recoded into ${titles[0]}: `, `${names(table, [column])} diubah kodenya menjadi ${titles[0]}: `) + (isPrivate(column) ? '…' : from.map((v, k) => `${v} → ${to[k] ?? t('blank', 'kosong')}`).join(', ')),
   rcode: ({ column, from, to, type, names: titles }, table) => call('recode_values', quote(columnOf(table, column).name), vector(from), vector(to), quote(type), quote(titles[0])),
 };
 
@@ -140,7 +143,7 @@ export const cut = {
   },
   uses: ({ column }) => [column], creates: ({ ids }) => ids,
   apply(table, { column, breaks, labels, ids, names: titles }) {
-    requireColumns(table, [column]);
+    requireColumns(table, [column], isNumber);
     const place = (v) => { const k = breaks.findIndex((limit) => v <= limit); return labels[k < 0 ? breaks.length : k]; };
     return appendColumns(table, [derived(table, ids[0], titles[0], 'text', table.cells[column].map((v) => (v === null ? null : place(v))), { role: 'group' })]);
   },
@@ -150,7 +153,7 @@ export const cut = {
 
 const KINDS = {
   mean: (row) => row.reduce((a, b) => a + b, 0) / row.length, sum: (row) => row.reduce((a, b) => a + b, 0),
-  difference: (row) => row.slice(1).reduce((a, b) => a - b, row[0]), log: ([v]) => (v > 0 ? Math.log(v) : null),
+  difference: (row) => row.slice(1).reduce((a, b) => a - b, row[0]), log: ([v]) => (v > 0 ? Number(Math.log(v).toPrecision(12)) : null),
 };
 const kindText = () => ({ mean: t('Mean', 'Rata-rata'), sum: t('Sum', 'Jumlah'), difference: t('First minus the others', 'Kolom pertama dikurangi yang lain'), log: t('Natural logarithm of one column', 'Logaritma natural satu kolom') });
 
@@ -162,7 +165,7 @@ export const compute = {
   fields: (table) => [
     { key: 'kind', type: 'choice', label: t('Calculation', 'Perhitungan'), options: kindText() },
     { key: 'columns', type: 'columns', label: t('Columns', 'Kolom'), columns: numeric(table), initial: [] },
-    nameField(({ kind }) => freeName(table, kindText()[kind].split(' ')[0])),
+    nameField(({ kind }) => freeName(table, { mean: t('Mean', 'Rata-rata'), sum: t('Sum', 'Jumlah'), difference: t('Difference', 'Selisih'), log: 'Log' }[kind])),
   ],
   build({ kind, columns, name }, table, newId) {
     if (kind === 'log' ? columns.length !== 1 : columns.length < 2) throw new Error(kind === 'log' ? t('Tick exactly one column.', 'Centang tepat satu kolom.') : t('Tick at least two columns.', 'Centang paling sedikit dua kolom.'));
@@ -170,7 +173,7 @@ export const compute = {
   },
   uses: ({ columns }) => columns, creates: ({ ids }) => ids,
   apply(table, { kind, columns, ids, names: titles }) {
-    requireColumns(table, columns);
+    requireColumns(table, columns, isNumber);
     const values = table.rows.map((_, k) => { const row = columns.map((id) => table.cells[id][k]); return row.includes(null) ? null : KINDS[kind](row); });
     return appendColumns(table, [derived(table, ids[0], titles[0], 'number', values)]);
   },
@@ -197,10 +200,13 @@ export const split = {
   },
   uses: ({ column }) => [column], creates: ({ ids }) => ids,
   apply(table, { column, separator, choices, ids, names: titles }) {
-    requireColumns(table, [column]);
+    requireColumns(table, [column], (type) => !isNumber(type));
     const chosen = table.cells[column].map((v) => (v === null ? null : pieces(v, separator)));
-    return appendColumns(table, choices.map((choice, j) => derived(table, ids[j], titles[j], 'number', chosen.map((list) => (list === null ? null : Number(list.includes(choice)))))));
+    return appendColumns(table, choices.map((choice, j) => derived(table, ids[j], titles[j], 'number', chosen.map((list) => (list === null ? null : Number(list.includes(choice)))), { copies: column })));
   },
-  sentence: ({ column, choices }, table) => t(`${names(table, [column])} split into ${choices.length} columns: ${choices.join(', ')}`, `${names(table, [column])} dipisahkan menjadi ${choices.length} kolom: ${choices.join(', ')}`),
+  sentence({ column, choices }, table, isPrivate) {
+    const list = isPrivate(column) ? '…' : choices.join(', ');
+    return t(`${names(table, [column])} split into ${choices.length} columns: ${list}`, `${names(table, [column])} dipisahkan menjadi ${choices.length} kolom: ${list}`);
+  },
   rcode: ({ column, separator, choices, names: titles }, table) => call('split_choices', quote(columnOf(table, column).name), quote(separator), vector(choices), vector(titles)),
 };

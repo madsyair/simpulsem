@@ -131,8 +131,8 @@ test('balik skor: nilainya benar, tidak dapat dua kali, dan menggantikan kolom a
   assert.deepEqual(table.columns.at(-1).values, [[5, 'Buruk'], [1, 'Baik']]);
   assert.throws(() => use(turned, 'reverse', { columns: [table.columns.at(-1).id], low: 1, high: 5 }), /already a reversed column/);
   const view = (dataset) => set.derive({ dataset, codes: '-99' });
-  assert.equal(set.renames(view(d), view(turned)).KP1, 'KP1_r');
-  assert.equal(set.renames(view(turned), view(d)).KP1_r, 'KP1');
+  assert.equal(set.renames(view(d), view(turned)).indicators.KP1, 'KP1_r');
+  assert.equal(set.renames(view(turned), view(d)).indicators.KP1_r, 'KP1');
 });
 
 test('langkah yang gagal menghentikan riwayat dengan alasan', () => {
@@ -221,7 +221,11 @@ test('pemeriksaan menemukan kesalahan yang ditanam dan diam pada data bersih', (
   const plant = (change) => { const copy = structuredClone(clean); change(copy); return keys(copy); };
   assert.ok(plant((c) => { c.A1[7] = 55; }).includes('range'));
   assert.ok(plant((c) => { c.A1[7] = null; }).includes('missing'));
-  assert.ok(plant((c) => { for (const k of ['A1', 'A2', 'A3']) c[k][9] = c[k][2]; }).includes('duplicates'));
+  assert.ok(plant((c) => { for (const k of ['A1', 'A2', 'A3']) c[k][9] = c[k][2]; }).includes('same'));
+  const twice = set.datasetFromFile({ columns: [column('Email', 'text', ['a@b.id', 'c@d.id', 'a@b.id', null, null]), column('X', 'number', [1, 2, 3, 4, 5])], coded: [] }, {});
+  assert.ok(checkData(result(twice, [])).some((f) => f.key === 'duplicates' && /3 = 1/.test(f.text)));
+  const mixed = set.datasetFromFile({ columns: [column('Gender', 'text', ['Laki-laki', 'laki-laki', 'Perempuan']), column('X', 'number', [1, 2, 3])], coded: [] }, {});
+  assert.ok(checkData(result(mixed, [])).some((f) => f.key === 'spelling'));
   assert.ok(plant((c) => { for (const k of ['A1', 'A2', 'A3']) c[k][9] = 4; }).includes('straight'));
   assert.ok(plant((c) => { c.A2.fill(3); }).includes('constant'));
   assert.ok(plant((c) => { c.A2.fill(1); c.A2[0] = 5; }).includes('shape'));
@@ -236,4 +240,58 @@ test('F-16: jawaban seragam dinilai dari skor sebelum dibalik', () => {
   const table = result(d, []);
   assert.deepEqual(straightLiners(table, table.columns.filter((c) => roleOf(table, c) === 'indicator')), [1]);
   assert.equal(columnOf(table, 'c2').role, 'unused');
+});
+
+// ---- Temuan tinjauan 0.4, putaran 1 ----
+const person = (name = 'Nama') => set.datasetFromFile({ columns: [column(name, 'text', ['Ani Rahasia', 'Budi Rahasia', 'Citra Rahasia']), column('X', 'number', [1, 2, 3])], coded: [] }, {});
+const leaks = (dataset, codes = []) => /Rahasia/.test(JSON.stringify(withoutIdentities(dataset, codes)) + preparationCode(withoutIdentities(dataset, codes), codes, quote, vector));
+
+test('B2: identitas tetap tertutup setelah diganti nama, disalin, dihapus, atau langkahnya dibuang', () => {
+  const renamed = set.addStep(person(), 'variable', { columns: ['c1'], changes: { name: 'Responden' } });
+  assert.ok(!leaks(renamed));
+  assert.ok(!leaks(set.addStep(renamed, 'dropColumns', { columns: ['c1'] })));
+  assert.ok(!leaks(person('Nama Mahasiswa')));
+  assert.ok(!leaks(person('Nama (boleh inisial)')));
+  let copied = set.addStep(person('Kode'), 'recode', { column: 'c1', from: ['Ani Rahasia'], to: ['Ani R Rahasia'], type: 'text', ids: ['c3'], names: ['Salinan'] });
+  copied = set.addStep(copied, 'variable', { columns: ['c1'], changes: { role: 'identifier' } });
+  assert.ok(!leaks(copied));
+  assert.ok(!leaks(set.addStep(copied, 'dropColumns', { columns: ['c1'] })));
+  let orphan = set.addStep(person(), 'addColumns', { ids: ['c3'], names: ['Panggilan'], types: ['text'] });
+  orphan = set.addStep(orphan, 'edit', { cells: [[1, 'c3', 'Ani Rahasia']] });
+  assert.ok(!leaks({ ...orphan, steps: orphan.steps.slice(1) }));
+  assert.ok(!/Rahasia/.test(toolOf('recode').sentence(copied.steps[0].options, result(person('Kode'), []), () => true)));
+});
+
+test('B1: kolom teks tidak dapat tertinggal sebagai indikator', () => {
+  const d = sample();
+  const off = { ...d, steps: d.steps.map((s) => ({ ...s, on: false })) };
+  const view = (dataset) => set.derive({ dataset, codes: '-99' });
+  const names = set.renames(view(d), view(off));
+  assert.equal(names.indicators.Puas, null);
+  assert.equal(names.groups.Puas, 'Puas');
+});
+
+test('M3: langkah yang tipe kolomnya tidak cocok lagi gagal dengan alasan, bukan memberi hasil kosong', () => {
+  for (const [key, values] of [['filter', { column: 'c4', operator: '>=', values: '3' }], ['cut', { column: 'c4', breaks: '3', labels: 'a;b', name: 'k' }], ['compute', { kind: 'mean', columns: ['c4', 'c3'], name: 'm' }]]) {
+    const d = use(sample(), key, values);
+    assert.match(replay({ ...d, steps: [{ ...d.steps[0], on: false }, d.steps[1]] }, []).failed.message, /now has the type text/, key);
+  }
+});
+
+test('saringan teks memakai tulisan di data, dan menolak yang tidak ada', () => {
+  assert.equal(result(use(sample(), 'filter', { column: 'c7', operator: '==', values: 'solo' })).rows.length, SIZE / 3);
+  assert.throws(() => use(sample(), 'filter', { column: 'c7', operator: '==', values: 'Medan' }), /No respondent has "Medan"/);
+});
+
+test('arsip yang mengembang melebihi ukuran tertulisnya ditolak', async () => {
+  const { unpack, zip, zipEntries } = await import('../../app/js/zip.js');
+  const entries = zipEntries(new Uint8Array(await (await zip({ a: 'x'.repeat(5000) })).arrayBuffer()));
+  assert.equal(await unpack(entries.get('a')), 'x'.repeat(5000));
+  await assert.rejects(unpack({ ...entries.get('a'), size: 100 }), /lebih besar/);
+});
+
+test('keterangan kolom yang bentuknya salah ditolak', () => {
+  const broken = (changes) => set.validDataset({ ...sample(), steps: [{ tool: 'variable', options: { columns: ['c2'], changes } }] });
+  assert.ok(broken({ missing: [9] }));
+  for (const changes of [{ missing: 'abc' }, { values: [1] }, { role: 'x' }, { lain: 1 }]) assert.equal(broken(changes), null);
 });

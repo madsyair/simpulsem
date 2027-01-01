@@ -499,7 +499,7 @@ test('editor: sel disunting, diurungkan, ditempel dari Excel, dan identitas disa
 test('variabel: tipe, label, dan nama berubah; yang mustahil ditolak', async () => {
   await page.click('#tab-variables');
   await page.selectOption('#variables-table select[aria-label="Type: Nama"]', 'number');
-  assert.match(await page.textContent('#toast'), /cannot become number/);
+  assert.match(await page.textContent('#toast'), /cannot be changed to number/);
   await page.selectOption('#variables-table select[aria-label="Type: LO3"]', 'number');
   await page.fill('#variables-table input[aria-label="Label: LO1"]', 'Saya tidak puas');
   await page.press('#variables-table input[aria-label="Label: LO1"]', 'Enter');
@@ -555,7 +555,7 @@ test('siapkan data: balik skor, kelompok dari umur, pemeriksaan, dan penghapusan
   await page.fill('#tool-values', '20');
   assert.match(await page.textContent('#tool-preview'), /4 respondents removed; 56 remain/);
   await applied();
-  assert.match(await page.textContent('#toast'), /Write the reason/);
+  assert.match(await page.textContent('#tool-dialog #toast'), /Write the reason/);
   await page.fill('#tool-reason', 'di luar populasi');
   await shot('18-saring');
   await applied();
@@ -571,6 +571,9 @@ test('siapkan data: balik skor, kelompok dari umur, pemeriksaan, dan penghapusan
   assert.ok(!(await page.textContent('#sheet-grid .sheet-head')).includes('LO1_r'));
   await page.click('#tab-history');
   await page.click('#steps li:has-text("Switched off: Reverse scores") input');
+  // Percobaan yang diurungkan tetap tercatat: versi data yang pernah dihitung.
+  await page.click('#steps li:has-text("Kept only") input');
+  await page.click('#steps li:has-text("Switched off: Keep only") input');
 });
 
 test('hasil menjelaskan persiapan data, dan paket analisis memuat Quarto tanpa identitas', async () => {
@@ -580,14 +583,25 @@ test('hasil menjelaskan persiapan data, dan paket analisis memuat Quarto tanpa i
   await waitGuide(/Calculation finished/);
   await page.click('#guide-action');
   const text = await page.textContent('#view-results');
-  assert.match(text, /4 respondents removed during data preparation\. The path coefficients change by at most 0\.\d+\./);
-  assert.match(text, /Everyone \(n = 60\)/);
-  assert.match(text, /60 respondents in the original data, 56 after preparation, 1 cell edited/);
+  assert.match(text, /4 respondents were removed during data preparation\. The path coefficients change by at most 0\.\d+\./);
+  assert.match(text, /All respondents \(60 used\)[\s\S]*Results were calculated for 2 different versions/);
+  assert.match(text, /60 respondents in the original data, 56 after preparation, 1 cell edited\. Changes made outside SimpulSEM cannot be known/);
   const files = await savedZip(() => page.click('text=Download R and Quarto'));
   assert.deepEqual(Object.keys(files).sort(), ['analysis.R', 'data.csv', 'model.png', 'report.Rmd', 'report.qmd']);
   assert.doesNotMatch(JSON.stringify(files), /Orang|Nama/);
   assert.match(files['analysis.R'], /reverse_score\(data, "LO1", 1, 5, "LO1_r"\)[\s\S]*keep_rows\(data, "Umur", ">=", 20\)/);
   assert.match(files['report.qmd'], /report_section\(result, "structural"\)/);
+  assert.match(files['report.qmd'], /All respondents \(60 used\)/);
+  // Kolom yang baru dinyatakan identitas tidak ikut ke paket dari hasil yang sudah ada.
+  await page.click('[data-view=data]');
+  await page.click('#tab-variables');
+  await page.selectOption('#variables-table select[aria-label="Role: Umur"]', 'identifier');
+  await page.click('[data-view=results]');
+  const closed = await savedZip(() => page.click('text=Download R and Quarto'));
+  assert.doesNotMatch(closed['data.csv'], /Umur/);
+  assert.match(closed['analysis.R'], /drop_rows\(data, c\(1, 2, 31, 32\)\)/);
+  await page.click('[data-view=data]');
+  await page.click('#undo-data');
   if (process.env.SIMPULSEM_PACKAGE) for (const [name, content] of Object.entries(files)) if (name !== 'model.png') writeFileSync(path.join(process.env.SIMPULSEM_PACKAGE, name), content);
 });
 
@@ -623,17 +637,20 @@ test('file .simpul dan .simpuldata dibuka kembali utuh; yang rusak ditolak', asy
 test('data baru diketik dari tabel kosong, dan 10.000 responden tetap lancar', async () => {
   await page.click('#new-project');
   await page.click('#blank-open');
-  await page.fill('#blank-names', 'A1, A2');
+  await page.fill('#blank-names', 'Nama, A1, A2');
   await page.fill('#blank-rows', '2');
   await page.click('#blank-form button[type=submit]');
   await sheetCell(0, 0).click();
+  await page.keyboard.type('Andi');
+  await page.keyboard.press('Tab');
+  assert.equal(await sheetCell(0, 0).textContent(), 'Andi', 'kolom kosong menjadi teks');
   await page.keyboard.type('5');
   await page.keyboard.press('Tab');
   await page.keyboard.type('3,5');
   await page.keyboard.press('Enter');
-  assert.equal(await sheetCell(0, 1).textContent(), '3.5');
-  await page.evaluate(() => navigator.clipboard.writeText('1\t2\n1\t2\n1\t2'));
-  await sheetCell(1, 0).click();
+  assert.equal(await sheetCell(0, 2).textContent(), '3.5');
+  await page.evaluate(() => navigator.clipboard.writeText('A1\tA2\n1\t2\n1\t2\n1\t2'));
+  await sheetCell(1, 1).click();
   await page.keyboard.press('Control+v');
   assert.match(await page.textContent('#toast'), /6 cells pasted, 2 respondents added/);
   await page.click('#new-project');

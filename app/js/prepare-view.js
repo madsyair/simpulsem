@@ -7,18 +7,19 @@ import { goToCell } from './data-view.js';
 import { byId, download, element, guarded } from './dom.js';
 import { workbook } from './excel.js';
 import { originalCsv } from './files.js';
-import { plural, t } from './language.js';
+import { decimal, plural, t } from './language.js';
 import { parseCodes } from './data.js';
 import { quote, vector } from './prepare/rcode.js';
 import { menuTools, toolOf } from './prepare/registry.js';
 import { idMaker, identityColumns, preparationCode, replay } from './prepare/replay.js';
-import { parseCell, roleOf } from './prepare/table.js';
+import { parseCell, roleOf, textOf } from './prepare/table.js';
 import { fileName, saveData, sharedDataset } from './project.js';
 import { csvText, findingElement } from './report.js';
-import { prepared, state } from './state.js';
+import { hasSeenResults, prepared, state } from './state.js';
 import { zip } from './zip.js';
 
 const PREVIEW_ROWS = 6;
+const shown = (value) => (typeof value === 'number' ? decimal(textOf(value)) : value);
 let form = null; // { tool, fields, values, touched }
 
 // ---- Menu ----
@@ -58,8 +59,10 @@ async function saveScript() {
 export function showChecks() {
   const findings = checkData(prepared().table);
   const close = () => byId('checks-dialog').close();
+  const toNumber = (id) => { addDataStep('variable', { columns: [id], changes: { type: 'number' } }, { message: t('Changed to Number.', 'Diubah menjadi Angka.') }); close(); };
   const act = (finding) => [
     ...(finding.cell ? [element('button', { type: 'button', onclick: guarded(() => { close(); goToCell(finding.cell); }) }, t('Go to the cell', 'Buka selnya'))] : []),
+    ...(finding.number ? [element('button', { type: 'button', onclick: guarded(() => toNumber(finding.number)) }, t('Change to Number', 'Ubah menjadi Angka'))] : []),
     ...(finding.tool ? [element('button', { type: 'button', onclick: guarded(() => { close(); openTool(finding.tool, finding.values); }) }, toolOf(finding.tool).title())] : []),
   ];
   byId('checks-list').replaceChildren(...findings.map((finding) => {
@@ -95,12 +98,12 @@ function input(f) {
   const title = element('label', { className: 'field', htmlFor: id }, f.label);
   const option = (value, text) => element('option', { value, selected: value === values[f.key] }, text);
   if (f.type === 'column') return [title, element('select', { id, onchange: (e) => { if (fieldDepends(f.key)) form.touched.delete('map'); change(e.target.value, true); } }, ...f.columns.map((c) => option(c.id, c.name)))];
-  if (f.type === 'choice') return [title, element('select', { id, onchange: (e) => change(e.target.value) }, ...Object.entries(f.options).map(([value, text]) => option(value, text)))];
+  if (f.type === 'choice') return [title, element('select', { id, onchange: (e) => change(e.target.value, true) }, ...Object.entries(f.options).map(([value, text]) => option(value, text)))];
   if (f.type === 'columns') {
     const boxes = f.columns.map((c) => element('label', {}, element('input', { type: 'checkbox', value: c.id, checked: values[f.key].includes(c.id), onchange: () => change(chosen()) }), c.name));
     const list = element('div', { className: 'ticks', role: 'group', 'aria-label': f.label, id, tabIndex: -1 }, ...boxes);
     const chosen = () => [...list.querySelectorAll('input:checked')].map((box) => box.value);
-    const all = (on) => element('button', { type: 'button', onclick: () => { list.querySelectorAll('input').forEach((box) => { box.checked = on; }); change(chosen()); } }, on ? t('All', 'Semua') : t('None', 'Tidak ada'));
+    const all = (on) => element('button', { type: 'button', onclick: () => { list.querySelectorAll('input').forEach((box) => { box.checked = on; }); change(chosen()); } }, on ? t('All', 'Semua') : t('None', 'Kosongkan'));
     return [element('div', { className: 'row' }, element('span', { className: 'field' }, f.label), all(true), all(false)), list];
   }
   if (f.type === 'map') {
@@ -112,12 +115,15 @@ function input(f) {
 const fieldDepends = (key) => form.fields.some((f) => f.of === key);
 
 function drawFields(focus) {
-  byId('tool-fields').replaceChildren(...form.fields.flatMap(input));
+  byId('tool-fields').replaceChildren(...form.fields.filter((f) => !f.when || f.when(form.values)).flatMap(input));
   if (focus) byId(`tool-${focus}`)?.focus();
 }
 /** Memperbarui isian yang mengikuti pilihan lain, tanpa mengganggu yang sedang diketik. */
 function refresh(except) {
-  for (const f of form.fields) if (f.key !== except && (f.type === 'text' || f.type === 'number')) byId(`tool-${f.key}`).value = form.values[f.key];
+  for (const f of form.fields) {
+    const field = (f.type === 'text' || f.type === 'number') && f.key !== except && byId(`tool-${f.key}`);
+    if (field) field.value = form.values[f.key];
+  }
 }
 
 /** Pilihan yang siap diberikan ke alat; melempar penjelasan bila belum lengkap. */
@@ -140,7 +146,7 @@ const stepKey = (tool) => tool.alias ?? tool.key;
 
 function previewTable(before, after, tool, built) {
   const uses = (toolOf(stepKey(tool)).uses(built) ?? []).slice(0, 4);
-  const text = (table, c, k) => { const v = table.cells[c.id][k]; return v === null ? '–' : roleOf(table, c) === 'identifier' ? '•••' : String(v); };
+  const text = (table, c, k) => { const v = table.cells[c.id][k]; return v === null ? '–' : roleOf(table, c) === 'identifier' ? '•••' : shown(v); };
   const sources = uses.map((id) => before.columns.find((c) => c.id === id)).filter(Boolean);
   const old = new Set(before.columns.map((c) => c.id));
   const added = after.columns.filter((c) => !old.has(c.id)).slice(0, 4);
@@ -191,7 +197,7 @@ export function openTool(key, values = {}) {
   byId('tool-title').textContent = tool.title();
   byId('tool-hint').textContent = tool.hint();
   byId('tool-reason-field').hidden = !tool.removes;
-  byId('tool-late').hidden = !(tool.removes && state.seen);
+  byId('tool-late').hidden = !(tool.removes && hasSeenResults());
   byId('tool-reason').value = '';
   drawFields();
   drawPreview();
@@ -217,5 +223,7 @@ export function installPrepare() {
   byId('prepare-menu').addEventListener('keydown', (event) => { if (event.key === 'Escape') { byId('prepare-menu').open = false; byId('prepare-menu').firstElementChild.focus(); } });
   byId('tool-form').addEventListener('submit', guarded(applyTool));
   byId('tool-cancel').addEventListener('click', () => byId('tool-dialog').close());
+  // Setelah dialog ditutup fokus kembali ke menunya, bukan ke awal halaman.
+  for (const id of ['tool-dialog', 'checks-dialog']) byId(id).addEventListener('close', () => { if (!document.activeElement || document.activeElement === document.body || !document.activeElement.offsetParent) byId('prepare-menu').firstElementChild.focus(); });
   byId('checks-close').addEventListener('click', () => byId('checks-dialog').close());
 }

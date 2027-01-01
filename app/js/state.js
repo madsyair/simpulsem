@@ -18,7 +18,6 @@ export const blankImport = () => ({ ignored: [], suspects: [], open: [], thousan
 export const blankProject = () => ({ dataset: null, codes: '', keptCodes: [], import: blankImport(), model: edit.emptyModel(), comparison: null, manual: false });
 export const state = {
   project: blankProject(), settings: { ...DEFAULT_SETTINGS }, view: 'data', selection: null, highlight: null, undo: [],
-  seen: false, // hasil pernah dilihat; langkah data sesudahnya ditandai
   snapshot: null, running: null, checked: new Set(), pathLabel: 'estimate', constructLabel: 'r2', unsaved: false,
 };
 
@@ -26,8 +25,24 @@ export const state = {
 export const prepared = () => (state.project.dataset ? derive(state.project) : null);
 /** Kolom angka yang dapat dipakai model. */
 export const currentData = () => prepared()?.raw ?? null;
-export const label = (name) => (state.project.dataset ? shortName(currentData(), name) : name);
+export const label = (name) => (state.project.dataset ? shortName(prepared().table, name) : name);
 export const model = () => state.project.model;
+
+// ---- Jejak hasil ----
+// Untuk setiap file data: versi datanya yang pernah dihitung. Terpisah dari
+// undo, supaya percobaan yang diurungkan tetap tercatat di laporan.
+const calculated = new WeakMap();
+export const versions = () => calculated.get(state.project.dataset?.cells) ?? [];
+export const restoreVersions = (cells, list) => calculated.set(cells, list);
+/** Hasil pernah dilihat untuk data ini; langkah data sesudahnya ditandai. */
+export const hasSeenResults = () => versions().length > 0;
+/** Responden yang dipakai dan isi kolom dari file, tanpa kolom turunan dan nama. */
+export function recordVersion() {
+  const { table } = prepared();
+  const { columns, cells } = state.project.dataset;
+  const now = [mark(table.rows), ...columns.map(({ id }) => mark(table.cells[id] ?? []))].join(' ');
+  if (!versions().includes(now)) calculated.set(cells, [...versions(), now]);
+}
 
 export function commit(changes, before = state.project) {
   clearError();
@@ -77,7 +92,7 @@ export function signature() {
   const { raw, categories } = prepared();
   const { comparison } = state.project;
   return {
-    data: [...edit.usedIndicators(model())].map((name) => mark(raw[name])).sort().join(' '),
+    data: [...edit.usedIndicators(model())].map((name) => mark(raw[name])).join(' '),
     model: JSON.stringify(edit.structure(model())),
     settings: JSON.stringify(state.settings),
     groups: comparison ? JSON.stringify(comparison) + mark(raw[comparison.column] ?? categories[comparison.column]) : '',

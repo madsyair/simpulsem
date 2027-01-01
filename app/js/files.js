@@ -38,7 +38,7 @@ export function pack(dataset, project, codes = '') {
   });
 }
 
-export const isPacked = (bytes) => Boolean(zipEntries(bytes)?.has(INFO));
+export const isPacked = (bytes) => { try { return Boolean(zipEntries(bytes)?.has(INFO)); } catch { return false; } };
 
 /** @returns {Promise<{kind: 'project'|'data', project: object}>} project.dataset belum diperiksa */
 export async function open(bytes) {

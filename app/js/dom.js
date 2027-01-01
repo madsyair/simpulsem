@@ -23,6 +23,8 @@ let toastTimer;
 export function toast(message, { isError = false, action } = {}) {
   const box = byId('toast');
   const [text, button] = box.children;
+  // Dialog menutupi halaman, jadi pesan harus berada di dalamnya.
+  (document.querySelector('dialog[open]') ?? document.body).append(box);
   text.textContent = message;
   box.className = isError ? 'error' : '';
   button.hidden = !action;

@@ -2,7 +2,7 @@
 import { formatNumber } from './format.js';
 import { plural, t } from './language.js';
 import { repeats } from './prepare/rows.js';
-import { columnOf, indicatorsOf, names, parseCell, roleOf } from './prepare/table.js';
+import { columnOf, indicatorsOf, parseCell, roleOf } from './prepare/table.js';
 
 const SHOWN = 8;
 const some = (list) => list.slice(0, SHOWN).join(', ') + (list.length > SHOWN ? ', …' : '');
@@ -44,10 +44,11 @@ export function outOfScale(table, column) {
   return scaled || found.length <= RARE * known.length ? found : [];
 }
 
+const MAX_GROUPS = 12;
 const LARGE_SHAPE = 2;
 const NEARLY = 0.9;
 
-/** @returns {Array<{key, status, title, text, cell?, tool?, values?}>} cell: sel yang dituju tombol; tool: alat yang dibuka */
+/** @returns {Array<{key, status, title, text, cell?, tool?, values?, number?}>} cell: sel yang dituju tombol; tool: alat yang dibuka; number: kolom yang dapat diubah menjadi angka */
 export function checkData(table) {
   const findings = [];
   const add = (key, status, title, text, action = {}) => findings.push({ key, status, title, text, ...action });
@@ -57,7 +58,9 @@ export function checkData(table) {
   for (const c of table.columns.filter((column) => column.type === 'text' && roleOf(table, column) !== 'identifier')) {
     const known = table.cells[c.id].flatMap((v, k) => (v === null ? [] : [{ v, row: table.rows[k] }]));
     const wrong = known.filter(({ v }) => !parseCell(v, 'number'));
-    if (wrong.length && wrong.length <= (1 - NEARLY) * known.length) {
+    if (known.length && !wrong.length) {
+      add('type', 'warn', t(`"${c.name}" contains numbers but is read as text`, `"${c.name}" berisi angka tetapi dibaca sebagai teks`), t('Change its type so that it can be used in the model.', 'Ubah tipenya supaya dapat dipakai di model.'), { number: c.id });
+    } else if (wrong.length && wrong.length <= (1 - NEARLY) * known.length) {
       add('type', 'warn', t(`"${c.name}" is read as text`, `"${c.name}" dibaca sebagai teks`), t(`Almost all answers are numbers, except respondent ${some(wrong.map(({ v, row }) => `${row} ("${v}")`))}. Fix them, then change the type to Number.`,
         `Hampir semua jawabannya angka, kecuali responden ${some(wrong.map(({ v, row }) => `${row} ("${v}")`))}. Perbaiki, lalu ubah tipenya menjadi Angka.`), { cell: { row: wrong[0].row, column: c.id } });
     }
@@ -67,7 +70,7 @@ export function checkData(table) {
     if (wrong.length) {
       const scale = Number.isFinite(c.low) && Number.isFinite(c.high) ? `${c.low} ${t('to', 'sampai')} ${c.high}` : t('the usual answers', 'jawaban lainnya');
       add('range', 'warn', t(`${c.name}: ${plural(wrong.length, 'value')} outside ${scale}`, `${c.name}: ${wrong.length} nilai di luar ${scale}`),
-        `${t('Respondent', 'Responden')} ${some(wrong.map(({ row, value }) => `${row} (${value})`))}.`, { cell: wrong[0] });
+        `${t('Respondents:', 'Responden')} ${some(wrong.map(({ row, value }) => `${row} (${value})`))}.`, { cell: wrong[0] });
     }
   }
   const unscaled = questions.filter((c) => !Number.isFinite(c.low) || !Number.isFinite(c.high));
@@ -88,21 +91,37 @@ export function checkData(table) {
       t(`Most: ${some(gaps.map((g) => `${g.name} ${share(g.count)}`))}. The respondent with the most missing answers is ${perRow[0].row} (${perRow[0].count} of ${ids.length}).`,
         `Terbanyak: ${some(gaps.map((g) => `${g.name} ${share(g.count)}`))}. Responden dengan jawaban kosong terbanyak: ${perRow[0].row} (${perRow[0].count} dari ${ids.length}).`), { tool: 'sparse' });
   }
-  const identity = table.columns.filter((c) => roleOf(table, c) === 'identifier').map((c) => c.id);
-  for (const columns of [ids, ...identity.map((id) => [id])].filter((list) => list.length)) {
-    const same = repeats(table, columns);
+  const flat = questions.length >= 2 ? straightLiners(table, questions) : [];
+  const identity = table.columns.filter((c) => roleOf(table, c) === 'identifier');
+  const list = (same) => some(same.map((s) => `${s.row} = ${s.same}`));
+  for (const column of identity) {
+    const same = repeats(table, [column.id]);
     if (same.length) {
-      const where = columns === ids ? t('every indicator', 'semua indikator') : names(table, columns);
-      add('duplicates', 'warn', t(`${plural(same.length, 'respondent')} the same as an earlier one`, `${same.length} responden sama dengan responden sebelumnya`),
-        t(`Identical in ${where}: ${some(same.map((s) => `${s.row} = ${s.same}`))}. They may have filled in the questionnaire twice.`, `Sama di ${where}: ${some(same.map((s) => `${s.row} = ${s.same}`))}. Mungkin mengisi kuesioner dua kali.`), { tool: 'duplicates', values: { columns } });
+      add('duplicates', 'warn', t(`${plural(same.length, 'respondent')} with the same ${column.name} as an earlier one`, `${same.length} responden dengan ${column.name} yang sama dengan responden sebelumnya`),
+        t(`Same: ${list(same)}. They may have filled in the questionnaire twice.`, `Sama: ${list(same)}. Mungkin mengisi kuesioner dua kali.`), { tool: 'duplicates', values: { columns: [column.id] } });
     }
   }
-  const flat = questions.length >= 2 ? straightLiners(table, questions) : [];
-  if (flat.length) {
-    add('straight', 'warn', t(`${plural(flat.length, 'respondent')} gave one answer to every question`, `${flat.length} responden memberi jawaban yang sama untuk semua pertanyaan`),
-      t(`Straight-lining: respondent ${some(flat)}. Read their other answers before you decide; identical answers can be sincere.`, `Straight-lining: responden ${some(flat)}. Baca jawaban lainnya sebelum memutuskan; jawaban seragam bisa saja jujur.`), { cell: { row: flat[0], column: ids[0] } });
+  // Pada kuesioner pendek jawaban yang kebetulan sama itu lazim, jadi hanya dicatat.
+  const same = ids.length ? repeats(table, ids).filter(({ row }) => !flat.includes(row)) : [];
+  if (same.length) {
+    add('same', 'info', t(`${plural(same.length, 'respondent')} with the same answers as an earlier one`, `${same.length} responden dengan jawaban yang sama dengan responden sebelumnya`),
+      t(`Same: ${list(same)}. With few questions this often happens by chance; it proves a duplicate only together with other information, such as the time or an ID.`,
+        `Sama: ${list(same)}. Pada kuesioner yang pertanyaannya sedikit, ini sering kebetulan; baru dapat disebut ganda bila didukung informasi lain, misalnya waktu pengisian atau ID.`), { cell: { row: same[0].row, column: ids[0] } });
   }
-  const skewed = questions.map((c) => ({ name: c.name, ...shape(table.cells[c.id]) })).filter((s) => Math.abs(s.skewness) > LARGE_SHAPE || Math.abs(s.kurtosis) > LARGE_SHAPE);
+  if (flat.length) {
+    add('straight', 'info', t(`${plural(flat.length, 'respondent')} gave the same answer every time`, `${flat.length} responden selalu memberi jawaban yang sama`),
+      t(`Straight-lining, counted over the questions they answered: respondent ${some(flat)}. Read their other answers before you decide; identical answers can be sincere.`, `Straight-lining, dihitung dari pertanyaan yang dijawab: responden ${some(flat)}. Baca jawaban lainnya sebelum memutuskan; jawaban seragam bisa saja jujur.`), { cell: { row: flat[0], column: ids[0] } });
+  }
+  for (const c of table.columns.filter((column) => column.type === 'text' && roleOf(table, column) !== 'identifier')) {
+    const spellings = new Map();
+    for (const v of new Set(table.cells[c.id])) if (v !== null) spellings.set(v.toLowerCase().replace(/\s+/g, ' '), [...(spellings.get(v.toLowerCase().replace(/\s+/g, ' ')) ?? []), v]);
+    const [mixed] = [...spellings.values()].filter((written) => written.length > 1);
+    if (mixed && spellings.size <= MAX_GROUPS) {
+      add('spelling', 'warn', t(`${c.name}: one answer is written in different ways`, `${c.name}: satu jawaban ditulis berbeda-beda`),
+        t(`${mixed.map((v) => `"${v}"`).join(' and ')} count as different groups. Combine them with Change codes.`, `${mixed.map((v) => `"${v}"`).join(' dan ')} dihitung sebagai kelompok yang berbeda. Gabungkan dengan Ubah kode.`), { tool: 'recode', values: { column: c.id } });
+    }
+  }
+  const skewed = questions.map((c) => ({ name: c.name, ...shape(table.cells[c.id]) })).filter((s) => Math.abs(s.skewness) > LARGE_SHAPE || s.kurtosis > LARGE_SHAPE);
   if (skewed.length) {
     add('shape', 'info', t(`Very uneven answers in ${plural(skewed.length, 'column')}`, `Sebaran jawaban sangat timpang di ${skewed.length} kolom`),
       t(`Skewness and excess kurtosis: ${some(skewed.map((s) => `${s.name} ${formatNumber(s.skewness, 2)} and ${formatNumber(s.kurtosis, 2)}`))}. PLS-SEM does not need normal data, so this is no reason to remove respondents.`,

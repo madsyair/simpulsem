@@ -1,7 +1,7 @@
 // Alat dasar: dibuat oleh editor, bukan dipilih dari menu.
 import { plural, t } from '../language.js';
 import { call, quote, vector } from './rcode.js';
-import { appendColumns, checkName, columnOf, keepRows, measureText, names, parseCell, requireColumns, roleText, typeHint, typeText, withCells, withColumns } from './table.js';
+import { appendColumns, checkName, columnOf, keepRows, MEASURES, measureText, names, parseCell, requireColumns, roleOf, ROLES, roleText, typeHint, TYPES, typeText, withCells, withColumns } from './table.js';
 
 /** Angka per jawaban tanpa membedakan huruf besar dan kecil. */
 const lower = (codes) => Object.fromEntries(Object.entries(codes).map(([text, code]) => [text.toLowerCase(), code]));
@@ -23,8 +23,10 @@ export const answers = {
     })])));
     return withColumns(changed, (c) => (columns.includes(c.id) ? { ...c, type: 'number' } : c));
   },
-  sentence: ({ columns, codes }) => t(`Text answers given numbers in ${plural(columns.length, 'column')}: ${Object.entries(codes).map(([text, code]) => `${text} = ${code}`).join(', ')}`,
-    `Jawaban teks diberi angka di ${columns.length} kolom: ${Object.entries(codes).map(([text, code]) => `${text} = ${code}`).join(', ')}`),
+  sentence({ columns, codes }, _, isPrivate) {
+    const pairs = columns.some(isPrivate) ? '…' : Object.entries(codes).map(([text, code]) => `${text} = ${code}`).join(', ');
+    return t(`Text answers given numbers in ${plural(columns.length, 'column')}: ${pairs}`, `Jawaban teks diberi angka di ${columns.length} kolom: ${pairs}`);
+  },
   rcode: ({ columns, codes }, table) => call('code_text', vector(columns.map((id) => columnOf(table, id).name)), `c(${Object.entries(codes).map(([text, code]) => `${quote(text)} = ${vector([code])}`).join(', ')})`),
 };
 
@@ -100,7 +102,7 @@ function retype(table, id, type) {
   return table.cells[id].map((value, k) => {
     const parsed = parseCell(value, type);
     if (!parsed) {
-      throw new Error(t(`"${column.name}" cannot become ${typeText(type).toLowerCase()}: respondent ${table.rows[k]} contains "${value}". Fix that cell first.`,
+      throw new Error(t(`"${column.name}" cannot be changed to ${typeText(type).toLowerCase()}: respondent ${table.rows[k]} contains "${value}". Fix that cell first.`,
         `"${column.name}" tidak dapat diubah menjadi ${typeText(type).toLowerCase()}: responden ${table.rows[k]} berisi "${value}". Perbaiki dulu sel itu.`));
     }
     return parsed.value;
@@ -121,7 +123,19 @@ export const variable = {
       if (columns.includes(c.id) && Number.isFinite(low(c)) && Number.isFinite(high(c)) && low(c) >= high(c)) throw new Error(t('The lowest value must be smaller than the highest.', 'Nilai terendah harus lebih kecil daripada yang tertinggi.'));
     }
     const converted = changes.type ? withCells(table, Object.fromEntries(columns.filter((id) => columnOf(table, id).type !== changes.type).map((id) => [id, retype(table, id, changes.type)]))) : table;
-    return withColumns(converted, (c) => (columns.includes(c.id) ? { ...c, ...changes } : c));
+    // Kolom yang dikenali sebagai identitas tetap identitas walau namanya diganti.
+    const kept = (c) => (!c.role && changes.name !== undefined && roleOf(table, c) === 'identifier' ? { role: 'identifier' } : {});
+    return withColumns(converted, (c) => (columns.includes(c.id) ? { ...c, ...kept(c), ...changes } : c));
+  },
+  /** Bentuk keterangan dari file yang dibuka. */
+  valid({ changes }) {
+    const text = (v) => typeof v === 'string';
+    const limit = (v) => v === null || Number.isFinite(v);
+    const checks = {
+      name: text, label: text, type: (v) => TYPES.includes(v), role: (v) => ROLES.includes(v), measure: (v) => MEASURES.includes(v), low: limit, high: limit,
+      missing: (v) => Array.isArray(v) && v.every(Number.isFinite), values: (v) => Array.isArray(v) && v.every((pair) => Array.isArray(pair) && pair.length === 2 && text(pair[1])),
+    };
+    return Object.entries(changes).every(([key, value]) => checks[key]?.(value));
   },
   sentence({ columns, changes }, table) {
     const limits = changes.low !== undefined || changes.high !== undefined;
@@ -137,7 +151,7 @@ export const variable = {
     ].filter(Boolean);
     return `${names(table, columns)}: ${parts.join(', ')}`;
   },
-  // Keterangan yang tidak mengubah angka tidak perlu ditulis di skrip R.
+  // Keterangan yang tidak mengubah angka tidak perlu ditulis di R script.
   rcode({ columns, changes }, table) {
     const titles = columns.map((id) => columnOf(table, id).name);
     return [

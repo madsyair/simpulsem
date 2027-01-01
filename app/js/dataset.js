@@ -118,16 +118,22 @@ export function derive({ dataset, codes }) {
 }
 
 /**
- * Nama baru untuk setiap nama lama setelah data berubah; null bila kolomnya tidak
- * dapat dipakai lagi. Kolom yang skornya dibalik digantikan hasilnya, dan sebaliknya.
+ * Nama baru untuk setiap nama lama setelah data berubah. `indicators` memuat
+ * null bila kolomnya tidak dapat menjadi indikator lagi; `groups` mengikuti
+ * kolom yang sama walau berupa teks. Kolom yang skornya dibalik digantikan
+ * hasilnya, dan sebaliknya.
  */
 export function renames(before, after) {
   const usable = (column) => column && Object.hasOwn(after.raw, column.name);
-  return Object.fromEntries(before.table.columns.map((old) => {
+  const indicators = {};
+  const groups = {};
+  for (const old of before.table.columns) {
     const now = after.table.columns.find((c) => c.id === old.id);
     const other = usable(now) ? now : after.table.columns.find((c) => usable(c) && (c.from === old.id || c.id === old.from));
-    return [old.name, other ? other.name : (now && Object.hasOwn(after.categories, now.name) ? now.name : null)];
-  }));
+    indicators[old.name] = other?.name ?? null;
+    groups[old.name] = now?.name ?? null;
+  }
+  return { indicators, groups };
 }
 
 // ---- Memeriksa isi file ----
@@ -146,7 +152,7 @@ export function validDataset(stored) {
     const tool = toolOf(step?.tool);
     if (!tool?.apply) return null;
     try {
-      if (![...tool.uses(step.options), ...(tool.creates?.(step.options) ?? [])].every(isText)) return null;
+      if (![...tool.uses(step.options), ...(tool.creates?.(step.options) ?? [])].every(isText) || tool.valid?.(step.options) === false) return null;
     } catch { return null; }
     clean.push({ id: isText(step.id) ? step.id : crypto.randomUUID(), tool: step.tool, options: step.options, on: step.on !== false, ...(isText(step.reason) && { reason: step.reason }), ...(step.late && { late: true }) });
   }
@@ -162,7 +168,8 @@ export function validDataset(stored) {
 export function summariseSteps({ trail }, dataset) {
   const removed = trail.filter(({ step }) => toolOf(step.tool).removes).map(({ step, before, after }) => ({ step, count: before.rows.length - after.rows.length }));
   const edits = trail.filter(({ step }) => step.tool === 'edit').reduce((sum, { options }) => sum + options.cells.length, 0);
-  return { original: Object.values(dataset.cells)[0].length, removed, edits, late: trail.filter(({ step }) => step.late).length };
+  const emptied = trail.filter(({ step }) => step.tool === 'edit').reduce((sum, { options }) => sum + options.cells.filter(([, , value]) => value === null).length, 0);
+  return { original: Object.values(dataset.cells)[0].length, removed, edits, emptied, late: trail.filter(({ step }) => step.late).length };
 }
 
 const bounds = (values) => values.reduce(([low, high], v) => (v === null ? [low, high] : [Math.min(low, v), Math.max(high, v)]), [Infinity, -Infinity]);
@@ -194,7 +201,7 @@ export function parseValues(text, type) {
 }
 export const valuesText = (values) => (values ?? []).map(([value, label]) => `${value} = ${label}`).join('; ');
 
-/** CSV baku untuk file project dan skrip R: koma, desimal titik, kosong untuk missing value. */
+/** CSV baku untuk file project dan R script: koma, desimal titik, kosong untuk missing value. */
 export function plainCsv(rows) {
   const cell = (value) => (value === null ? '' : typeof value === 'number' ? String(value) : `"${value.replaceAll('"', '""')}"`);
   return `${rows.map((row) => row.map(cell).join(',')).join('\n')}\n`;

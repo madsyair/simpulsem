@@ -85,7 +85,7 @@ function renderGuide() {
 let renderedResults = null;
 function renderResults() {
   const changes = changesSince(state.snapshot);
-  const key = `${currentLanguage()} ${changes}`;
+  const key = `${currentLanguage()} ${changes} ${state.snapshot.output.preparation}`; // kolom yang baru menjadi identitas mengubah kalimatnya
   if (renderedResults?.snapshot === state.snapshot && renderedResults.key === key) return;
   renderedResults = { snapshot: state.snapshot, key };
   showResults(byId('view-results'), { ...state.snapshot, changes: changes.map(partText) }, {

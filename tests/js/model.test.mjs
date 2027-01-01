@@ -81,7 +81,8 @@ test('kode kosong, ringkasan, dan nama pendek', () => {
   assert.deepEqual(applyCodes(raw, [-99]).a, [1, null, 3]);
   assert.equal(countCode(raw, -99), 1);
   assert.deepEqual(summarise(applyCodes(raw, [-99]))[0], { name: 'a', missing: 1, mean: 2, min: 1, max: 3, distinct: 2 });
-  assert.equal(shortName(raw, 'Saya merasa puas'), 'P2');
+  const table = { columns: [{ id: 'c1', name: 'a', type: 'number' }, { id: 'c2', name: 'Saya sering kecewa', type: 'number', role: 'unused' }, { id: 'c3', name: 'Saya merasa puas', type: 'number' }, { id: 'c4', name: 'Saya sering kecewa_r', type: 'number', from: 'c2' }] };
+  assert.deepEqual(['a', 'Saya merasa puas', 'Saya sering kecewa_r', 'Bukan kolom data'].map((name) => shortName(table, name)), ['a', 'P3', 'P2_r', 'Bukan kolom data'], 'nomor tidak bergeser setelah skor dibalik');
   assert.deepEqual(wrapText('Kepuasan terhadap layanan akademik'), ['Kepuasan', 'terhadap…']);
 });
 

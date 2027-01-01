@@ -17,10 +17,18 @@ export const measureText = (measure) => ({ interval: 'Interval', ordinal: 'Ordin
 export const columnOf = (table, id) => table.columns.find((c) => c.id === id);
 export const names = (table, ids) => ids.map((id) => columnOf(table, id)?.name ?? '?').join(', ');
 
-/** Kolom yang dipakai langkah ini harus masih ada. */
-export function requireColumns(table, ids) {
-  for (const id of ids) if (!columnOf(table, id)) throw new Error(t('A column used by this step no longer exists.', 'Kolom yang dipakai langkah ini sudah tidak ada.'));
+/** Kolom yang dipakai langkah ini harus masih ada dan bertipe yang diharapkan, misalnya setelah langkah sebelumnya dimatikan. */
+export function requireColumns(table, ids, accepts = () => true) {
+  for (const id of ids) {
+    const column = columnOf(table, id);
+    if (!column) throw new Error(t('A column used by this step no longer exists.', 'Kolom yang dipakai langkah ini sudah tidak ada.'));
+    if (!accepts(column.type)) throw new Error(t(`"${column.name}" now has the type ${typeText(column.type).toLowerCase()}, which does not fit this step.`, `"${column.name}" sekarang bertipe ${typeText(column.type).toLowerCase()}, yang tidak cocok untuk langkah ini.`));
+  }
 }
+export const isNumber = (type) => type === 'number';
+
+/** Angka sebagai teks dengan paling banyak 15 angka bermakna, sama dengan padanannya di R. */
+export const textOf = (value) => (typeof value === 'number' ? String(Number(value.toPrecision(15))) : value);
 
 export const withCells = (table, changes) => ({ ...table, cells: { ...table.cells, ...changes } });
 export const withColumns = (table, change) => ({ ...table, columns: table.columns.map(change) });
@@ -65,7 +73,7 @@ function dateText(text) {
   if (!year) return null;
   const date = new Date(Date.UTC(year, month - 1, day));
   if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== Number(day)) return null;
-  return date.toISOString().slice(0, 10) + (rest ? ` ${rest.trim()}` : '');
+  return date.toISOString().slice(0, 10) + (rest ? ` ${rest.slice(1).trim()}` : '');
 }
 
 /**
@@ -74,7 +82,8 @@ function dateText(text) {
  * @returns {{value: number|string|null}|null} null bila isiannya tidak sesuai tipe
  */
 export function parseCell(input, type) {
-  const text = input === null || input === undefined ? '' : String(input).trim();
+  if (type === 'number' && Number.isFinite(input)) return { value: input };
+  const text = input === null || input === undefined ? '' : String(textOf(input)).trim();
   if (MISSING_TEXT.has(text)) return { value: null };
   if (type === 'number') {
     const plain = text.replace(/^\u2212/, '-').replace(/^([-+]?\d*),(\d+)$/, '$1.$2');
@@ -96,7 +105,10 @@ export const typeHint = (type) => ({
 
 // ---- Peran kolom ----
 // Kolom yang mirip identitas orang disamarkan sampai pengguna memberinya peran lain.
-const IDENTITY_NAME = /^(nama|name|full ?name|nama lengkap|e-?mail|alamat e-?mail|email address|(no\.?|nomor) ?(hp|telp|telepon|wa|whatsapp|ktp)\b.*|telepon|phone.*|whatsapp|hp|nik|nim|nip|npm|nisn|alamat|address)$/i;
+const IDENTITY_NAME = /^(nama|name|full ?name|nama (lengkap|anda|responden|mahasiswa|siswa|peserta|pegawai|karyawan)|(respondent|student|participant|your|first|last)('s)? ?name|e-?mail|alamat( .*)?|e-?mail address|(no\.?|nomor) ?(hp|telp|telepon|wa|whatsapp|ktp|induk)\b.*|telepon|phone.*|whatsapp|hp|nik|nim|nip|npm|nisn|address)$/i;
+// "Nama ..." lainnya, misalnya "Nama (boleh inisial)", kecuali isinya sedikit dan berulang seperti nama kelas.
+const PERHAPS_NAME = /^(nama|name)\b|\bname$/i;
+const FEW = 12;
 const EMAIL = /^\S+@\S+\.\S+$/;
 const PHONE = /^(\+?62|0)[\s-]?8[\d\s-]{7,13}$/;
 
@@ -104,6 +116,7 @@ const looksPersonal = (column, values) => {
   if (IDENTITY_NAME.test(column.name.trim())) return true;
   if (column.type !== 'text') return false;
   const known = values.filter((v) => v !== null);
+  if (PERHAPS_NAME.test(column.name.trim()) && known.length && (new Set(known).size > FEW || new Set(known).size === known.length)) return true;
   return known.length > 0 && known.filter((v) => EMAIL.test(v) || PHONE.test(v)).length > known.length / 2;
 };
 
@@ -111,6 +124,9 @@ const guesses = new WeakMap();
 /** Peran pilihan pengguna, atau usulan menurut nama dan isi kolom. */
 export function roleOf(table, column) {
   if (column.role) return column.role;
+  // Salinan isi kolom identitas juga identitas.
+  const source = column.copies && columnOf(table, column.copies);
+  if (source && roleOf(table, source) === 'identifier') return 'identifier';
   const values = table.cells[column.id];
   let guess = guesses.get(values);
   if (guess?.name !== column.name || guess.type !== column.type) {

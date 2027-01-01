@@ -14,22 +14,26 @@ import { preparationCode } from './prepare/replay.js';
 import { sharedDataset } from './project.js';
 import { withPreparation } from './report-data.js';
 import { seedIsValid } from './settings.js';
-import { app, currentData, label, model, modelIsFresh, prepared, signature, state } from './state.js';
+import { app, currentData, label, model, modelIsFresh, prepared, recordVersion, signature, state, versions } from './state.js';
 import { renameFinished } from './toolbar.js';
 
 /** Keadaan data saat dihitung; laporannya tetap menjelaskan data ini walau datanya berubah kemudian. */
 function preparationNow() {
   const { dataset, codes } = state.project;
-  return { data: prepared(), dataset, codes, code: preparationCode(sharedDataset(false), parseCodes(codes), quote, vector) };
+  return { data: prepared(), dataset, codes, versions: 1, code: preparationCode(sharedDataset(false), parseCodes(codes), quote, vector) };
 }
 
-/** Koefisien bila tidak ada responden yang dihapus; null bila memang tidak ada yang dihapus atau tidak dapat dihitung. */
+/**
+ * Koefisien bila tidak ada responden yang dihapus: { n, paths }, atau { reason }
+ * bila tidak dapat dihitung. null bila memang tidak ada yang dihapus.
+ */
 async function pathsWithoutRemoval({ data, dataset }, request) {
   const removes = (step) => step.on && toolOf(step.tool).removes;
   if (!data.trail.some(({ step, before, after }) => removes(step) && after.rows.length < before.rows.length)) return null;
   const all = derive({ dataset: { ...dataset, steps: dataset.steps.map((step) => (removes(step) ? { ...step, on: false } : step)) }, codes: state.project.codes });
-  if (all.failed || [...edit.usedIndicators(request.model)].some((name) => !all.raw[name])) return null;
-  return engine.pathsOnly({ data: all.raw, model: request.model, settings: request.settings });
+  if (all.failed) return { reason: all.failed.message };
+  const items = request.model.constructs.flatMap((c) => c.indicators);
+  return (items.every((name) => all.raw[name]) && await engine.pathsOnly({ data: all.raw, model: request.model, settings: request.settings })) || { reason: '' };
 }
 
 export async function calculate() {
@@ -58,7 +62,8 @@ export async function calculate() {
     }, controller.signal), preparation);
     if (output) {
       state.snapshot = { output, signature: signed, labels: resultLabels(output), diagram: '', preparation, language: currentLanguage() };
-      state.seen = true;
+      recordVersion();
+      preparation.versions = versions().length;
       app.changed();
     }
   } finally {

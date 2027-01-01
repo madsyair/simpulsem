@@ -2,10 +2,10 @@
 // yang digambar, sehingga 10.000 responden tetap lancar (ADR-009).
 import { addDataStep, addDataSteps } from './data-edit.js';
 import { byId, element, guarded, toast } from './dom.js';
-import { plural, t } from './language.js';
+import { decimal, plural, t } from './language.js';
 import { idMaker, nextRow } from './prepare/replay.js';
-import { columnOf, freeName, parseCell, roleOf, typeHint } from './prepare/table.js';
-import { prepared, state } from './state.js';
+import { columnOf, freeName, parseCell, roleOf, textOf, typeHint } from './prepare/table.js';
+import { hasSeenResults, prepared, state } from './state.js';
 
 const ROW = 30;
 const COLUMN = 118;
@@ -37,8 +37,10 @@ function order() {
   return list;
 }
 
-const hidden = (column) => !view.shown && roleOf(table(), column) === 'identifier';
-const shownValue = (column, value) => (value === null ? '' : hidden(column) ? MASK : typeof value === 'number' ? String(value) : value);
+// Data yang diketik sendiri tidak disamarkan dari pengetiknya.
+const hidden = (column) => !view.shown && Boolean(state.project.dataset.source.file) && roleOf(table(), column) === 'identifier';
+const written = (value) => (value === null ? '' : typeof value === 'number' ? decimal(textOf(value)) : value);
+const shownValue = (column, value) => (value !== null && hidden(column) ? MASK : written(value));
 const block = () => {
   const { at, from } = view;
   const end = from ?? at;
@@ -112,7 +114,7 @@ function drawBar() {
   input.disabled = hidden(column);
   input.placeholder = typeHint(column.type);
   const value = current.cells[column.id][index];
-  input.value = hidden(column) ? MASK : value === null ? '' : String(value);
+  input.value = shownValue(column, value);
   input.dataset.before = input.value;
 }
 
@@ -149,24 +151,32 @@ export function renderSheet() {
   const current = table();
   if (view.order && !columnOf(current, view.order.id)) view.order = null;
   view.at = { row: clamp(view.at.row, current.rows.length - 1), column: clamp(view.at.column, current.columns.length - 1) };
-  const identity = current.columns.some((c) => roleOf(current, c) === 'identifier');
+  const identity = Boolean(state.project.dataset.source.file) && current.columns.some((c) => roleOf(current, c) === 'identifier');
   byId('sheet-reveal').parentElement.hidden = !identity;
   draw();
   drawBar();
 }
 
 // ---- Mengubah isi ----
+/** Kolom angka yang masih kosong menjadi teks bila yang pertama diisikan bukan angka, misalnya nama atau jenis kelamin. */
+function suitedTypes(current, entries) {
+  const isEmpty = (id) => columnOf(current, id).type === 'number' && current.cells[id].every((v) => v === null);
+  return new Set(entries.filter(([id, text]) => !parseCell(text, 'number') && isEmpty(id)).map(([id]) => id));
+}
+const typeSteps = (ids) => (ids.size ? [['variable', { columns: [...ids], changes: { type: 'text' } }]] : []);
+
 /** Menyimpan isian; yang tidak sesuai tipe ditolak dengan alasan. */
 function write(cells) {
   const current = table();
   const changed = [];
+  const types = suitedTypes(current, cells.map(([, id, text]) => [id, text]));
   for (const [position, id, text] of cells) {
     const column = columnOf(current, id);
-    const parsed = parseCell(text, column.type);
+    const parsed = parseCell(text, types.has(id) ? 'text' : column.type);
     if (!parsed) throw new Error(t(`"${text}" does not fit ${column.name}. Enter ${typeHint(column.type)}.`, `"${text}" tidak sesuai untuk ${column.name}. Isi ${typeHint(column.type)}.`));
     if (parsed.value !== current.cells[id][position]) changed.push([current.rows[position], id, parsed.value]);
   }
-  if (changed.length) addDataStep('edit', { cells: changed });
+  if (changed.length) addDataSteps([...typeSteps(types), ['edit', { cells: changed }]]);
   return changed.length;
 }
 
@@ -177,12 +187,13 @@ let finish = null; // menutup isian yang sedang terbuka
 function startEditing(text) {
   const { at } = view;
   const column = table().columns[at.column];
-  if (!column || order()[at.row] === undefined || hidden(column)) return;
+  if (!column || order()[at.row] === undefined) return;
+  if (hidden(column)) throw new Error(t('This column is hidden because it looks like personal identity. Tick "Show identity columns" to edit it.', 'Kolom ini disamarkan karena tampak seperti identitas pribadi. Centang "Tampilkan kolom identitas" untuk menyuntingnya.'));
   const grid = byId('sheet-grid');
   reveal();
   draw();
   const before = table().cells[column.id][order()[at.row]];
-  const input = element('input', { className: 'sheet-input', value: text ?? (before === null ? '' : String(before)), 'aria-label': byId('sheet-place').textContent, autocomplete: 'off', style: `left:${NUMBERS + at.column * COLUMN}px;top:${HEAD + at.row * ROW}px;width:${COLUMN}px` });
+  const input = element('input', { className: 'sheet-input', value: text ?? written(before), 'aria-label': byId('sheet-place').textContent, autocomplete: 'off', style: `left:${NUMBERS + at.column * COLUMN}px;top:${HEAD + at.row * ROW}px;width:${COLUMN}px` });
   const end = (keep) => {
     if (!finish) return false;
     finish = null;
@@ -236,9 +247,12 @@ export function readClipboard(text) {
 
 /** Menempel blok mulai dari sel terpilih; responden ditambah bila bloknya lebih panjang. */
 function paste(text) {
-  const pasted = readClipboard(text);
   const current = table();
   const { top, left } = block();
+  const all = readClipboard(text);
+  // Baris judul dari Excel dilewati bila sama dengan nama kolom tujuannya.
+  const hasHead = all.length > 1 && all[0].every((cell, k) => cell.trim() !== '' && cell.trim() === current.columns[left + k]?.name);
+  const pasted = hasHead ? all.slice(1) : all;
   const width = Math.max(...pasted.map((row) => row.length));
   if (left + width > current.columns.length) {
     const short = left + width - current.columns.length;
@@ -250,17 +264,19 @@ function paste(text) {
   const places = order().slice(top, top + pasted.length);
   const extra = pasted.length - places.length;
   const fresh = extra > 0 ? Array.from({ length: extra }, (_, k) => nextRow(state.project.dataset) + k) : [];
+  const types = suitedTypes(current, pasted.flatMap((row) => columns.map((column, c) => [column.id, row[c] ?? ''])));
   const cells = pasted.flatMap((row, r) => columns.map((column, c) => {
-    const parsed = parseCell(row[c] ?? '', column.type);
+    const parsed = parseCell(row[c] ?? '', types.has(column.id) ? 'text' : column.type);
     const place = r < places.length ? current.rows[places[r]] : fresh[r - places.length];
     if (!parsed) throw new Error(t(`Nothing was pasted: "${row[c]}" does not fit ${column.name}, respondent ${place}. Expected ${typeHint(column.type)}.`, `Tidak ada yang ditempel: "${row[c]}" tidak sesuai untuk ${column.name}, responden ${place}. Seharusnya ${typeHint(column.type)}.`));
     return [place, column.id, parsed.value];
   }));
-  addDataSteps([...(fresh.length ? [['addRows', { rows: fresh }]] : []), ['edit', { cells }]]);
+  addDataSteps([...typeSteps(types), ...(fresh.length ? [['addRows', { rows: fresh }]] : []), ['edit', { cells }]]);
   view.at = { row: top + pasted.length - 1, column: left + width - 1 };
   view.from = { row: top, column: left };
   renderSheet();
-  toast(t(`${plural(cells.length, 'cell')} pasted${fresh.length ? `, ${plural(fresh.length, 'respondent')} added` : ''}.`, `${cells.length} sel ditempel${fresh.length ? `, ${fresh.length} responden ditambahkan` : ''}.`));
+  toast(t(`${plural(cells.length, 'cell')} pasted${fresh.length ? `, ${plural(fresh.length, 'respondent')} added` : ''}.${hasHead ? ' The row with column names was skipped.' : ''}`,
+    `${cells.length} sel ditempel${fresh.length ? `, ${fresh.length} responden ditambahkan` : ''}.${hasHead ? ' Baris nama kolom dilewati.' : ''}`));
 }
 
 const addRow = () => {
@@ -290,6 +306,7 @@ function askDropRows() {
   if (!rows.length) return;
   byId('reason-text').textContent = t(`Remove respondent ${rows.slice(0, 10).join(', ')}${rows.length > 10 ? `, … (${rows.length} in total)` : ''}?`, `Hapus responden ${rows.slice(0, 10).join(', ')}${rows.length > 10 ? `, … (${rows.length} seluruhnya)` : ''}?`);
   byId('reason').value = '';
+  byId('reason-late').hidden = !hasSeenResults();
   byId('reason-form').onsubmit = guarded((event) => {
     event.preventDefault();
     const reason = byId('reason').value.trim();
@@ -313,7 +330,7 @@ function findNext() {
     const place = (start + k) % total;
     const column = current.columns[place % width];
     const value = current.cells[column.id][rows[Math.floor(place / width)]];
-    if (value !== null && !hidden(column) && String(value).toLowerCase().includes(needle)) { move(Math.floor(place / width), place % width); return; }
+    if (value !== null && !hidden(column) && written(value).toLowerCase().includes(needle)) { move(Math.floor(place / width), place % width); return; }
   }
   toast(t(`"${needle}" was not found.`, `"${needle}" tidak ditemukan.`));
 }
@@ -349,7 +366,7 @@ export function installSheet() {
     if (event.target.closest('.sheet-input')) return;
     finish?.();
     const sort = event.target.closest('[data-sort]')?.dataset.sort;
-    if (sort) { view.order = view.order?.id !== sort ? { id: sort, down: false } : view.order.down ? null : { id: sort, down: true }; move(0, view.at.column); return; }
+    if (sort) { sortBy(sort); return; }
     const row = event.target.closest('[data-row]')?.dataset.row;
     if (row !== undefined) { view.at = { row: Number(row), column: table().columns.length - 1 }; view.from = { row: Number(row), column: 0 }; draw(); drawBar(); return; }
     const place = placeOf(event);
@@ -359,7 +376,7 @@ export function installSheet() {
   });
   grid.addEventListener('pointerover', (event) => { const place = dragging && placeOf(event); if (place) move(...place, true); });
   addEventListener('pointerup', () => { dragging = false; });
-  grid.addEventListener('dblclick', (event) => { if (placeOf(event)) startEditing(); });
+  grid.addEventListener('dblclick', guarded((event) => { if (placeOf(event)) startEditing(); }));
   grid.addEventListener('keydown', guarded(onKey));
   grid.addEventListener('copy', (event) => { if (event.target === grid) copy(event); });
   grid.addEventListener('paste', guarded((event) => {
@@ -376,7 +393,9 @@ export function installSheet() {
   }));
   byId('sheet-find-form').addEventListener('submit', guarded((event) => { event.preventDefault(); findNext(); }));
   byId('sheet-reveal').addEventListener('change', (event) => { view.shown = event.target.checked; renderSheet(); });
+  const sortBy = (id) => { view.order = view.order?.id !== id ? { id, down: false } : view.order.down ? null : { id, down: true }; move(0, view.at.column); };
   const onClick = (id, run) => byId(id).addEventListener('click', guarded(run));
+  onClick('sheet-sort', () => sortBy(table().columns[view.at.column].id));
   onClick('row-add', addRow);
   onClick('row-drop', askDropRows);
   onClick('column-add', () => { byId('column-name').value = ''; byId('column-dialog').showModal(); });

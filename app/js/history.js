@@ -2,28 +2,43 @@
 import { removeStep, rowsChanged, switchStep } from './data-edit.js';
 import { summariseSteps } from './dataset.js';
 import { byId, element, guarded } from './dom.js';
+import { parseCodes } from './data.js';
 import { plural, t } from './language.js';
 import { toolOf } from './prepare/registry.js';
+import { identityColumns } from './prepare/replay.js';
 import { ROLES, roleOf, roleText, TYPES, typeText } from './prepare/table.js';
-import { prepared, state } from './state.js';
+import { prepared, state, versions } from './state.js';
 
-/** Kolom yang isinya tidak boleh tampil di kalimat. */
-const secretIn = (table) => (id) => { const column = table.columns.find((c) => c.id === id); return !column || roleOf(table, column) === 'identifier'; };
-export const sentenceOf = ({ step, options, before, after }) => toolOf(step.tool).sentence(options, before, (id) => secretIn(before)(id) || secretIn(after)(id));
+/** Kolom yang isinya tidak boleh tampil: identitas menurut data ini, dan menurut peran yang berlaku sekarang. */
+export function secretColumns(dataset, codes) {
+  const now = state.project;
+  const current = now.dataset?.cells === dataset.cells ? identityColumns(now.dataset, parseCodes(now.codes)) : [];
+  return new Set([...identityColumns(dataset, parseCodes(codes)), ...current]);
+}
+const sentenceOf = ({ step, options, before }, secret) => toolOf(step.tool).sentence(options, before, (id) => secret.has(id));
 
 /**
  * Langkah persiapan sebagai kalimat untuk bagian metode.
- * @param {{data: object, dataset: object}} preparation keadaan data saat hasil dihitung
+ * @param {{data: object, dataset: object, codes: string, versions: number}} preparation keadaan data saat hasil dihitung
  */
-export function preparationLines({ data, dataset }) {
-  if (!data.trail.length) return [];
-  const { original, edits, late } = summariseSteps(data, dataset);
-  const lines = [t(`Data prepared in SimpulSEM: ${plural(original, 'respondent')} in the original data, ${data.table.rows.length} after preparation${edits ? `, ${plural(edits, 'cell')} edited` : ''}.`,
-    `Data disiapkan di SimpulSEM: ${original} responden di data asli, ${data.table.rows.length} setelah persiapan${edits ? `, ${edits} sel disunting` : ''}.`)];
+export function preparationLines({ data, dataset, codes, versions: count }) {
+  const own = data.table.columns.filter((c) => c.missing?.length).map((c) => `${c.name} ${c.missing.join('; ')}`);
+  const missing = [codes, ...own].filter(Boolean).join(', ');
+  const first = [
+    ...(missing ? [t(`Read as missing values: ${missing}.`, `Dibaca sebagai missing value: ${missing}.`)] : []),
+    ...(count > 1 ? [t(`Results were calculated for ${count} different versions of this data; this report shows one of them.`, `Hasil pernah dihitung untuk ${count} versi data yang berbeda; laporan ini menampilkan salah satunya.`)] : []),
+  ];
+  const off = dataset.steps.filter((step) => !step.on && step.late).length;
+  if (off) first.push(t(`${plural(off, 'step')} ${off === 1 ? 'was' : 'were'} switched off after results had been seen.`, `${off} langkah dimatikan setelah hasil dilihat.`));
+  if (!data.trail.length) return first;
+  const secret = secretColumns(dataset, codes);
+  const { original, edits, emptied, late } = summariseSteps(data, dataset);
+  const lines = [...first, t(`Data prepared in SimpulSEM: ${plural(original, 'respondent')} in the original data, ${data.table.rows.length} after preparation${edits ? `, ${plural(edits, 'cell')} edited${emptied ? ` (${emptied} made blank)` : ''}` : ''}. Changes made outside SimpulSEM cannot be known.`,
+    `Data disiapkan di SimpulSEM: ${original} responden di data asli, ${data.table.rows.length} setelah persiapan${edits ? `, ${edits} sel disunting${emptied ? ` (${emptied} dikosongkan)` : ''}` : ''}. Perubahan di luar SimpulSEM tidak dapat diketahui.`)];
   for (const entry of data.trail) {
     const { step, before, after } = entry;
     const removed = toolOf(step.tool).removes ? ` ${rowsChanged(before, after)}` : '';
-    lines.push(`${sentenceOf(entry)}.${removed}${step.reason ? ` ${t('Reason', 'Alasan')}: ${step.reason}.` : ''}${step.late ? ` (${t('after seeing results', 'setelah melihat hasil')})` : ''}`);
+    lines.push(`${sentenceOf(entry, secret)}.${removed}${step.reason ? ` ${t('Reason', 'Alasan')}: ${step.reason}.` : ''}${step.late ? ` (${t('after seeing results', 'setelah melihat hasil')})` : ''}`);
   }
   if (late) lines.push(t(`${plural(late, 'step')} ${late === 1 ? 'was' : 'were'} made after results had been seen.`, `${late} langkah dibuat setelah hasil dilihat.`));
   return lines;
@@ -44,9 +59,11 @@ export function renderHistory() {
     ...fact(t('By type', 'Menurut tipe'), count(TYPES, typeText, (type) => table.columns.filter((c) => c.type === type).length)),
     ...fact(t('By role', 'Menurut peran'), count(ROLES, roleText, (role) => table.columns.filter((c) => (!c.role && Object.hasOwn(data.categories, c.name) ? 'group' : roleOf(table, c)) === role).length)),
     ...fact(t('Cells edited', 'Sel disunting'), String(size.edits)),
+    ...fact(t('Versions calculated', 'Versi data yang dihitung'), String(versions().length)),
   );
+  const secret = secretColumns(dataset, state.project.codes);
   const played = new Map(trail.map((entry) => [entry.step, entry]));
-  const shown = (step) => (played.has(step) ? sentenceOf(played.get(step)) : (step.on ? t('Not needed now', 'Tidak diperlukan sekarang') : t('Switched off', 'Dimatikan')) + (toolOf(step.tool).title ? `: ${toolOf(step.tool).title()}` : ''));
+  const shown = (step) => (played.has(step) ? sentenceOf(played.get(step), secret) : (step.on ? t('Not needed now', 'Tidak diperlukan sekarang') : t('Switched off', 'Dimatikan')) + (toolOf(step.tool).title ? `: ${toolOf(step.tool).title()}` : ''));
   byId('steps').replaceChildren(...dataset.steps.map((step, k) => {
     const entry = played.get(step);
     const notes = [entry && toolOf(step.tool).removes && rowsChanged(entry.before, entry.after), step.reason && `${t('Reason', 'Alasan')}: ${step.reason}`, step.late && t('Made after seeing results', 'Dibuat setelah melihat hasil')].filter(Boolean);

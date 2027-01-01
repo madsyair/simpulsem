@@ -2,7 +2,7 @@
 // karena pilihan responden dapat mengubah kesimpulan.
 import { t } from '../language.js';
 import { call, quote, vector } from './rcode.js';
-import { columnOf, indicatorsOf, keepRows, names, parseCell, requireColumns, roleOf, typeHint } from './table.js';
+import { columnOf, indicatorsOf, isNumber, keepRows, names, parseCell, requireColumns, roleOf, typeHint } from './table.js';
 
 const OPERATORS = {
   '==': (v, [x]) => v === x, '!=': (v, [x]) => v !== x, '<': (v, [x]) => v < x, '<=': (v, [x]) => v <= x,
@@ -21,7 +21,7 @@ export const filter = {
   fields: (table) => [
     { key: 'column', type: 'column', label: t('Keep respondents whose', 'Pertahankan responden yang'), columns: table.columns },
     { key: 'operator', type: 'choice', label: t('Condition', 'Syarat'), options: operatorText() },
-    { key: 'values', type: 'text', label: t('Value (separate several with ;)', 'Nilai (pisahkan dengan ; bila beberapa)') },
+    { key: 'values', type: 'text', label: t('Value (separate several with ;)', 'Nilai (pisahkan dengan ; bila beberapa)'), when: ({ operator }) => operator !== 'filled' },
   ],
   build({ column, operator, values }, table) {
     const { type, name } = columnOf(table, column);
@@ -29,11 +29,17 @@ export const filter = {
     if (NUMERIC_ONLY.includes(operator) && type !== 'number') throw new Error(t(`"${name}" is not a number column, so its values cannot be compared this way.`, `"${name}" bukan kolom angka, jadi nilainya tidak dapat dibandingkan seperti itu.`));
     const parsed = values.split(operator === 'in' ? ';' : '\n').map((text) => parseCell(text, type));
     if (parsed.some((p) => !p || p.value === null)) throw new Error(t(`Enter ${typeHint(type)}.`, `Isi ${typeHint(type)}.`));
-    return { column, operator, values: parsed.map((p) => p.value) };
+    // Huruf besar dan kecil tidak dipersoalkan saat mengetik; yang dipakai adalah tulisan di data.
+    const written = new Set(table.cells[column]);
+    const actual = parsed.map(({ value }) => (type !== 'text' || written.has(value) ? value : [...written].find((v) => v?.toLowerCase() === value.toLowerCase()) ?? value));
+    const unknown = type === 'text' && actual.find((value) => !written.has(value));
+    if (unknown) throw new Error(t(`No respondent has "${unknown}" in ${name}.`, `Tidak ada responden yang berisi "${unknown}" di ${name}.`));
+    return { column, operator, values: actual };
   },
   uses: ({ column }) => [column],
   apply(table, { column, operator, values }) {
-    requireColumns(table, [column]);
+    const numbers = NUMERIC_ONLY.includes(operator) || typeof values[0] === 'number';
+    requireColumns(table, [column], (type) => !values.length || isNumber(type) === numbers);
     return keepRows(table, (k) => { const v = table.cells[column][k]; return v !== null && OPERATORS[operator](v, values); });
   },
   sentence: ({ column, operator, values }, table, isPrivate) => t(`Kept only respondents whose ${names(table, [column])} ${operatorText()[operator]} ${isPrivate(column) ? '…' : values.join('; ')}`.trim(),

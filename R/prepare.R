@@ -64,7 +64,7 @@ edit_cells <- function(data, rows, columns, values) {
   place <- match(row_names(rows), rownames(data))
   for (name in unique(columns)) {
     mine <- columns == name & !is.na(place)
-    data[[name]][place[mine]] <- if (is.numeric(data[[name]])) as.numeric(values[mine]) else as.character(values[mine])
+    data[[name]][place[mine]] <- if (is.numeric(data[[name]])) read_number(values[mine]) else as.character(values[mine])
   }
   data
 }
@@ -110,6 +110,19 @@ rename_column <- function(data, from, to) {
   data
 }
 
+# Angka sebagai teks, dan sebaliknya, persis seperti di aplikasi: paling banyak
+# 15 angka bermakna tanpa notasi ilmiah, dan desimal boleh ditulis dengan koma.
+as_words <- function(x) {
+  if (!is.numeric(x)) return(as.character(x))
+  words <- vapply(x, function(v) format(v, digits = 15, scientific = FALSE, trim = TRUE), "", USE.NAMES = FALSE)
+  ifelse(is.na(x), NA, words)
+}
+
+read_number <- function(x) {
+  x <- sub("^([-+]?[0-9]*),([0-9]+)$", "\\1.\\2", sub("^\u2212", "-", x))
+  suppressWarnings(as.numeric(x))
+}
+
 TRUE_WORDS <- c("true", "yes", "ya", "benar", "1")
 FALSE_WORDS <- c("false", "no", "tidak", "salah", "0")
 
@@ -119,7 +132,7 @@ set_type <- function(data, columns, type) {
   check_columns(data, columns)
   check_choice(type, say("The column type", "Tipe kolom"), c("number", "text", "date", "logical"))
   convert <- switch(type,
-    number = function(x) suppressWarnings(as.numeric(sub("^([-+]?[0-9]*),([0-9]+)$", "\\1.\\2", x))),
+    number = read_number,
     text = as.character,
     date = function(x) {
       part <- "^([0-9]{4})[-/]([0-9]{1,2})[-/]([0-9]{1,2})(.*)$"
@@ -130,7 +143,7 @@ set_type <- function(data, columns, type) {
     logical = function(x) ifelse(tolower(x) %in% TRUE_WORDS, "TRUE", ifelse(tolower(x) %in% FALSE_WORDS, "FALSE", NA))
   )
   data[columns] <- Map(function(x, name) {
-    new <- convert(as.character(x))
+    new <- convert(as_words(x))
     if (any(is.na(new) & !is.na(x))) {
       stop_user(say("Column \"%s\" contains \"%s\", which does not fit its new type.", "Kolom \"%s\" berisi \"%s\", yang tidak sesuai dengan tipe barunya.",
                     name, x[is.na(new) & !is.na(x)][1]))
@@ -188,8 +201,8 @@ recode_values <- function(data, column, from, to, type, name) {
   check_new(data, name)
   x <- data[[column]]
   place <- match(x, from)
-  new <- ifelse(is.na(place), as.character(x), as.character(to)[place])
-  data[[name]] <- if (type == "number") as.numeric(new) else new
+  new <- ifelse(is.na(place), as_words(x), as_words(to)[place])
+  data[[name]] <- if (type == "number") read_number(new) else new
   data
 }
 
@@ -207,10 +220,12 @@ cut_groups <- function(data, column, breaks, labels, name) {
 compute_column <- function(data, kind, columns, name) {
   check_columns(data, columns)
   check_new(data, name)
-  x <- as.matrix(data[columns])
+  x <- unname(as.list(data[columns]))
+  # Dijumlahkan berurutan seperti di aplikasi: rowSums() memakai presisi lebih
+  # tinggi, sehingga rata-rata tepat di batas saringan dapat jatuh di sisi lain.
   data[[name]] <- unname(switch(kind,
-    mean = rowMeans(x), sum = rowSums(x), difference = x[, 1] - rowSums(x[, -1, drop = FALSE]),
-    log = log(replace(x[, 1], x[, 1] <= 0, NA)),
+    mean = Reduce(`+`, x) / length(x), sum = Reduce(`+`, x), difference = Reduce(`-`, x),
+    log = signif(log(replace(x[[1]], x[[1]] <= 0, NA)), 12),
     stop_user(say("Unknown calculation: ", "Perhitungan tidak dikenal: "), kind)
   ))
   data

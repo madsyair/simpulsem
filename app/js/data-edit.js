@@ -4,17 +4,26 @@ import { addStep, derive, renames } from './dataset.js';
 import { toast } from './dom.js';
 import { groupColumns } from './groups.js';
 import { plural, t } from './language.js';
-import { commit, model, prepared, state, undoAction } from './state.js';
+import * as edit from './model.js';
+import { commit, hasSeenResults, model, prepared, state, undoAction } from './state.js';
 
-const failure = ({ index, message }) => t(`Step ${index + 1} would no longer work. ${message}`, `Langkah ${index + 1} tidak dapat dijalankan lagi. ${message}`);
+/** Penjelasan kegagalan. Langkah yang sudah ada disebut nomornya seperti terlihat di riwayat. */
+function failure({ index, message }, dataset) {
+  const place = state.project.dataset.steps.findIndex((s) => s.id === dataset.steps[index].id);
+  if (place < 0) return message;
+  return t(`Step ${place + 1} needs this. ${message} Change or switch off that step first.`, `Langkah ${place + 1} memerlukannya. ${message} Ubah atau matikan dahulu langkah itu.`);
+}
 
 /** Model dengan nama indikator yang baru; indikator yang hilang dilepas. */
 function follow(current, names) {
   const lost = [];
+  const taken = new Set(); // dua kolom lama dapat menuju kolom baru yang sama
   const constructs = current.constructs.map((c) => ({ ...c, indicators: c.indicators.flatMap((name) => {
     const next = Object.hasOwn(names, name) ? names[name] : null;
     if (next === null) lost.push(name);
-    return next === null ? [] : [next];
+    if (next === null || taken.has(next)) return [];
+    taken.add(next);
+    return [next];
   }) }));
   return { next: { ...current, constructs }, lost };
 }
@@ -23,12 +32,14 @@ function follow(current, names) {
 export function changeDataset(dataset, { codes = state.project.codes, message } = {}) {
   const before = prepared();
   const after = derive({ dataset, codes });
-  if (after.failed) throw new Error(failure(after.failed));
+  if (after.failed) throw new Error(failure(after.failed, dataset));
+  if (!after.table.rows.length) throw new Error(t('No respondents would remain.', 'Tidak ada responden yang tersisa.'));
   const names = renames(before, after);
-  const { next, lost } = follow(model(), names);
+  const { next, lost } = follow(model(), names.indicators);
+  if (!edit.validModel(next, after.raw)) throw new Error(t('The model cannot follow this change.', 'Model tidak dapat mengikuti perubahan ini.'));
   const { comparison } = state.project;
   // Kelompok yang hilang tetap terlihat di tahap Model supaya dapat dipilih ulang.
-  const moved = comparison && { ...comparison, column: names[comparison.column] ?? comparison.column };
+  const moved = comparison && { ...comparison, column: names.groups[comparison.column] ?? comparison.column };
   const kept = moved && groupColumns({ data: after.raw, categories: after.categories, model: next }).includes(moved.column) ? moved : null;
   commit({ dataset, codes, model: next, comparison: kept });
   const notes = [
@@ -41,16 +52,16 @@ export function changeDataset(dataset, { codes = state.project.codes, message } 
 
 /** Menambah beberapa langkah [alat, pilihan] sebagai satu perubahan. Langkah setelah hasil dilihat diberi tanda. */
 export function addDataSteps(list, { reason, message } = {}) {
-  const extra = { ...(reason && { reason }), ...(state.seen && { late: true }) };
+  const extra = { ...(reason && { reason }), ...(hasSeenResults() && { late: true }) };
   changeDataset(list.reduce((dataset, [tool, options]) => addStep(dataset, tool, options, extra), state.project.dataset), { message });
 }
 export const addDataStep = (tool, options, notes) => addDataSteps([[tool, options]], notes);
 
-export const switchStep = (id, on) => changeDataset({ ...state.project.dataset, steps: state.project.dataset.steps.map((s) => (s.id === id ? { ...s, on } : s)) });
+export const switchStep = (id, on) => changeDataset({ ...state.project.dataset, steps: state.project.dataset.steps.map((s) => (s.id === id ? { ...s, on, ...(hasSeenResults() && { late: true }) } : s)) });
 export const removeStep = (id) => changeDataset({ ...state.project.dataset, steps: state.project.dataset.steps.filter((s) => s.id !== id) }, { message: t('Step removed.', 'Langkah dihapus.') });
 
 /** Banyak responden yang berbeda antara dua tabel, sebagai kalimat. */
 export function rowsChanged(before, after) {
   const gone = before.rows.length - after.rows.length;
-  return t(`${plural(gone, 'respondent')} removed; ${after.rows.length} remain.`, `${gone} responden dihapus; tersisa ${after.rows.length}.`);
+  return t(`${plural(gone, 'respondent')} removed; ${after.rows.length} ${after.rows.length === 1 ? 'remains' : 'remain'}.`, `${gone} responden dihapus; tersisa ${after.rows.length}.`);
 }

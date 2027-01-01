@@ -42,10 +42,24 @@ export function zipEntries(bytes) {
   return entries;
 }
 
+/** Membuka isi yang dimampatkan; berhenti begitu ukurannya melebihi yang tertulis di arsip. */
+async function inflate(body, size) {
+  const reader = new Blob([body]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const content = new Uint8Array(size);
+  let length = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return content.subarray(0, length);
+    if (length + value.length > size) { await reader.cancel(); throw new Error('Isi arsip lebih besar daripada yang tertulis'); }
+    content.set(value, length);
+    length += value.length;
+  }
+}
+
 /** Isi satu file sebagai teks. Isi yang berubah dari aslinya ditolak. */
 export async function unpack({ method, size, crc, body }) {
   if (size > MAX_UNZIPPED) throw new Error('File di dalam arsip terlalu besar');
-  const content = method === 0 ? body : await through(body, new DecompressionStream('deflate-raw'));
+  const content = method === 0 ? body : await inflate(body, size);
   if (crc32(content) !== crc) throw new Error('Isi arsip berubah');
   return new TextDecoder().decode(content);
 }
