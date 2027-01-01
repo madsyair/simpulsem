@@ -65,7 +65,7 @@ test_that("FR-031: yang tidak diuji tidak dinyatakan bersih", {
   expect_match(found$text, "tidak dapat diuji")
   expect_no_match(found$text, "melengkung")
   fit <- estimate_pls(example$data, example$model)
-  fit$n <- 2 * length(fit$model$constructs) - 1
+  fit$n <- 3 * length(fit$model$constructs) - 1
   expect_true(all(is.na(full_collinearity(fit))))
   expect_false(common_method_warning(full_collinearity(fit)))
 })

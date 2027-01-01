@@ -189,7 +189,7 @@ Uji otomatis menjawab pertanyaan yang sudah terpikirkan. Agen pemeriksa dipakai 
 | 0.4 | 1 | 4 *blocker*, 20 *major* | Identitas responden ikut ke file yang dibagikan; percobaan memilih responden tidak terlihat di laporan |
 | 0.4 | 2 | 2 *blocker*, 4 *major* | Nomor 16 angka berubah ketika menjadi teks; identitas terbuka lagi setelah isinya diubah |
 | 0.4 | 3 | 4 *major* | Salah ketik pada *paste* dianggap judul, sehingga jawaban bergeser ke responden lain |
-@PUTARAN4
+
 
 : Temuan berat pada setiap putaran tinjauan. {#tbl-ev-tinjauan}
 

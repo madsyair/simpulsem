@@ -30,6 +30,7 @@ export function toast(message, { isError = false, action } = {}) {
   if (slot) {
     slot.textContent = message;
     slot.scrollIntoView({ block: 'nearest' });
+    if (document.activeElement?.matches('input, select, textarea')) document.activeElement.scrollIntoView({ block: 'center' });
     dialog.addEventListener('input', () => { slot.textContent = ''; }, { once: true });
     dialog.addEventListener('close', () => { slot.textContent = ''; }, { once: true });
     return;

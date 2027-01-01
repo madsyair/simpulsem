@@ -670,8 +670,19 @@ test('data baru diketik dari tabel kosong, dan 10.000 responden tetap lancar', a
   await page.evaluate(() => navigator.clipboard.writeText('Nama Lengkap\tUsia\tPertanyaan 1\nAndi\t20\t4\nBudi\t21\t5'));
   await sheetCell(0, 0).click();
   await page.keyboard.press('Control+v');
-  assert.match(await page.textContent('#toast'), /first row was skipped/);
+  assert.match(await page.textContent('#toast'), /read as titles and skipped: Nama Lengkap/);
   assert.equal(await sheetCell(0, 1).textContent(), '20');
+  // Kolom baru yang kosong di samping data terisi: salah ketik ditolak, bukan dianggap judul.
+  await page.click('#column-add');
+  await page.fill('#column-name', 'KP2');
+  await page.click('#column-form button[type=submit]');
+  await page.evaluate(() => navigator.clipboard.writeText('4x\n5'));
+  await sheetCell(0, 3).click();
+  await page.keyboard.press('Control+v');
+  assert.match(await page.textContent('#toast'), /Nothing was pasted: "4x"/);
+  await page.evaluate(() => navigator.clipboard.writeText('0812\n0813'));
+  await page.keyboard.press('Control+v');
+  assert.equal(await sheetCell(0, 3).textContent(), '0812', 'nol di depan tidak hilang');
   await page.click('#new-project');
   const wide = Array.from({ length: 200 }, (_, k) => `K${k}`);
   const rows = Array.from({ length: 10000 }, (_, i) => wide.map((_, k) => ((i * (k + 3)) % 5) + 1).join(','));

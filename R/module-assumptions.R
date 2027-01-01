@@ -15,7 +15,8 @@ method_row <- function(common) {
   warned <- common_method_warning(common)
   assumption <- say("Relationships do not come only from measuring everything the same way", "Hubungan tidak muncul hanya karena cara pengukurannya sama")
   if (anyNA(common)) {
-    return(assumption_row(assumption, "Common method bias: full collinearity VIF", number_text(NA), say("Too few respondents to check", "Responden terlalu sedikit untuk diperiksa")))
+    return(assumption_row(assumption, "Common method bias: full collinearity VIF", number_text(NA),
+                          say("Too few respondents to check", "Responden terlalu sedikit untuk diperiksa")))
   }
   assumption_row(
     assumption,
@@ -35,7 +36,8 @@ linearity_row <- function(p, target) {
   }
   assumption_row(
     say("Straight-line relationships", "Hubungan berbentuk garis lurus"),
-    say("Adjusted p value of Ramsey RESET for \"%s\"; below %s may mean a curve", "P value Ramsey RESET (disesuaikan) untuk \"%s\"; di bawah %s berarti mungkin melengkung", target, number_text(LINEARITY_ALPHA, 2)),
+    say("Adjusted p value of Ramsey RESET for \"%s\"; below %s may mean a curve",
+        "P value Ramsey RESET (disesuaikan) untuk \"%s\"; di bawah %s berarti mungkin melengkung", target, number_text(LINEARITY_ALPHA, 2)),
     p_text(p[[target]]), verdict, if (target %in% bent_targets(p)) "warn" else ""
   )
 }
@@ -93,7 +95,8 @@ judge_assumptions <- function(fit) {
   clean <- c(
     if (!anyNA(common)) say("No sign of common method bias was found; that is not proof that it is absent, because moderate bias often stays below the guideline.",
                             "Tidak ditemukan tanda common method bias; ini bukan bukti bahwa bias itu tidak ada, karena bias yang sedang sering tetap di bawah pedoman."),
-    if (any(!is.na(p))) say("No sign of curved relationships was found for %s.", "Tidak ditemukan tanda hubungan yang melengkung untuk %s.", quote_list(names(p)[!is.na(p)])),
+    if (any(!is.na(p))) say("No sign of curved relationships was found for %s.",
+                            "Tidak ditemukan tanda hubungan yang melengkung untuk %s.", quote_list(names(p)[!is.na(p)])),
     if (anyNA(common)) say("There are too few respondents to check common method bias.", "Responden terlalu sedikit untuk memeriksa common method bias."),
     if (anyNA(p)) say("Straight-line relationships could not be tested for %s.", "Bentuk garis lurus tidak dapat diuji untuk %s.", quote_list(names(p)[is.na(p)])),
     say("Whether respondents are independent and no important predictor is missing depends on your study design.",

@@ -3,10 +3,10 @@
 
 # Full collinearity VIF (F-19; Kock, 2015): setiap konstruk diregresikan pada
 # semua konstruk lain. Memakai korelasi skor komposit, juga pada PLSc.
-# Dengan kurang dari dua responden per konstruk, R-square tinggi muncul dengan
+# Dengan kurang dari tiga responden per konstruk, R-square tinggi muncul dengan
 # sendirinya, jadi tidak dihitung.
 full_collinearity <- function(fit) {
-  if (fit$n < 2 * length(fit$model$constructs)) return(stats::setNames(rep(NA_real_, ncol(construct_scores(fit))), colnames(construct_scores(fit))))
+  if (fit$n < 3 * length(fit$model$constructs)) return(stats::setNames(rep(NA_real_, ncol(construct_scores(fit))), colnames(construct_scores(fit))))
   r <- stats::cor(construct_scores(fit))
   tryCatch(diag(solve(r)), error = function(e) stats::setNames(rep(Inf, nrow(r)), rownames(r)))
 }

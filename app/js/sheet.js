@@ -258,14 +258,15 @@ function paste(text) {
   const current = table();
   const { top, left } = block();
   const all = readClipboard(text);
+  if (all.flat().every((cell) => cell.trim() === '')) return; // misalnya gambar
   // Baris judul dari Excel dilewati bila sama dengan nama kolom tujuannya. Judul lain hanya ditebak
-  // untuk kolom yang masih kosong: pada kolom berisi, salah tebak menggeser jawaban ke responden lain.
+  // selama seluruh tabel masih kosong: setelah ada isinya, salah tebak menggeser jawaban ke responden lain.
   const below = (k) => all.slice(1).map((row) => row[k] ?? '').filter((cell) => cell.trim() !== '');
   const head = all[0].map((cell) => cell.trim());
   const overNumbers = (_, k) => below(k).length > 0 && below(k).every((value) => parseCell(value, 'number'));
   const isNamed = head.every((cell, k) => cell === current.columns[left + k]?.name);
-  const areEmpty = current.columns.slice(left, left + head.length).every(({ id }) => current.cells[id].every((value) => value === null));
-  const looksLikeTitles = areEmpty && head.every((cell) => cell !== '' && !parseCell(cell, 'number')) && head.some(overNumbers);
+  const isEmpty = current.columns.every(({ id }) => current.cells[id].every((value) => value === null));
+  const looksLikeTitles = isEmpty && head.every((cell) => cell !== '' && !parseCell(cell, 'number')) && head.some(overNumbers);
   const hasHead = all.length > 1 && (isNamed || looksLikeTitles);
   const pasted = hasHead ? all.slice(1) : all;
   const width = Math.max(...pasted.map((row) => row.length));
@@ -279,12 +280,14 @@ function paste(text) {
   const places = order().slice(top, top + pasted.length);
   const extra = pasted.length - places.length;
   const fresh = extra > 0 ? Array.from({ length: extra }, (_, k) => nextRow(state.project.dataset) + k) : [];
-  const types = suitedTypes(current, pasted.flatMap((row) => columns.map((column, c) => [column.id, row[c] ?? ''])));
+  // Satu teks di atas angka lebih mungkin salah ketik daripada tanda kolom teks.
+  const isSlip = (c) => head[c] && !parseCell(head[c], 'number') && overNumbers(null, c);
+  const types = suitedTypes(current, pasted.flatMap((row) => columns.flatMap((column, c) => (!hasHead && isSlip(c) ? [] : [[column.id, row[c] ?? '']]))));
   const cells = pasted.flatMap((row, r) => columns.map((column, c) => {
     const parsed = parseCell(row[c] ?? '', types.has(column.id) ? 'text' : column.type);
     const place = r < places.length ? current.rows[places[r]] : fresh[r - places.length];
     if (!parsed) {
-      const hint = r === 0 && overNumbers(null, c) ? t(' If the first row holds titles, copy the block without it.', ' Bila baris pertama berisi judul, salin bloknya tanpa baris itu.') : '';
+      const hint = r === 0 && isSlip(c) ? t(' If the first row holds titles, copy the block without it.', ' Bila baris pertama berisi judul, salin bloknya tanpa baris itu.') : '';
       throw new Error(t(`Nothing was pasted: "${row[c]}" does not fit ${column.name}, respondent ${place}. Expected ${typeHint(column.type)}.${hint}`, `Tidak ada yang ditempel: "${row[c]}" tidak sesuai untuk ${column.name}, responden ${place}. Seharusnya ${typeHint(column.type)}.${hint}`));
     }
     return [place, column.id, parsed.value];
@@ -293,8 +296,9 @@ function paste(text) {
   view.at = { row: top + pasted.length - 1, column: left + width - 1 };
   view.from = { row: top, column: left };
   renderSheet();
-  toast(t(`${plural(cells.length, 'cell')} pasted${fresh.length ? `, ${plural(fresh.length, 'respondent')} added` : ''}.${hasHead ? ' The first row was skipped because it holds titles.' : ''}`,
-    `${cells.length} sel ditempel${fresh.length ? `, ${fresh.length} responden ditambahkan` : ''}.${hasHead ? ' Baris pertama dilewati karena berisi judul.' : ''}`));
+  const note = typeNote(types) ? ` ${typeNote(types)}` : '';
+  toast(t(`${plural(cells.length, 'cell')} pasted${fresh.length ? `, ${plural(fresh.length, 'respondent')} added` : ''}.${hasHead ? ` The first row was read as titles and skipped: ${head.join(', ')}.` : ''}${note}`,
+    `${cells.length} sel ditempel${fresh.length ? `, ${fresh.length} responden ditambahkan` : ''}.${hasHead ? ` Baris pertama dibaca sebagai judul dan dilewati: ${head.join(', ')}.` : ''}${note}`));
 }
 
 const addRow = () => {

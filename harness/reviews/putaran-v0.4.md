@@ -49,3 +49,12 @@ Temuan putaran 2 tertutup, kecuali letak teks galat dan judul campuran pada past
 | Temuan asumsi menyatakan tidak ada hubungan melengkung padahal tidak diuji | major | Hanya konstruk yang diuji yang disebut; yang tidak diuji dikatakan tidak dapat diuji |
 | Versi data dihitung ganda setelah `.simpuldata` tanpa identitas dibuka | major | Sidik versi dipisah per kolom; kolom yang tidak ikut dibuang dari sidik |
 | Teks galat tertutup bilah tombol; tabel asumsi sulit dibaca pada 360 px; p value 0,000; VIF tak hingga pada sampel sangat kecil; tabel baru tetap tergulir; fokus hilang setelah membuat tabel | minor | Diperbaiki |
+
+## Putaran 4 (2027-01-01): CHANGES-REQUESTED
+
+Temuan putaran 3 tertutup. Uji acak: 2.000 urutan, 0 beda.
+
+| Temuan | Tingkat | Tindakan |
+|---|---|---|
+| Kolom kosong di samping data terisi masih menebak judul saat paste (kedua pemeriksa) | major | Judul hanya ditebak bila seluruh tabel kosong; baris yang dilewati disebut isinya |
+| Batas n untuk full collinearity VIF terlalu longgar; paste tanpa teks tercatat; isian tertutup bilah tombol setelah galat | minor | Batas menjadi 3 responden per konstruk; diabaikan; isian digulirkan |

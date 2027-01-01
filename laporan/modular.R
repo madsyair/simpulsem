@@ -38,6 +38,7 @@ kait_js <- function() {
     ke <- ifelse(startsWith(m, "../"), substring(m, 4), paste0(if (asal != ".") paste0(asal, "/"), substring(m, 3)))
     data.frame(dari = rep(sebutan(f), length(ke)), ke = ke)
   }))
+  kait <- kait[kait$ke %in% sebutan(file), ] # tanpa pustaka WebR
   list(nama = sebutan(file), kait = kait, baris = vapply(file, function(f) length(readLines(f)), 0L, USE.NAMES = FALSE))
 }
 # Kelompok file yang saling bergantung (lebih dari satu file) lewat keterjangkauan.

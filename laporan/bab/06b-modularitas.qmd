@@ -207,7 +207,7 @@ Modul hasil dipakai bersama, tetapi tidak semuanya cocok untuk semua metode. Per
 |:-----|:--------|:--------|
 | *Weight* dan skor konstruk | Ada | Tidak tunggal |
 | *Loading*, jalur, R² | Ada | Ada |
-| Standard error | Dari *bootstrap* | Dari rumus, atau *bootstrap* |
+| *Standard error* | Dari *bootstrap* | Dari rumus, atau *bootstrap* |
 | Ukuran kecocokan | SRMR; GSCA menambah FIT, AFIT, GFI | Chi-square, CFI, TLI, RMSEA, SRMR |
 | Modul yang dipakai | Semua | Tanpa MICOM, IPMA, dan PLSpredict |
 
