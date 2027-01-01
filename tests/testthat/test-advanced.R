@@ -220,7 +220,7 @@ test_that("F-09 mediasi dan kalimat main effect yang bersyarat diberi tahu", {
   result <- run_analysis(local_people(), local_model(list(c("X", "W", "M"))), list(bootstrap = 200, seed = 1))
   expect_match(result$tables$indirect$type[1], "interaction")
   titles <- vapply(result$findings, function(f) f$title, "")
-  expect_true(any(grepl("depends on an interaction", titles)))
+  expect_true(any(grepl("depend on a moderator|Moderated mediation is not established", titles)))
   expect_true(any(grepl("X is related to M at the average level of \"W\"", result$sentences) |
                     grepl("X was .* related to M at the average level of \"W\"", result$sentences)))
 })

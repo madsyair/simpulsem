@@ -143,3 +143,13 @@ test_that("F-08: moderated mediation sama dengan contoh SmartPLS 4", {
   expect_published(c(found["COMP", "CUSA"], found["LIKE", "CUSA"], interaction, found["CUSA", "CUSL"]), c(0.095, 0.376, 0.057, 0.505))
   expect_published(interaction * found["CUSA", "CUSL"], 0.029)
 })
+
+test_that("F-25: index of moderated mediation sama dengan kedua contoh SmartPLS 4", {
+  skip_on_cran()
+  # Contoh 2 memakai model lengkap dengan SC memoderasi CUSA -> CUSL.
+  second <- run_analysis(reputation()$data, with_switching_costs(), list(bootstrap = 2000))$tables$moderated
+  row <- second[second$parameter == "COMP -> CUSA -> CUSL (SC)", ]
+  expect_lt(abs(row$estimate - 0.146 * -0.071), 2e-4)
+  expect_lt(abs(row$se / 0.0063 - 1), 0.1)
+  expect_true(includes_zero(row))
+})

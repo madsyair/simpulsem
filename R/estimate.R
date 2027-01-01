@@ -32,6 +32,7 @@ estimate_pls <- function(data, model, scheme = "path", consistent = FALSE, missi
   prepared <- prepare_data(data, model, missing)
   fit <- fit_matrix(prepared$x, model, list(scheme = scheme, consistent = isTRUE(consistent)))
   fit$raw <- prepared$x
+  fit$rows <- prepared$rows
   fit$sample <- prepared[c("n_total", "n_used", "n_missing", "missing_share")]
   fit$settings$missing <- missing
   if (length(model$globals)) fit$globals <- global_answers(data, model)[prepared$rows, , drop = FALSE]
@@ -198,7 +199,8 @@ parameter_values <- function(fit) {
     loadings = c(fit$loadings[index$cells], fit$lower$loadings[index$lower_cells]),
     weights = c(fit$weights[index$cells], fit$lower$weights[index$lower_cells]),
     htmt = c(pair_values(fit, index$pairs), pair_values(fit$lower, index$lower_pairs)),
-    slopes = simple_slopes(fit)
+    slopes = simple_slopes(fit),
+    moderated = moderated_indexes(fit), conditional = conditional_effects(fit)
   )
   if (is.null(fit$model$copula)) values else c(values, copula_parameters(fit$model, construct_scores(fit)))
 }
@@ -231,6 +233,41 @@ simple_slopes <- function(fit) {
     multiplier <- if (table$predictor[k] == table$moderator[k]) 2 else 1
     fit$paths[table$predictor[k], table$target[k]] + SLOPE_LEVELS * multiplier * fit$paths[table$term[k], table$target[k]]
   }))
+}
+
+# Koefisien setiap ruas rute dan perubahannya per 1 SD moderator (F-25).
+route_slopes <- function(fit, m) {
+  change <- fit$paths[cbind(m$terms, m$to)]
+  list(base = fit$paths[cbind(m$from, m$to)], change = ifelse(is.na(m$terms), 0, change))
+}
+
+# Index of moderated mediation: perubahan indirect effect per 1 SD moderator.
+moderated_indexes <- function(fit) {
+  vapply(Filter(function(m) m$linear, fit$model$index$moderated), function(m) {
+    slopes <- route_slopes(fit, m)
+    prod(ifelse(is.na(m$terms), slopes$base, slopes$change))
+  }, 0)
+}
+
+# Indirect effect saat moderator di -1 SD, rerata, dan +1 SD; moderator lain di reratanya.
+conditional_effects <- function(fit) {
+  as.numeric(unlist(lapply(fit$model$index$moderated, function(m) effect_at(fit, m, SLOPE_LEVELS))))
+}
+
+effect_at <- function(fit, m, levels) {
+  slopes <- route_slopes(fit, m)
+  vapply(levels, function(level) prod(slopes$base + level * slopes$change), 0)
+}
+
+# Skor kedua kelompok bila konstruk diukur satu indikator bernilai dua (misalnya
+# 0/1); selain itu NULL. Pada konstruk seperti itu -1 SD dan +1 SD tidak ada.
+two_levels <- function(fit, name) {
+  item <- fit$model$indicators[[name]]
+  if (length(item) != 1) return(NULL)
+  # Dari data mentah: missing value yang diganti rerata bukan nilai ketiga.
+  values <- sort(unique(fit$raw[, item]))
+  if (length(values) != 2) return(NULL)
+  sort((values - fit$scaling$mean[[item]]) / fit$scaling$sd[[item]] * fit$weights[item, name])
 }
 
 is_usable <- function(fit) fit$converged && !length(inadmissible_reasons(fit))

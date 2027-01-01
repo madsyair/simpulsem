@@ -14,8 +14,9 @@ parameter_index <- function(model) {
   pairs <- reflective_pairs(model)
   parts <- model$measured$parts
   lower_pairs <- reflective_pairs(model$lower, parts)
+  moderated <- model$moderated
   list(
-    edges = edges, reach = reach, pairs = pairs, lower_pairs = lower_pairs,
+    edges = edges, reach = reach, pairs = pairs, lower_pairs = lower_pairs, moderated = moderated,
     cells = loading_cells(model, names), lower_cells = loading_cells(model$lower, parts),
     routes = lapply(model$routes, function(route) {
       position <- match(route, names)
@@ -24,7 +25,9 @@ parameter_index <- function(model) {
     labels = list(
       paths = label(edges), specific = vapply(model$routes, paste, "", collapse = ARROW),
       total = label(reach), loadings = model$measured$item, weights = model$measured$item,
-      htmt = c(pair_label(model, pairs), pair_label(model$lower, lower_pairs)), slopes = slope_labels(model$interactions)
+      htmt = c(pair_label(model, pairs), pair_label(model$lower, lower_pairs)), slopes = slope_labels(model$interactions),
+      moderated = vapply(Filter(function(m) m$linear, moderated), moderated_label, ""),
+      conditional = unlist(lapply(moderated, function(m) paste0(route_label(m$route), " (", m$moderator, " ", level_names(), ")")))
     )
   )
 }
@@ -48,10 +51,15 @@ loading_cells <- function(model, constructs) {
 
 SLOPE_LEVELS <- c(-1, 0, 1)
 
+level_names <- function() c("\u22121 SD", "mean", "+1 SD")
+
+route_label <- function(route) paste(route, collapse = ARROW)
+
+moderated_label <- function(m) paste0(route_label(m$route), " (", m$moderator, ")")
+
 slope_labels <- function(interactions) {
   if (is.null(interactions)) return(character(0))
-  level <- c("\u22121 SD", "mean", "+1 SD")
   unlist(lapply(seq_len(nrow(interactions)), function(k) {
-    paste0(path_label(interactions$predictor[k], interactions$target[k]), " (", interactions$moderator[k], " ", level, ")")
+    paste0(path_label(interactions$predictor[k], interactions$target[k]), " (", interactions$moderator[k], " ", level_names(), ")")
   }))
 }

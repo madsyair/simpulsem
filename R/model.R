@@ -46,6 +46,7 @@ pls_model <- function(constructs, paths, interactions = NULL) {
   if (any(higher)) model$lower <- component_model(model, names, modes, indicators, parts)
   model <- add_interactions(model, interactions)
   model$routes <- indirect_routes(model$inner)
+  model$moderated <- moderated_routes(model)
   model$measured <- measured_blocks(model)
   model$globals <- global_items(constructs, names, modes, indicators, parts)
   model$raw_items <- if (is.null(model$lower)) model$item else model$lower$item
@@ -307,4 +308,44 @@ indirect_routes <- function(inner) {
   }
   for (start in rownames(inner)) walk(start)
   routes
+}
+
+# Rute tidak langsung yang ruasnya dimoderasi, satu unsur per pasangan rute dan
+# moderator (F-25). `terms` berisi nomor istilah interaksi di setiap ruas, NA bila
+# ruas itu tidak dimoderasi oleh moderator ini. `linear` berarti hanya satu ruas
+# yang dimoderasi, sehingga indirect effect berubah lurus menurut moderator dan
+# punya satu index. Rute yang memuat quadratic effect tidak ikut.
+moderated_routes <- function(model) {
+  if (is.null(model$interactions)) return(list())
+  found <- lapply(model$routes, function(route) {
+    from <- route[-length(route)]
+    to <- route[-1]
+    moderators <- Map(function(a, b) conditioned_on(model, a, b), from, to)
+    if (any(unlist(Map(`%in%`, from, moderators)))) return(NULL)
+    lapply(unique(unlist(moderators, use.names = FALSE)), function(moderator) {
+      terms <- mapply(function(a, b) interaction_node(model, a, moderator, b), from, to, USE.NAMES = FALSE)
+      list(route = route, moderator = moderator, from = match(from, model$nodes), to = match(to, model$nodes), terms = terms,
+           linear = sum(!is.na(terms)) == 1)
+    })
+  })
+  without_mirrors(unlist(found, recursive = FALSE), model$interactions)
+}
+
+# Interaksi X dan W bersifat simetris: index X -> M -> Y (W) sama persis dengan
+# index W -> M -> Y (X). Yang dipertahankan berangkat dari prediktor pilihan pengguna.
+without_mirrors <- function(moderated, interactions) {
+  keys <- vapply(moderated, function(m) {
+    if (!m$linear) return(paste(c(m$route, m$moderator), collapse = "\r"))
+    k <- which(!is.na(m$terms))
+    paste(c(paste(m$from, m$to)[-k], paste(m$terms[k], m$to[k])), collapse = "\r")
+  }, "")
+  chosen <- vapply(moderated, function(m) any(interactions$predictor == m$route[1] & interactions$moderator == m$moderator), NA)
+  keep <- order(!chosen)[!duplicated(keys[order(!chosen)])]
+  moderated[sort(keep)]
+}
+
+interaction_node <- function(model, one, other, target) {
+  table <- model$interactions
+  row <- which(table$target == target & ((table$predictor == one & table$moderator == other) | (table$predictor == other & table$moderator == one)))
+  if (length(row)) match(table$term[row], model$nodes) else NA_integer_
 }
