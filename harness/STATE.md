@@ -27,3 +27,4 @@
 | 2026-12-31 12:05 | INC-01 | A6 (verifikator independen) | G6 | CHANGES-REQUESTED: 1 blocker (T1), 4 major | 3/3 | semua diperbaiki disertai uji; anggaran putaran habis, jadi perbaikan putaran 3 hanya dibuktikan oleh uji otomatis, belum ditinjau ulang secara independen |
 | 2026-12-31 | INC-02 | A6 (statistik, JavaScript, GUI) | G6 | CHANGES-REQUESTED: 2 blocker | 1/3 | diperbaiki, lihat reviews/putaran-1-v0.2.md |
 | 2026-12-31 | INC-02 | A6 (verifikator) | G6 | CHANGES-REQUESTED: 1 major (V-1) | 2/3 | diperbaiki disertai uji |
+| 2027-01-01 | INC-03 | 2a sampai 2e | G6 | CHANGES-REQUESTED: blocker dan major teori, output, istilah | 1/6 | diperbaiki, lihat reviews/putaran-1-v0.3.md |

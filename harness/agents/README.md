@@ -18,3 +18,11 @@ Aturan:
 2. Perbedaan angka antara engine dan hasil 1c selalu ditelusuri sampai sebabnya jelas; tidak boleh ditutup dengan melonggarkan toleransi.
 3. Bila sumber berbeda pendapat, 1a mencatat semuanya dan pilihan akhirnya ditulis di F-xx.
 4. Loop: perbaiki lalu ulangi 2a sampai 2e, paling banyak enam putaran (permintaan pengguna, 2027-01-01). Bila setelah putaran keenam masih ada blocker atau major, hasilnya diberi PERINGATAN yang menyebut setiap temuan yang belum lolos, di laporan akhir kepada pengguna dan di berkas tinjauan.
+
+## Agen laporan
+
+| Agen | Tugas | Gaya |
+|---|---|---|
+| Perancang tulisan | Kerangka setiap bab sebagai rangkaian pertanyaan (`laporan/kerangka/`) | Sokratik |
+| Penulis | Menjawab pertanyaan kerangka: gagasan, contoh kecil, rumus, arti, batas | Menjelaskan ala Feynman |
+| Pemeriksa tulisan vs kode (juga meninjau kode), vs hasil, vs teori, bahasa | Bekerja tanpa melihat percakapan penulis; aturan putaran sama dengan di atas | Sokratik |

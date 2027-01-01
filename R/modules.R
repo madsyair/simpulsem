@@ -1,5 +1,5 @@
 # Analisis tersusun dari modul. Menambah analisis berarti menulis satu berkas
-# module-*.R dan mendaftarkannya di analysis_modules(); layar, laporan, CSV, dan
+# module-*.R dan mendaftarkannya di registry.R; layar, laporan, CSV, dan
 # penilaian mengikutinya. Setiap modul berisi:
 #   key       nama modul
 #   stage     tahap hasil: "solution", "measurement", "structural", atau "groups"
@@ -16,26 +16,6 @@ module <- function(key, stage = key, tables = none, data = none, statuses = none
   list(key = key, stage = stage, tables = tables, data = data, statuses = statuses, findings = findings)
 }
 
-# Urutan ini juga urutan di layar.
-analysis_modules <- function() {
-  list(solution_module(), measurement_module(), structural_module(), moderation_module(),
-       mediation_module(), prediction_module(), ipma_module(), groups_module())
-}
-
-from_modules <- function(part, ...) unlist(lapply(analysis_modules(), function(m) m[[part]](...)), recursive = FALSE)
-
-table_definitions <- function() {
-  unlist(lapply(analysis_modules(), function(m) lapply(m$tables(), c, list(stage = m$stage))), recursive = FALSE)
-}
-
-# Semua hasil sebagai data.frame dengan nama kolom tetap.
-result_tables <- function(fit, bootstrap = NULL, prediction = NULL, extras = list()) {
-  from_modules("data", c(list(fit = fit, bootstrap = bootstrap, prediction = prediction), extras))
-}
-
-# Status setiap sel yang dinilai, per tabel dan kolom.
-cell_statuses <- function(fit, bootstrap = NULL, extras = list()) from_modules("statuses", c(list(fit = fit, bootstrap = bootstrap), extras))
-
 # Nilai satu kelompok parameter, dengan interval bila ada bootstrap.
 parameter_table <- function(result, group) {
   if (!is.null(result$bootstrap)) return(result$bootstrap$tables[[group]])
@@ -44,7 +24,7 @@ parameter_table <- function(result, group) {
 }
 
 # Definisi tabel hasil. Layar, laporan, dan CSV memakai daftar ini, jadi
-# tabel baru cukup ditambahkan di sini dan di result_tables().
+# tabel baru cukup ditambahkan di modulnya.
 # Jenis kolom: "text", "number", atau "p".
 column <- function(label, type = "number") list(label = label, type = type)
 
@@ -61,30 +41,3 @@ parameter_columns <- function() {
   c(list(parameter = column(say("Path", "Jalur"), "text"), estimate = column(say("Coefficient", "Koefisien"))), interval_columns())
 }
 
-# Bentuk siap tampil: setiap kolom membawa judul dan jenisnya sendiri, sehingga
-# nama konstruk tidak pernah tertukar dengan nama kolom.
-display_tables <- function(tables, statuses = list()) {
-  definitions <- table_definitions()
-  shown <- lapply(names(definitions), function(key) {
-    data <- tables[[key]]
-    if (!NROW(data)) return(NULL)
-    definition <- definitions[[key]]
-    columns <- definition$columns[names(data)]
-    if (is.null(definition$columns)) {
-      first <- if (key == "cross_loadings") say("Indicator", "Indikator") else say("Construct", "Konstruk")
-      columns <- c(list(column(first, "text")), lapply(names(data)[-1], column))
-    }
-    # Judul yang bergantung pada data, misalnya nama kelompok.
-    labels <- vapply(columns, function(col) col$label, "", USE.NAMES = FALSE)
-    own <- match(names(data), names(attr(data, "labels")))
-    labels[!is.na(own)] <- attr(data, "labels")[own[!is.na(own)]]
-    flags <- lapply(names(data), function(name) unname(statuses[[key]][[name]]) %||% rep("", NROW(data)))
-    list(
-      key = key, title = definition$title, stage = definition$stage,
-      note = definition$note, keys = names(data), labels = labels,
-      types = vapply(columns, function(col) col$type, "", USE.NAMES = FALSE),
-      values = unname(as.list(data)), flags = flags
-    )
-  })
-  Filter(Negate(is.null), shown)
-}

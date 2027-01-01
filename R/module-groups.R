@@ -206,6 +206,19 @@ judge_group_bootstraps <- function(groups) {
   ), "group_estimates"))
 }
 
+# Batas c yang rendah berarti weight sangat berubah-ubah antarpermutasi, sehingga
+# perbedaan komposit yang besar pun lolos uji (OU-2).
+judge_weak_test <- function(groups) {
+  micom <- groups$micom
+  vague <- micom[!micom$reversed & micom$composed %in% TRUE & (micom$c_limit < WEAK_COMPOSITION) %in% TRUE, ]
+  if (!nrow(vague)) return(list())
+  list(finding("warn", say("The MICOM test has little power for some constructs", "Uji MICOM kurang peka untuk sebagian konstruk"), say(
+    "The weights vary so much between permutations that even a correlation c of %s would pass for %s. Passing the test says little here.",
+    "Weight sangat berubah-ubah antarpermutasi sehingga korelasi c sebesar %s pun masih lolos untuk %s. Lolos uji tidak banyak artinya di sini.",
+    number_text(min(vague$c_limit), 2), quote_list(vague$construct)
+  ), "group_micom"))
+}
+
 judge_invariance <- function(groups) {
   micom <- groups$micom
   weak <- micom$construct[!micom$composed & !micom$reversed]
@@ -233,17 +246,30 @@ judge_invariance <- function(groups) {
   ), "group_micom"))
 }
 
+judge_held <- function(groups) {
+  list(finding("warn", say("The path differences are not interpreted", "Selisih jalur tidak ditafsirkan"), say(
+    "The measurement model or the predictors have serious problems in %s, so a path difference can come from the measurement. Check that group on its own first.",
+    "Model pengukuran atau prediktornya bermasalah berat di %s, jadi selisih jalur bisa berasal dari pengukurannya. Periksa kelompok itu secara terpisah lebih dahulu.",
+    quote_list(groups$labels[!groups$sound])
+  ), "group_paths"))
+}
+
 judge_differences <- function(groups) {
   table <- groups$paths
   allowed <- comparable_paths(groups)
   if (!any(allowed)) return(list())
   significant <- table$p <= risk(groups$level)
   differs <- table[allowed & significant, ]
+  only_mga <- table$parameter[allowed & !significant & (table$p_mga <= risk(groups$level)) %in% TRUE]
+  unconfirmed <- if (length(only_mga)) {
+    paste0(" ", say("Only bootstrap MGA finds a difference for %s. SimpulSEM follows the permutation test, so treat it as not established.",
+                    "Hanya bootstrap MGA yang menemukan perbedaan pada %s. SimpulSEM mengikuti permutation test, jadi anggap perbedaan itu belum terbukti.", quote_list(only_mga)))
+  }
   if (!nrow(differs)) {
-    return(list(finding("info", say("No significant path differences", "Tidak ada selisih jalur yang signifikan"), say(
+    return(list(finding("info", say("No significant path differences", "Tidak ada selisih jalur yang signifikan"), paste0(say(
       "There is not enough evidence that any comparable path differs between the groups. This is not proof that the paths are equal.",
       "Tidak cukup bukti bahwa ada jalur yang berbeda antara kedua kelompok, di antara jalur yang boleh dibandingkan. Ini bukan bukti bahwa jalurnya sama."
-    ), "group_paths")))
+    ), unconfirmed), "group_paths")))
   }
   lines <- sprintf("%s (%s %s, %s %s)", quote_each(differs$parameter), groups$labels[1], number_text(differs$first), groups$labels[2], number_text(differs$second))
   disputed <- differs$p_mga > risk(groups$level)
@@ -252,7 +278,7 @@ judge_differences <- function(groups) {
     text <- paste(text, say("Bootstrap MGA does not confirm %s, so be careful with that difference.",
                             "Bootstrap MGA tidak menguatkan %s, jadi berhati-hatilah dengan perbedaan itu.", quote_list(differs$parameter[disputed %in% TRUE])))
   }
-  list(finding("info", say("Paths that differ between the groups", "Jalur yang berbeda antarkelompok"), text,
+  list(finding("info", say("Paths that differ between the groups", "Jalur yang berbeda antarkelompok"), paste0(text, unconfirmed),
                if (any(differs$kind == "paths")) "group_paths" else "group_indirect"))
 }
 
@@ -275,7 +301,7 @@ judge_group_quality <- function(groups) {
 judge_groups <- function(result) {
   groups <- result$groups
   if (is.null(groups)) return(list())
-  if (!is.null(groups$failed)) return(list(finding("warn", say("The groups cannot be compared", "Kedua kelompok tidak dapat dibandingkan"), groups$failed)))
+  if (!is.null(groups$failed)) return(list(finding("warn", say("The groups cannot be compared", "Kedua kelompok tidak dapat dibandingkan"), groups$failed[[current_language()]])))
   sizes <- judge_group_sizes(groups)
   if (!groups$usable) {
     return(c(sizes, list(finding("warn", say("The groups cannot be compared", "Kedua kelompok tidak dapat dibandingkan"), say(
@@ -294,7 +320,7 @@ judge_groups <- function(result) {
     return(c(sizes, list(finding(if (groups$samples > 0) "warn" else "info", say("The differences have not been tested",
                                                                                  "Selisihnya belum diuji"), text, "group_paths"))))
   }
-  c(sizes, judge_dropped(groups), judge_group_quality(groups), judge_reversed(groups), judge_invariance(groups), if (result$sound) judge_differences(groups))
+  c(sizes, judge_dropped(groups), judge_group_quality(groups), judge_reversed(groups), judge_invariance(groups), judge_weak_test(groups), if (all(groups$sound)) judge_differences(groups) else judge_held(groups))
 }
 
 groups_module <- function() {

@@ -290,3 +290,52 @@ test_that("AL-6: tepat 5% jawaban di luar skala tetap dianggap salah ketik", {
   x <- cbind(a = c(rep(1:5, 4)[-1], 55), b = rep(1:5, 4))
   expect_identical(ipma_ranges(x, "1-5")$strays, "a")
 })
+
+test_that("F-13: perbedaan yang hanya ditemukan bootstrap MGA disebutkan sebagai belum terbukti", {
+  groups <- list(level = 0.95, labels = c("A", "B"), micom = data.frame(construct = c("X", "Y"), composed = TRUE, reversed = FALSE),
+                 paths = data.frame(parameter = "X -> Y", kind = "paths", first = 0.5, second = 0.3, difference = 0.2, p = 0.06, p_mga = 0.04))
+  local_mocked_bindings(comparable_paths = function(groups) TRUE, .package = "simpulsem")
+  expect_match(judge_differences(groups)[[1]]$text, "Hanya bootstrap MGA yang menemukan perbedaan pada \"X -> Y\"", fixed = TRUE)
+  groups$paths$p_mga <- NA
+  expect_no_match(judge_differences(groups)[[1]]$text, "Hanya bootstrap MGA", fixed = TRUE)
+})
+
+test_that("OU-1: jalur yang berlawanan arah disebut walau model gabungannya tampak buruk", {
+  n <- 200
+  data <- with_seed(3, {
+    one <- function(beta) {
+      x <- rnorm(n)
+      y <- beta * x + sqrt(1 - beta^2) * rnorm(n)
+      item <- function(f) 0.85 * f + sqrt(1 - 0.85^2) * rnorm(n)
+      data.frame(x1 = item(x), x2 = item(x), x3 = item(x), y1 = item(y), y2 = item(y), y3 = item(y))
+    }
+    rbind(one(0.6), one(-0.6))
+  })
+  model <- pls_model(list(construct("X", paste0("x", 1:3)), construct("Y", paste0("y", 1:3))), list(c("X", "Y")))
+  result <- run_analysis(data, model, list(bootstrap = 200), group = list(name = "g", values = rep(1:2, each = n), first = 1, second = 2))
+  titles <- vapply(Filter(function(f) f$stage == "groups", result$findings), function(f) f$title, "")
+  expect_true(any(titles %in% c("Jalur yang berbeda antarkelompok", "Arah sebagian konstruk tidak stabil antarkelompok")))
+  expect_false("Selisih jalur tidak ditafsirkan" %in% titles)
+})
+
+test_that("OU-1: penahanan selisih jalur selalu dijelaskan", {
+  text <- judge_held(list(labels = c("A", "B"), sound = c(TRUE, FALSE)))[[1]]$text
+  expect_match(text, "di \"B\"", fixed = TRUE)
+})
+
+test_that("OU-2: uji MICOM yang kurang peka diberi peringatan", {
+  micom <- data.frame(construct = c("X", "Y", "Z"), c_limit = c(0.5, 0.99, NA), composed = TRUE, reversed = FALSE)
+  expect_match(judge_weak_test(list(micom = micom))[[1]]$text, "0,50 pun masih lolos untuk \"X\"", fixed = TRUE)
+  expect_length(judge_weak_test(list(micom = micom[2:3, ])), 0)
+})
+
+test_that("OU-3: pesan kelompok yang gagal mengikuti bahasa", {
+  on.exit(set_language("id"))
+  example <- example_survey(60)
+  example$data$QUA1[31:60] <- 3
+  group <- list(name = "g", values = rep(c("A", "B"), each = 30), first = "A", second = "B")
+  failed <- try_groups(function() compare_groups(example$data, example$model, group))$failed
+  expect_match(failed$en, "Group \"B\": All respondents", fixed = TRUE)
+  expect_match(failed$id, "Kelompok \"B\": Semua responden", fixed = TRUE)
+  expect_identical(current_language(), "id")
+})

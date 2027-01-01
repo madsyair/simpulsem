@@ -24,6 +24,11 @@ interpret_pls <- function(fit, bootstrap = NULL, prediction = NULL, level = 0.95
   result <- c(list(fit = fit, bootstrap = bootstrap, prediction = prediction, level = level, sound = FALSE), extras)
   measured <- is_measured(result)
   result$sound <- is_sound(fit, bootstrap)
+  # Jalur kelompok dinilai dari pengukuran kelompoknya sendiri: model gabungan
+  # bisa tampak buruk justru karena kedua kelompok berlawanan arah.
+  if (!is.null(result$groups$fits)) {
+    result$groups$sound <- mapply(function(fit, k) is_sound(fit, result$groups$bootstraps[[k]]), result$groups$fits, 1:2)
+  }
   blocker <- if (!measured) {
     list(finding("bad", say("Fix the measurement model first", "Perbaiki model pengukuran lebih dahulu"), say(
       "The measurement model has serious problems, so the numbers in this stage should not be interpreted yet.",

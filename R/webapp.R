@@ -65,7 +65,7 @@ web_estimate <- function(values, items, links, names, modes, sizes, higher, from
     )
     fit <- estimate_pls(data, model, chosen$scheme, chosen$consistent, chosen$missing)
     chosen_group <- if (!all(is.na(member))) list(name = group[1], values = group[1 + member], first = group[2], second = group[3])
-    pair <- if (!is.null(chosen_group)) try_groups(group_pair(data, model, chosen, chosen_group))
+    pair <- if (!is.null(chosen_group)) try_groups(function() group_pair(data, model, chosen, chosen_group))
     jobs <- rbind(job_table("bootstrap", if (is_usable(fit)) chosen$bootstrap else 0), if (!is.null(pair) && is.null(pair$failed)) group_jobs(pair, chosen$bootstrap))
     web_state$pending <- list(fit = fit, settings = chosen, pair = pair, jobs = jobs, draws = vector("list", nrow(jobs)))
     list(jobs = as.list(jobs$size))

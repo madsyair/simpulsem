@@ -1,27 +1,5 @@
 # Modul moderasi dan quadratic effect (F-09).
 
-SLOPE_LEVELS <- c(-1, 0, 1)
-
-slope_labels <- function(interactions) {
-  if (is.null(interactions)) return(character(0))
-  level <- c("\u22121 SD", "mean", "+1 SD")
-  unlist(lapply(seq_len(nrow(interactions)), function(k) {
-    paste0(path_label(interactions$predictor[k], interactions$target[k]), " (", interactions$moderator[k], " ", level, ")")
-  }))
-}
-
-# Slope X terhadap Y saat moderator berada di -1 SD, rerata, dan +1 SD. Untuk
-# quadratic effect: turunan b1 X + b2 X^2 di ketiga nilai X. Bila satu
-# prediktor punya beberapa moderator, moderator lain dianggap di reratanya.
-simple_slopes <- function(fit) {
-  table <- fit$model$interactions
-  if (is.null(table)) return(numeric(0))
-  unlist(lapply(seq_len(nrow(table)), function(k) {
-    multiplier <- if (table$predictor[k] == table$moderator[k]) 2 else 1
-    fit$paths[table$predictor[k], table$target[k]] + SLOPE_LEVELS * multiplier * fit$paths[table$term[k], table$target[k]]
-  }))
-}
-
 is_quadratic <- function(interactions) interactions$predictor == interactions$moderator
 
 judge_moderation <- function(fit, bootstrap) {

@@ -48,12 +48,6 @@ run_parallel <- function(items, run, cores) {
   parallel::parLapply(cluster, items, run)
 }
 
-check_bootstrap <- function(samples, level, seed) {
-  check_number(samples, say("The number of bootstrap samples", "Jumlah bootstrap sample"), 100, 10000, whole = TRUE)
-  check_number(level, say("The confidence level", "Confidence level"), 0.5, 0.999)
-  check_number(seed, say("The random seed", "Random seed"), 0, 1e9, whole = TRUE)
-}
-
 chunk_sizes <- function(samples) {
   full <- samples %/% CHUNK_SIZE
   c(rep(CHUNK_SIZE, full), if (samples %% CHUNK_SIZE) samples %% CHUNK_SIZE)

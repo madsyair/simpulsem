@@ -40,3 +40,6 @@ check_choice <- function(value, label, choices) {
   }
   value
 }
+
+# NULL bila gagal karena data atau modelnya; galat program tetap terlihat.
+try_user <- function(result) tryCatch(result, simpulsem_user_error = function(e) NULL)

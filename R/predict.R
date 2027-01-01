@@ -52,6 +52,10 @@ predict_pls <- function(fit, folds = 10, repetitions = 10, seed = 123) {
 
 predict_fold <- function(train, test, model, settings, source, target) {
   fit <- fit_matrix(train, model, settings)
+  if (!fit$converged) {
+    stop_user(say("PLSpredict stopped: the PLS algorithm did not converge in one of the folds.",
+                  "PLSpredict berhenti: algoritma PLS tidak konvergen di salah satu fold."))
+  }
   average <- colMeans(train, na.rm = TRUE)
   train <- impute_mean(train, average)
   test <- impute_mean(test, average)

@@ -17,6 +17,7 @@ export async function calculate() {
   const controller = new AbortController();
   const signed = signature();
   const request = { data: currentData(), model: edit.structure(model()), settings: { ...state.settings }, comparison: comparisonRequest(), codes: state.project.codes, answers: state.project.answers };
+  const resampling = request.comparison ? t('Bootstrapping and permutation test', 'Bootstrapping dan permutation test') : 'Bootstrapping';
   state.running = { controller, text: t('Estimating the coefficients…', 'Menghitung koefisien…'), share: 0 };
   app.render();
   try {
@@ -25,8 +26,8 @@ export async function calculate() {
       const left = ((performance.now() - started) / 1000 / done) * (total - done);
       state.running.share = done / total;
       state.running.text = t(
-        `Bootstrapping: ${formatCount(done)} of ${formatCount(total)} samples, about ${plural(Math.ceil(left), 'second')} left (${plural(workers, 'parallel worker')}).`,
-        `Bootstrapping: ${formatCount(done)} dari ${formatCount(total)} sampel, sekitar ${Math.ceil(left)} detik lagi (${workers} parallel worker).`,
+        `${resampling}: ${formatCount(done)} of ${formatCount(total)} samples, about ${plural(Math.ceil(left), 'second')} left (${plural(workers, 'parallel worker')}).`,
+        `${resampling}: ${formatCount(done)} dari ${formatCount(total)} sampel, sekitar ${Math.ceil(left)} detik lagi (${workers} parallel worker).`,
       );
       app.renderGuide();
     }, controller.signal));

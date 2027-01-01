@@ -25,17 +25,21 @@ run_analysis <- function(data, model, settings = list(), cores = 1, group = NULL
   bootstrap <- if (usable && settings$bootstrap > 0) {
     try_user(bootstrap_pls(fit, settings$bootstrap, settings$level, settings$seed, cores))
   }
-  groups <- if (!is.null(group)) try_groups(compare_groups(data, model, group, settings, cores))
+  groups <- if (!is.null(group)) try_groups(function() compare_groups(data, model, group, settings, cores))
   analysis_result(fit, settings, bootstrap, groups = groups)
 }
 
-is_usable <- function(fit) fit$converged && !length(inadmissible_reasons(fit))
-
-# NULL bila gagal karena data atau modelnya; galat program tetap terlihat.
-try_user <- function(result) tryCatch(result, simpulsem_user_error = function(e) NULL)
-
 # Kelompok yang tidak dapat dihitung menjadi temuan; analisis utamanya tetap berguna.
-try_groups <- function(result) tryCatch(result, simpulsem_user_error = function(e) list(failed = conditionMessage(e)))
+# Pesannya dibuat dalam kedua bahasa supaya ikut berganti bersama layar.
+try_groups <- function(run) {
+  message_in <- function(language) {
+    before <- current_language()
+    on.exit(set_language(before))
+    set_language(language)
+    tryCatch(run(), simpulsem_user_error = conditionMessage)
+  }
+  tryCatch(run(), simpulsem_user_error = function(e) list(failed = list(en = message_in("en"), id = message_in("id"))))
+}
 
 # Fold kecil pada PLSc dapat gagal; hasil lain tetap berguna tanpa PLSpredict.
 try_prediction <- function(fit, seed) {
@@ -62,18 +66,3 @@ analysis_result <- function(fit, settings, bootstrap = NULL, prediction = try_pr
 
 ENGINE_VERSION <- "0.3.0"
 
-DEFAULT_SETTINGS <- list(scheme = "path", consistent = FALSE, missing = "mean",
-                         bootstrap = 5000, level = 0.95, seed = 123, ipma = "none")
-
-complete_settings <- function(settings) {
-  unknown <- setdiff(names(settings), names(DEFAULT_SETTINGS))
-  if (length(unknown)) stop_user(say("Unknown settings: ", "Setting tidak dikenal: "), quote_list(unknown))
-  settings <- utils::modifyList(DEFAULT_SETTINGS, settings)
-  settings$consistent <- isTRUE(settings$consistent)
-  check_choice(settings$scheme, say("The weighting scheme", "Weighting scheme"), SCHEMES)
-  check_choice(settings$missing, say("Missing value treatment", "Penanganan missing value"), MISSING_METHODS)
-  check_choice(settings$ipma, say("The IPMA scale", "Skala IPMA"), IPMA_SCALES)
-  samples <- if (identical(as.numeric(settings$bootstrap), 0)) 100 else settings$bootstrap
-  check_bootstrap(samples, settings$level, settings$seed)
-  settings
-}

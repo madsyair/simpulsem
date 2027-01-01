@@ -20,6 +20,9 @@ SRMR_GUIDE <- 0.08
 MISSING_SHARE <- 0.05
 BAD_DRAW_SHARE <- 0.05
 FLIP_SHARE <- 0.05
+# Ambang sendiri, bukan dari literatur: di bawahnya dua komposit berbagi kurang
+# dari dua pertiga varians, tetapi masih lolos uji MICOM.
+WEAK_COMPOSITION <- 0.8
 RECOMMENDED_SAMPLES <- 5000
 POWER <- 0.8
 # Pedoman effect size khusus interaksi (Kenny, 2018), yang lazimnya jauh lebih kecil.
