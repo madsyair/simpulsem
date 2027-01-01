@@ -12,8 +12,9 @@
 \begin{document}\begin{tikzpicture}[node distance=7mm and 9mm]
 \node[ujung](m){Mulai};
 \node[data=32mm,below=of m](a){File CSV atau Excel};
-\node[kotak=42mm,below=of a](b){Kenali pemisah, desimal, jawaban teks, kode missing\\\texttt{parse\_survey()}};
-\node[kotak=42mm,below=of b](c){Susun model di kanvas\\\texttt{pls\_model()} memeriksa kesahihan};
+\node[kotak=42mm,below=of a](b){Kenali pemisah, desimal, jawaban teks\\\texttt{parse\_survey()}};
+\node[kotak=42mm,below=of b](s){Jalankan langkah persiapan\\\texttt{replay()}};
+\node[kotak=42mm,below=of s](c){Susun model di kanvas\\\texttt{pls\_model()} memeriksa kesahihan};
 \node[kotak=42mm,below=of c](d){Estimasi bertahap\\\texttt{estimate\_pls()}};
 \node[putus=24mm,below=of d](e){Konvergen dan layak?};
 \node[kotak=42mm,below=of e](f){Bootstrap dan permutasi (paralel)\\\texttt{run\_job()};\\PLSpredict (pekerja utama)};
@@ -23,7 +24,7 @@
 \node[kotak=36mm,right=12mm of h](j){Tahan tafsir; sebutkan yang harus diperbaiki};
 \node[data=36mm,above=12mm of i](k){Layar, laporan HTML, CSV, R script};
 \node[ujung,above=of k](n){Selesai};
-\draw[garis](m)--(a);\draw[garis](a)--(b);\draw[garis](b)--(c);\draw[garis](c)--(d);\draw[garis](d)--(e);
+\draw[garis](m)--(a);\draw[garis](a)--(b);\draw[garis](b)--(s);\draw[garis](s)--(c);\draw[garis](c)--(d);\draw[garis](d)--(e);
 \draw[garis](e)--node[ket,left]{ya}(f);\draw[garis](f)--(g);\draw[garis](g)--(h);\draw[garis](h)--node[ket,right]{ya}(i);\draw[garis](h)--node[ket,above]{tidak}(j);
 \draw[garis](i)--(k);\draw[garis](j)|-(k);\draw[garis](k)--(n);
 \draw[balik](e.west)--++(-17mm,0)node[ket,above,xshift=4mm]{tidak}|-(c.west);

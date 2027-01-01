@@ -28,7 +28,7 @@ Langkah 2 tampak berlebihan sampai dicoba. Pada tinjauan pertama, seorang pemeri
 
 ## Satu alat, satu kontrak {#sec-kontrak-alat}
 
-Menu Siapkan data memuat alat pada @tbl-alat. Semuanya mematuhi kontrak yang sama, seperti modul analisis di @sec-kontrak-modul: menyusun formulirnya, menjalankan perubahan, menulis kalimat untuk riwayat, dan menulis padanannya dalam R.
+Menu Siapkan data memuat alat pada @tbl-alat. Alat yang mengubah data, yaitu kelompok Kolom dan Responden, mematuhi kontrak yang sama, seperti modul analisis di @sec-kontrak-modul: menyusun formulirnya, menjalankan perubahan, menulis kalimat untuk riwayat, dan menulis padanannya dalam R.
 
 | Kelompok | Alat |
 |:---|:--------------------|
@@ -56,19 +56,19 @@ Setiap kolom juga punya keterangan atau *metadata*: nama, bunyi pertanyaan, tipe
 
 ![Tabel Variabel. Tanda tanya berarti tebakan aplikasi dari isi kolom, yang menunggu keputusan pengguna.](layar/13-variabel.png){#fig-variabel width=100%}
 
-Tabel Isi data dibuat sendiri, tanpa pustaka luar. Hanya baris dan kolom yang terlihat yang digambar. Pada uji browser, data 10.000 responden kali 200 kolom tergulir dengan median 33 milidetik per dua gambar, dan menyunting satu sel selesai dalam 75 milidetik (ADR-009).
+Tabel Isi data dibuat sendiri, tanpa pustaka luar. Hanya baris dan kolom yang terlihat yang digambar. Pada uji browser, data 10.000 responden kali 200 kolom tergulir dengan median 33 milidetik per dua gambar, dan menyunting satu sel selesai dalam sekitar 70 milidetik (ADR-009).
 
 ## Dua bahasa, satu jawaban {#sec-js-r}
 
 Aplikasi menjalankan langkah dalam JavaScript, sedangkan pembaca laporan mengulangnya di R. Rumus yang sama belum tentu memberi angka yang sama. Cara mengujinya bukan membaca kodenya, melainkan mengacaknya: susun tabel acak dan urutan langkah acak, jalankan di kedua tempat, lalu bandingkan setiap sel.
 
-Pemeriksa menjalankan 1.499 urutan acak dan menemukan 45 yang berbeda (sumber: `harness/reviews/putaran-v0.4.md` dan laporan pemeriksa). Tiga penyebabnya memberi pelajaran.
+Pada tinjauan pertama, pemeriksa menjalankan 1.500 urutan acak dan menemukan hasil yang berbeda. Catatannya ada di folder `harness/reviews`. Tiga penyebabnya memberi pelajaran.
 
 1. **Angka menjadi teks.** R menulis 100000 sebagai `1e+05`. Kelompok bernama "100000" lalu tidak ditemukan.
 2. **Koma desimal.** Teks "3,5" dibaca 3,5 oleh aplikasi, tetapi menjadi kosong di R tanpa pesan.
 3. **Pembulatan di batas.** `rowSums()` di R memakai presisi lebih tinggi daripada penjumlahan biasa. Rata-rata yang seharusnya tepat 4 dapat jatuh sedikit di bawahnya di satu tempat dan tepat 4 di tempat lain. Saringan "paling sedikit 4" kemudian menyisakan jumlah responden yang berbeda.
 
-Setelah diperbaiki, 2.499 urutan acak menyisakan dua perbedaan. Satu menyangkut angka di atas 15 digit hasil pengurangan, dan satu lagi berupa tabel tanpa responden, keadaan yang ditolak aplikasi. Selain uji acak, satu skenario yang memakai enam belas fungsi R persiapan disimpan di repositori dan dijalankan pada setiap perubahan kode.
+Setelah diperbaiki, 2.499 urutan acak hanya berbeda pada angka di atas 15 digit. Putaran terakhir menjalankan 2.000 urutan baru dan menemukan satu perbedaan, yaitu tabel tanpa responden, keadaan yang memang ditolak aplikasi. Selain uji acak, satu skenario yang memakai enam belas fungsi R persiapan disimpan di repositori dan dijalankan pada setiap perubahan kode.
 
 ## Memeriksa tanpa memutuskan {#sec-periksa-data}
 
@@ -86,7 +86,7 @@ Keduanya hanya ditampilkan sebagai informasi. PLS-SEM tidak mensyaratkan data no
 
 Yang kedua jawaban seragam (F-16): responden yang memberi jawaban sama untuk semua pertanyaan yang diisinya. Perhitungannya memakai skor **sebelum** dibalik. Responden yang mencentang 4 di semua baris tanpa membaca akan terlihat beragam setelah sebagian skornya dibalik menjadi 2.
 
-Seberapa sering tanda itu keliru? Pemeriksa membuat data kuesioner tanpa responden ganda dan tanpa jawaban asal. Pada skala 1 sampai 5 dengan tiga pertanyaan per konstruk, responden yang "sama dengan responden lain" muncul di seluruh data buatan itu, rata-rata 13 dari 300 orang. Jawaban yang sama ternyata lazim pada kuesioner pendek. Karena itu, kesamaan jawaban kini hanya menjadi catatan. Peringatan baru muncul bila identitasnya juga sama, misalnya alamat e-mail.
+Seberapa sering tanda itu keliru? Kami membuat data kuesioner tanpa responden ganda dan tanpa jawaban asal, 300 orang dengan skala 1 sampai 5, sebanyak 500 kali. Dengan 12 pertanyaan dan jawaban yang menyebar merata di sekitar tengah, responden yang jawabannya sama dengan responden lain hanya muncul di `r persen(h$ganda$empat[["muncul"]], 0)` data itu. Bila jawabannya menumpuk di ujung setuju, seperti lazimnya kuesioner kepuasan, rata-rata `r ang(h$ganda$empat_timpang[["rata"]], 0)` orang terkena. Dengan 6 pertanyaan saja, angkanya `r ang(h$ganda$dua[["rata"]], 0)` orang bahkan tanpa penumpukan. Karena itu, kesamaan jawaban kini hanya menjadi catatan. Peringatan baru muncul bila identitasnya juga sama, misalnya alamat e-mail.
 
 Dua hal sengaja tidak disediakan. Editor tidak mengisi missing value, sebab pengisian sebelum analisis membocorkan data uji ke PLSpredict. Editor juga tidak menghapus pencilan atau jawaban seragam secara otomatis, sebab keputusan itu harus dapat dipertanggungjawabkan peneliti.
 
@@ -98,7 +98,7 @@ Memudahkan penghapusan responden juga memudahkan kecurangan: hapus sedikit, hitu
 
 Rancangan pertamanya bocor. Pemeriksa membuat tiga saringan, melihat hasil masing-masing, lalu menghapus dua yang tidak menguntungkan. Laporan hanya menyebut yang tersisa. Undo bahkan lebih rapi lagi menutup jejaknya. Sekarang setiap versi data yang pernah dihitung dicatat terpisah dari undo, dan laporan menyebut banyaknya.
 
-Laporan juga memuat koefisien jalur dengan dan tanpa responden yang dihapus. Selisih yang kecil belum berarti aman. Dalam satu simulasi pemeriksa, koefisien hanya berubah 0,044, tetapi *p value*-nya berpindah dari 0,061 ke 0,006. Karena itu, catatan tabelnya mengatakan bahwa signifikansi tidak ikut dibandingkan dan menunjukkan cara memeriksanya. Penyuntingan di luar aplikasi tetap tidak dapat diketahui, dan laporan mengatakannya.
+Laporan juga memuat koefisien jalur dengan dan tanpa responden yang dihapus. Selisih yang kecil belum berarti aman. Koefisien yang bergeser sedikit saja dapat membawa *p value* dari sedikit di atas 0,05 ke sedikit di bawahnya. Karena itu, catatan tabelnya mengatakan bahwa signifikansi tidak ikut dibandingkan dan menunjukkan cara memeriksanya. Penyuntingan di luar aplikasi tetap tidak dapat diketahui, dan laporan mengatakannya.
 
 ## Identitas responden {#sec-identitas}
 

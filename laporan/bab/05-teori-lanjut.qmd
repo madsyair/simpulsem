@@ -646,13 +646,13 @@ kode("R/assumptions.R", "full_collinearity")
 
 ### Linearitas: Ramsey RESET
 
-Koefisien jalur menggambarkan garis lurus. Misalnya, pelayanan yang membaik dari buruk ke cukup sangat menaikkan kepuasan, tetapi dari baik ke sempurna hampir tidak berpengaruh. Garis lurus akan meleset di kedua ujung dengan pola yang sama. Kuadrat prediktor menangkap pola itu. Uji RESET [@ramsey1969], yang dianjurkan untuk memeriksa ketahanan model struktural PLS-SEM [@sarstedt2020], menanyakan apakah kuadrat tersebut menambah penjelasan:
+Koefisien jalur menggambarkan garis lurus. Misalnya, pelayanan yang membaik dari buruk ke cukup sangat menaikkan kepuasan, tetapi dari baik ke sempurna hampir tidak berpengaruh. Garis lurus akan meleset di kedua ujung dengan pola yang sama. Kuadrat prediktor menangkap pola itu. Uji RESET [@ramsey1969], yang dianjurkan untuk memeriksa ketahanan model struktural PLS-SEM [@sarstedt2020], menanyakan apakah kuadrat tersebut menambah penjelasan. Ada beberapa varian. Kami menambahkan kuadrat setiap prediktor, sedangkan varian lain menambahkan pangkat dari nilai taksiran, sehingga *p value* dari paket lain dapat berbeda bila variannya berbeda:
 
 $$
 F=\frac{(\mathrm{RSS}_0-\mathrm{RSS}_1)/q}{\mathrm{RSS}_1/(n-k_1)}.
 $$ {#eq-tl-reset}
 
-$\mathrm{RSS}_0$ jumlah kuadrat sisaan persamaan semula, $\mathrm{RSS}_1$ setelah $q$ kuadrat prediktor ditambahkan, dan $k_1$ banyaknya koefisien pada persamaan kedua. Bila hubungan sebenarnya lurus, $F$ mengikuti sebaran F dengan derajat bebas $q$ dan $n-k_1$. Uji dilakukan sekali untuk setiap konstruk endogen, lalu *p value*-nya disesuaikan dengan cara Holm supaya peluang keliru untuk seluruh model tetap 5%.
+$\mathrm{RSS}_0$ jumlah kuadrat sisaan persamaan semula, $\mathrm{RSS}_1$ setelah $q$ kuadrat prediktor ditambahkan, dan $k_1$ banyaknya koefisien pada persamaan kedua. Bila hubungan sebenarnya lurus, $F$ mengikuti sebaran F dengan derajat bebas $q$ dan $n-k_1$. Uji dilakukan sekali untuk setiap konstruk endogen, lalu *p value*-nya disesuaikan dengan cara Holm supaya peluang keliru untuk seluruh model paling banyak sekitar 5%. Sebaran F itu mengandaikan sisaan normal dengan ragam tetap; akibat pelanggarannya diperiksa dengan simulasi di bawah.
 
 ```{r}
 #| results: asis

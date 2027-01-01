@@ -7,7 +7,7 @@
 ```{r}
 #| tbl-colwidths: [20, 36, 14, 30]
 #| label: tbl-lamp-matriks
-#| tbl-cap: "Penelusuran F-01 sampai F-14 ke fungsi dan uji."
+#| tbl-cap: "Penelusuran rumus yang dihitung engine R ke fungsi dan uji."
 lamp <- list(
   "F-01" = list("Algoritma PLS", c("outer_weights", "inner_weights")),
   "F-02" = list("Model struktural", "structural_model"),
@@ -23,6 +23,8 @@ lamp <- list(
   "F-12" = list("Permutation test", c("permutation_draw", "difference_table")),
   "F-13" = list("Bootstrap MGA", "bootstrap_probability"),
   "F-14" = list("IPMA", "ipma_analysis"),
+  "F-15" = list("Skewness, kurtosis", "sample_shape"),
+  "F-17" = list("Balik skor", "reverse_score"),
   "F-19" = list("Full collinearity VIF", "full_collinearity"),
   "F-20" = list("Ramsey RESET", "linearity_tests")
 )
@@ -51,7 +53,9 @@ tabel(do.call(rbind, lapply(names(lamp), function(f) {
 })), c("Rumus", "Fungsi", "File di R/", "File uji (banyak uji)"))
 ```
 
-Nama file uji ditulis tanpa awalan `test-` dan akhiran `.R`. Spesifikasi dan sumber setiap rumus ada di `harness/02-math/F-xx.md`. Landasan teori dan algoritma yang ditulis agen secara terpisah (`harness/theory/T-xx.md` dan `A-xx.md`) hanya tersedia untuk F-11 sampai F-14, karena cara kerja itu baru dimulai pada versi 0.3. Teori F-01 sampai F-10 dijelaskan di @sec-teori-dasar dan @sec-teori-lanjut.
+Nama file uji ditulis tanpa awalan `test-` dan akhiran `.R`. Spesifikasi dan sumber setiap rumus ada di `harness/02-math/F-xx.md`. Landasan teori dan algoritma yang ditulis agen secara terpisah (`harness/theory/T-xx.md` dan `A-xx.md`) hanya tersedia untuk F-11 sampai F-14, karena cara kerja itu baru dimulai pada versi 0.3. Teori F-01 sampai F-10 dijelaskan di @sec-teori-dasar dan @sec-teori-lanjut, F-15 sampai F-17 di @sec-data-editor, serta F-19 dan F-20 di @sec-tl-asumsi.
+
+Dua rumus tidak ada di tabel karena hanya dihitung di JavaScript, di `app/js/checks.js`: jawaban seragam (F-16, `straightLiners()`) dan persentase sel kosong (F-18). Keduanya hanya dipakai untuk memeriksa data, bukan untuk hasil model. Ujinya ada di `tests/js/prepare.test.mjs`.
 
 ## Daftar istilah {#sec-lamp-istilah}
 

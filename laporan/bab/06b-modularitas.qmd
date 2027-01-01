@@ -74,7 +74,7 @@ kode("R/registry.R", "analysis_modules")
 kode("R/registry.R", "from_modules")
 ```
 
-Baris `from_modules()` adalah inti seluruh gagasan. Misalnya, `from_modules("data", ...)` meminta unsur `data` dari setiap modul, lalu menggabungkan jawabannya menjadi satu daftar tabel. Modul kesembilan ikut terpanggil begitu namanya masuk ke `analysis_modules()`.
+Baris `from_modules()` adalah inti seluruh gagasan. Misalnya, `from_modules("data", ...)` meminta unsur `data` dari setiap modul, lalu menggabungkan jawabannya menjadi satu daftar tabel. Modul baru ikut terpanggil begitu namanya masuk ke `analysis_modules()`.
 
 Berikutnya, `display_tables()` melengkapi setiap tabel dengan judul, catatan, dan jenis kolomnya, lalu mengirimnya ke browser sebagai data biasa. JavaScript menggambar tabel apa pun yang datang. Karena itu, tabel baru muncul di layar, laporan, dan CSV tanpa satu baris JavaScript pun.
 
@@ -156,7 +156,7 @@ Bagian pertama mencari pemakaian yang naik lapisan dan menyebut nama fungsinya b
 
 ## Jejak kedua: pemeriksaan asumsi {#sec-jejak-asumsi}
 
-IPMA menyentuh tujuh file lama. Apakah itu nasib setiap analisis baru? Pemeriksaan asumsi, yang ditambahkan pada versi 0.4, menjadi pembandingnya. Hitungannya ada di `assumptions.R` dan penilaiannya di `module-assumptions.R`, keduanya baru. File lama yang berubah untuk menyambungkannya hanya `registry.R`, satu nama di satu baris. Dua file lain ikut disentuh karena ambang dan satu rumus yang sudah ada dipindahkan supaya dipakai bersama. Tidak ada baris JavaScript yang ditulis, tetapi tabelnya muncul di layar, laporan, CSV, dan Quarto.
+IPMA menyentuh tujuh file lama. Apakah itu nasib setiap analisis baru? Pemeriksaan asumsi, yang ditambahkan pada versi 0.4, menjadi pembandingnya. Hitungannya ada di `assumptions.R` dan penilaiannya di `module-assumptions.R`, keduanya baru. File lama yang berubah untuk menyambungkannya hanya `registry.R`, satu nama di satu baris. Tiga file lain ikut disentuh: `thresholds.R` menerima ambang baru, sedangkan `quality.R` dan `module-structural.R` berubah karena satu rumus yang sudah ada dipindahkan supaya dipakai bersama. Tidak ada baris JavaScript yang ditulis, tetapi tabelnya muncul di layar, laporan, CSV, dan Quarto.
 
 Perbedaannya menunjukkan batas kontrak dengan tepat. Analisis yang hanya menghasilkan tabel dan temuan sudah murah. Yang masih mahal adalah analisis dengan pengaturan, pekerjaan paralel, atau grafik sendiri.
 
@@ -210,7 +210,7 @@ Modul hasil dipakai bersama, tetapi tidak semuanya cocok untuk semua metode. Per
 | *Loading*, jalur, R² | Ada | Ada |
 | *Standard error* | Dari *bootstrap* | Dari rumus, atau *bootstrap* |
 | Ukuran kecocokan | SRMR; GSCA menambah FIT, AFIT, GFI | Chi-square, CFI, TLI, RMSEA, SRMR |
-| Modul yang dipakai | Semua | Tanpa MICOM, IPMA, dan PLSpredict |
+| Modul yang dipakai | Semua | Tanpa yang memerlukan skor konstruk: MICOM, IPMA, PLSpredict, *full collinearity* VIF, RESET, dan moderasi dua tahap |
 
 : Kemampuan kedua keluarga metode menurut rancangan. {#tbl-keluarga}
 
@@ -218,7 +218,7 @@ GSCA [@hwang2004] dikerjakan lebih dahulu karena paling dekat dengan PLS. Keduan
 
 ### Kesesuaian dengan LISREL dan AMOS
 
-Pengguna CB-SEM akan membandingkan hasilnya dengan LISREL atau AMOS. Perbedaan kecil hampir pasti muncul, dan sebagian bukan kesalahan. Misalnya, dengan $n=75$, kovarians yang dibagi $n$ dan yang dibagi $n-1$ berbeda sekitar 1,3%. Bawaan lavaan memakai $n$, juga sebagai pengali chi-square; pilihan `likelihood = "wishart"` memakai $n-1$. Rencananya, perbedaan yang diketahui sebabnya ditangani dengan setelan yang tertulis jelas, sedangkan selisih lain ditelusuri sampai sebabnya ditemukan.
+Pengguna CB-SEM akan membandingkan hasilnya dengan LISREL atau AMOS. Perbedaan kecil hampir pasti muncul, dan sebagian bukan kesalahan. Misalnya, dengan $n=75$, kovarians yang dibagi $n$ dan yang dibagi $n-1$ berbeda sekitar 1,3%. Bawaan lavaan memakai $n$, juga sebagai pengali chi-square; pilihan `likelihood = "wishart"` memakai $n-1$ [@rosseel2012]. Pembagi kovarians dan pengali chi-square adalah dua setelan yang berbeda, dan keduanya harus dicocokkan satu per satu dengan dokumentasi LISREL dan AMOS. Pemeriksaan itu belum dilakukan, jadi laporan ini tidak menyatakan setelan mana yang setara. Rencananya, perbedaan yang diketahui sebabnya ditangani dengan setelan yang tertulis jelas, sedangkan selisih lain ditelusuri sampai sebabnya ditemukan.
 
 | Contoh terbit | Yang dibandingkan | Batas selisih |
 |:-------|:---------|:-----|

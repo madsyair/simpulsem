@@ -31,6 +31,7 @@ Tiga aturan menjaga batas antarbagian. Pertama, engine R tidak mengetahui adanya
 | Bagian | File utama | Tugas |
 |:------|:-----------|:---------------|
 | Tampilan | `main.js`, `data-view.js`, `model-view.js`, `toolbar.js`, `canvas.js` | Menggambar ulang layar dan menerjemahkan tindakan pengguna |
+| Data | `dataset.js`, `prepare/`, `checks.js`, `sheet.js`, `history.js` | Menyimpan isi asli, menjalankan langkah, memeriksa, dan menyunting |
 | Keadaan | `state.js`, `model.js`, `layout.js` | Satu tempat menyimpan project; operasi model berupa fungsi murni |
 | Penghubung | `calculation.js`, `engine.js` | Membagi pekerjaan ke pekerja dan menyimpan potret hasil |
 | Hasil | `results.js`, `report.js`, `slopes.js`, `ipma.js` | Menyajikan tabel, grafik, laporan HTML, dan CSV |
@@ -82,7 +83,7 @@ File `crosscheck.R`, yang memanggil cSEM, sengaja tidak ikut dirakit ke browser.
 |:---|:----|:-------|:-----|:------|
 | 1. Buka file | `.xlsx` atau `.csv` | Excel diubah menjadi CSV di browser | Byte CSV | `openCsv()`, `workbookToCsv()` |
 | 2. Baca data | Byte CSV | Mengenali huruf, pemisah, desimal, dan jawaban teks | Kolom angka, kolom kelompok, catatan | `web_import()`, `parse_survey()` |
-| 3. Kode kosong | Kolom angka, kode pilihan pengguna | Mengganti kode dengan nilai kosong | Data siap pakai | `applyCodes()` |
+| 3. Siapkan data | Isi asli, kode missing value, langkah | Menjalankan semua langkah yang aktif (@sec-riwayat-langkah) | Data siap pakai | `prepared()`, `replay()` |
 | 4. Susun model | Tindakan di kanvas | Memeriksa setiap perubahan | Konstruk, jalur, interaksi | `model.js`, `canvas.js` |
 | 5. Spesifikasi | Daftar konstruk dan jalur | Memeriksa ulang, mengurutkan, menyusun matriks | Objek `pls_model` | `pls_model()` |
 | 6. Estimasi | Data dan model | Komponen, model utama, lalu interaksi | Objek `pls_fit` | `estimate_pls()`, `fit_matrix()` |

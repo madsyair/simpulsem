@@ -15,12 +15,12 @@
 \node[rencana=35mm,minimum height=27mm,below=8mm of ui.south west,anchor=north west](p){\textbf{Pembaca data}\\\texttt{reader} (0.5)\\[2pt]CSV, Excel (ada, belum berkontrak); SPSS};
 \node[ada=35mm,minimum height=27mm,right=of p](t){\textbf{Alat penyiapan}\\\texttt{prepare/}\\[2pt]Periksa, Kolom, Baris, Simpan};
 \node[rencana=35mm,minimum height=27mm,right=of t](m){\textbf{Kontrak metode}\\(0.5)\\[2pt]menu, syarat model, perhitungan, kalimat};
-\node[ada=35mm,minimum height=27mm,right=of m](o){\textbf{Keluaran}\\HTML, CSV, Excel, R script, Quarto\\[2pt]kontrak bersama (0.7)};
+\node[ada=35mm,minimum height=27mm,right=of m](o){\textbf{Keluaran}\\HTML, CSV, Excel, R script, Quarto};
 \node[ada=76mm,below=of p.south west,anchor=north west](ds){\textbf{Dataset}\\isi asli, metadata, dan riwayat langkah};
 \node[ada=23mm,below=of m.south west,anchor=north west](m1){\textbf{PLS}\\ada};
 \node[rencana=23mm,right=3mm of m1](m2){\textbf{GSCA}\\0.6};
 \node[rencana=20mm,right=3mm of m2](m3){\textbf{CB-SEM}\\0.7};
-\node[ada=155mm,below=of ds.south west,anchor=north west](mod){\textbf{Modul analisis}: tabel, isi, status, temuan. Dipakai bersama menurut kemampuan metode (0.5)};
+\node[ada=155mm,below=of ds.south west,anchor=north west](mod){\textbf{Modul analisis}: tabel, isi, status, temuan.};
 \node[ada=155mm,below=of mod](job){\textbf{Pembagi pekerjaan paralel dan jembatan web}: \texttt{engine.js}, \texttt{webapp.R}};
 \node[ada=155mm,below=of job](inti){\textbf{Inti hitung} (R dasar): algoritma PLS, estimasi, bootstrap, permutasi, PLSpredict, IPMA, asumsi};
 \foreach \x in {p,t,m,o}\draw[garis](ui.south-|\x)--(\x);
