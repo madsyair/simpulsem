@@ -178,7 +178,7 @@ summarise_groups <- function(pair, jobs, draws, settings) {
   observed <- group_statistics(pair, pair$fits[[1]], pair$fits[[2]], member, stats::cor(pooled_z(pair$pooled)))
   k <- ncol(pair$scores)
   part <- function(positions) list(observed = observed[positions], draws = usable[, positions, drop = FALSE])
-  overlap <- if (tested) bootstrap_probability(of_kind("first"), of_kind("second"), pair$fits[[1]])
+  overlap <- if (tested && !any(vapply(bootstraps, is.null, NA))) bootstrap_probability(of_kind("first"), of_kind("second"), pair$fits[[1]])
   structure(c(
     pair[c("name", "labels", "fits", "size", "others", "usable")],
     list(
@@ -210,7 +210,11 @@ micom_table <- function(pair, composition, mean, variance, level) {
   trivial <- colSums(composite_weights(pair$pooled) != 0) == 1
   tested <- !is.null(composition$draws)
   limit <- p <- rep(NA_real_, length(names))
+  # c di bawah nol berarti arah skor kedua kelompok berlawanan. Bila itu juga
+  # sering terjadi pada permutasi, uji c kehilangan maknanya, jadi dinilai sendiri.
+  reversed <- composition$observed < 0
   if (tested) {
+    reversed <- reversed | colMeans(composition$draws < 0) > FLIP_SHARE
     limit <- apply(composition$draws, 2, stats::quantile, probs = 1 - level, names = FALSE)
     p <- vapply(seq_along(names), function(j) permutation_p(composition$draws[, j] <= composition$observed[j] + TIE), 0)
     limit[trivial] <- p[trivial] <- NA
@@ -221,7 +225,7 @@ micom_table <- function(pair, composition, mean, variance, level) {
   data.frame(
     construct = names, c = composition$observed, c_limit = limit, c_p = p,
     mean = mean$value, mean_p = mean$p, variance = variance$value, variance_p = variance$p,
-    composed = if (tested) trivial | p > alpha else NA, equal = if (tested) mean$p > alpha & variance$p > alpha else NA
+    reversed = unname(reversed), composed = if (tested) !reversed & (trivial | p > alpha) else NA, equal = if (tested) mean$p > alpha & variance$p > alpha else NA
   )
 }
 

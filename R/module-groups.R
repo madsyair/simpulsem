@@ -1,7 +1,9 @@
 # Modul perbandingan kelompok: menyajikan dan menilai hasil compare_groups().
 
-# Kelompok kecil di bawah ini hanya mampu mendeteksi jalur yang lebih besar
-# dari angka ini (inverse square root method, Kock & Hadaya, 2018).
+# Peringatan muncul bila kelompok terkecil hanya mampu mendeteksi jalur di atas
+# angka ini (inverse square root method, Kock & Hadaya, 2018) atau bila nisbah
+# ukuran kelompok melebihi GROUP_RATIO. Keduanya pilihan praktis aplikasi, dan
+# rumusnya untuk satu jalur; selisih dua jalur memerlukan sampel lebih besar.
 GROUP_PATH_LIMIT <- 0.25
 GROUP_RATIO <- 2
 
@@ -17,10 +19,13 @@ group_modules_tables <- function() {
   )
   note <- say(
     paste("Permutation test: group membership is shuffled many times to see which differences arise by chance.",
-          "The difference is significant when it lies outside the two bounds. Read it only for paths with \"yes\" under Comparable.",
-          "Bootstrap MGA (multigroup analysis) is a second test; if the two disagree, the difference is uncertain. With many paths, some differences appear by chance."),
+          "The difference is significant when its p value (permutation) is at most 1 minus the confidence level (0.05 for 95%). Read it only for",
+          "paths with \"yes\" under Comparable.",
+          "Bootstrap MGA (multigroup analysis) is a second test; if the two disagree, the difference is uncertain. With many paths, some differences",
+          "appear by chance."),
     paste("Permutation test: anggota kelompok diacak berulang kali untuk melihat selisih yang muncul karena kebetulan.",
-          "Selisihnya signifikan bila berada di luar kedua batas. Baca hanya untuk jalur yang bertanda \"ya\" di kolom Dapat dibandingkan.",
+          "Selisihnya signifikan bila p value (permutation) paling besar 1 dikurangi confidence level (0,05 untuk 95%). Baca hanya untuk jalur yang",
+          "bertanda \"ya\" di kolom Dapat dibandingkan.",
           "Bootstrap MGA (multigroup analysis) adalah uji kedua; bila keduanya berbeda, selisihnya belum pasti. Bila",
           "jalurnya banyak, sebagian selisih muncul karena kebetulan.")
   )
@@ -31,13 +36,13 @@ group_modules_tables <- function() {
         paste("MICOM: measurement invariance of composite models. First make sure yourself that both groups received the",
               "same questions and coding (configural invariance).",
               "c is the correlation between scores built with the weights of each group; it should not be clearly below 1.",
-              "If compositional invariance holds, paths can be compared. If means and variances do not differ significantly",
-              "either, the groups may be analysed together."),
+              "If compositional invariance holds, paths can be compared. If means, variances, and paths do not differ significantly either, the",
+              "groups may be analysed together."),
         paste("MICOM: measurement invariance of composite models. Pastikan dulu sendiri bahwa kedua kelompok mendapat",
               "pertanyaan dan pengodean yang sama (configural invariance).",
               "c adalah korelasi skor yang dibentuk dengan weight masing-masing kelompok; nilainya tidak boleh jelas di bawah 1.",
-              "Bila compositional invariance terpenuhi, jalur boleh dibandingkan. Bila rata-rata dan varians juga tidak",
-              "berbeda signifikan, kedua kelompok boleh digabung.")
+              "Bila compositional invariance terpenuhi, jalur boleh dibandingkan. Bila rata-rata, varians, dan jalurnya juga tidak berbeda",
+              "signifikan, kedua kelompok boleh digabung.")
       ),
       columns = list(construct = construct_column(), c = column("c"),
                      c_limit = column(say("Lower bound (permutation)", "Batas bawah (permutation)")), c_p = column(say("p value (c)", "p value (c)"), "p"),
@@ -89,7 +94,7 @@ groups_data <- function(result) {
   micom <- groups$micom
   micom$result <- invariance_text(micom)
   list(
-    group_micom = micom[c("construct", "result", setdiff(names(micom), c("construct", "result", "composed", "equal")))],
+    group_micom = micom[c("construct", "result", setdiff(names(micom), c("construct", "result", "reversed", "composed", "equal")))],
     group_paths = of_kind("paths"), group_indirect = of_kind("specific"),
     group_estimates = per_group(groups, function(k) {
       parameter_table(list(fit = groups$fits[[k]], bootstrap = groups$bootstraps[[k]]), "paths")
@@ -114,8 +119,11 @@ per_group <- function(groups, table_of) {
 }
 
 invariance_text <- function(micom) {
-  ifelse(is.na(micom$composed), say("not tested", "belum diuji"),
-         ifelse(!micom$composed, say("not established", "tidak terpenuhi"), ifelse(micom$equal, say("full", "penuh"), say("partial", "parsial"))))
+  text <- ifelse(micom$equal, say("full", "penuh"), say("partial", "parsial"))
+  text[micom$composed %in% FALSE] <- say("not established", "tidak terpenuhi")
+  text[is.na(micom$composed)] <- say("not tested", "belum diuji")
+  text[micom$reversed] <- say("direction unstable", "arah tidak stabil")
+  text
 }
 
 groups_statuses <- function(result) {
@@ -140,9 +148,8 @@ judge_group_sizes <- function(groups) {
   }
   if (detectable > GROUP_PATH_LIMIT) {
     text <- paste(text, say("With 80%% power, the smaller group can only detect paths of about %s or larger, so existing differences are easily missed.",
-                            "Dengan power 80%%, kelompok yang lebih kecil hanya mampu mendeteksi jalur sekitar %s atau lebih, jadi",
-                            "perbedaan yang sebenarnya ada mudah terlewat.",
-                            number_text(detectable, 2)))
+                            paste("Dengan power 80%%, kelompok yang lebih kecil hanya mampu mendeteksi jalur sekitar %s atau lebih,",
+                                  "jadi perbedaan yang sebenarnya ada mudah terlewat."), number_text(detectable, 2)))
   }
   if (uneven) {
     text <- paste(text, say("The group sizes are very uneven, which makes the tests less reliable.",
@@ -151,21 +158,51 @@ judge_group_sizes <- function(groups) {
   list(finding(if (detectable > GROUP_PATH_LIMIT || uneven) "warn" else "info", say("Groups compared", "Kelompok yang dibandingkan"), text))
 }
 
+judge_reversed <- function(groups) {
+  reversed <- groups$micom$construct[groups$micom$reversed]
+  if (!length(reversed)) return(list())
+  list(finding("warn", say("The direction of some constructs is unstable across groups", "Arah sebagian konstruk tidak stabil antarkelompok"), say(
+    paste("The scores of %s run in opposite directions in the two groups or change direction easily.",
+          "Paths with these constructs cannot be compared. Check whether their indicators point in the same direction."),
+    paste("Skor %s berlawanan arah di kedua kelompok atau mudah berbalik arah.",
+          "Jalur dengan konstruk ini tidak dapat dibandingkan. Periksa apakah semua indikatornya searah."), quote_list(reversed)
+  ), "group_micom"))
+}
+
+judge_dropped <- function(groups) {
+  lost <- groups$labels[vapply(groups$bootstraps, is.null, NA)]
+  c(
+    if (groups$dropped > 0) {
+      share <- groups$dropped / groups$samples
+      list(finding(if (share > BAD_DRAW_SHARE) "warn" else "info", say("Some permutations were dropped", "Sebagian permutasi dibuang"), say(
+        "%d of %d permutations gave no usable solution. The more are dropped, the less you can trust the p values.",
+        "%d dari %d permutasi tidak punya solusi yang layak. Makin banyak yang dibuang, makin tidak dapat dipercaya p value-nya.",
+        as.integer(groups$dropped), as.integer(groups$samples)
+      )))
+    },
+    if (length(lost)) list(finding("warn", say("Intervals for a group are not available", "Interval untuk satu kelompok tidak tersedia"), say(
+      "More than half of the bootstrap samples failed in %s, so its intervals and the bootstrap MGA are left empty.",
+      "Lebih dari separuh bootstrap sample gagal di %s, jadi interval kelompok itu dan bootstrap MGA dikosongkan.", quote_list(lost)
+    )))
+  )
+}
+
 judge_invariance <- function(groups) {
   micom <- groups$micom
-  weak <- micom$construct[!micom$composed]
+  weak <- micom$construct[!micom$composed & !micom$reversed]
   if (length(weak)) {
     return(list(finding("warn", say("Some constructs are not formed the same way in both groups", "Sebagian konstruk tidak terbentuk sama di kedua kelompok"), say(
       "Compositional invariance is not established for %s. Do not compare the paths that involve these constructs.",
       "Compositional invariance tidak terpenuhi pada %s. Jangan membandingkan jalur yang melibatkan konstruk itu.", quote_list(weak)
     ), "group_micom")))
   }
+  if (any(micom$reversed)) return(list())
   if (all(micom$equal)) {
     return(list(finding("ok", say("Full measurement invariance", "Measurement invariance penuh"), say(
       paste("No difference was detected in how the constructs are formed, or in their means and variances.",
-            "Paths can be compared, and the groups may be analysed together."),
+            "Paths can be compared. The groups may be analysed together only if their paths do not differ either."),
       paste("Tidak ditemukan perbedaan pada cara konstruk terbentuk, rata-rata, maupun varians skornya.",
-            "Jalur boleh dibandingkan, dan kedua kelompok boleh dianalisis bersama.")
+            "Jalur boleh dibandingkan. Kedua kelompok boleh dianalisis bersama hanya bila jalurnya juga tidak berbeda.")
     ), "group_micom")))
   }
   list(finding("ok", say("Partial measurement invariance", "Measurement invariance parsial"), say(
@@ -238,7 +275,7 @@ judge_groups <- function(result) {
     return(c(sizes, list(finding(if (groups$samples > 0) "warn" else "info", say("The differences have not been tested",
                                                                                  "Selisihnya belum diuji"), text, "group_paths"))))
   }
-  c(sizes, judge_group_quality(groups), judge_invariance(groups), if (result$sound) judge_differences(groups))
+  c(sizes, judge_dropped(groups), judge_group_quality(groups), judge_reversed(groups), judge_invariance(groups), if (result$sound) judge_differences(groups))
 }
 
 groups_module <- function() {

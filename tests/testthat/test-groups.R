@@ -205,3 +205,60 @@ test_that("FR-021: kelompok angka besar sama di aplikasi dan di R, dan kelompok 
   expect_false("group_paths" %in% names(result$tables))
   expect_equal(nrow(result$tables$paths), 3)
 })
+
+test_that("F-11: blok formatif yang berbalik arah antarkelompok tidak dinyatakan setara", {
+  set_language("en")
+  on.exit(set_language("id"))
+  set.seed(2)
+  half <- function(sign) {
+    a <- rnorm(200)
+    b <- rnorm(200)
+    data.frame(a, b = -b, y = sign * (a + b) + rnorm(200))
+  }
+  data <- rbind(half(1), half(-1))
+  model <- pls_model(list(list(name = "F", mode = "formative", indicators = c("a", "b")), list(name = "Y", mode = "reflective", indicators = "y")), list(c("F", "Y")))
+  result <- run_analysis(data, model, list(bootstrap = 200), group = group_of(c(200, 200)))
+  expect_equal(result$tables$group_micom$result[1], "direction unstable")
+  expect_equal(result$tables$group_paths$comparable, "no")
+  titles <- vapply(result$findings, function(f) f$title, "")
+  expect_false(any(grepl("measurement invariance$", titles)))
+})
+
+test_that("FR-010: kalimat temuan tidak pernah kehilangan angka, di kedua bahasa", {
+  on.exit(set_language("id"))
+  example <- example_survey(90)
+  group <- list(name = "Kelas", values = rep(c("A", "B", "B"), 30), first = "A", second = "B")
+  for (language in c("en", "id")) {
+    set_language(language)
+    expect_no_warning(result <- run_analysis(example$data, example$model, list(bootstrap = 200, ipma = "1-5"), group = group))
+    text <- vapply(result$findings, function(f) f$text, "")
+    expect_false(any(grepl("%[sd]|  ", text)))
+  }
+  expect_true(any(grepl("mendeteksi jalur sekitar 0,", text)))
+})
+
+test_that("F-14: salah ketik menahan IPMA, dan hubungan negatif bukan prioritas", {
+  set_language("en")
+  on.exit(set_language("id"))
+  example <- example_survey(200)
+  data <- example$data
+  data$QUA1[3] <- 55
+  ipma <- ipma_analysis(estimate_pls(data, example$model), "1-7")
+  expect_equal(ipma$strays, "QUA1")
+  result <- run_analysis(data, example$model, list(bootstrap = 0, ipma = "1-7"))
+  expect_true("IPMA is not shown" %in% vapply(result$findings, function(f) f$title, ""))
+  expect_null(result$tables$ipma$target)
+  table <- data.frame(target = "Y", construct = c("A", "B"), importance = c(-0.1, -0.5), performance = c(40, 60))
+  expect_match(ipma_priorities(table), "^No construct")
+  table$importance <- c(0.5, 0.1)
+  expect_match(ipma_priorities(table), "\"A\" \\(for \"Y\"\\)")
+  unsure <- list(tables = list(total = data.frame(parameter = c("A -> Y", "B -> Y"), lower = c(-0.1, 0.1), upper = c(0.9, 0.2))))
+  expect_match(ipma_priorities(table, unsure), "^No construct")
+})
+
+test_that("F-12: permutasi yang dibuang dan bootstrap kelompok yang gagal dilaporkan", {
+  groups <- list(dropped = 30, samples = 100, labels = c("A", "B"), bootstraps = list(NULL, list(1)))
+  found <- judge_dropped(groups)
+  expect_equal(vapply(found, function(f) f$status, ""), c("warn", "warn"))
+  expect_match(found[[1]]$text, "30 dari 100")
+})

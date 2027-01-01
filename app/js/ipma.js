@@ -35,6 +35,7 @@ export function ipmaChart([target, points], { averages, sound }) {
   const px = (x) => FRAME.left + ((x - x0) / (x1 - x0)) * (right - FRAME.left);
   const py = (y) => bottom - ((y - y0) / (y1 - y0)) * (bottom - FRAME.top);
   const [mx, my] = [px(average.importance), py(average.performance)];
+  const shade = Math.max(mx, px(0)); // hanya hubungan positif yang bisa menjadi prioritas
   const title = escape(t(`Importance and performance for ${target}`, `Importance dan performance untuk ${target}`));
   // Label ditaruh di kanan titik, atau di kiri bila terpotong, lalu digeser agar tidak bertumpuk.
   const labels = points.map((p) => ({ name: p.name.length > 20 ? `${p.name.slice(0, 19)}…` : p.name, x: px(p.importance), y: py(p.performance) })).sort((a, b) => a.y - b.y);
@@ -46,7 +47,7 @@ export function ipmaChart([target, points], { averages, sound }) {
   const middle = (FRAME.top + bottom) / 2;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FRAME.width} ${FRAME.height}" width="${FRAME.width}" height="${FRAME.height}" role="img" aria-label="${title}" style="font:12px system-ui,'Segoe UI',sans-serif">`
     + text(FRAME.left, 14, title, `${dark}text-anchor:start`)
-    + (sound ? `<rect x="${mx}" y="${my}" width="${right - mx}" height="${bottom - my}" fill="#fbf1de"/>`
+    + (sound ? `<rect x="${shade}" y="${my}" width="${Math.max(0, right - shade)}" height="${bottom - my}" fill="#fbf1de"/>`
       + text(right - 6, bottom - 12, t('discuss first', 'bahas lebih dulu'), 'fill:#7a4a00;text-anchor:end') : '')
     + `<path d="M${FRAME.left} ${FRAME.top}V${bottom}H${right}" fill="none" stroke="#52636e"/>`
     + `<path d="M${mx} ${FRAME.top}V${bottom}M${FRAME.left} ${my}H${right}" stroke="#52636e" stroke-dasharray="4 4"/>`

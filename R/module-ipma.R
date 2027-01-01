@@ -5,16 +5,21 @@
 # yang muncul di data; selain itu batas skala jawaban kuesioner.
 IPMA_SCALES <- c("none", "data", "1-4", "1-5", "1-6", "1-7", "1-10", "0-10")
 
-# Batas skala setiap indikator. Indikator yang jawabannya di luar skala
-# pilihan, misalnya umur, memakai batas dari datanya sendiri.
+# Sedikit jawaban di luar skala berarti salah ketik, bukan skala lain.
+STRAY_SHARE <- 0.05
+
+# Batas skala setiap indikator. Indikator yang memang berskala lain, misalnya
+# umur, memakai batas dari datanya sendiri. `strays` berisi indikator dengan
+# sedikit jawaban di luar skala; satu saja mengubah hasil, jadi IPMA ditahan.
 ipma_ranges <- function(x, scale) {
   observed <- apply(x, 2, range, na.rm = TRUE)
-  if (scale == "data") return(list(limits = observed, own = character(0)))
+  if (scale == "data") return(list(limits = observed, own = character(0), strays = character(0)))
   chosen <- as.numeric(strsplit(scale, "-", fixed = TRUE)[[1]])
   outside <- observed[1, ] < chosen[1] | observed[2, ] > chosen[2]
+  share <- colMeans(x < chosen[1] | x > chosen[2], na.rm = TRUE)
   limits <- matrix(chosen, 2, ncol(x), dimnames = list(NULL, colnames(x)))
   limits[, outside] <- observed[, outside]
-  list(limits = limits, own = colnames(x)[outside])
+  list(limits = limits, own = colnames(x)[outside], strays = colnames(x)[share > 0 & share < STRAY_SHARE])
 }
 
 ipma_reason <- function(fit) {
@@ -33,6 +38,7 @@ ipma_analysis <- function(fit, scale) {
   constructs <- fit$model$constructs
   x <- impute_mean(fit$raw)
   ranges <- ipma_ranges(fit$raw, scale)
+  if (length(ranges$strays)) return(list(table = data.frame(), strays = ranges$strays, scale = scale))
   weights <- composite_weights(fit)[, constructs, drop = FALSE]
   negative <- constructs[colSums(weights < 0) > 0]
   limits <- ranges$limits[, rownames(weights), drop = FALSE]
@@ -71,19 +77,25 @@ ipma_tables <- function() {
 
 # Rata-rata importance dan performance per konstruk tujuan: garis di peta dan
 # batas prioritas.
-ipma_averages <- function(table) stats::aggregate(table[c("importance", "performance")], table["target"], mean)
+ipma_averages <- function(table) if (nrow(table)) stats::aggregate(table[c("importance", "performance")], table["target"], mean)
 
 # Konstruk yang lebih penting tetapi performance-nya lebih rendah dari rata-rata.
-ipma_priorities <- function(table) {
+# Hanya hubungan positif yang dihitung: pada hubungan negatif, skor yang lebih
+# tinggi justru terkait skor tujuan yang lebih rendah. Bila ada bootstrap, total
+# effect-nya juga harus signifikan.
+ipma_priorities <- function(table, bootstrap = NULL) {
   averages <- ipma_averages(table)
+  total <- bootstrap$tables$total
+  certain <- is.null(total) | !includes_zero(total)[match(path_label(table$construct, table$target), total$parameter)]
+  table$eligible <- table$importance > 0 & certain
   priority <- lapply(split(table, factor(table$target, unique(table$target))), function(rows) {
     average <- averages[averages$target == rows$target[1], ]
-    rows$construct[rows$importance > average$importance & rows$performance < average$performance]
+    rows$construct[rows$eligible & rows$importance > average$importance & rows$performance < average$performance]
   })
   named <- priority[lengths(priority) > 0]
   if (!length(named)) {
-    return(say("No construct is both more important and lower in performance than average.",
-               "Tidak ada konstruk yang sekaligus lebih penting dan lebih rendah performance-nya dari rata-rata."))
+    return(say("No construct with a clear positive total effect is both more important and lower in performance than average.",
+               "Tidak ada konstruk dengan total effect positif yang jelas yang sekaligus lebih penting dan lebih rendah performance-nya dari rata-rata."))
   }
   say("More important than average but performing below average: %s. These are the first candidates to discuss for improvement.",
       "Lebih penting dari rata-rata tetapi performance-nya di bawah rata-rata: %s. Inilah kandidat pertama untuk dibahas perbaikannya.",
@@ -103,8 +115,9 @@ ipma_notes <- function(ipma) {
           "Indikator ini melampaui skala yang dipilih, jadi dipakai rentang di data: %s.", quote_list(ipma$own))
     },
     if (length(ipma$negative)) {
-      say("Not included because an indicator weight is negative: %s. Check the direction of its indicators.",
-          "Tidak disertakan karena ada weight indikator yang negatif: %s. Periksa arah indikatornya.", quote_list(ipma$negative))
+      say("Not included because an indicator weight is negative: %s. Check the direction of its indicators, or remove an indicator whose weight is not significant.",
+          "Tidak disertakan karena ada weight indikator yang negatif: %s. Periksa arah indikatornya, atau hapus indikator yang weight-nya tidak signifikan.",
+          quote_list(ipma$negative))
     }
   )
 }
@@ -115,8 +128,15 @@ judge_ipma <- function(result) {
     reason <- if (!identical(result$ipma_scale %||% "none", "none")) ipma_reason(result$fit)
     return(if (!is.null(reason)) list(finding("info", say("IPMA is not available", "IPMA tidak tersedia"), reason)) else list())
   }
-  text <- c(if (result$sound && nrow(ipma$table)) ipma_priorities(ipma$table), ipma_notes(ipma))
-  list(finding(if (length(ipma$negative)) "warn" else "info", "Importance-performance map (IPMA)",
+  if (length(ipma$strays)) {
+    return(list(finding("warn", say("IPMA is not shown", "IPMA tidak ditampilkan"), say(
+      "A few answers lie outside the chosen scale in %s, which often means a typing error. Fix the data or choose another scale.",
+      "Ada sedikit jawaban di luar skala yang dipilih pada %s, yang sering berarti salah ketik. Perbaiki datanya atau pilih skala lain.",
+      quote_list(ipma$strays)
+    ))))
+  }
+  text <- c(if (result$sound && nrow(ipma$table)) ipma_priorities(ipma$table, result$bootstrap), ipma_notes(ipma))
+  list(finding(if (length(ipma$negative) || length(ipma$own)) "warn" else "info", "Importance-performance map (IPMA)",
                paste(text, collapse = " "), if (nrow(ipma$table)) "ipma"))
 }
 
