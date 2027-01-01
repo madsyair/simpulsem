@@ -37,6 +37,27 @@ web_example <- function() {
   })
 }
 
+# Menyusun model dari vektor datar kiriman antarmuka.
+web_model <- function(links, names, modes, sizes, higher, from, to, terms, globals = "") {
+  members <- split(links, rep(factor(seq_along(names)), sizes))
+  pls_model(
+    Map(function(name, mode, member, is_higher, global) {
+      c(list(name = name, mode = mode, global = if (nzchar(global)) global), stats::setNames(list(member), if (is_higher) "components" else "indicators"))
+    }, names, modes, members, higher, globals),
+    Map(c, from, to), if (!all(is.na(terms))) unname(split(terms, rep(seq_len(length(terms) / 3), each = 3)))
+  )
+}
+
+# Mencatat model pembanding ke-`position` sebelum web_estimate(). Model yang
+# belum lengkap dicatat sebagai galat dan menjadi temuan di hasil.
+web_rival <- function(position, name, links, names, modes, sizes, higher, from, to, terms) {
+  web_reply({
+    if (position == 1) web_state$rivals <- list()
+    web_state$rivals[[name]] <- in_both_languages(function() web_model(links, names, modes, sizes, higher, from, to, terms))
+    TRUE
+  })
+}
+
 # Mengestimasi model sebagai calon. Calon baru menjadi hasil di web_result(),
 # sehingga perhitungan yang dibatalkan tidak mencampuri hasil sebelumnya.
 # Dipanggil di setiap pekerja paralel.
@@ -46,8 +67,10 @@ web_example <- function() {
 # labelnya untuk ditampilkan (misalnya 1, 2, Laki-laki, Perempuan).
 # `low` dan `high` adalah batas jawaban setiap indikator, NA bila tidak diketahui.
 # `globals` berisi kolom pertanyaan global setiap konstruk, atau "".
+# `rivals` adalah banyaknya model pembanding yang sudah dicatat web_rival().
 # Hasilnya daftar pekerjaan yang dijalankan web_job().
-web_estimate <- function(values, items, links, names, modes, sizes, higher, from, to, terms, settings, member = NA, group = NULL, low = NA, high = NA, globals = "") {
+web_estimate <- function(values, items, links, names, modes, sizes, higher, from, to, terms, settings, member = NA, group = NULL,
+                         low = NA, high = NA, globals = "", rivals = 0) {
   web_reply({
     known <- is.finite(low) & is.finite(high)
     if (any(known)) settings$scales <- stats::setNames(Map(c, low[known], high[known]), items[known])
@@ -55,21 +78,19 @@ web_estimate <- function(values, items, links, names, modes, sizes, higher, from
     values[is.nan(values)] <- NA
     data <- as.data.frame(matrix(values, ncol = length(items)))
     names(data) <- items
-    members <- split(links, rep(factor(seq_along(names)), sizes))
-    model <- pls_model(
-      Map(function(name, mode, member, is_higher, global) {
-        c(list(name = name, mode = mode, global = if (nzchar(global)) global), stats::setNames(list(member), if (is_higher) "components" else "indicators"))
-      }, names, modes, members, higher, globals),
-      Map(c, from, to), if (!all(is.na(terms))) unname(split(terms, rep(seq_len(length(terms) / 3), each = 3)))
-    )
+    model <- web_model(links, names, modes, sizes, higher, from, to, terms, globals)
     fit <- estimate_model(data, model, chosen)
     chosen_group <- if (!all(is.na(member))) list(name = group[1], values = group[3 + member], first = group[4], second = group[5])
-    pair <- if (!is.null(chosen_group)) try_groups(function() group_pair(data, model, chosen, chosen_group))
+    pair <- if (!is.null(chosen_group)) in_both_languages(function() group_pair(data, model, chosen, chosen_group))
+    others <- if (rivals > 0 && is_usable(fit)) rival_fits(data, web_state$rivals[seq_len(rivals)], chosen)
     jobs <- rbind(
       job_table("bootstrap", if (is_usable(fit)) chosen$bootstrap else 0),
       if (!is.null(pair) && is.null(pair$failed)) group_jobs(pair, chosen$bootstrap), extra_jobs(fit, chosen)
     )
-    web_state$pending <- list(fit = fit, settings = chosen, pair = pair, codes = group[2:3], jobs = jobs, draws = vector("list", nrow(jobs)))
+    compared <- rival_jobs(fit, others)
+    jobs <- rbind(jobs, compared[names(jobs)])
+    web_state$pending <- list(fit = fit, rivals = others, compared = compared, models = if (rivals > 0) web_state$rivals[seq_len(rivals)],
+                              settings = chosen, pair = pair, codes = group[2:3], jobs = jobs, draws = vector("list", nrow(jobs)))
     list(jobs = as.list(jobs$size))
   })
 }
@@ -78,6 +99,7 @@ web_estimate <- function(values, items, links, names, modes, sizes, higher, from
 web_job <- function(job) {
   pending <- web_state$pending
   row <- pending$jobs[job, ]
+  if (row$kind == "rival") return(as.vector(rival_chunk(pending$compared[row$chunk, ], pending$fit, pending$rivals, pending$settings$seed)))
   as.vector(t(if (row$kind %in% EXTRA_KINDS) extra_job(row, pending$fit, pending$settings) else run_job(row, pending$fit, pending$pair, pending$settings$seed)))
 }
 
@@ -105,15 +127,18 @@ web_result <- function() {
     settings <- pending$settings
     own <- pending$jobs$kind == "bootstrap"
     extra <- pending$jobs$kind %in% EXTRA_KINDS
+    rival <- pending$jobs$kind == "rival"
     bootstrap <- if (any(own)) try_user(bootstrap_summary(pending$fit, do.call(rbind, pending$draws[own]), settings$level, settings$seed))
     groups <- if (!is.null(pending$pair$failed)) {
       pending$pair
     } else if (!is.null(pending$pair)) {
-      summarise_groups(pending$pair, pending$jobs[!own & !extra, ], pending$draws[!own & !extra], settings)
+      summarise_groups(pending$pair, pending$jobs[!own & !extra & !rival, ], pending$draws[!own & !extra & !rival], settings)
     }
+    prediction <- try_prediction(pending$fit, settings$seed)
+    extras <- c(summarise_extras(pending$fit, settings, pending$jobs[extra, ], pending$draws[extra]),
+                list(rivals = rival_summary(pending$fit, pending$rivals, pending$compared, pending$draws[rival], prediction)))
     web_state$final <- list(fit = pending$fit, settings = settings, bootstrap = bootstrap,
-                            prediction = try_prediction(pending$fit, settings$seed), groups = groups, codes = pending$codes,
-                            extras = summarise_extras(pending$fit, settings, pending$jobs[extra, ], pending$draws[extra]))
+                            prediction = prediction, groups = groups, codes = pending$codes, extras = extras, models = pending$models)
     TRUE
   })
 }
@@ -142,10 +167,11 @@ web_present <- function(preparation = NULL) {
     if (!is.null(result$ipma)) result$ipma$averages <- rows_of(result$ipma$averages)
     result$nca <- nca_drawing(final$extras$nca, final$settings, is_sound(fit, final$bootstrap))
     result$groups <- if (is.null(final$groups$failed)) final$groups[c("name", "labels", "size", "samples", "tested")]
+    result$models <- as.list(names(final$models))
     result$sentences <- as.list(result$sentences)
     # Script membandingkan isi datanya, bukan labelnya.
     result$script <- report_script(fit$model, final$settings, preparation,
-                                   if (!is.null(final$groups) && is.null(final$groups$failed)) list(name = final$groups$name, labels = final$codes))
+                                   if (!is.null(final$groups) && is.null(final$groups$failed)) list(name = final$groups$name, labels = final$codes), final$models)
     result
   })
 }
@@ -166,11 +192,8 @@ nca_drawing <- function(nca, settings, sound) {
   )
 }
 
-# Skrip R yang menghitung ulang analisis dan memeriksanya dengan cSEM.
-# `preparation` ditulis aplikasi (app/js/prepare) dan membaca data.csv yang ikut
-# diunduh; tanpa itu datanya dibaca dengan read_survey().
-report_script <- function(model, settings, preparation = NULL, groups = NULL) {
-  if (is.null(preparation)) preparation <- "data <- read_survey(\"data.csv\")$data"
+# Kode R yang menyusun satu model.
+model_script <- function(model, name) {
   text <- function(x) encodeString(x, quote = "\"")
   measured <- model$measured
   constructs <- vapply(names(measured$block), function(name) {
@@ -186,6 +209,17 @@ report_script <- function(model, settings, preparation = NULL, groups = NULL) {
     paste0("    c(", text(table$predictor), ", ", text(table$moderator), ", ", text(table$target), ")", collapse = ",\n")
   }
   paths <- paste0("    c(", text(model$constructs[edges[, 1]]), ", ", text(model$constructs[edges[, 2]]), ")")
+  c(paste(name, "<- pls_model("), "  constructs = list(", paste(constructs, collapse = ",\n"), "  ),",
+    "  paths = list(", paste(paths, collapse = ",\n"), if (is.null(terms)) "  )" else c("  ),", "  interactions = list(", terms, "  )"), ")")
+}
+
+# Skrip R yang menghitung ulang analisis dan memeriksanya dengan cSEM.
+# `preparation` ditulis aplikasi (app/js/prepare) dan membaca data.csv yang ikut
+# diunduh; tanpa itu datanya dibaca dengan read_survey().
+report_script <- function(model, settings, preparation = NULL, groups = NULL, rivals = NULL) {
+  if (is.null(preparation)) preparation <- "data <- read_survey(\"data.csv\")$data"
+  text <- function(x) encodeString(x, quote = "\"")
+  rivals <- Filter(function(other) is.null(other$failed), rivals)
   values <- vapply(settings, function(v) paste(trimws(deparse(v, width.cutoff = 500)), collapse = " "), "")
   paste(c(
     say("# Repeats the SimpulSEM analysis from the original data in data.csv.",
@@ -193,15 +227,16 @@ report_script <- function(model, settings, preparation = NULL, groups = NULL) {
     paste0("# remotes::install_github(\"madsyair/simpulsem@v", ENGINE_VERSION, "\")"),
     "library(simpulsem)", paste0("set_language(\"", current_language(), "\")"), "",
     preparation, "",
-    "model <- pls_model(", "  constructs = list(", paste(constructs, collapse = ",\n"), "  ),",
-    "  paths = list(", paste(paths, collapse = ",\n"), if (is.null(terms)) "  )" else c("  ),", "  interactions = list(", terms, "  )"), ")", "",
+    model_script(model, "model"), "",
+    if (length(rivals)) c("rivals <- list()", unlist(Map(function(other, name) model_script(other, paste0("rivals[[", text(name), "]]")), rivals, names(rivals))), ""),
     paste0("settings <- list(", paste(names(settings), "=", values, collapse = ", "), ")"),
     if (!is.null(groups)) {
       c(paste0("column <- ", text(groups$name)),
         paste0("group <- list(name = column, values = data[[column]], first = ", text(groups$labels[1]), ", second = ",
                text(groups$labels[2]), ")"))
     },
-    paste0("result <- run_analysis(data, model, settings, cores = max(1, parallel::detectCores() - 1)", if (!is.null(groups)) ", group = group", ")"),
+    paste0("result <- run_analysis(data, model, settings, cores = max(1, parallel::detectCores() - 1)", if (!is.null(groups)) ", group = group",
+           if (length(rivals)) ", rivals = rivals", ")"),
     "result$tables", "",
     say("# Cross-check with package cSEM: install.packages(\"cSEM\")", "# Cross-check dengan package cSEM: install.packages(\"cSEM\")"),
     method_of(settings)$crosscheck

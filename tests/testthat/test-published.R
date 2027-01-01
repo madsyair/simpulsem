@@ -13,10 +13,6 @@ with_switching_costs <- function() {
   pls_model(c(constructs, list(construct("SC", items("switch", 4)))), c(paths, list(c("SC", "CUSL"))), list(c("CUSA", "SC", "CUSL")))
 }
 
-expect_published <- function(actual, published, digits = 3) {
-  expect_lte(max(abs(unname(actual) - published)), 0.5 * 10^-digits + 1e-9)
-}
-
 test_that("F-01 sampai F-04: weight, loading, path, R2, dan f2 sama dengan SmartPLS 4", {
   fit <- estimate_pls(reputation()$data, reputation()$model)
   groups <- parameter_groups(fit)
@@ -152,4 +148,8 @@ test_that("F-25: index of moderated mediation sama dengan kedua contoh SmartPLS 
   expect_lt(abs(row$estimate - 0.146 * -0.071), 2e-4)
   expect_lt(abs(row$se / 0.0063 - 1), 0.1)
   expect_true(includes_zero(row))
+  # Hair dkk. (2027), PLS-SEM Using R, bab 8: index LIKE -0,031 [-0,0636; -0,0044], COMP -0,010.
+  like <- second[second$parameter == "LIKE -> CUSA -> CUSL (SC)", ]
+  expect_published(c(like$estimate, row$estimate), c(-0.031, -0.010))
+  expect_lt(max(abs(c(like$lower, like$upper) - c(-0.0636, -0.0044))), 0.005)
 })

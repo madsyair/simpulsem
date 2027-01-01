@@ -4,7 +4,7 @@
 #' dengan `results = "asis"`. Temuan dan tabelnya sama dengan di layar.
 #'
 #' @param result Hasil [run_analysis()].
-#' @param stage `"solution"`, `"measurement"`, `"structural"`, `"groups"`, atau
+#' @param stage `"solution"`, `"measurement"`, `"structural"`, `"models"`, `"groups"`, atau
 #'   `"limits"`.
 #' @return Teks Markdown, tanpa dicetak; juga ditulis ke keluaran.
 #' @examples
@@ -13,7 +13,7 @@
 #' report_section(hasil, "structural")
 #' @export
 report_section <- function(result, stage) {
-  check_choice(stage, say("The section", "Bagian"), c("solution", "measurement", "structural", "groups", "limits"))
+  check_choice(stage, say("The section", "Bagian"), c("solution", "measurement", "structural", "models", "groups", "limits"))
   findings <- Filter(function(f) f$stage == stage, result$findings)
   tables <- Filter(function(table) table$stage == stage, display_tables(result$tables, result$statuses))
   status <- c(bad = say("Fix", "Perbaiki"), warn = say("Review", "Tinjau"), ok = say("Good", "Memadai"), info = say("Note", "Catatan"))

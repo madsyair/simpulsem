@@ -12,7 +12,7 @@
 #' @param extras Hasil analisis tambahan: `groups` dari [compare_groups()] dan `ipma`.
 #' @return Daftar temuan berisi `status` (`"ok"`, `"warn"`, `"bad"`, atau
 #'   `"info"`), `title`, `text`, `table` (tabel yang terkait), dan `stage`
-#'   (`"solution"`, `"measurement"`, `"structural"`, `"groups"`, atau `"limits"`).
+#'   (`"solution"`, `"measurement"`, `"structural"`, `"models"`, `"groups"`, atau `"limits"`).
 #' @examples
 #' contoh <- example_survey(100)
 #' interpret_pls(estimate_pls(contoh$data, contoh$model))[[1]]
@@ -43,7 +43,7 @@ interpret_pls <- function(fit, bootstrap = NULL, prediction = NULL, level = 0.95
   c(
     in_stage("solution", of_stage("solution")), in_stage("measurement", of_stage("measurement")),
     in_stage("structural", c(blocker, of_stage("structural"))),
-    in_stage("groups", of_stage("groups")),
+    in_stage("models", of_stage("models")), in_stage("groups", of_stage("groups")),
     in_stage("limits", list(finding("info", say("Association, not proof of causation", "Hubungan, bukan bukti sebab-akibat"), say(
       "These results show whether the data fit your model. The direction of the paths comes from theory and study design, not from the computation.",
       "Hasil ini menunjukkan apakah data sesuai dengan model Anda. Arah jalur berasal dari teori dan desain penelitian, bukan dari perhitungan."

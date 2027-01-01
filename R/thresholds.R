@@ -33,6 +33,8 @@ FLIP_SHARE <- 0.05
 # dari dua pertiga varians, tetapi masih lolos uji MICOM.
 WEAK_COMPOSITION <- 0.8
 CVPAT_ALPHA <- 0.05
+# Selisih BIC di bawah 2 tidak cukup untuk membedakan dua model (Raftery, 1995).
+BIC_CLOSE <- 2
 RECOMMENDED_SAMPLES <- 5000
 POWER <- 0.8
 # Pedoman effect size khusus interaksi (Kenny, 2018), yang lazimnya jauh lebih kecil.

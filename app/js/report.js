@@ -9,7 +9,7 @@ import { slopeChart, slopeNote } from './slopes.js';
 
 const statusText = (status) => ({ bad: t('Fix', 'Perbaiki'), warn: t('Review', 'Tinjau'), ok: t('Good', 'Memadai'), info: t('Note', 'Catatan') })[status];
 const stageText = (stage) => ({
-  solution: t('Solution', 'Solusi'), measurement: t('Measurement model', 'Model pengukuran'), structural: t('Structural model', 'Model struktural'), groups: t('Comparison of groups', 'Perbandingan kelompok'), limits: t('Limits of the conclusions', 'Batas kesimpulan'),
+  solution: t('Solution', 'Solusi'), measurement: t('Measurement model', 'Model pengukuran'), structural: t('Structural model', 'Model struktural'), groups: t('Comparison of groups', 'Perbandingan kelompok'), models: t('Comparison of models', 'Perbandingan model'), limits: t('Limits of the conclusions', 'Batas kesimpulan'),
 })[stage];
 export { stageText };
 
@@ -61,7 +61,7 @@ export const toCsv = (table, separator) => csvText([asList(table.labels), ...tab
 /** Tahap yang punya temuan atau tabel, dengan batas kesimpulan di akhir. */
 export function stagesOf({ findings, tables }) {
   const present = new Set([...findings, ...tables].map((part) => part.stage));
-  return ['solution', 'measurement', 'structural', 'groups', 'limits'].filter((stage) => present.has(stage));
+  return ['solution', 'measurement', 'structural', 'groups', 'models', 'limits'].filter((stage) => present.has(stage));
 }
 
 export const dashedNote = (result) => (result.answers.some((a) => a.code === 'unsupported')
@@ -127,6 +127,11 @@ export function methodLines(output) {
       lines.push(t(`MICOM and path differences tested with ${formatCount(groups.samples)} permutations; bootstrap MGA follows Henseler et al. (2009).`,
         `MICOM dan selisih jalur diuji dengan ${formatCount(groups.samples)} permutasi; bootstrap MGA mengikuti Henseler dkk. (2009).`));
     }
+  }
+  const others = asList(output.models);
+  if (others.length) {
+    lines.push(t(`This model was compared with ${others.join(', ')}, using the same data and settings: BIC for every shared target construct (Sharma et al., 2021), and CVPAT with 10 repetitions of 10-fold cross-validation (Liengaard et al., 2021), predicting from exogenous constructs and, when there are mediators, also from direct predictors.`,
+      `Model ini dibandingkan dengan ${others.join(', ')} memakai data dan pengaturan yang sama: BIC untuk setiap konstruk tujuan yang sama (Sharma dkk., 2021), dan CVPAT dengan 10 ulangan 10-fold cross-validation (Liengaard dkk., 2021), dengan prediksi dari konstruk eksogen dan, bila ada mediator, juga dari prediktor langsung.`));
   }
   lines.push(t(`Computed with SimpulSEM ${version}. This engine is tested against the R packages cSEM and seminr; the R script you can download repeats that check on your own data.`,
     `Dihitung dengan SimpulSEM ${version}. Engine ini diuji terhadap package R cSEM dan seminr; R script yang dapat di-download mengulang pemeriksaan itu pada data Anda.`));

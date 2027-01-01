@@ -73,8 +73,9 @@ function replaceData(dataset, extras = {}) {
   const { comparison, manual } = state.project;
   const keptComparison = validComparison(comparison, { data: data.raw, categories: data.categories, model: nextModel });
   const lostGroups = comparison && !keptComparison ? t(' The group comparison was switched off because its column or groups are not in the new data.', ' Perbandingan kelompok dimatikan karena kolom atau kelompoknya tidak ada di data baru.') : '';
+  const keptRivals = state.project.rivals.map((rival) => ({ ...rival, model: edit.keepIndicators(rival.model, new Set(Object.keys(data.raw))) })).filter((rival) => edit.usedIndicators(rival.model).size);
   state.checked.clear();
-  commit({ ...blankProject(), dataset, codes, ...extras, comparison: keptComparison, model: nextModel, manual: matches ? manual : false });
+  commit({ ...blankProject(), dataset, codes, ...extras, comparison: keptComparison, rivals: keptRivals, model: nextModel, manual: matches ? manual : false });
   if (had) {
     toast((matches === had ? t('Data replaced; your model is kept.', 'Data diganti dan model dipertahankan.')
       : matches ? t(`Data replaced. Removed from the model because they are not in the new file: ${gone.join(', ')}.`, `Data diganti. Tidak ada di file baru, jadi dilepas dari model: ${gone.join(', ')}.`)

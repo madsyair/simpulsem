@@ -44,10 +44,11 @@ export function changeDataset(dataset, { codes = state.project.codes, message, e
   const { next, lost } = follow(model(), names.indicators);
   if (!edit.validModel(next, after.raw)) throw new Error(t('The model cannot follow this change.', 'Model tidak dapat mengikuti perubahan ini.'));
   const { comparison } = state.project;
+  const rivals = state.project.rivals.map((rival) => ({ ...rival, model: follow(rival.model, names.indicators).next })).filter((rival) => edit.validModel(rival.model, after.raw));
   // Kelompok yang hilang tetap terlihat di tahap Model supaya dapat dipilih ulang.
   const moved = comparison && { ...comparison, column: names.groups[comparison.column] ?? comparison.column };
   const kept = moved && groupColumns({ data: after.raw, categories: after.categories, model: next }).includes(moved.column) ? moved : null;
-  commit({ ...extras, dataset, codes, model: next, comparison: kept });
+  commit({ ...extras, dataset, codes, model: next, comparison: kept, rivals });
   const notes = [
     message,
     lost.length && t(`Removed from the model: ${lost.join(', ')}.`, `Dilepas dari model: ${lost.join(', ')}.`),

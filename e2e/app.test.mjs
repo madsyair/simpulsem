@@ -490,6 +490,59 @@ test('NCA, cIPMA, Gaussian copula, dan redundancy analysis: dipilih, dihitung, d
   await page.keyboard.press('Escape');
 });
 
+test('model pembanding: disimpan, dibandingkan, dibuka lagi, mengikuti data, dan tersimpan di project', async () => {
+  await page.click('nav [data-view=data]');
+  await page.click('#new-project');
+  await page.click('#load-example');
+  await page.waitForSelector('.construct[data-name=Loyalty]');
+  await page.selectOption('#bootstrap', '0');
+  await page.click('#save-rival');
+  assert.match(await page.textContent('#toast'), /Saved as "Model 1"/);
+  assert.match(await page.textContent('#rival-list'), /nothing to compare yet/);
+  await page.click('#save-rival');
+  assert.match(await page.textContent('#toast'), /already saved as "Model 1"/);
+  // Model di kanvas diberi satu jalur lagi; yang tersimpan tidak ikut berubah.
+  await page.selectOption('#path-from', 'Quality');
+  await page.selectOption('#path-to', 'Loyalty');
+  await page.click('#path-form button');
+  assert.doesNotMatch(await page.textContent('#rival-list'), /nothing to compare/);
+  await page.fill('#rival-list input', 'Tanpa jalur langsung');
+  await page.press('#rival-list input', 'Enter');
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+  await page.click('#guide-action');
+  const text = await page.textContent('#stage-models');
+  assert.match(text, /Which model fits with the fewest predictors \(BIC\)/);
+  assert.match(text, /Which model predicts new respondents better \(CVPAT\)/);
+  assert.match(await page.textContent('#table-bic'), /Loyalty.*Tanpa jalur langsung/);
+  assert.match(await page.textContent('#method'), /compared with Tanpa jalur langsung/);
+  await page.locator('#table-bic').scrollIntoViewIfNeeded();
+  await shot('31-model');
+  const files = await savedZip(() => page.click('text=Download R and Quarto'));
+  assert.match(files['analysis.R'], /rivals\[\["Tanpa jalur langsung"\]\] <- pls_model\(/);
+  assert.match(files['report.qmd'], /report_section\(result, "models"\)/);
+  // Membuka pembanding menyimpan model di kanvas lebih dahulu, jadi tidak ada yang hilang.
+  await page.click('nav [data-view=model]');
+  await page.click('#rival-list button:has-text("Open")');
+  assert.match(await page.textContent('#toast'), /previous model was saved as "Model 2"/);
+  assert.equal(await page.locator('#path-list li').count(), 3);
+  assert.equal(await page.locator('#rival-list li').count(), 2);
+  assert.match(await guide(), /Something changed/);
+  await page.click('#undo');
+  assert.equal(await page.locator('#path-list li').count(), 4);
+  assert.equal(await page.locator('#rival-list li').count(), 1);
+  const project = JSON.parse((await savedZip(() => page.click('#save-project')))['project.json']);
+  assert.deepEqual(project.rivals.map(({ name, model }) => [name, model.paths.length]), [['Tanpa jalur langsung', 3]]);
+  // File lama tanpa pembanding, dan isi yang rusak, tetap terbuka.
+  const old = await savedOld();
+  await openProject({ ...old, rivals: undefined });
+  assert.equal(await page.locator('#rival-list li').count(), 0);
+  await openProject({ ...old, rivals: [null, { name: 'Rusak', model: { constructs: 'x' } }, old.rivals[0], old.rivals[0]] });
+  assert.deepEqual(await page.locator('#rival-list input').evaluateAll((inputs) => inputs.map((input) => input.value)), ['Tanpa jalur langsung']);
+  await page.click('#rival-list button:has-text("Remove")');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'save-rival');
+});
+
 test('kelompok yang hilang dapat dipilih ulang, dan kolom angka bisa menjadi kelompok', async () => {
   const raw = { ...survey(), Kelas: Array.from({ length: 300 }, (_, k) => 1 + (k % 3)) };
   const project = { format: 3, raw, codes: '', categories: { constructor: ['x'], Sama: Array(300).fill('a') }, comparison: { column: 'Kelas', first: '2', second: '3' }, settings: { scheme: 'path', consistent: false, missing: 'mean', bootstrap: 0, level: 0.95, seed: 1, ipma: 'none' },

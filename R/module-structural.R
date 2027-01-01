@@ -102,9 +102,13 @@ structural_tables <- function() {
     ),
     r2 = list(
       title = "R-square",
-      note = say("Share of a construct's variance explained by its predictors. What counts as high depends on the field.",
-                 "Bagian varians konstruk yang dijelaskan prediktornya. Besar kecilnya bergantung pada bidang ilmu."),
-      columns = list(construct = construct, r2 = column("R\u00b2"), r2_adjusted = column("Adjusted R\u00b2"))
+      note = say(
+        paste("Share of a construct's variance explained by its predictors. What counts as high depends on the field.",
+              "BIC is only useful for comparing models with the same target."),
+        paste("Bagian varians konstruk yang dijelaskan prediktornya. Besar kecilnya bergantung pada bidang ilmu.",
+              "BIC hanya berguna untuk membandingkan model dengan tujuan yang sama.")
+      ),
+      columns = list(construct = construct, r2 = column("R\u00b2"), r2_adjusted = column("Adjusted R\u00b2"), bic = column("BIC"))
     ),
     total = list(
       title = "Total effects",
@@ -124,6 +128,12 @@ structural_tables <- function() {
   )
 }
 
+r2_table <- function(fit) {
+  table <- data.frame(construct = names(fit$r2), r2 = unname(fit$r2), r2_adjusted = unname(adjusted_r2(fit)))
+  if (!is_corrected(fit)) table$bic <- unname(bic_values(fit))
+  table
+}
+
 structural_data <- function(result) {
   fit <- result$fit
   model <- fit$model
@@ -137,7 +147,7 @@ structural_data <- function(result) {
       data.frame(from = model$nodes[edges[, 1]], to = model$nodes[edges[, 2]]),
       parameter_table(result, "paths")[-1], f2 = fit$f2[edges], vif = fit$vif[edges]
     ),
-    r2 = data.frame(construct = names(fit$r2), r2 = unname(fit$r2), r2_adjusted = unname(adjusted_r2(fit))),
+    r2 = r2_table(fit),
     total = parameter_table(result, "total"),
     fit = data.frame(measure = c("Saturated model", "Estimated model"), value = c(
       srmr(fit$r, fit$loadings, fit$correlation, model), srmr(fit$r, fit$loadings, implied, model)

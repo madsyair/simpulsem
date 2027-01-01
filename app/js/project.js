@@ -9,6 +9,7 @@ import { DEFAULT_METHOD, isMethod, validSettings } from './methods/registry.js';
 import * as edit from './model.js';
 import { withoutIdentities } from './prepare/replay.js';
 import { app, blankImport, blankProject, commit, restoreVersions, state, versions, versionsFor } from './state.js';
+import { validRivals } from './rivals.js';
 import * as store from './store.js';
 import { renameFinished } from './toolbar.js';
 
@@ -66,7 +67,7 @@ export function restore(project) {
   restoreVersions(dataset.cells, checkedVersions(project));
   state.settings = validSettings(project.settings, project.method);
   state.project = {
-    dataset, codes, keptCodes: list(project.keptCodes), model: cleanModel, comparison: null, manual: project.manual !== false,
+    dataset, codes, keptCodes: list(project.keptCodes), model: cleanModel, comparison: null, rivals: validRivals(project.rivals, data.raw), manual: project.manual !== false,
     import: Object.fromEntries(Object.keys(blankImport()).map((key) => [key, list(project.import?.[key])])),
   };
   state.project.comparison = validComparison(project.comparison);
