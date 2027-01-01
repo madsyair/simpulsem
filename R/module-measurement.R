@@ -213,7 +213,7 @@ measurement_tables <- function() {
     htmt = list(
       title = "Heterotrait-monotrait ratio (HTMT)",
       note = say("Whether two constructs are really different. The closer to 1, the harder to tell apart. A dash means no finite value: indicators hardly correlate.",
-                 "Apakah dua konstruk benar-benar berbeda. Makin mendekati 1, makin sulit dibedakan. Tanda \u2013 berarti tak hingga: indikatornya hampir tidak berkorelasi."),
+                 "Apakah dua konstruk memang berbeda. Makin mendekati 1, makin sulit dibedakan. Tanda \u2013 berarti tak hingga: indikator nyaris tak berkorelasi."),
       columns = list(parameter = column(say("Construct pair", "Pasangan konstruk"), "text"),
                      estimate = column("HTMT"), lower = lower, upper = upper)
     ),
