@@ -30,6 +30,10 @@ htmt_matrix <- function(r, model) {
   ratio
 }
 
+# Koefisien terkecil yang ditemukan dengan power tertentu: metode akar kuadrat
+# terbalik (Kock & Hadaya, 2018) untuk uji dua sisi.
+detectable_path <- function(n, level) (stats::qnorm(1 - (1 - level) / 2) + stats::qnorm(POWER)) / sqrt(n)
+
 structural_model <- function(correlation, inner) {
   empty <- inner * NA
   coefficients <- inner * 0

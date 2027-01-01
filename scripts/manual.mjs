@@ -113,7 +113,7 @@ async function shoot(browser, language) {
   await page.click('#undo');
   await page.keyboard.press('Escape');
   await page.selectOption('#group-column', 'Class');
-  await page.selectOption('#ipma', '1-5');
+  await page.selectOption('#ipma', '1-7');
   await page.locator('#ipma').evaluate((node) => node.scrollIntoView({ block: 'end' }));
   await take('17', ['#group-column', '#group-pair', '#ipma']);
   await page.click('#guide-action');
@@ -132,6 +132,34 @@ async function shoot(browser, language) {
   const values = { STS: 1, TS: 2, S: 3, SS: 4, Setju: 3 };
   for (const [answer, value] of Object.entries(values)) await page.fill(`#answers-list input[aria-label="${answer}"]`, String(value));
   await take('12', ['#answers-list', '#answers-form button']);
+  await page.click('#answers-cancel');
+
+  // Editor data dan menu Siapkan data, memakai file latihan.
+  await page.setInputFiles('#csv-input', path.join(target, 'survey.csv'));
+  await page.waitForFunction(() => document.querySelector('#data-summary').textContent.startsWith('200'));
+  await page.click('#data-notices .notice.warn button');
+  await page.click('#tab-sheet');
+  await page.click('#sheet-grid [data-at="3,2"]');
+  await take('20', ['#tab-sheet', '#sheet-bar', '#sheet-at', '#row-add']);
+  await page.click('#tab-variables');
+  await page.fill('#variables-table tbody tr:nth-child(2) td:nth-child(2) input', t('The staff are friendly', 'Petugasnya ramah'));
+  await page.keyboard.press('Tab');
+  await take('21', ['#variables-table tbody tr:nth-child(2) td:nth-child(2) input', '#variables-table tbody tr:nth-child(2) td:nth-child(4) select', '#variables-many']);
+  await page.click('#prepare-menu summary');
+  await page.waitForSelector('#prepare-list button');
+  await take('22', ['#prepare-menu summary', '#prepare-list']);
+  await page.click(`#prepare-list button:has-text("${t('Reverse scores', 'Balik skor')}")`);
+  await page.check('#tool-columns label:nth-child(3) input');
+  await take('23', ['#tool-columns', '#tool-low', '#tool-preview', '#tool-apply']);
+  await page.click('#tool-apply');
+  await page.click('#prepare-menu summary');
+  await page.click(`#prepare-list button:has-text("${t('Keep only', 'Saring')}")`);
+  await page.selectOption('#tool-column', { label: 'Class' });
+  await page.fill('#tool-values', 'A');
+  await page.fill('#tool-reason', t('only class A took the course', 'hanya kelas A yang mengikuti kuliah'));
+  await page.click('#tool-apply');
+  await page.click('#tab-history');
+  await take('24', ['#structure', '#steps', '#steps input']);
   await page.close();
 }
 

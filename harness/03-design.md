@@ -28,6 +28,13 @@ main.js  ── state.js; model.js, data.js (murni)      R + engine.R
 | FR-020 | `modules.R`, `registry.R`, `module-*.R`, `test-architecture.R` (ADR-008), `state.js`, `toolbar.js`, `model-view.js`, `data-view.js` |
 | FR-021 | `groups.R`, `compare_groups()`, `module-groups.R`, `groups.js` |
 | FR-022 | `ipma.R`, `module-ipma.R`, `ipma.js` |
+| FR-023, FR-024 | `parse_survey()`, `dataset.js`, `sheet.js`, `data-edit.js` |
+| FR-025 | `variables.js`, `prepare/table.js`, `codebook()` |
+| FR-026, FR-027 | `prepare/*.js`, `prepare-view.js`, `history.js`, `R/prepare.R` (ADR-009) |
+| FR-028 | `checks.js` |
+| FR-029 | `files.js`, `zip.js`, `project.js`, `desktop/main.cjs` |
+| FR-030 | `analysis-package.js`, `R/report.R` |
+| FR-031 | `assumptions.R`, `module-assumptions.R` |
 | FR-013 | `manifest.webmanifest`, `desktop/main.cjs` |
 
 Aturan: inti statistik tidak mengenal web dan hanya memakai R dasar; antarmuka tidak menghitung statistik dan tidak menyimpan ambang; galat untuk pengguna memakai kelas `simpulsem_user_error`; setiap tabel didefinisikan sekali di satu `module-*.R`.

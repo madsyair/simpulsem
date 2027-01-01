@@ -2,12 +2,12 @@
 # Dipakai hitung.R; hasilnya h$modular.
 lapisan_r <- list(
   "Dasar" = c("utils", "language", "thresholds"),
-  "Data dan model" = c("data", "model", "parameters", "settings", "example"),
-  "Hitung" = c("algorithm", "estimate", "quality", "bootstrap", "groups", "predict", "ipma"),
+  "Data dan model" = c("data", "prepare", "model", "parameters", "settings", "example"),
+  "Hitung" = c("algorithm", "estimate", "quality", "bootstrap", "groups", "predict", "ipma", "assumptions"),
   "Kontrak modul" = "modules",
-  "Modul analisis" = c("module-solution", "module-measurement", "module-structural", "module-moderation",
+  "Modul analisis" = c("module-solution", "module-assumptions", "module-measurement", "module-structural", "module-moderation",
               "module-mediation", "module-prediction", "module-ipma", "module-groups"),
-  "Penyusun hasil" = c("registry", "interpret", "answers", "analysis", "crosscheck"),
+  "Penyusun hasil" = c("registry", "interpret", "answers", "analysis", "report", "crosscheck"),
   "Jembatan web" = "webapp"
 )
 # Nama global yang benar-benar dipakai sebuah ekspresi; argumen dan variabel lokal tidak dihitung.
@@ -29,13 +29,17 @@ kait_r <- function() {
   list(nama = nama, kait = kait, baris = vapply(file, function(f) length(readLines(f)), 0L, USE.NAMES = FALSE), fungsi = lengths(buat))
 }
 kait_js <- function() {
-  file <- list.files("app/js", "\\.js$", full.names = TRUE)
+  file <- list.files("app/js", "\\.js$", full.names = TRUE, recursive = TRUE)
+  sebutan <- function(f) sub("\\.js$", "", substring(f, nchar("app/js/") + 1))
   kait <- do.call(rbind, lapply(file, function(f) {
-    m <- regmatches(readLines(f), regexpr("from '\\./[a-z-]+\\.js'", readLines(f)))
-    ke <- sub("from '\\./(.*)\\.js'", "\\1", m)
-    data.frame(dari = rep(sub("\\.js$", "", basename(f)), length(ke)), ke = ke)
+    baris <- readLines(f)
+    m <- sub("^from '(.*)\\.js'$", "\\1", regmatches(baris, regexpr("from '\\.\\.?/[a-z/-]+\\.js'", baris)))
+    asal <- dirname(sebutan(f))
+    ke <- ifelse(startsWith(m, "../"), substring(m, 4), paste0(if (asal != ".") paste0(asal, "/"), substring(m, 3)))
+    data.frame(dari = rep(sebutan(f), length(ke)), ke = ke)
   }))
-  list(nama = sub("\\.js$", "", basename(file)), kait = kait, baris = vapply(file, function(f) length(readLines(f)), 0L, USE.NAMES = FALSE))
+  kait <- kait[kait$ke %in% sebutan(file), ] # tanpa pustaka WebR
+  list(nama = sebutan(file), kait = kait, baris = vapply(file, function(f) length(readLines(f)), 0L, USE.NAMES = FALSE))
 }
 # Kelompok file yang saling bergantung (lebih dari satu file) lewat keterjangkauan.
 putaran <- function(nama, kait) {

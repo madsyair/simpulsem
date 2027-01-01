@@ -15,7 +15,8 @@ writeFileSync(path.join(staging, 'package.json'), JSON.stringify({ name: 'simpul
 const electronVersion = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).devDependencies.electron;
 const [output] = await packager({
   dir: staging, out: path.join(root, 'dist-desktop'), name: 'SimpulSEM', platform, arch, electronVersion, overwrite: true, prune: false,
-  icon: path.join(root, 'desktop/icon'), appCopyright: 'GPL-3.0-or-later', win32metadata: { CompanyName: 'SimpulSEM', FileDescription: 'SimpulSEM' },
+  icon: path.join(root, 'desktop/icon'), appCopyright: 'GPL-3.0-or-later',
+  extendInfo: { CFBundleDocumentTypes: [{ CFBundleTypeName: 'SimpulSEM', CFBundleTypeRole: 'Editor', LSHandlerRank: 'Owner', CFBundleTypeExtensions: ['simpul', 'simpuldata'] }] }, win32metadata: { CompanyName: 'SimpulSEM', FileDescription: 'SimpulSEM' },
 });
 cpSync(path.join(root, 'LICENSE.md'), path.join(output, 'LICENSE-SimpulSEM.md'));
 console.log(output);

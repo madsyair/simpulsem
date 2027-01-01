@@ -49,19 +49,14 @@ async function call(webR, expression, env = {}) {
 const columnsToData = ({ columns, values }) =>
   Object.fromEntries(columns.map((name, k) => [name, [values[k]].flat()]));
 
-// WebR tidak dapat mengubah larik kosong, jadi tanpa jawaban dikirim null.
-const answerArguments = (answers) => {
-  const texts = Object.keys(answers);
-  return texts.length ? { texts, numbers: Object.values(answers) } : { texts: null, numbers: null };
-};
-
-/** @param {object} answers angka untuk jawaban teks, misalnya {STS: 1}; kosong untuk pengenalan otomatis */
-export async function importCsv(bytes, answers = {}) {
+/** Membaca file CSV: semua kolom beserta catatan pembacaannya. */
+export async function importCsv(bytes) {
   const webR = await worker(0);
   await speak(webR);
   await webR.FS.writeFile(DATA_FILE, bytes);
-  const survey = await call(webR, `web_import("${DATA_FILE}", texts, numbers)`, answerArguments(answers));
-  return { ...survey, data: columnsToData(survey), categories: Object.fromEntries(survey.categories.map(({ name, values }) => [name, [values].flat()])) };
+  const { columns, line, ...notes } = await call(webR, `web_import("${DATA_FILE}")`);
+  // Kolom dengan satu responden tiba sebagai nilai tunggal.
+  return { ...notes, line: [line].flat(), columns: columns.map((c) => ({ ...c, values: [c.values].flat() })) };
 }
 
 export async function loadExample() {
@@ -100,10 +95,23 @@ async function runJob(webR, job) {
 }
 
 /** Menyajikan hasil terakhir dalam bahasa yang sedang dipilih, tanpa menghitung ulang. */
-export async function present({ codes, answers }) {
+export async function present(preparation) {
   const main = await worker(0);
   await speak(main);
-  return call(main, 'web_present(codes, texts, numbers)', { codes, ...answerArguments(answers) });
+  return call(main, 'web_present(preparation)', { preparation });
+}
+
+/** Koefisien jalur tanpa bootstrap untuk data lain; null bila modelnya tidak dapat dihitung. */
+export async function pathsOnly({ data, model, settings }) {
+  const quick = { ...settings, bootstrap: 0, ipma: 'none' };
+  const main = await worker(0);
+  try {
+    await call(main, estimateCall(quick), estimateArguments(data, model, quick, null));
+    return await call(main, 'web_paths()');
+  } catch (error) {
+    console.warn(error);
+    return null;
+  }
 }
 
 // Pekerja yang mati tidak pernah menjawab. Setelah pekerja utama selesai,
@@ -120,13 +128,13 @@ function discard(index) {
  * Menghitung model. Pekerjaan (potongan bootstrap dan permutasi) dibagi ke
  * pekerja yang sedang luang; hasilnya disusun menurut nomornya, jadi tidak
  * bergantung pada banyaknya pekerja.
- * @param {{data: object, model: object, settings: object, comparison: object|null, codes: string, answers: object}} request
+ * @param {{data: object, model: object, settings: object, comparison: object|null, preparation: string}} request
  *   comparison: { column, first, second, member } dengan member 1, 2, atau null per responden
  * @param {(done: number, total: number, workers: number) => void} onProgress
  * @param {AbortSignal} signal
  * @returns {Promise<object|null>} hasil, atau null bila dibatalkan
  */
-export async function analyse({ data, model, settings, comparison, codes, answers }, onProgress, signal) {
+export async function analyse({ data, model, settings, comparison, preparation }, onProgress, signal) {
   const env = estimateArguments(data, model, settings, comparison);
   const expression = estimateCall(settings);
   const main = await worker(0);
@@ -175,5 +183,5 @@ export async function analyse({ data, model, settings, comparison, codes, answer
     await call(main, 'web_store(job, draws)', { job: job + 1, draws: draws[job].map((v) => v ?? NaN) });
   }
   await call(main, 'web_result()');
-  return present({ codes, answers });
+  return present(preparation);
 }

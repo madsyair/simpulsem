@@ -1,0 +1,21 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{fontspec}\setmainfont{TeX Gyre Heros}\hyphenpenalty=10000\exhyphenpenalty=10000
+\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,fit,calc,backgrounds}
+\definecolor{biru}{HTML}{14506B}\definecolor{jingga}{HTML}{B04A00}\definecolor{abu}{HTML}{52636E}\definecolor{langit}{HTML}{E1EDF5}\definecolor{krem}{HTML}{FBF1DE}
+\tikzset{every node/.style={font=\small,align=center},
+ kotak/.style={draw=biru,fill=langit,rounded corners=3pt,minimum height=9mm,inner sep=5pt,text width=#1},kotak/.default=34mm,
+ putus/.style={draw=jingga,fill=krem,diamond,aspect=2.2,inner sep=1pt,text width=#1},putus/.default=26mm,
+ ujung/.style={draw=biru,fill=biru,text=white,rounded rectangle,minimum height=8mm,inner xsep=9pt},
+ data/.style={draw=abu,fill=white,trapezium,trapezium left angle=75,trapezium right angle=105,inner sep=4pt,text width=#1},data/.default=28mm,
+ garis/.style={-{Stealth[length=2.4mm]},draw=abu,line width=.8pt},balik/.style={garis,draw=jingga,dashed},ket/.style={font=\footnotesize,text=abu},
+ bingkai/.style={draw=abu,dashed,rounded corners=4pt,inner sep=7pt}}
+\begin{document}\begin{tikzpicture}[node distance=5mm]
+\node[kotak=34mm](a){\textbf{Isi asli}\\\texttt{comp\_2} = 55\\tidak pernah diubah};
+\node[kotak=34mm,right=12mm of a](b){\textbf{Langkah 1}\\sunting sel\\55 menjadi 5};
+\node[kotak=34mm,right=12mm of b](c){\textbf{Langkah 2}\\balik skor 1 sampai 7\\$1+7-5=3$};
+\node[kotak=34mm,right=12mm of c,fill=krem,draw=jingga](d){\textbf{Data untuk model}\\\texttt{comp\_2\_r} = 3};
+\foreach \x/\y in {a/b,b/c,c/d}\draw[garis](\x)--(\y);
+\node[kotak=80mm,below=14mm of $(b)!.5!(c)$,fill=white](r){\texttt{data <- edit\_cells(data, 5, "comp\_2", "5")}\\\texttt{data <- reverse\_score(data, "comp\_2", 1, 7, "comp\_2\_r")}};
+\draw[balik](b)--(r);\draw[balik](c)--(r);
+\node[ket,below=1mm of r]{langkah yang sama ditulis sebagai R script};
+\end{tikzpicture}\end{document}

@@ -22,10 +22,10 @@ export const respondents = (data) => Object.values(data)[0].length;
 export function summarise(data) {
   return Object.entries(data).map(([name, values]) => {
     const known = values.filter((v) => v !== null);
-    const mean = known.reduce((a, b) => a + b, 0) / known.length;
+    const over = (combine) => (known.length ? known.reduce(combine) : null);
     return {
-      name, missing: values.length - known.length, mean,
-      min: known.reduce((a, b) => Math.min(a, b), Infinity), max: known.reduce((a, b) => Math.max(a, b), -Infinity),
+      name, missing: values.length - known.length, mean: known.length ? over((a, b) => a + b) / known.length : null,
+      min: over((a, b) => Math.min(a, b)), max: over((a, b) => Math.max(a, b)),
       distinct: new Set(known).size,
     };
   });
@@ -33,11 +33,20 @@ export function summarise(data) {
 
 export const countCode = (raw, code) => Object.values(raw).reduce((sum, values) => sum + values.filter((v) => v === code).length, 0);
 
-/** Nama panjang, misalnya kalimat pertanyaan, ditampilkan sebagai P1, P2, ... menurut urutan kolom. */
-export function shortName(data, name) {
+const numbered = new WeakMap();
+/**
+ * Nama panjang, misalnya kalimat pertanyaan, ditampilkan sebagai P1, P2, ...
+ * menurut urutan kolom angka. Kolom yang tidak dipakai tetap menempati nomornya,
+ * dan hasil balik skor memakai nomor kolom asalnya: P4 menjadi P4_r.
+ */
+export function shortName(table, name) {
   if (name.length <= LONG_NAME) return name;
-  const column = Object.keys(data).indexOf(name);
-  return column < 0 ? name : `P${column + 1}`; // komponen bukan kolom data
+  if (!numbered.has(table)) {
+    const own = table.columns.filter((c) => c.type === 'number' && !c.from);
+    const places = new Map(own.map((c, k) => [c.id, `P${k + 1}`]));
+    numbered.set(table, new Map(table.columns.map((c) => [c.name, c.from ? `${places.get(c.from) ?? c.name}_r` : places.get(c.id)])));
+  }
+  return numbered.get(table).get(name) ?? name; // komponen bukan kolom data
 }
 
 export const isData = (data) => data && typeof data === 'object' && !Array.isArray(data) && Object.keys(data).length > 0

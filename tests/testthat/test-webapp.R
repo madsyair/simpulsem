@@ -27,15 +27,15 @@ test_that("FR-012: hasil lewat jembatan sama dengan run_analysis()", {
   for (job in 1:3) web_store(job, web_job(job))
   result <- {
     web_result()
-    reply(web_present("-99"))$value
+    reply(web_present("data <- 1"))$value
   }
   direct <- run_analysis(example$data, example$model, settings)
   keys <- vapply(result$tables, function(t) t$key, "")
   paths <- result$tables[[match("paths", keys)]]
   expect_equal(unlist(paths$values[[3]]), direct$tables$paths$estimate)
   expect_equal(unlist(paths$values[[7]]), direct$tables$paths$lower)
-  expect_equal(keys[1:4], c("indicators", "reliability", "htmt", "fornell_larcker"))
-  expect_match(result$script, "missing_codes = \"-99\"", fixed = TRUE)
+  expect_equal(keys[2:5], c("indicators", "reliability", "htmt", "fornell_larcker"))
+  expect_match(result$script, "data <- 1", fixed = TRUE)
   expect_length(result$answers, 3)
   # Ganti bahasa menyajikan ulang hasil yang sama tanpa menghitung lagi.
   withr::local_options(simpulsem.language = "en")
@@ -81,8 +81,8 @@ test_that("R14: perhitungan yang dibatalkan tidak mengubah hasil sebelumnya", {
 test_that("T1: skrip R unduhan selalu dapat dibaca R", {
   settings <- complete_settings(list())
   model <- example_survey(20)$model
-  for (answers in list(NULL, answer_codes(NA, NA), c("Sangat \"baik\"" = 5, STS = 1))) {
-    expect_type(parse(text = report_script(model, settings, "", answers)), "expression")
+  for (preparation in list(NULL, "data <- code_text(data, \"KP1\", c(\"sangat \\\"baik\\\"\" = 5))")) {
+    expect_type(parse(text = report_script(model, settings, preparation)), "expression")
   }
 })
 
@@ -96,7 +96,7 @@ test_that("K1: IPMA yang ditahan tidak menggagalkan hasil di browser", {
     started <- run_web(example, list(bootstrap = 0, ipma = "1-7"))
     expect_null(started$error)
     web_result()
-    reply(web_present("-99"))$value
+    reply(web_present("data <- 1"))$value
   }
   stray <- present(values = 55)
   expect_length(stray$ipma$averages, 0)

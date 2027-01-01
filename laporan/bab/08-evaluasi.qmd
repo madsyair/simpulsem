@@ -148,7 +148,7 @@ tabel(data.frame(
 ), c("Tempat", "Banyak uji", "Yang diperiksa"))
 ```
 
-Ketika bab ini ditulis (1 Januari 2027), uji engine R, logika antarmuka, dan browser dijalankan, dan semuanya lulus tanpa ada yang dilewati. Uji browser dijalankan sebelum penyesuaian terakhir pada tata letak kanvas. Uji desktop memerlukan aplikasi yang sudah dikemas. Uji itu dijalankan alur kerja rilis di Windows, macOS, dan Linux, tetapi belum untuk versi `r h$versi` karena versi ini belum dirilis.
+Ketika bab ini ditulis (1 Januari 2027), uji engine R, logika antarmuka, dan browser dijalankan, dan semuanya lulus tanpa ada yang dilewati. Uji browser dijalankan sebelum penyesuaian terakhir pada tata letak kanvas. Uji desktop memerlukan aplikasi yang sudah dikemas. Uji itu dijalankan alur kerja rilis di Windows, macOS, dan Linux, dan untuk versi `r h$versi` sudah lulus di Linux. Windows dan macOS menunggu rilis.
 
 Banyaknya uji tidak sama dengan kekuatannya. Seperti diuraikan di @sec-vmodel, 14 dari 31 kerusakan yang sengaja dibuat masih lolos pada putaran kedua versi 0.1. Celah yang dilaporkan saat itu sudah ditutup dengan uji baru, tetapi uji mutasi tidak diulang untuk seluruh engine. Bagian kode yang rusak tanpa ketahuan uji masih mungkin ada.
 
@@ -186,6 +186,13 @@ Uji otomatis menjawab pertanyaan yang sudah terpikirkan. Agen pemeriksa dipakai 
 | 0.3 | 2 | 1 *major* | Temuan kelompok hilang bila hanya data gabungan yang tidak layak |
 | 0.3 | 3 | Tidak ada (2 *minor*) | Saran jumlah sampel dan cakupan uji arsitektur |
 | 0.3 | Pemeriksaan laporan | 1 *blocker*, beberapa *major* | IPMA yang ditahan membuat seluruh hasil gagal tampil di browser |
+| 0.4 | 1 | 4 *blocker*, belasan *major* | Identitas responden ikut ke file yang dibagikan; percobaan memilih responden tidak terlihat di laporan |
+| 0.4 | 2 | 2 *blocker*, 4 *major* | Nomor 16 angka berubah ketika menjadi teks; identitas terbuka lagi setelah isinya diubah |
+| 0.4 | 3 | 4 *major* | Salah ketik pada *paste* dianggap judul, sehingga jawaban bergeser ke responden lain |
+| 0.4 | 4 | 1 *major* | Pergeseran yang sama masih terjadi pada kolom kosong di samping data terisi |
+| 0.4 | 5 | 1 *major* | *Paste* mengubah 1.500 menjadi 1,5 dan 04071 menjadi 4071 tanpa pemberitahuan |
+| 0.4 | 6 | Tidak ada (2 *minor*) | Saran pada pesan kesalahan dan baris kosong di akhir *paste* |
+
 
 : Temuan berat pada setiap putaran tinjauan. {#tbl-ev-tinjauan}
 
@@ -212,17 +219,24 @@ Dalam @tbl-ev-fr, status "terpenuhi" berarti kriteria penerimaannya punya bukti 
 | FR-010 Penilaian berbahasa sehari-hari | `test-report.R`; beberapa ambang buatan sendiri | sebagian |
 | FR-011 Laporan dan skrip R | `test-report.R`, `test-advanced.R` | terpenuhi |
 | FR-012 WebAssembly | `test-webapp.R`, uji browser tanpa internet | terpenuhi |
-| FR-013 Desktop | Uji desktop pada alur rilis; belum untuk 0.3 | sebagian |
+| FR-013 Desktop | Uji desktop Linux, termasuk membuka file dari sistem; Windows dan macOS pada alur rilis | sebagian |
 | FR-014 Paralel | Hasil satu dan dua *core* identik | terpenuhi |
 | FR-015 Mudah dipakai | Uji browser; belum ada uji dengan mahasiswa | sebagian |
 | FR-016 Dwibahasa | `test-language.R`, uji browser | terpenuhi |
 | FR-017, FR-018 Moderasi, *higher-order construct* | `test-advanced.R` | terpenuhi |
 | FR-020 Modular | `test-architecture.R`, @sec-modularitas | terpenuhi |
 | FR-021, FR-022 Kelompok, IPMA | `test-groups.R`, `test-reference.R` | terpenuhi |
+| FR-023 sampai FR-027 Editor, metadata, riwayat | `prepare.test.mjs`, `test-prepare.R`, uji browser | terpenuhi |
+| FR-028 Pemeriksaan data | `prepare.test.mjs`; batas 10 dan 5% buatan sendiri | sebagian |
+| FR-029 Format file | Uji browser dan desktop | terpenuhi |
+| FR-030 Quarto dan R Markdown | Paket unduhan dirender ke HTML, Word, dan PDF | terpenuhi |
+| FR-031 Pemeriksaan asumsi | `test-assumptions.R`, @tbl-asumsi-simulasi | terpenuhi |
+| NFR-004 Identitas | `prepare.test.mjs`, uji browser; pengenalannya tebakan | sebagian |
+| NFR-005 Papan ketik | Uji browser dan pemeriksa GUI | terpenuhi |
 | NFR-002 Data tetap di perangkat | CSP (@sec-perancangan), uji tanpa internet | terpenuhi |
 | NFR-003 Beban server | Server hanya membagikan file statis | terpenuhi |
 
-: Pemenuhan kebutuhan versi 0.3. {#tbl-ev-fr}
+: Pemenuhan kebutuhan versi 0.4. {#tbl-ev-fr}
 
 NFR-001 dinilai terpisah karena bergantung pada pengukuran waktu: `r if (ev_nfr1 && h$waktu_bootstrap < 60) "terpenuhi pada mesin yang diukur, baik di R maupun di browser" else if (h$waktu_bootstrap < 60) "baru terpenuhi di R" else "belum terpenuhi"`. FR-010 berstatus sebagian karena kriterianya meminta ambang bersumber. Beberapa ambang ditetapkan pengembang, belum dari literatur: batas 0,8 untuk uji MICOM yang kurang peka (`WEAK_COMPOSITION`), jalur terkuat 0,25 untuk ukuran sampel kelompok (`GROUP_PATH_LIMIT`), rasio ukuran kelompok 2 (`GROUP_RATIO`), dan 5% jawaban di luar skala untuk IPMA (`STRAY_SHARE`).
 

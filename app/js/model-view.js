@@ -5,7 +5,7 @@ import { plural, t } from './language.js';
 import { arrange, bottomOf } from './layout.js';
 import * as edit from './model.js';
 import { dashedNote } from './report.js';
-import { app, changeModel, changesSince, commit, label, model, modelIsFresh, state, undoAction } from './state.js';
+import { app, changeModel, changesSince, commit, label, model, modelIsFresh, prepared, state, undoAction } from './state.js';
 import { connectToolbar, placeToolbar, renderToolbar } from './toolbar.js';
 
 // Di bawah perbesaran ini tulisan indikator terlalu kecil untuk dibaca.
@@ -91,11 +91,14 @@ export function pictureOfModel() {
   return picture;
 }
 
+/** Kolom yang ditawarkan sebagai indikator. */
+const offered = () => Object.keys(prepared().raw).filter((name) => !prepared().closed.has(name));
+
 export function renderModelView() {
   renderCanvas();
-  if (!state.project.raw) return;
+  if (!state.project.dataset) return;
   const used = edit.usedIndicators(model());
-  const free = Object.keys(state.project.raw).filter((name) => !used.has(name));
+  const free = offered().filter((name) => !used.has(name));
   state.checked = new Set([...state.checked].filter((name) => free.includes(name)));
   const list = byId('indicator-list');
   const scroll = list.scrollTop;
@@ -104,7 +107,7 @@ export function renderModelView() {
   list.scrollTop = scroll;
   if (focused) list.querySelector(`input[value="${CSS.escape(focused)}"]`)?.focus();
   const groups = edit.prefixGroups(free);
-  byId('group-offer').replaceChildren(...(groups.size > 1 ? [element('p', { className: 'muted' }, t(`Found ${plural(groups.size, 'column prefix')}: ${[...groups.keys()].join(', ')}.`, `Ditemukan ${groups.size} awalan nama kolom: ${[...groups.keys()].join(', ')}.`)),
+  byId('group-offer').replaceChildren(...(groups.size > 1 ? [element('p', { className: 'muted' }, t(`Found ${plural(groups.size, 'column prefix', 'column prefixes')}: ${[...groups.keys()].join(', ')}.`, `Ditemukan ${groups.size} awalan nama kolom: ${[...groups.keys()].join(', ')}.`)),
     element('button', { type: 'button', id: 'create-auto', onclick: createFromGroups }, t(`Create ${plural(groups.size, 'construct')}`, `Buat ${groups.size} konstruk`))] : []));
   renderCreateButton();
   renderPathForm();
@@ -215,8 +218,11 @@ export function createFromForm(event) {
 
 function createFromGroups() {
   const used = edit.usedIndicators(model());
-  changeModel(arrange(edit.constructsFromPrefixes(model(), Object.keys(state.project.raw).filter((i) => !used.has(i)))));
+  changeModel(arrange(edit.constructsFromPrefixes(model(), offered().filter((i) => !used.has(i)))));
   fitCanvas();
+  const now = edit.usedIndicators(model());
+  const left = offered().filter((name) => !now.has(name)).map(label);
+  if (left.length) toast(t(`Not included because their names fit no group: ${left.join(', ')}. Tick them and add them to a construct if needed.`, `Tidak ikut karena namanya tidak cocok dengan kelompok mana pun: ${left.join(', ')}. Centang dan tambahkan ke konstruk bila diperlukan.`));
 }
 
 export function tidy() {

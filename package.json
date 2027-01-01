@@ -1,6 +1,6 @@
 {
   "name": "simpulsem",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "SimpulSEM: Sistem Interaktif Model PLS Untuk variabel Laten",
   "license": "GPL-3.0-or-later",
   "private": true,

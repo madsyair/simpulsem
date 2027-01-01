@@ -625,6 +625,68 @@ Konstruk yang dikeluarkan karena *weight* negatif: `r tl_daftar(tl_hilang)`. Kon
 
 IPMA bersifat deskriptif. Garis rata-rata bergantung pada konstruk yang kebetulan ada di model, sehingga titik di dekat garis tidak punya kategori yang kokoh. "Naik satu poin" adalah ramalan dari data pengamatan, bukan jaminan hasil tindakan, dan biaya perbaikan tidak masuk hitungan. IPMA tidak tersedia untuk *consistent* PLS, yang jalurnya tidak berpadanan dengan skor responden, maupun untuk model berinteraksi, yang *total effect*-nya berubah menurut moderator.
 
+## F-19 dan F-20: Pemeriksaan asumsi {#sec-tl-asumsi}
+
+Setiap metode bersandar pada anggapan. Yang berbahaya bukan anggapannya, melainkan bila pembaca tidak tahu anggapan mana yang sudah diperiksa. Aplikasi membaginya menjadi tiga: yang dapat diperiksa dari data, yang bukan syarat PLS-SEM, dan yang hanya dapat dijawab oleh desain penelitian. Dua pemeriksaan di kelompok pertama memerlukan rumus baru.
+
+### *Common method bias*: *full collinearity* VIF
+
+Misalnya, sebagian responden selalu mencentang angka tinggi, apa pun pertanyaannya. Semua konstruk lalu tampak berhubungan, padahal yang mereka bagi hanyalah kebiasaan mengisi. Bila kebiasaan itu kuat, setiap konstruk dapat diramalkan dari konstruk lainnya. Kock [-@kock2015] memakai akibat tersebut sebagai tanda. Setiap konstruk $j$ diregresikan pada **semua** konstruk lain, bukan hanya prediktornya:
+
+$$
+\mathrm{VIF}_j=\frac{1}{1-R_j^2}=(\mathbf R^{-1})_{jj},
+$$ {#eq-tl-fullvif}
+
+dengan $\mathbf R$ matriks korelasi skor semua konstruk dan $R_j^2$ hasil regresi tadi. Pedomannya 3,3. Nilai yang mencapainya berarti $R_j^2$ sekitar 0,70: tujuh puluh persen varians konstruk itu sudah ada di konstruk lain. Pedoman ini dibuat untuk skor komposit, jadi aplikasi memakai korelasi skor juga ketika metode yang dipilih PLSc.
+
+```{r}
+#| results: asis
+kode("R/assumptions.R", "full_collinearity")
+```
+
+### Linearitas: Ramsey RESET
+
+Koefisien jalur menggambarkan garis lurus. Misalnya, pelayanan yang membaik dari buruk ke cukup sangat menaikkan kepuasan, tetapi dari baik ke sempurna hampir tidak berpengaruh. Garis lurus akan meleset di kedua ujung dengan pola yang sama. Kuadrat prediktor menangkap pola itu. Uji RESET [@ramsey1969], yang dianjurkan untuk memeriksa ketahanan model struktural PLS-SEM [@sarstedt2020], menanyakan apakah kuadrat tersebut menambah penjelasan. Ada beberapa varian. Kami menambahkan kuadrat setiap prediktor, sedangkan varian lain menambahkan pangkat dari nilai taksiran, sehingga *p value* dari paket lain dapat berbeda bila variannya berbeda:
+
+$$
+F=\frac{(\mathrm{RSS}_0-\mathrm{RSS}_1)/q}{\mathrm{RSS}_1/(n-k_1)}.
+$$ {#eq-tl-reset}
+
+$\mathrm{RSS}_0$ jumlah kuadrat sisaan persamaan semula, $\mathrm{RSS}_1$ setelah $q$ kuadrat prediktor ditambahkan, dan $k_1$ banyaknya koefisien pada persamaan kedua. Bila hubungan sebenarnya lurus, $F$ mengikuti sebaran F dengan derajat bebas $q$ dan $n-k_1$. Uji dilakukan sekali untuk setiap konstruk endogen, lalu *p value*-nya disesuaikan dengan cara Holm supaya peluang keliru untuk seluruh model paling banyak sekitar 5%. Sebaran F itu mengandaikan sisaan normal dengan ragam tetap; akibat pelanggarannya diperiksa dengan simulasi di bawah.
+
+```{r}
+#| results: asis
+kode("R/assumptions.R", "linearity_tests", 8:21)
+```
+
+Dua keadaan dilewati dengan sengaja. Prediktor yang hanya bernilai dua, misalnya 0 dan 1, tidak mungkin melengkung, karena dua titik selalu dapat dihubungkan garis lurus. Kuadrat yang sudah dimasukkan pengguna sebagai *quadratic effect* juga tidak diuji ulang.
+
+### Hasil pada data reputasi dan buktinya
+
+Pada data reputasi, *full collinearity* VIF tertinggi `r ang(max(h$asumsi$vif), 2)` (`r names(which.max(h$asumsi$vif))`), dan *p value* RESET terkecil `r ang(min(h$asumsi$p, na.rm = TRUE))` untuk `r names(which.min(h$asumsi$p))`. Tabel lengkapnya tampak pada @fig-asumsi.
+
+VIF itu di atas pedoman, tetapi belum tentu berarti bias. Kualitas (QUAL) memang berdekatan isinya dengan kinerja, kompetensi, dan kesukaan, sehingga mudah diramalkan dari ketiganya. Contoh yang lebih tegas muncul ketika konstruk biaya berpindah (SC) dimasukkan untuk model moderasi di @sec-langkah-moderasi. Skor SC berkorelasi `r ang(h$asumsi_sc$r, 2)` dengan QUAL, dan VIF QUAL naik menjadi `r ang(h$asumsi_sc$vif[["QUAL"]], 2)`. Dua konstruk itu hampir membawa keterangan yang sama. Dari korelasi saja, kemiripan isi dan cara pengukuran yang sama tidak dapat dibedakan. Karena itu, aplikasi menulis "Tinjau", menyebut kedua kemungkinan, dan menyarankan pemeriksaan cara pengumpulan datanya.
+
+![Tabel Pemeriksaan asumsi pada data reputasi.](layar/17-asumsi.png){#fig-asumsi width=100%}
+
+Kedua hitungan dicocokkan dengan `lm()` dan `anova()` di uji otomatis. Pertanyaan yang lebih penting: seberapa sering tandanya benar? Jawabannya dicari pada data buatan yang hubungannya diketahui, 600 ulangan untuk setiap keadaan (@tbl-asumsi-simulasi).
+
+```{r}
+#| label: tbl-asumsi-simulasi
+#| tbl-cap: "Seberapa sering tanda muncul pada 600 data buatan, dalam persen. Empat konstruk, empat indikator."
+sim <- h$asumsi_simulasi
+baris <- c(lurus = "Lurus, n = 200", lurus_besar = "Lurus, n = 1.000", likert = "Lurus, Likert, n = 200", timpang = "Lurus, Likert sangat timpang, n = 1.000",
+           lengkung = "Melengkung, n = 200", lengkung_likert = "Melengkung, Likert, n = 200", metode30 = "30% varians dari metode", metode50 = "50% varians dari metode")
+tabel(data.frame(keadaan = unname(baris), lengkung = vapply(names(baris), function(k) 100 * sim[[k]][["lengkung"]], 0), bias = vapply(names(baris), function(k) 100 * sim[[k]][["bias"]], 0)),
+      kolom = c("Keadaan sebenarnya", "Tanda melengkung (%)", "Tanda *common method bias* (%)"), digit = 1)
+```
+
+Ada dua pelajaran. RESET bekerja pada taraf sekitar 5% untuk data biasa, tetapi jawaban yang sangat timpang pada sampel besar memicunya `r persen(sim$timpang[["lengkung"]])` dari waktu, walaupun hubungan dasarnya lurus. Lalu, *full collinearity* VIF hampir tidak bereaksi ketika 30% varians berasal dari metode. Jadi, nilai di bawah 3,3 **bukan** bukti bahwa bias tidak ada. Kalimat di aplikasi mengatakan kedua batas ini.
+
+### Yang tidak diuji
+
+Normalitas ditampilkan dengan keterangan "bukan syarat", karena interval *bootstrap* tidak menganggap data normal. Kebebasan antarresponden dan prediktor yang terlewat ditulis "tidak dapat diuji di sini". Responden dari kelas yang sama, misalnya, mungkin saling memengaruhi, tetapi tidak ada angka di file yang dapat mengungkapkannya bila kolom kelasnya tidak ada. *Endogeneity* dan kelompok tersembunyi dapat diperiksa dengan metode yang belum tersedia di versi ini [@sarstedt2020].
+
 ## Ringkasan
 
 @tbl-tl-ringkas merangkum keputusan yang membuat aplikasi berbeda dari penerapan langsung rumus buku.

@@ -70,10 +70,8 @@ judge_attenuation <- function(fit) {
   )))
 }
 
-# Metode akar kuadrat terbalik (Kock & Hadaya, 2018) untuk uji dua sisi.
 judge_sample <- function(fit, level) {
-  constant <- stats::qnorm(1 - (1 - level) / 2) + stats::qnorm(POWER)
-  detectable <- constant / sqrt(fit$n)
+  detectable <- detectable_path(fit$n, level)
   small <- sum(abs(fit$paths[fit$model$index$edges]) < detectable)
   list(finding("info", say("Sample size", "Ukuran sampel"), paste0(
     say("As a rough guide, %d respondents have a %s chance (power) of detecting a coefficient of %s or more.",

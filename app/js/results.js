@@ -1,6 +1,7 @@
 // Layar hasil. Hasil adalah potret: tetap tampil, dengan peringatan, setelah
 // model atau pengaturannya berubah.
-import { download, element, toast } from './dom.js';
+import { analysisPackage } from './analysis-package.js';
+import { download, element, guarded, toast } from './dom.js';
 import { t } from './language.js';
 import * as report from './report.js';
 
@@ -43,7 +44,7 @@ function linkHighlights(root) {
  * @param {{output: object, diagram: string, changes: string[]}} snapshot changes berisi yang berubah sejak dihitung
  * @param {{recalculate: Function, showPath: Function}} actions
  */
-export function showResults(container, { output, diagram, changes }, actions) {
+export function showResults(container, { output, diagram, changes, preparation }, actions) {
   const { findings, tables } = output;
   const openTable = (key) => {
     const section = container.querySelector(`#table-${key}`);
@@ -74,7 +75,7 @@ export function showResults(container, { output, diagram, changes }, actions) {
       element('div', { className: 'row' },
         element('button', { type: 'button', className: 'primary', onclick: () => download(t('pls-sem-report.html', 'laporan-pls-sem.html'), report.reportHtml(output, diagram), 'text/html') }, t('Download report', 'Download laporan')),
         element('button', { type: 'button', onclick: () => download(t('pls-sem-tables.csv', 'tabel-pls-sem.csv'), `\ufeff${report.allTablesCsv(output)}`, 'text/csv') }, t('Download all tables', 'Download semua tabel')),
-        element('button', { type: 'button', onclick: () => download('analysis.R', output.script, 'text/plain') }, t('Download R script', 'Download R script')))),
+        element('button', { type: 'button', title: t('R script, data without identity columns, and the report as Quarto and R Markdown', 'R script, data tanpa kolom identitas, dan laporan dalam Quarto dan R Markdown'), onclick: guarded(async () => download(t('analysis.zip', 'analisis.zip'), await analysisPackage(output, diagram, preparation))) }, t('Download R and Quarto', 'Download R dan Quarto')))),
     element('div', {},
       element('section', { id: 'summary' }, element('p', { className: 'lead' }, report.leadSentence(output)),
         ...(attention.length ? [element('h2', {}, t('Needs your attention', 'Yang perlu ditinjau')), element('ul', { className: 'findings' }, ...attention.slice(0, 5).map((f) => report.findingElement(f, openTable)))] : []),

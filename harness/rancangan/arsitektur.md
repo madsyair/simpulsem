@@ -4,6 +4,8 @@ Status: lapisan dan kontrak modul 1 **sudah ada** (0.3). Selebihnya **rencana**.
 
 ## 1. Keadaan sekarang (0.3)
 
+*Pembaruan 0.4: lapisan dataset, kontrak alat persiapan, dan uji arsitektur JavaScript sudah ada.*
+
 Dua program, satu jembatan. Antarmuka JavaScript (25 berkas, tanpa putaran ketergantungan) dan engine R (7 lapisan, tanpa putaran). Modul analisis mendaftarkan tabel, isi, status, dan temuannya; layar, laporan, dan CSV mengikutinya.
 
 Yang belum modular:
@@ -38,8 +40,11 @@ Inti yang tidak berubah: lapisan hitung (algoritma, estimasi, bootstrap), pembag
 | Versi | Perubahan arsitektur | Fitur |
 |---|---|---|
 | 0.4 | Lapisan dataset dan riwayat; kontrak `tool`; uji arsitektur JavaScript | Editor data, metadata, menu Siapkan data |
-| 0.5 | Kontrak `reader`; kontrak analisis 2 (`settings`, `jobs`) | SPSS, gabung file |
-| 0.6 | `charts()` umum; kontrak `exporter` | Analisis baru, misalnya CVPAT dan NCA |
+| 0.5 | Kontrak metode (ADR-010) dan `reader`; PLS menjadi metode pertama; satu modul seretan (ADR-011) | Drag and drop, SPSS, gabung file |
+| 0.5.1 | Tidak ada kontrak baru | NCA, Gaussian copula (ADR-012) |
+| 0.6 | Metode kedua membuktikan kontraknya; `charts()` umum | GSCA |
+| 0.7 | Keluarga berbasis faktor; kontrak `exporter` | CB-SEM dengan lavaan |
+| 0.8 | Tidak ada kontrak baru | FIMIX (ADR-012) |
 | 1.0 | Semua kontrak dibekukan dan didokumentasikan; panduan menulis modul | Perbaikan dari uji pakai di kampus |
 
 Urutan ini dipilih supaya setiap perubahan arsitektur langsung dipakai oleh fitur nyata pada versi yang sama.

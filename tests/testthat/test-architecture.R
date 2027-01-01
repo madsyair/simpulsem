@@ -2,11 +2,11 @@
 # lapisan di bawahnya, dan tidak ada dua berkas yang saling bergantung (ADR-008).
 LAYERS <- list(
   c("utils", "language", "thresholds"),
-  c("data", "model", "parameters", "settings", "example"),
-  c("algorithm", "estimate", "quality", "bootstrap", "groups", "predict", "ipma"),
+  c("data", "prepare", "model", "parameters", "settings", "example"),
+  c("algorithm", "estimate", "quality", "bootstrap", "groups", "predict", "ipma", "assumptions"),
   "modules",
   "module-*",
-  c("registry", "interpret", "answers", "analysis", "crosscheck"),
+  c("registry", "interpret", "answers", "analysis", "report", "crosscheck"),
   "webapp"
 )
 

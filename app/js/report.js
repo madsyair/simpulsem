@@ -27,19 +27,22 @@ export function tableRows(table) {
 }
 
 export function tableElement(table) {
-  const head = asList(table.labels).map((label, k) => element('th', { scope: 'col', className: table.types[k] === 'text' ? '' : 'number' }, label));
-  const body = tableRows(table).map((row) => element('tr', {}, ...row.map(({ value, flag, type }) => {
-    const cell = element('td', { className: [type === 'text' ? '' : 'number', flag].filter(Boolean).join(' ') }, cellText(value, type));
+  const titles = asList(table.labels);
+  const wordy = table.types.length > 3 && table.types.every((type) => type === 'text');
+  const head = titles.map((label, k) => element('th', { scope: 'col', className: table.types[k] === 'text' ? '' : 'number' }, label));
+  const body = tableRows(table).map((row) => element('tr', {}, ...row.map(({ value, flag, type }, k) => {
+    const cell = element('td', { className: [type === 'text' ? '' : 'number', flag].filter(Boolean).join(' '), ...(wordy && { 'data-title': titles[k] }) }, cellText(value, type));
     if (flag) cell.append(element('span', { className: 'flag' }, ` (${statusText(flag).toLowerCase()})`));
     return cell;
   })));
   return element('div', { className: 'table-wrap', tabIndex: 0, role: 'region', 'aria-label': table.title },
-    element('table', {}, element('thead', {}, element('tr', {}, ...head)), element('tbody', {}, ...body)));
+    element('table', { className: wordy ? 'wordy' : '' }, element('thead', {}, element('tr', {}, ...head)), element('tbody', {}, ...body)));
 }
 
-// Excel berpengaturan Indonesia memakai titik koma dan desimal koma; berpengaturan
-// Inggris memakai koma dan desimal titik.
-export function toCsv(table, separator = t(',', ';')) {
+/** @param {Array<Array>} rows baris-baris berisi teks, angka, atau null */
+export function csvText(rows, separator = t(',', ';')) {
+  // Excel berpengaturan Indonesia memakai titik koma dan desimal koma; berpengaturan
+  // Inggris memakai koma dan desimal titik.
   const cell = (value) => {
     if (value === null || value === undefined) return '';
     if (typeof value === 'number') return currentLanguage() === 'id' ? String(value).replace('.', ',') : String(value);
@@ -47,9 +50,9 @@ export function toCsv(table, separator = t(',', ';')) {
     const text = /^[=+@\-\t]/.test(value) ? `'${value}` : value;
     return /[",;\t\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
   };
-  const rows = tableRows(table).map((row) => row.map(({ value }) => value));
-  return [asList(table.labels), ...rows].map((row) => row.map(cell).join(separator)).join('\r\n');
+  return rows.map((row) => row.map(cell).join(separator)).join('\r\n');
 }
+export const toCsv = (table, separator) => csvText([asList(table.labels), ...tableRows(table).map((row) => row.map(({ value }) => value))], separator);
 
 /** Tahap yang punya temuan atau tabel, dengan batas kesimpulan di akhir. */
 export function stagesOf({ findings, tables }) {
@@ -103,10 +106,11 @@ export function answersElement(result) {
     }))));
 }
 
-export function methodLines({ settings, sample, version, interactions, higher, groups }) {
+export function methodLines({ settings, sample, version, interactions, higher, groups, preparation }) {
   const method = settings.consistent ? 'Consistent PLS (PLSc)' : 'PLS-SEM';
   const treatment = settings.missing === 'mean' ? 'mean replacement' : 'casewise deletion';
   const lines = [
+    ...preparation,
     t(`${method}, ${settings.scheme} weighting scheme, standardized indicators.`, `${method}, weighting scheme ${settings.scheme}, indikator distandardisasi.`),
     t(`${sample.n_used} of ${sample.n_total} respondents used; ${plural(sample.n_missing, 'missing value')}, handled by ${treatment}.`,
       `${sample.n_used} dari ${sample.n_total} responden dipakai; ${sample.n_missing} missing value, ditangani dengan ${treatment}.`),

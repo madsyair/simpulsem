@@ -12,17 +12,21 @@
 \begin{document}\begin{tikzpicture}[node distance=6mm and 5mm]
 \tikzset{ada/.style={draw=biru,fill=langit,rounded corners=3pt,text width=#1,minimum height=11mm,inner sep=4pt},rencana/.style={draw=jingga,dashed,line width=.8pt,fill=krem,rounded corners=3pt,text width=#1,minimum height=11mm,inner sep=4pt}}
 \node[ada=155mm](ui){\textbf{Antarmuka} (JavaScript): tahap Data, Model, Hasil; keadaan aplikasi; dua bahasa};
-\node[rencana=35mm,minimum height=30mm,below=8mm of ui.south west,anchor=north west](p){\textbf{Pembaca data}\\\texttt{reader}\\[2pt]CSV, Excel (ada, belum berkontrak)\\SPSS (0.5)};
-\node[rencana=35mm,minimum height=30mm,right=of p](t){\textbf{Alat penyiapan data}\\\texttt{tool}\\[2pt]Periksa, Kolom, Baris, Simpan (0.4)};
-\node[ada=35mm,minimum height=30mm,right=of t](m){\textbf{Modul analisis}\\kontrak 1 (ada)\\[2pt]tabel, isi, status, temuan};
-\node[rencana=35mm,minimum height=30mm,right=of m](o){\textbf{Keluaran}\\\texttt{exporter} (0.6)\\[2pt]HTML, CSV, R script (ada, belum berkontrak); Word};
-\node[rencana=35mm,below=of m](m2){\textbf{Kontrak 2}\\\texttt{settings, jobs} (0.5)\\\texttt{charts} (0.6)};
-\node[rencana=78mm,below=of p.south west,anchor=north west,yshift=-3mm](ds){\textbf{Dataset} (0.4)\\data asli, metadata, dan riwayat langkah};
-\node[ada=155mm,below=72mm of ui](job){\textbf{Pembagi pekerjaan paralel dan jembatan web}: \texttt{engine.js}, \texttt{webapp.R}};
-\node[ada=155mm,below=of job](inti){\textbf{Inti hitung} (R dasar): algoritma PLS, estimasi, bootstrap, permutasi, PLSpredict, IPMA};
+\node[rencana=35mm,minimum height=27mm,below=8mm of ui.south west,anchor=north west](p){\textbf{Pembaca data}\\\texttt{reader} (0.5)\\[2pt]CSV, Excel (ada, belum berkontrak); SPSS};
+\node[ada=35mm,minimum height=27mm,right=of p](t){\textbf{Alat penyiapan}\\\texttt{prepare/}\\[2pt]Periksa, Kolom, Baris, Simpan};
+\node[rencana=35mm,minimum height=27mm,right=of t](m){\textbf{Kontrak metode}\\(0.5)\\[2pt]menu, syarat model, perhitungan, kalimat};
+\node[ada=35mm,minimum height=27mm,right=of m](o){\textbf{Keluaran}\\HTML, CSV, Excel, R script, Quarto};
+\node[ada=76mm,below=of p.south west,anchor=north west](ds){\textbf{Dataset}\\isi asli, metadata, dan riwayat langkah};
+\node[ada=23mm,below=of m.south west,anchor=north west](m1){\textbf{PLS}\\ada};
+\node[rencana=23mm,right=3mm of m1](m2){\textbf{GSCA}\\0.6};
+\node[rencana=20mm,right=3mm of m2](m3){\textbf{CB-SEM}\\0.7};
+\node[ada=155mm,below=of ds.south west,anchor=north west](mod){\textbf{Modul analisis}: tabel, isi, status, temuan.};
+\node[ada=155mm,below=of mod](job){\textbf{Pembagi pekerjaan paralel dan jembatan web}: \texttt{engine.js}, \texttt{webapp.R}};
+\node[ada=155mm,below=of job](inti){\textbf{Inti hitung} (R dasar): algoritma PLS, estimasi, bootstrap, permutasi, PLSpredict, IPMA, asumsi};
 \foreach \x in {p,t,m,o}\draw[garis](ui.south-|\x)--(\x);
-\draw[garis](p.south)--(p.south|-ds.north);\draw[garis](t.south)--(t.south|-ds.north);\draw[garis](m)--(m2);
-\draw[garis](ds.south)--(ds.south|-job.north);\draw[garis](m2.south)--(m2.south|-job.north);\draw[garis](o.south)--(o.south|-job.north);\draw[garis](job)--(inti);
-\node[ada=14mm,minimum height=5mm,below=6mm of inti.south west,anchor=north west](l1){};\node[ket,right=2mm of l1](k1){sudah ada di 0.3};
+\draw[garis](p.south)--(p.south|-ds.north);\draw[garis](t.south)--(t.south|-ds.north);\draw[garis](m.south-|m1)--(m1);
+\draw[garis](ds)--(ds|-mod.north);\draw[garis](m1)--(m1|-mod.north);\draw[garis](m2)--(m2|-mod.north);\draw[garis](m3)--(m3|-mod.north);
+\draw[garis](mod)--(job);\draw[garis](job)--(inti);
+\node[ada=14mm,minimum height=5mm,below=6mm of inti.south west,anchor=north west](l1){};\node[ket,right=2mm of l1](k1){sudah ada di 0.4};
 \node[rencana=14mm,minimum height=5mm,right=8mm of k1](l2){};\node[ket,right=2mm of l2]{rencana, dengan versi sasarannya};
 \end{tikzpicture}\end{document}

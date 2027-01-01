@@ -1,49 +1,78 @@
-// Proyek: simpan otomatis, berkas proyek, dan memulihkan pekerjaan.
-import { isData, parseCodes, respondents } from './data.js';
-import { forgetFile } from './data-view.js';
+// Project: simpan otomatis, file project, dan memulihkan pekerjaan.
+import { isData, parseCodes } from './data.js';
+import { datasetFromColumns, derive, addStep, validDataset } from './dataset.js';
 import { byId, download, toast } from './dom.js';
-import { countGroups, isGroupCount, validComparison } from './groups.js';
+import { damagedFile, pack, PROJECT_FORMAT } from './files.js';
+import { validComparison } from './groups.js';
 import { t } from './language.js';
 import * as edit from './model.js';
+import { withoutIdentities } from './prepare/replay.js';
 import { validSettings, writeSettings } from './settings.js';
-import { app, blankImport, blankProject, commit, state } from './state.js';
+import { app, blankImport, blankProject, commit, restoreVersions, state, versions, versionsFor } from './state.js';
 import * as store from './store.js';
 import { renameFinished } from './toolbar.js';
 
-// Format 2 menambah interaksi dan higher-order construct, format 3 menambah
-// perbandingan kelompok; format lama tetap terbaca.
-const PROJECT_FORMAT = 3;
 const AUTOSAVE_DELAY = 1000;
 
-const serialise = () => ({ format: PROJECT_FORMAT, ...state.project, settings: state.settings });
+// Metode analisis dicatat sejak format 4, supaya file dari versi yang punya
+// metode lain, misalnya CB-SEM, dikenali dan tidak dihitung sebagai PLS (ADR-010).
+const METHOD = 'pls';
 
-/** Kolom kelompok dari berkas proyek: teks atau null sepanjang datanya, 2 sampai 12 kelompok, dan namanya tidak bentrok. */
-function validCategories({ categories, raw }) {
-  const size = respondents(raw);
-  const usable = ([name, values]) => !Object.hasOwn(raw, name) && Array.isArray(values) && values.length === size
-    && values.every((v) => v === null || typeof v === 'string') && isGroupCount(countGroups(values).length);
-  return Object.fromEntries(Object.entries(categories ?? {}).filter(usable));
+const serialise = () => ({ format: PROJECT_FORMAT, method: METHOD, ...state.project, settings: state.settings, versions: versions() });
+
+/** Kolom teks dari project format 3: teks atau null sepanjang datanya. */
+function oldCategories({ categories, raw }) {
+  const size = Object.values(raw)[0].length;
+  return Object.fromEntries(Object.entries(categories ?? {}).filter(([name, values]) => !Object.hasOwn(raw, name) && Array.isArray(values)
+    && values.length === size && values.every((v) => v === null || typeof v === 'string')));
 }
 
+/** Project format 1 sampai 3 hanya menyimpan kolom yang terpakai, tanpa riwayat. */
+function migrate(project) {
+  if (!isData(project.raw)) throw damagedFile();
+  const dataset = datasetFromColumns(project.raw, oldCategories(project));
+  // Indikator yang namanya mirip identitas tetap indikator, dan kolom kelompok tetap kelompok.
+  const used = new Set((project.model?.constructs ?? []).flatMap((c) => c?.indicators ?? []));
+  const give = (list, role, data) => (list.length ? addStep(data, 'variable', { columns: list.map((c) => c.id), changes: { role } }) : data);
+  const hidden = dataset.columns.filter((c) => used.has(c.name) && !Object.hasOwn(derive({ dataset, codes: '' }).raw, c.name));
+  const isOpen = (c) => { const { raw, categories } = derive({ dataset, codes: '' }); return Object.hasOwn(c.type === 'text' ? categories : raw, c.name); };
+  const groups = dataset.columns.filter((c) => !used.has(c.name) && (c.type === 'text' || c.name === project.comparison?.column) && !isOpen(c));
+  return give(groups, 'group', give(hidden, 'indicator', dataset));
+}
+
+const newer = () => new Error(t('This file was made with a newer version of SimpulSEM. Reload the page to update.', 'File ini dibuat dengan SimpulSEM versi lebih baru. Reload halaman untuk memperbarui.'));
+
+/** Dataset yang sudah diperiksa dari file project atau data. */
+export function checkedDataset(project) {
+  if (project?.format > PROJECT_FORMAT || (project?.method ?? METHOD) !== METHOD) throw newer();
+  if (!(project?.format >= 1)) throw damagedFile();
+  const dataset = project.format < 4 ? migrate(project) : validDataset(project.dataset);
+  if (!dataset) throw damagedFile();
+  return dataset;
+}
+
+/** Versi data yang pernah dihitung, dari file project atau data. */
+export const checkedVersions = ({ versions: stored }) => (Array.isArray(stored) ? stored.filter((v) => typeof v === 'string') : []);
+
 export function restore(project) {
-  if (project?.format > PROJECT_FORMAT) throw new Error(t('This project was made with a newer version of SimpulSEM. Reload the page to update.', 'Project ini dibuat dengan SimpulSEM versi lebih baru. Reload halaman untuk memperbarui.'));
-  const cleanModel = isData(project?.raw) && edit.validModel(project.model, project.raw);
-  if (!(project?.format >= 1) || !cleanModel) throw new Error(t('This is not a SimpulSEM project, or the file is damaged.', 'File ini bukan project SimpulSEM atau isinya rusak.'));
+  const dataset = checkedDataset(project);
   const list = (value) => (Array.isArray(value) ? value.filter((item) => item !== null && item !== undefined) : []);
   const codes = typeof project.codes === 'string' ? project.codes : '';
   parseCodes(codes);
+  const data = derive({ dataset, codes });
+  const cleanModel = edit.validModel(project.model, data.raw);
+  if (!cleanModel || data.failed) throw damagedFile();
   state.undo = [];
   state.snapshot = null;
   state.selection = null;
+  restoreVersions(dataset.cells, checkedVersions(project));
   state.settings = validSettings(project.settings);
   writeSettings(state.settings);
   state.project = {
-    raw: project.raw, codes, keptCodes: list(project.keptCodes), model: cleanModel, comparison: null, categories: validCategories(project),
-    answers: Object.fromEntries(Object.entries(project.answers ?? {}).filter(([, value]) => Number.isFinite(value))), manual: project.manual !== false,
+    dataset, codes, keptCodes: list(project.keptCodes), model: cleanModel, comparison: null, manual: project.manual !== false,
     import: Object.fromEntries(Object.keys(blankImport()).map((key) => [key, list(project.import?.[key])])),
   };
   state.project.comparison = validComparison(project.comparison);
-  forgetFile();
   app.cancel();
   byId('toast').hidden = true; // pesan untuk project sebelumnya
   app.showView(cleanModel.constructs.length ? 'model' : 'data');
@@ -66,9 +95,9 @@ export function scheduleSave() {
 export async function saveNow() {
   clearTimeout(saveTimer);
   try {
-    if (state.project.raw) await store.saveProject(serialise()); else await store.deleteProject();
+    if (state.project.dataset) await store.saveProject(serialise()); else await store.deleteProject();
     state.unsaved = false;
-    state.saveNote = state.project.raw ? 'saved' : '';
+    state.saveNote = state.project.dataset ? 'saved' : '';
   } catch (error) {
     console.warn(error);
     state.saveNote = 'failed';
@@ -89,13 +118,27 @@ export function newProject() {
 
 export async function saveToFile() {
   await renameFinished();
-  if (!state.project.raw) throw new Error(t('There is nothing to save yet.', 'Belum ada yang bisa disimpan.'));
-  download('project.simpulsem.json', JSON.stringify(serialise()), 'application/json');
+  if (!state.project.dataset) throw new Error(t('There is nothing to save yet.', 'Belum ada yang bisa disimpan.'));
+  const { dataset, ...project } = serialise();
+  download(fileName('simpul'), await pack(dataset, project));
 }
 
-export async function openProjectFile(file) {
-  let project;
-  try { project = JSON.parse(await file.text()); } catch { project = null; }
+/** Nama file unduhan mengikuti nama file datanya. */
+export function fileName(extension, suffix = '') {
+  const base = (state.project.dataset.source.file ?? '').replace(/\.[^.]+$/, '').replace(/[^\p{L}\d._ -]/gu, '').trim();
+  return `${base || 'simpulsem'}${suffix}.${extension}`;
+}
+
+/** Dataset untuk dibagikan; kolom identitas dibuang bila diminta. */
+export const sharedDataset = (withIdentity) => (withIdentity ? state.project.dataset : withoutIdentities(state.project.dataset, parseCodes(state.project.codes)));
+
+export async function saveData(withIdentity) {
+  const { codes } = state.project;
+  const shared = sharedDataset(withIdentity);
+  download(fileName('simpuldata'), await pack(shared, null, { codes, versions: versionsFor(shared) }));
+}
+
+export function openProject(project) {
   restore(project);
   scheduleSave();
 }
@@ -107,14 +150,17 @@ export function renderSaveNote() {
 /** Mengingatkan hanya bila perubahan terakhir belum sempat disimpan. */
 export function guardUnsaved() {
   addEventListener('visibilitychange', () => { if (document.hidden && state.unsaved && ownsAutosave) saveNow(); });
-  addEventListener('beforeunload', (event) => { if (state.unsaved && state.project.raw) event.preventDefault(); });
+  addEventListener('beforeunload', (event) => { if (state.unsaved && state.project.dataset) event.preventDefault(); });
 }
 
 export async function restoreLast() {
   const saved = await store.loadProject().catch(() => null);
-  if (!saved || state.project.raw) return;
+  if (!saved || state.project.dataset) return;
   try {
     restore(saved);
     toast(t('Your last project was restored.', 'Project terakhir dibuka kembali.'), { action: { label: t('Start over', 'Mulai baru'), run: newProject } });
-  } catch (error) { console.warn(error); }
+  } catch (error) {
+    console.warn(error);
+    toast(t(`Your last project could not be restored. ${error.message}`, `Project terakhir tidak dapat dibuka kembali. ${error.message}`), { isError: true });
+  }
 }

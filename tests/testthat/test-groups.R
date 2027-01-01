@@ -184,9 +184,10 @@ test_that("FR-012 FR-021: jembatan web sama dengan run_analysis() untuk kelompok
   # R script yang di-download menghitung perbandingan yang sama.
   file <- withr::local_tempfile(fileext = ".csv")
   utils::write.csv(cbind(example$data, Kelas = group$values), file, row.names = FALSE)
-  code <- gsub("data.csv", file, shown$script, fixed = TRUE)
+  code <- sub("read_survey(\"data.csv\")$data", "utils::read.csv(file, check.names = FALSE)", shown$script, fixed = TRUE)
   code <- grep("^library|^# |crosscheck|set_language", strsplit(code, "\n")[[1]], value = TRUE, invert = TRUE)
   scope <- new.env(parent = environment(run_analysis))
+  scope$file <- file
   eval(parse(text = sub("cores = max.*- 1\\)", "cores = 1", code)), scope)
   expect_equal(scope$result$tables$group_paths, direct$tables$group_paths)
 })

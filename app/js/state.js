@@ -1,5 +1,6 @@
 // Keadaan aplikasi dan satu-satunya cara mengubah proyek yang bisa diurungkan.
-import { applyCodes, parseCodes, shortName } from './data.js';
+import { shortName } from './data.js';
+import { derive } from './dataset.js';
 import { byId, clearError } from './dom.js';
 import * as edit from './model.js';
 import { DEFAULT_SETTINGS } from './settings.js';
@@ -10,26 +11,48 @@ const FOCUS_AREAS = '#toolbar, #path-list, #construct-form, #higher-form';
 /** Diisi main.js: menggambar ulang, pindah tahap, menandai perubahan yang perlu disimpan, dan membatalkan mode Hubungkan. */
 export const app = { render: () => {}, renderGuide: () => {}, setGuide: () => {}, showView: () => {}, changed: () => {}, cancel: () => {} };
 
-// raw: data asli dari berkas; import: catatan pembacaan berkas; answers: angka
-// untuk jawaban teks; categories: kolom teks yang bisa menjadi kelompok;
+// dataset: isi asli file dan langkah persiapannya (dataset.js); codes: kode
+// missing value untuk semua kolom; import: catatan pembacaan file;
 // comparison: { column, first, second } atau null; manual: pengguna sudah menata sendiri letak konstruk.
-export const blankImport = () => ({ ignored: [], coded: [], suspects: [], open: [], thousands: [] });
-export const blankProject = () => ({ raw: null, codes: '', keptCodes: [], answers: {}, categories: {}, import: blankImport(), model: edit.emptyModel(), comparison: null, manual: false });
+export const blankImport = () => ({ ignored: [], suspects: [], open: [], thousands: [] });
+export const blankProject = () => ({ dataset: null, codes: '', keptCodes: [], import: blankImport(), model: edit.emptyModel(), comparison: null, manual: false });
 export const state = {
   project: blankProject(), settings: { ...DEFAULT_SETTINGS }, view: 'data', selection: null, highlight: null, undo: [],
   snapshot: null, running: null, checked: new Set(), pathLabel: 'estimate', constructLabel: 'r2', unsaved: false,
 };
 
-let dataCache = {};
-/** Data setelah kode kosong diterapkan. */
-export function currentData() {
-  const { raw, codes } = state.project;
-  if (!raw) return null;
-  if (dataCache.raw !== raw || dataCache.codes !== codes) dataCache = { raw, codes, data: applyCodes(raw, parseCodes(codes)) };
-  return dataCache.data;
-}
-export const label = (name) => (state.project.raw ? shortName(state.project.raw, name) : name);
+/** Data setelah semua langkah persiapan, atau null bila belum ada data. */
+export const prepared = () => (state.project.dataset ? derive(state.project) : null);
+/** Kolom angka yang dapat dipakai model. */
+export const currentData = () => prepared()?.raw ?? null;
+export const label = (name) => (state.project.dataset ? shortName(prepared().table, name) : name);
 export const model = () => state.project.model;
+
+// ---- Jejak hasil ----
+// Untuk setiap file data: versi datanya yang pernah dihitung. Terpisah dari
+// undo, supaya percobaan yang diurungkan tetap tercatat di laporan.
+const calculated = new WeakMap();
+export const versions = () => calculated.get(state.project.dataset?.cells) ?? [];
+/** Versi untuk data yang dibagikan: kolom yang tidak ikut dibuang dari sidiknya, supaya data yang sama tetap dikenali. */
+export const versionsFor = ({ columns }) => {
+  const kept = new Set(columns.map(({ id }) => id));
+  return [...new Set(versions().map((text) => text.split(' ').filter((part, k) => k === 0 || kept.has(part.split('=')[0])).join(' ')))];
+};
+export const restoreVersions = (cells, list) => calculated.set(cells, list);
+/** Hasil pernah dilihat untuk data ini; langkah data sesudahnya ditandai. */
+export const hasSeenResults = () => versions().length > 0;
+/** Sidik responden yang dipakai dan isi kolom dari file, tanpa kolom turunan dan nama. */
+export function dataVersion() {
+  const { table } = prepared();
+  const { columns, cells } = state.project.dataset;
+  return { cells, mark: [mark(table.rows), ...columns.map(({ id }) => `${id}=${mark(table.cells[id] ?? [])}`)].join(' ') };
+}
+/** Mencatat versi yang selesai dihitung; mengembalikan banyaknya versi. */
+export function recordVersion({ cells, mark: now }) {
+  const known = calculated.get(cells) ?? [];
+  if (!known.includes(now)) calculated.set(cells, [...known, now]);
+  return calculated.get(cells).length;
+}
 
 export function commit(changes, before = state.project) {
   clearError();
@@ -40,6 +63,8 @@ export function commit(changes, before = state.project) {
   app.changed();
   app.render();
   if (area) keepFocus(held, area);
+  // Tombol yang hilang setelah ditekan, misalnya di Ringkasan atau Riwayat, menyerahkan fokus ke tabnya.
+  else if (held && held !== document.body && document.activeElement === document.body && !document.querySelector('dialog[open]')) document.querySelector('main:not([hidden]) [role=tab][aria-selected=true]')?.focus();
 }
 
 /** Bila tombol yang dipakai hilang saat digambar ulang, fokus pindah ke padanannya. */
@@ -65,18 +90,30 @@ export function undo() {
 export const undoAction = { label: 'Undo', run: undo };
 
 // ---- Kesegaran hasil ----
-const dataIds = new WeakMap();
-const dataId = (raw) => { if (!dataIds.has(raw)) dataIds.set(raw, crypto.randomUUID()); return dataIds.get(raw); };
-export const signature = () => ({
-  data: JSON.stringify([state.project.codes, edit.usedIndicators(model()).size]) + dataId(state.project.raw),
-  model: JSON.stringify(edit.structure(model())),
-  settings: JSON.stringify(state.settings),
-  groups: JSON.stringify(state.project.comparison),
-});
+const marks = new WeakMap();
+/** Sidik isi satu kolom, sehingga hanya perubahan pada kolom yang dipakai yang membuat hasil usang. */
+function mark(values = []) {
+  if (!marks.has(values)) {
+    let hash = 0x811c9dc5;
+    for (const letter of JSON.stringify(values)) hash = Math.imul(hash ^ letter.charCodeAt(0), 0x01000193);
+    marks.set(values, `${values.length}:${hash >>> 0}`);
+  }
+  return marks.get(values);
+}
+export function signature() {
+  const { raw, categories } = prepared();
+  const { comparison } = state.project;
+  return {
+    data: [...edit.usedIndicators(model())].map((name) => mark(raw[name])).join(' '),
+    model: JSON.stringify(edit.structure(model())),
+    settings: JSON.stringify(state.settings),
+    groups: comparison ? JSON.stringify(comparison) + mark(raw[comparison.column] ?? categories[comparison.column]) : '',
+  };
+}
 
 /** Yang berubah sejak hasil dihitung. */
 export function changesSince(snapshot) {
-  if (!snapshot || !state.project.raw) return [];
+  if (!snapshot || !state.project.dataset) return [];
   const now = signature();
   return Object.keys(now).filter((part) => now[part] !== snapshot.signature[part]);
 }

@@ -17,7 +17,8 @@ seperti \code{"-99; -98"}.}
 otomatis di atas.}
 }
 \value{
-\code{list} berisi \code{data} (kolom angka), \code{ignored} (\code{data.frame} kolom
+\code{list} berisi \code{data} (kolom angka), \code{table} (semua kolom apa adanya
+beserta tipenya), \code{line} (nomor baris di file), \code{ignored} (\code{data.frame} kolom
 yang tidak dipakai beserta contoh isinya), \code{coded} (kolom jawaban teks
 yang dikodekan), \code{answers} (jawaban teks yang belum dikodekan),
 \code{categories} (kolom teks yang dapat dipakai sebagai kelompok),

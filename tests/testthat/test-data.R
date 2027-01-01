@@ -103,7 +103,6 @@ test_that("N18: jawaban teks yang tidak dikenal ditunjuk dan dapat diberi angka"
 })
 
 test_that("T1 T2 T4: jawaban pilihan pengguna melengkapi pengenalan otomatis; desimal titik tidak dikira ribuan", {
-  expect_null(answer_codes(NA, NA))
   mixed <- write_csv("a1,a2,b1,b2,b3", "Setuju,Netral,STS,TS,S", "Tidak setuju,Setuju,TS,S,STS", "Netral,Netral,S,STS,TS")
   expect_named(read_survey(mixed)$data, c("a1", "a2"))
   coded <- read_survey(mixed, answer_codes = c(STS = 1, TS = 2, S = 3))

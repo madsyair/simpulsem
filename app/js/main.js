@@ -1,7 +1,6 @@
 // Menghubungkan ketiga tahap (Data, Model, Hasil), baris panduan, dan tombol.
 import { calculate, completeDiagram, presentAgain } from './calculation.js';
-import { respondents } from './data.js';
-import { applyCodesText, openCsv, openExample, openSuspects, renderDataView } from './data-view.js';
+import { applyCodesText, createBlank, openExample, openFile, openSuspects, renderDataView, showPanel } from './data-view.js';
 import { byId, download, element, guarded, toast } from './dom.js';
 import * as engine from './engine.js';
 import { chooseColumn, chooseGroup, renderGroups } from './groups.js';
@@ -10,11 +9,14 @@ import { constructLabels, pathLabels } from './labels.js';
 import { currentLanguage, plural, setLanguage, t, translatePage } from './language.js';
 import * as edit from './model.js';
 import { addCheckedTo, canvas, changeStructure, createFromForm, createHigher, fitCanvas, renderCanvas, renderModelView, separatePathEnds, tidy, toggleIndicators } from './model-view.js';
-import { announceTab, guardUnsaved, newProject, openProjectFile, renderSaveNote, restoreLast, saveToFile, scheduleSave } from './project.js';
+import { installPrepare, openTool } from './prepare-view.js';
+import { announceTab, guardUnsaved, newProject, renderSaveNote, restoreLast, saveToFile, scheduleSave } from './project.js';
 import { showResults } from './results.js';
 import { onSettingsChange, readSettings, writeSettings } from './settings.js';
-import { app, changesSince, model, state, undo } from './state.js';
+import { installSheet } from './sheet.js';
+import { app, changesSince, model, prepared, state, undo } from './state.js';
 import { placeToolbar } from './toolbar.js';
+import { installVariables } from './variables.js';
 
 const partText = (part) => ({ data: 'data', model: 'model', settings: t('settings', 'pengaturan'), groups: t('groups', 'kelompok') })[part];
 
@@ -28,7 +30,7 @@ function render() {
 }
 
 function showView(view) {
-  if (view !== 'data' && !state.project.raw) return toast(t('Open your data first.', 'Buka data lebih dahulu.'));
+  if (view !== 'data' && !state.project.dataset) return toast(t('Open your data first.', 'Buka data lebih dahulu.'));
   if (view === 'results' && !state.snapshot) return toast(t('No results yet. Complete the model, then press Calculate.', 'Belum ada hasil. Lengkapi model, lalu tekan Hitung.'));
   state.view = view;
   for (const name of ['data', 'model', 'results']) byId(`view-${name}`).hidden = name !== view;
@@ -46,22 +48,25 @@ function showView(view) {
 function setGuide(text, action, share) {
   byId('guide-text').textContent = text;
   const button = byId('guide-action');
+  const held = [button, byId('cancel')].find((node) => node === document.activeElement);
   button.hidden = !action;
   if (action) { button.textContent = action.label; button.onclick = guarded(action.run); }
   byId('guide-progress').hidden = share === undefined;
   byId('guide-progress').value = share ?? 0;
   byId('cancel').hidden = !state.running;
+  if (held?.hidden) (state.running ? byId('cancel') : button).focus(); // Hitung dan Batal saling menggantikan
 }
 
 /** Selalu menyebut satu langkah berikutnya. */
 function renderGuide() {
   if (state.running) return setGuide(state.running.text, null, state.running.share);
-  if (!state.project.raw) return setGuide(t('Choose an Excel or CSV file to start, or try the example data first.', 'Pilih file Excel atau CSV untuk mulai, atau coba dulu dengan data contoh.'));
+  if (!state.project.dataset) return setGuide(t('Choose an Excel or CSV file to start, or try the example data first.', 'Pilih file Excel atau CSV untuk mulai, atau coba dulu dengan data contoh.'));
   const [suspect] = openSuspects();
   if (suspect !== undefined) {
     return setGuide(t(`Does ${suspect} mean "no answer"? Please decide in the Data step.`, `Apakah ${suspect} berarti "tidak menjawab"? Jawab dulu di tahap Data.`), state.view === 'data' ? null : { label: t('Open Data', 'Buka tahap Data'), run: () => showView('data') });
   }
-  if (state.view === 'data') return setGuide(t(`Data ready: ${plural(respondents(state.project.raw), 'respondent')} and ${plural(Object.keys(state.project.raw).length, 'numeric column')}.`, `Data siap: ${respondents(state.project.raw)} responden dan ${Object.keys(state.project.raw).length} kolom angka.`), { label: t('Continue to model', 'Lanjut ke model'), run: () => showView('model') });
+  const size = { rows: prepared().table.rows.length, columns: Object.keys(prepared().raw).length };
+  if (state.view === 'data') return setGuide(t(`Data ready: ${plural(size.rows, 'respondent')} and ${plural(size.columns, 'numeric column')}.`, `Data siap: ${size.rows} responden dan ${size.columns} kolom angka.`), { label: t('Continue to model', 'Lanjut ke model'), run: () => showView('model') });
   const problem = edit.problem(model());
   const toModel = { label: t('Open model', 'Buka model'), run: () => showView('model') };
   if (problem) {
@@ -82,7 +87,7 @@ function renderGuide() {
 let renderedResults = null;
 function renderResults() {
   const changes = changesSince(state.snapshot);
-  const key = `${currentLanguage()} ${changes}`;
+  const key = `${currentLanguage()} ${changes} ${state.snapshot.output.preparation}`; // kolom yang baru menjadi identitas mengubah kalimatnya
   if (renderedResults?.snapshot === state.snapshot && renderedResults.key === key) return;
   renderedResults = { snapshot: state.snapshot, key };
   showResults(byId('view-results'), { ...state.snapshot, changes: changes.map(partText) }, {
@@ -117,16 +122,38 @@ async function changeLanguage(next) {
   await presentAgain();
 }
 
+/** Tab, dialog, dan tabel di tahap Data. */
+function installData() {
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  tabs.forEach((tab, k) => {
+    tab.addEventListener('click', () => showPanel(tab.id.slice('tab-'.length)));
+    tab.addEventListener('keydown', (event) => {
+      const next = { ArrowRight: tabs[(k + 1) % tabs.length], ArrowLeft: tabs.at(k - 1) }[event.key];
+      if (next) { next.click(); next.focus(); }
+    });
+  });
+  onClick('blank-open', () => byId('blank-dialog').showModal());
+  onClick('blank-cancel', () => byId('blank-dialog').close());
+  byId('blank-form').addEventListener('submit', guarded(createBlank));
+  installSheet();
+  installVariables(openTool);
+  installPrepare();
+  // File yang dibuka dari sistem: klik ganda di aplikasi desktop, atau "Open with" pada aplikasi web terpasang.
+  addEventListener('simpulsem-open', guarded(async ({ detail }) => openFile(new File([await (await fetch(detail.url)).blob()], detail.name))));
+  globalThis.launchQueue?.setConsumer(guarded(async ({ files }) => { if (files.length) await openFile(await files[0].getFile()); }));
+}
+
 function install() {
   document.querySelectorAll('.top nav button').forEach((button) => button.addEventListener('click', () => showView(button.dataset.view)));
   document.querySelectorAll('.choose-csv').forEach((button) => button.addEventListener('click', () => byId('csv-input').click()));
-  onFile('csv-input', openCsv);
-  onFile('project-input', openProjectFile);
+  onFile('csv-input', openFile);
+  onFile('project-input', openFile);
   onClick('load-example', openExample);
   onClick('new-project', newProject);
   onClick('open-project', () => byId('project-input').click());
   onClick('save-project', saveToFile);
   onClick('undo', undo);
+  onClick('undo-data', undo);
   onClick('arrange', tidy);
   onClick('fit', fitCanvas);
   onClick('answers-cancel', () => byId('answers-dialog').close());
@@ -154,6 +181,7 @@ function install() {
   byId('higher-form').addEventListener('submit', guarded(createHigher));
   byId('group-column').addEventListener('change', guarded((event) => chooseColumn(event.target.value)));
   for (const side of ['first', 'second']) byId(`group-${side}`).addEventListener('change', guarded((event) => chooseGroup(side, event.target.value)));
+  installData();
   onSettingsChange(() => { state.settings = readSettings(); scheduleSave(); render(); });
   fillLabelOptions();
   for (const [id, key] of LABEL_SELECTS) byId(id).addEventListener('change', (event) => { state[key] = event.target.value; renderCanvas(); });
@@ -173,7 +201,7 @@ function install() {
     event.preventDefault();
     document.body.classList.remove('dropping');
     const [file] = event.dataTransfer.files;
-    if (file) await (file.name.endsWith('.json') ? openProjectFile(file) : openCsv(file));
+    if (file) await openFile(file);
   }));
   guardUnsaved();
 }

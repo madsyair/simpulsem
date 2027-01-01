@@ -23,6 +23,19 @@ let toastTimer;
 export function toast(message, { isError = false, action } = {}) {
   const box = byId('toast');
   const [text, button] = box.children;
+  // Dialog menutupi halaman, jadi pesan harus berada di dalamnya. Kesalahan
+  // isian ditulis di formulirnya supaya tidak menutupi tombol.
+  const dialog = document.querySelector('dialog[open]');
+  const slot = isError && dialog?.querySelector('.dialog-error');
+  if (slot) {
+    slot.textContent = message;
+    slot.scrollIntoView({ block: 'nearest' });
+    if (document.activeElement?.matches('input, select, textarea')) document.activeElement.scrollIntoView({ block: 'center' });
+    dialog.addEventListener('input', () => { slot.textContent = ''; }, { once: true });
+    dialog.addEventListener('close', () => { slot.textContent = ''; }, { once: true });
+    return;
+  }
+  (dialog ?? document.body).append(box);
   text.textContent = message;
   box.className = isError ? 'error' : '';
   button.hidden = !action;

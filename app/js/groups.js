@@ -2,13 +2,13 @@
 import { byId, element } from './dom.js';
 import { t } from './language.js';
 import * as edit from './model.js';
-import { commit, currentData, model, state } from './state.js';
+import { commit, model, prepared, state } from './state.js';
 
 const MAX_GROUPS = 12;
 export const isGroupCount = (count) => count >= 2 && count <= MAX_GROUPS;
 
 /** Keadaan yang menentukan kolom kelompok; bisa diisi keadaan lain sebelum disimpan. */
-const currentSource = () => ({ data: currentData() ?? {}, categories: state.project.categories, model: model() });
+const currentSource = () => ({ data: prepared()?.raw ?? {}, categories: prepared()?.categories ?? {}, model: model() });
 
 /** Isi satu kolom kelompok sebagai teks; kosong menjadi null, kolom yang tidak ada menjadi daftar kosong. */
 function groupValues(column, { data, categories } = currentSource()) {

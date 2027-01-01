@@ -12,6 +12,9 @@ export const currentLanguage = () => language;
 export const locale = () => (language === 'id' ? 'id-ID' : 'en-US');
 export const t = (en, id) => (language === 'id' ? id : en);
 
+/** Angka apa adanya dengan tanda desimal bahasa yang dipakai. */
+export const decimal = (value) => (language === 'id' ? String(value).replace('.', ',') : String(value));
+
 /** Bentuk tunggal atau jamak bahasa Inggris: plural(1, 'path') → "1 path". */
 export const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 

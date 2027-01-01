@@ -98,7 +98,8 @@ test_that("FR-011: skrip R mengulang hasil yang sama, termasuk kode kosong", {
   survey <- read_survey("data.csv", "-99")
   settings <- complete_settings(list(bootstrap = 100))
   direct <- run_analysis(survey$data, example$model, settings)
-  script <- gsub("cores = max(1, parallel::detectCores() - 1)", "cores = 1", report_script(example$model, settings, "-99"), fixed = TRUE)
+  preparation <- "data <- utils::read.csv(\"data.csv\")\ndata <- set_missing(data, -99)"
+  script <- gsub("cores = max(1, parallel::detectCores() - 1)", "cores = 1", report_script(example$model, settings, preparation), fixed = TRUE)
   lines <- grep("^library|^crosscheck", strsplit(script, "\n")[[1]], value = TRUE, invert = TRUE)
   scope <- new.env(parent = asNamespace("simpulsem"))
   eval(parse(text = lines), scope)

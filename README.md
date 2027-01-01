@@ -61,7 +61,8 @@ or, with pak, `pak::pak("madsyair/simpulsem")`. To cross-check results against c
 | Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF | FIMIX, POS |
 | R², f², SRMR (saturated and estimated), mediation, importance-performance map (IPMA) | CTA-PLS |
 | PLSpredict; parallel percentile bootstrapping | CVPAT, redundancy analysis, Gaussian copula |
-| Opens Excel and CSV; HTML report, CSV, PNG, SVG, R script; bilingual | CB-SEM |
+| Data table, variable descriptions, and data preparation with a history that can be undone and repeated in R | Merging files, SPSS files |
+| Opens Excel and CSV; HTML report, Quarto and R Markdown, CSV, PNG, SVG, R script; bilingual | GSCA, CB-SEM |
 
 ## Accuracy
 
@@ -72,7 +73,7 @@ or, with pak, `pak::pak("madsyair/simpulsem")`. To cross-check results against c
 - The browser gives the same numbers as R for the same random seed, whatever the number of CPU cores.
 - It has not been compared directly with SmartPLS.
 
-Before you report important results, download the R script from the Results page. It repeats the analysis and cross-checks it with cSEM.
+Before you report important results, choose Download R and Quarto on the Results page. The R script repeats the analysis and cross-checks it with cSEM.
 
 ## Use the engine from R
 

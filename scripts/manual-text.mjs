@@ -141,9 +141,9 @@ const steps = [
     title: ['Then read the structural model', 'Lalu baca model struktural'],
     body: [
       `<p>In the practice file, Quality → Satisfaction has a coefficient of 0.428 with a 95% confidence interval from 0.309 to 0.542. The interval does not contain zero, so the path is significant and positive. Its f² of 0.242 is a medium effect.</p>
-       <p>Further down you will find R², indirect effects (mediation), PLSpredict, and SRMR.</p>`,
+       <p>Further down you will find R², indirect effects (mediation), PLSpredict, and SRMR. The <strong>Assumption checks</strong> table separates what the data can show, what PLS-SEM does not require, and what only your study design can answer.</p>`,
       `<p>Pada file latihan, Kualitas → Kepuasan punya koefisien 0,428 dengan confidence interval 95% dari 0,309 sampai 0,542. Interval itu tidak memuat nol, jadi jalurnya signifikan dan positif. f² sebesar 0,242 termasuk effect size sedang.</p>
-       <p>Di bawahnya ada R², indirect effect (mediasi), PLSpredict, dan SRMR.</p>`,
+       <p>Di bawahnya ada R², indirect effect (mediasi), PLSpredict, dan SRMR. Tabel <strong>Pemeriksaan asumsi</strong> memisahkan yang dapat ditunjukkan data, yang bukan syarat PLS-SEM, dan yang hanya dapat dijawab desain penelitian Anda.</p>`,
     ],
     image: '10', alt: ['Path coefficients', 'Path coefficients'],
     marks: [
@@ -154,15 +154,15 @@ const steps = [
   {
     title: ['Write and save your results', 'Tulis dan simpan hasil'],
     body: [
-      `<p>Your work is saved automatically in this browser, on this computer only. To continue on another computer or to keep a backup, press <b>Save project</b> at the top. Open that file later with <b>Open project</b>.</p>
-       <p>Before you publish, run the R script. It repeats the analysis and cross-checks it with the cSEM package.</p>`,
-      `<p>Pekerjaan tersimpan otomatis di browser ini, hanya di komputer ini. Untuk melanjutkan di komputer lain atau membuat cadangan, tekan <b>Simpan project</b> di bagian atas. Buka lagi file itu dengan <b>Buka project</b>.</p>
-       <p>Sebelum publikasi, jalankan R script-nya. Script itu mengulang analisis dan memeriksanya dengan package cSEM.</p>`,
+      `<p>Your work is saved automatically in this browser, on this computer only. To continue on another computer or to keep a backup, press <b>Save project</b> at the top. You get a .simpul file with the data, the preparation steps, and the model. Open that file later with <b>Open project</b>.</p>
+       <p><b>Download R and Quarto</b> gives you a ZIP file with the R script, the data without identity columns, and the report as Quarto (.qmd) and R Markdown (.Rmd). Rendering the report recalculates everything and gives you HTML, Word, or PDF. Run the script before you publish: it also cross-checks the results with the cSEM package.</p>`,
+      `<p>Pekerjaan tersimpan otomatis di browser ini, hanya di komputer ini. Untuk melanjutkan di komputer lain atau membuat cadangan, tekan <b>Simpan project</b> di bagian atas. Hasilnya file .simpul berisi data, langkah persiapan, dan model. Buka lagi file itu dengan <b>Buka project</b>.</p>
+       <p><b>Download R dan Quarto</b> memberi file ZIP berisi R script, data tanpa kolom identitas, dan laporan dalam bentuk Quarto (.qmd) dan R Markdown (.Rmd). Saat dirender, laporan menghitung ulang semuanya dan menghasilkan HTML, Word, atau PDF. Jalankan script-nya sebelum publikasi: hasilnya juga diperiksa dengan package cSEM.</p>`,
     ],
     image: '11', alt: ['Example sentences and downloads', 'Contoh kalimat dan download'],
     marks: [
       ['Example sentences. Adapt them to your hypotheses and theory.', 'Contoh kalimat. Sesuaikan dengan hipotesis dan teori Anda.'],
-      ['Download the report (HTML), all tables (CSV), or the R script.', 'Download laporan (HTML), semua tabel (CSV), atau R script.'],
+      ['Download the report (HTML), all tables (CSV), or the package with R and Quarto files.', 'Download laporan (HTML), semua tabel (CSV), atau paket berisi file R dan Quarto.'],
     ],
   },
   {
@@ -221,9 +221,9 @@ const steps = [
     title: ['Optional: compare two groups', 'Opsional: bandingkan dua kelompok'],
     body: [
       `<p>Use this to ask whether the paths differ between, for example, two classes. Your file needs a column with the group of each respondent; words such as A and B are fine. Under <b>Extra analyses</b>, choose the column and the two groups.</p>
-       <p>In the same place you can switch on the <b>importance-performance map (IPMA)</b>. Choose the answer scale of your questionnaire; the practice file uses 1 to 5. Then press <b>Calculate</b>. Comparing groups takes about five times as long.</p>`,
+       <p>In the same place you can switch on the <b>importance-performance map (IPMA)</b>. Choose the answer scale of your questionnaire; the practice file uses 1 to 7. Then press <b>Calculate</b>. Comparing groups takes about five times as long.</p>`,
       `<p>Gunakan ini untuk mengetahui apakah jalurnya berbeda, misalnya antara dua kelas. File Anda memerlukan satu kolom berisi kelompok setiap responden; boleh berupa kata seperti A dan B. Di <b>Analisis tambahan</b>, pilih kolomnya dan dua kelompoknya.</p>
-       <p>Di tempat yang sama Anda bisa menampilkan <b>importance-performance map (IPMA)</b>. Pilih skala jawaban kuesioner; file latihan memakai 1 sampai 5. Lalu tekan <b>Hitung</b>. Membandingkan kelompok memerlukan waktu sekitar lima kali lipat.</p>`,
+       <p>Di tempat yang sama Anda bisa menampilkan <b>importance-performance map (IPMA)</b>. Pilih skala jawaban kuesioner; file latihan memakai 1 sampai 7. Lalu tekan <b>Hitung</b>. Membandingkan kelompok memerlukan waktu sekitar lima kali lipat.</p>`,
     ],
     image: '17', alt: ['Extra analyses settings', 'Pengaturan analisis tambahan'],
     marks: [
@@ -255,12 +255,82 @@ const steps = [
     image: '19', alt: ['Importance-performance map', 'Importance-performance map'],
     marks: [['The map for one target construct.', 'Peta untuk satu konstruk tujuan.']],
   },
+  {
+    title: ['Optional: see and edit the data', 'Opsional: lihat dan sunting data'],
+    body: [
+      `<p>In the Data step, open <b>Data table</b> to see every answer. Click a cell and type to replace it. Press Enter or Tab to save, and Undo if you change your mind. You can paste blocks of cells from Excel. Your original file is never changed.</p>
+       <p>No file yet? On the start screen choose <b>Type in new data</b>, enter the column names, and fill in the table.</p>`,
+      `<p>Di tahap Data, buka <b>Isi data</b> untuk melihat semua jawaban. Klik satu sel, lalu ketik untuk menggantinya. Tekan Enter atau Tab untuk menyimpan, dan Undo bila berubah pikiran. Blok sel dari Excel dapat langsung di-paste. File asli Anda tidak pernah diubah.</p>
+       <p>Belum punya file? Di tampilan awal pilih <b>Ketik data baru</b>, isi nama kolomnya, lalu isi tabelnya.</p>`,
+    ],
+    image: '20', alt: ['Data table', 'Isi data'],
+    marks: [
+      ['Open the table.', 'Buka tabelnya.'],
+      ['The chosen cell and its contents. On a phone, type here.', 'Sel yang dipilih dan isinya. Di ponsel, ketik di sini.'],
+      ['Click a cell, then type. A cream cell is empty.', 'Klik sel, lalu ketik. Sel berwarna krem berarti kosong.'],
+      ['Add or remove respondents and columns. Removing respondents asks for a reason.', 'Tambah atau hapus responden dan kolom. Penghapusan responden meminta alasan.'],
+    ],
+  },
+  {
+    title: ['Optional: describe the columns', 'Opsional: beri keterangan kolom'],
+    body: [
+      `<p><b>Variables</b> shows one row per column: its name, the wording of the question, type, role, answer scale, labels of the values, and missing value codes. A question mark means SimpulSEM guessed it from the contents; choose the right value to confirm it.</p>
+       <p>Columns that look like names, e-mail addresses, or phone numbers get the role <b>Identity</b>. They are hidden on screen and left out of reports, R scripts, and shared data. Check this yourself, because the guess can miss a column.</p>`,
+      `<p><b>Variabel</b> menampilkan satu baris per kolom: nama, bunyi pertanyaan, tipe, peran, skala jawaban, label nilai, dan kode missing value. Tanda tanya berarti SimpulSEM menebaknya dari isi kolom; pilih nilai yang benar untuk menetapkannya.</p>
+       <p>Kolom yang mirip nama, alamat e-mail, atau nomor telepon diberi peran <b>Identitas</b>. Kolom itu disamarkan di layar dan tidak ikut ke laporan, R script, dan data yang dibagikan. Periksa sendiri, karena tebakan ini bisa terlewat.</p>`,
+    ],
+    image: '21', alt: ['Table of variables', 'Tabel variabel'],
+    marks: [
+      ['Type the wording of the question.', 'Ketik bunyi pertanyaannya.'],
+      ['Choose what the column is for: indicator, group, identity, or not used.', 'Pilih kegunaan kolom: indikator, kelompok, identitas, atau tidak dipakai.'],
+      ['Change several columns at once, for example the scale 1 to 5.', 'Ubah beberapa kolom sekaligus, misalnya skala 1 sampai 5.'],
+    ],
+  },
+  {
+    title: ['Optional: prepare the data', 'Opsional: siapkan data'],
+    body: [
+      `<p>Open <b>Prepare data</b>. Start with <b>Check everything</b>: it looks for values outside the scale, missing values, duplicate respondents, one answer to every question, and very uneven answers. SimpulSEM shows what it finds; you decide what to do.</p>`,
+      `<p>Buka <b>Siapkan data</b>. Mulai dari <b>Periksa semuanya</b>: nilai di luar skala, missing value, responden ganda, jawaban yang seragam, dan sebaran yang sangat timpang dicari sekaligus. SimpulSEM menunjukkan temuannya; keputusannya tetap pada Anda.</p>`,
+    ],
+    image: '22', alt: ['Prepare data menu', 'Menu Siapkan data'],
+    marks: [
+      ['Open the menu.', 'Buka menunya.'],
+      ['Tools for columns and respondents, and downloads to Excel, CSV, or a data file for SimpulSEM.', 'Alat untuk kolom dan responden, serta unduhan ke Excel, CSV, atau file data SimpulSEM.'],
+    ],
+  },
+  {
+    title: ['Optional: reverse a negative question', 'Opsional: balik skor pertanyaan negatif'],
+    body: [
+      `<p>A question such as "I am often disappointed" points the other way from the rest. Choose <b>Reverse scores</b>, tick the question, and check the scale. The result is a new column, which replaces the original in your model. Every tool works like this: choose, look at the preview, then apply.</p>`,
+      `<p>Pertanyaan seperti "Saya sering kecewa" berlawanan arah dengan pertanyaan lainnya. Pilih <b>Balik skor</b>, centang pertanyaannya, dan periksa skalanya. Hasilnya kolom baru yang menggantikan kolom asal di model Anda. Semua alat bekerja seperti ini: pilih, lihat pratinjaunya, lalu terapkan.</p>`,
+    ],
+    image: '23', alt: ['Reversing scores', 'Membalik skor'],
+    marks: [
+      ['Tick the negatively worded questions.', 'Centang pertanyaan yang bernada negatif.'],
+      ['Enter the lowest and highest answer printed in the questionnaire.', 'Isi jawaban terendah dan tertinggi yang tertulis di kuesioner.'],
+      ['Compare before and after.', 'Bandingkan sebelum dan sesudahnya.'],
+      ['Apply when it looks right.', 'Terapkan bila sudah benar.'],
+    ],
+  },
+  {
+    title: ['Optional: review the history', 'Opsional: tinjau riwayatnya'],
+    body: [
+      `<p>Every change is a step. Switch a step off to see what it does, or remove it. Removing respondents needs a reason, and steps made after you saw results are marked. Your report lists all steps and compares the path coefficients with and without the removed respondents.</p>`,
+      `<p>Setiap perubahan dicatat sebagai langkah. Matikan satu langkah untuk melihat pengaruhnya, atau hapus. Penghapusan responden memerlukan alasan, dan langkah yang dibuat setelah Anda melihat hasil diberi tanda. Laporan memuat semua langkah dan membandingkan koefisien jalur dengan dan tanpa responden yang dihapus.</p>`,
+    ],
+    image: '24', alt: ['Structure and history', 'Struktur dan riwayat'],
+    marks: [
+      ['Size of the data and the number of columns per type and role.', 'Ukuran data serta banyaknya kolom per tipe dan peran.'],
+      ['All steps, in order.', 'Semua langkah, berurutan.'],
+      ['Switch a step on or off.', 'Nyalakan atau matikan satu langkah.'],
+    ],
+  },
 ];
 
 const problems = [
   [['"This is an old Excel file (.xls)"', '"Ini file Excel lama (.xls)"'], ['In Excel choose Save As, then Excel Workbook (.xlsx).', 'Di Excel pilih Save As, lalu Excel Workbook (.xlsx).']],
-  [['A question is missing from the list', 'Ada pertanyaan yang tidak muncul di daftar'], ['It contains text. The Data step shows the row and the text. Fix that cell and choose Replace data; your model is kept.', 'Kolom itu berisi teks. Tahap Data menunjukkan baris dan isinya. Perbaiki sel itu, lalu pilih Ganti data; model Anda dipertahankan.']],
-  [['Negative loading', 'Loading negatif'], ['The question is probably negatively worded. Reverse its scores in the file (on a 1 to 5 scale: new score = 6 − old score).', 'Pernyataannya mungkin bernada negatif. Balik skornya di file (pada skala 1 sampai 5: skor baru = 6 − skor lama).']],
+  [['A question is missing from the list', 'Ada pertanyaan yang tidak muncul di daftar'], ['It contains text. The Data step shows the row and the text. Fix that cell under Data table, then set the type to Number under Variables.', 'Kolom itu berisi teks. Tahap Data menunjukkan baris dan isinya. Perbaiki sel itu di Isi data, lalu ubah tipenya menjadi Angka di Variabel.']],
+  [['Negative loading', 'Loading negatif'], ['The question is probably negatively worded. Use Prepare data, then Reverse scores.', 'Pernyataannya mungkin bernada negatif. Pakai Siapkan data, lalu Balik skor.']],
   [['"The solution is inadmissible"', '"Solusi tidak layak (inadmissible)"'], ['This mostly happens with PLSc when two constructs are nearly the same or the sample is small. Check the indicators, or use standard PLS-SEM and explain why.', 'Biasanya terjadi pada PLSc bila dua konstruk hampir sama atau sampelnya kecil. Periksa indikatornya, atau pakai PLS-SEM standar dengan alasannya.']],
   [['A path is not significant', 'Jalur tidak signifikan'], ['That is a legitimate result. Report it. Do not remove paths or respondents just to get significance.', 'Itu hasil yang sah. Laporkan apa adanya. Jangan menghapus jalur atau responden hanya supaya signifikan.']],
   [['Calculation is slow', 'Perhitungan lambat'], ['Use 500 samples while you explore, and 5000 for the final result.', 'Pakai 500 sampel saat mencoba-coba, dan 5000 untuk hasil akhir.']],

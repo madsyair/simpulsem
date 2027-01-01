@@ -1,5 +1,5 @@
 # Ambang evaluasi. Sumber: Cohen (1988), Hair dkk. (2019, 2022), Henseler dkk.
-# (2015), Kock dan Hadaya (2018), Shmueli dkk. (2019), Zhao dkk. (2010).
+# (2015), Kock (2015), Kock dan Hadaya (2018), Shmueli dkk. (2019), Zhao dkk. (2010).
 # Ambang adalah pedoman, bukan hukum. Kalimat penilaian selalu dibentuk dari
 # konstanta ini supaya angka dan teks tidak pernah berbeda.
 LOADING_GOOD <- 0.708
@@ -13,6 +13,11 @@ HTMT_STRICT <- 0.85
 HTMT_LOOSE <- 0.9
 VIF_IDEAL <- 3
 VIF_LIMIT <- 5
+# Pedoman Kock (2015) untuk full collinearity VIF pada skor komposit.
+VIF_COMMON_METHOD <- 3.3
+LINEARITY_ALPHA <- 0.05
+# Batas skewness dan excess kurtosis yang ditampilkan SmartPLS 4; hanya informasi.
+LARGE_SHAPE <- 2
 F2_SMALL <- 0.02
 F2_MEDIUM <- 0.15
 F2_LARGE <- 0.35

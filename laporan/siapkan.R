@@ -24,7 +24,7 @@ sumber_fungsi <- function(file, nama) {
 # Mencetak fungsi beserta lokasinya. Pemakaian: `kode("R/groups.R", "permutation_draw")` di chunk results='asis'.
 kode <- function(file, nama, baris = NULL) {
   isi <- sumber_fungsi(file, nama)
-  if (!is.null(baris)) isi <- isi[baris]
+  if (!is.null(baris)) { stopifnot(max(baris) <= length(isi)); isi <- isi[baris] }
   cat("\n```{=latex}\n\\needspace{7\\baselineskip}\n```\n\n**", "`", file, "`, fungsi `", nama, "()`**\n\n```r\n", paste(isi, collapse = "\n"), "\n```\n\n", sep = "")
 }
 # Tabel: kolom numerik dibulatkan, nama kolom diganti.

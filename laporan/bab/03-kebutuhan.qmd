@@ -62,6 +62,20 @@ Kelompok terakhir (@tbl-fr-luaran) menyangkut keluaran dan cara aplikasi dijalan
 
 : Kebutuhan keluaran dan cara aplikasi dijalankan {#tbl-fr-luaran}
 
+Versi 0.4 menambahkan kebutuhan pada @tbl-fr-data. Sebagian besar berasal dari permintaan pemilik proyek ketika versi 0.3 selesai.
+
+| ID | Kebutuhan | Kriteria penerimaan |
+|------|--------------------|---------------------|
+| FR-023, FR-024 | Melihat, mengetik, dan menyunting seluruh data | 10.000 responden kali 200 kolom tergulir lancar; isi yang salah tipe ditolak dengan alasan; semua dapat diurungkan |
+| FR-025 | Metadata, tipe, dan struktur data | Semua keterangan tersimpan; mengganti nama kolom tidak merusak model |
+| FR-026, FR-027 | Menu Siapkan data dengan riwayat | Setiap alat punya pratinjau; R script memberi tabel yang sama |
+| FR-028 | Pemeriksaan data | Menemukan kesalahan yang ditanam; diam pada data bersih |
+| FR-029 | Format file sendiri | Dibuka kembali utuh; file rusak ditolak; format lama tetap terbuka |
+| FR-030 | Laporan Quarto dan R Markdown | Dapat dirender ke HTML, Word, dan PDF |
+| FR-031 | Pemeriksaan asumsi | Membedakan yang diuji, yang bukan syarat, dan yang tidak dapat diuji |
+
+: Kebutuhan penyiapan data dan pelaporan {#tbl-fr-data}
+
 ## Kebutuhan nonfungsional {#sec-nfr}
 
 Fitur yang lengkap tetap tidak berguna bila hasilnya terlalu lama ditunggu atau datanya bocor. Kebutuhan nonfungsional (*nonfunctional requirement*, NFR) menetapkan batas semacam itu (@tbl-nfr).
@@ -71,6 +85,8 @@ Fitur yang lengkap tetap tidak berguna bila hasilnya terlalu lama ditunggu atau 
 | NFR-001 | *Bootstrapping* 5.000 sampel untuk model delapan konstruk selesai dalam waktu kurang dari 60 detik | Waktunya diukur |
 | NFR-002 | Data tidak keluar dari perangkat pengguna | Kebijakan keamanan konten (*Content Security Policy*, CSP) dan uji luring |
 | NFR-003 | Beban server tidak bertambah dengan banyaknya analisis | Server hanya membagikan file statis |
+| NFR-004 | Identitas responden tidak ikut ke laporan, skrip, dan data yang dibagikan | Diuji pada paket unduhan |
+| NFR-005 | Tabel data dapat dipakai dengan papan ketik | Diuji di browser |
 
 : Kebutuhan nonfungsional {#tbl-nfr}
 
@@ -127,10 +143,10 @@ Engine statistik hanya memakai paket bawaan R [@rcore]. Pembatasan ini menjaga u
 | Pertanyaan | Kebutuhan terkait | Dijawab di |
 |-----------------|-----------------------|---------|
 | 1. Kebutuhan aplikasi | Seluruh FR dan NFR beserta kriterianya | @sec-kebutuhan |
-| 2. Teori menjadi kode yang dapat diuji | FR-003 sampai FR-009, FR-017, FR-018, FR-021, FR-022 | @sec-teori-dasar, @sec-teori-lanjut |
-| 3. Aplikasi tanpa server hitung, dua bahasa, modular | FR-001, FR-002, FR-010 sampai FR-016, FR-019, FR-020, NFR-002, NFR-003 | @sec-perancangan, @sec-modularitas, @sec-pembahasan |
+| 2. Teori menjadi kode yang dapat diuji | FR-003 sampai FR-009, FR-017, FR-018, FR-021, FR-022, FR-031 | @sec-teori-dasar, @sec-teori-lanjut |
+| 3. Aplikasi tanpa server hitung, dua bahasa, modular | FR-001, FR-002, FR-010 sampai FR-016, FR-019, FR-020, FR-023 sampai FR-030, NFR-002 sampai NFR-005 | @sec-perancangan, @sec-modularitas, @sec-data-editor, @sec-pembahasan |
 | 4. Kesesuaian hasil dan kinerja | FR-009, FR-012, NFR-001, serta kriteria pembanding pada FR lain | @sec-evaluasi |
 
 : Pemetaan kebutuhan ke rumusan masalah {#tbl-pemetaan}
 
-Di luar daftar ini, enam kebutuhan fungsional (FR-023 sampai FR-028) sudah disusun untuk versi 0.4, yang berisi editor data, metadata kolom, dan menu penyiapan data. Ketika laporan ini ditulis, statusnya masih rancangan. Bab berikutnya membahas teori di balik perhitungannya.
+Bab berikutnya membahas teori di balik perhitungannya.

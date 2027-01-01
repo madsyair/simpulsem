@@ -1,4 +1,16 @@
-# SimpulSEM 0.3.0 (unreleased)
+# SimpulSEM 0.4.0 (2027-01-01)
+
+- Data table: see, type, edit, sort, search, and paste data, including text columns. New data can be typed from an empty table.
+- Variables: name, label, type, role, measurement level, answer scale, value labels, and missing value codes for every column.
+- Prepare data: check everything at once, reverse scores, change codes, make groups, calculate and split columns, and keep or remove respondents, each with a preview. Removing respondents requires a reason.
+- History: every change is a step that can be switched off. The report lists the steps and compares the path coefficients with and without the removed respondents.
+- Assumption checks in every result: sample size, collinearity, common method bias (full collinearity VIF), and straight-line relationships (Ramsey RESET), plus what PLS-SEM does not require and what the data cannot show.
+- New file formats: `.simpul` for projects and `.simpuldata` for data only. Both are ZIP archives with CSV and JSON inside. Older projects still open.
+- Downloads for R now come as one ZIP with the script, the data without identity columns, and the report as Quarto and R Markdown. `report_section()` writes each part.
+- Columns that look like personal identity are hidden on screen and left out of reports, scripts, and shared data.
+- New R functions repeat every preparation step, for example `reverse_score()` and `keep_rows()`.
+
+# SimpulSEM 0.3.0 (2027-01-01)
 
 - Compare two groups: measurement invariance (MICOM), a permutation test for every path and specific indirect effect, and bootstrap MGA as a second test. The group column may contain words, such as Female and Male.
 - Importance-performance map (IPMA) for every target construct, with the answer scale you choose.
