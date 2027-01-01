@@ -100,6 +100,7 @@ await shot('16-riwayat');
 await page.setInputFiles('#csv-input', 'app/manual/survey.csv');
 if (await page.locator('#merge-dialog[open]').count()) { await page.check('#merge-form [value=replace]'); await page.click('#merge-apply'); }
 await page.waitForFunction(() => document.querySelector('#data-summary').textContent.startsWith('200'));
+await page.click('#data-notices .notice.warn button');
 await page.setInputFiles('#merge-input', { name: 'nilai-ujian.csv', mimeType: 'text/csv', buffer: Buffer.from(['Timestamp,Nilai', ...readFileSync('app/manual/survey.csv', 'utf8').split('\n').slice(1, 181).map((line, i) => `${line.split(',')[0]},${60 + (i * 7) % 40}`)].join('\n')) });
 await page.waitForSelector('#merge-dialog[open]');
 await page.check('#merge-form [value=columns]');
@@ -116,6 +117,10 @@ await page.mouse.move(...papan, { steps: 6 });
 await page.mouse.up();
 await page.fill('#toolbar input', 'Kualitas');
 await page.press('#toolbar input', 'Enter');
+await page.keyboard.press('Escape');
+await page.locator('#indicator-list').evaluate((node) => { node.scrollTop = 0; node.scrollIntoView({ block: 'center' }); });
+await page.evaluate(() => scrollTo(0, 0));
+await page.click('#fit');
 await page.keyboard.press('Escape');
 await page.mouse.move(...await tengah('#indicator-list label:has(input[value=QUA1])'));
 await page.mouse.down();

@@ -74,13 +74,19 @@ export async function calculate() {
   if (state.snapshot && state.snapshot.language !== currentLanguage()) await presentAgain();
 }
 
-const decorate = (output, preparation) => output && withPreparation(withCodes(output), preparation);
+const decorate = (output, preparation, codeOf) => output && withPreparation(withCodes(output, codeOf), preparation);
+
+/** Nomor P seperti di hasil yang sedang tampil; dipakai bila hasilnya sudah usang dan diagramnya tidak digambar lagi. */
+function shownCodes({ tables }) {
+  const known = new Map(tables.filter((table) => table.keys[0] === 'code').flatMap(({ values: [codes, names] }) => [names].flat().map((name, k) => [name, [codes].flat()[k]])));
+  return (name) => known.get(name) ?? name;
+}
 
 /** Menambah kolom kode bila gambar memakai kode, misalnya P1 untuk pertanyaan panjang. */
-function withCodes(output) {
+function withCodes(output, codeOf = label) {
   const tables = output.tables.map((table) => {
     if (table.keys[0] !== 'indicator') return table;
-    const codes = [table.values[0]].flat().map(label);
+    const codes = [table.values[0]].flat().map(codeOf);
     if (codes.every((code, k) => code === [table.values[0]].flat()[k])) return table;
     return { ...table, keys: ['code', ...table.keys], labels: [t('Code', 'Kode'), ...table.labels], types: ['text', ...table.types], values: [codes, ...table.values], flags: [codes.map(() => ''), ...table.flags] };
   });
@@ -105,7 +111,7 @@ export async function presentAgain() {
   const { snapshot } = state;
   if (!snapshot || state.running) return;
   const language = currentLanguage();
-  const output = decorate(await engine.present(snapshot.preparation.code), snapshot.preparation);
+  const output = decorate(await engine.present(snapshot.preparation.code), snapshot.preparation, modelIsFresh() ? label : shownCodes(snapshot.output));
   if (state.snapshot !== snapshot) return;
   state.snapshot = { ...snapshot, output, labels: resultLabels(output), language };
   app.render();
