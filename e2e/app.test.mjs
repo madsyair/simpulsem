@@ -742,4 +742,74 @@ test('file Excel dibuka langsung, dan gambar diunduh sebagai PNG', async () => {
   assert.equal(png.subarray(1, 4).toString(), 'PNG');
 });
 
+test('SPSS dibuka beserta keterangannya; file kedua menambah responden dan kolom; IPMA memakai skala kolom', async () => {
+  await page.click('[data-view=data]');
+  if (await page.isVisible('#new-project')) await page.click('#new-project');
+  await page.setInputFiles('#csv-input', path.join(root, 'tests/js/fixtures/contoh.sav'));
+  await page.waitForFunction(() => /40 respondents/.test(document.querySelector('#data-summary').textContent));
+  await page.click('#tab-variables');
+  const about = (title, name) => page.inputValue(`#variables-table [aria-label="${title}: ${name}"]`);
+  assert.equal(await about('Label', 'Kepuasan_Pelanggan_1'), 'Saya puas dengan pelayanan');
+  assert.equal(await about('Missing codes', 'Kepuasan_Pelanggan_1'), '99');
+  assert.equal(await about('Value labels', 'akhir'), '1 = Laki-laki; 2 = Perempuan');
+
+  const people = (from, size) => Array.from({ length: size }, (_, i) => { const q = 2 * wave(i + from, 12.9); const s = 0.6 * q + wave(i + from, 7.2); const a = (v, k) => Math.min(5, Math.max(1, Math.round(3 + v + 0.6 * wave(i + from, k)))); return [`N${i + from}`, a(q, 3), a(q, 5), a(s, 7), 6 - a(s, 9), 20 + ((i + from) % 30)]; });
+  const table = (rows) => ['NIM,KP1,KP2,LO1,LO2,Lama', ...rows.map((row) => row.join(','))].join('\n');
+  const waitRows = (count) => page.waitForFunction((n) => document.querySelector('#data-summary').textContent.startsWith(`${n} respondents`), String(count));
+  await page.click('#tab-overview');
+  await page.setInputFiles('#csv-input', file('kelas-a.csv', table(people(1, 50))));
+  await waitRows(50);
+  await prepare('Reverse scores');
+  await page.check('#tool-columns label:has-text("LO2") input');
+  await applied();
+  await page.setInputFiles('#merge-input', file('kelas-b.csv', table(people(51, 30))));
+  await page.waitForSelector('#merge-dialog[open]', { timeout: 8000 }).catch(async (e) => { throw new Error(`${await page.textContent('#toast')} ${e.message}`); });
+  assert.match(await page.textContent('#merge-preview'), /30 respondents will be added. Columns with the same name: 6/);
+  await page.click('#merge-apply');
+  await waitRows(80);
+  await page.setInputFiles('#merge-input', file('nilai.csv', 'nim,Angkatan\nn1,Lama\nN2,Baru\nN99,Baru'));
+  await page.waitForSelector('#merge-dialog[open]', { timeout: 8000 }).catch(async (e) => { throw new Error(`${await page.textContent('#toast')} ${e.message}`); });
+  assert.ok(await page.isChecked('#merge-form [value=columns]'), 'kunci NIM dikenali');
+  assert.match(await page.textContent('#merge-preview'), /2 of 80 respondents matched. The other 78 get blanks. 1 row of the new file is not used/);
+  await page.click('#merge-apply');
+  await page.click('#tab-sheet');
+  await page.waitForFunction(() => document.querySelector('#sheet-grid').getAttribute('aria-colcount') !== null);
+  await page.click('#prepare-menu summary');
+  const script = await savedZip(() => page.click('#prepare-list button:has-text("R script")'));
+  assert.ok(script['data-2.csv'].includes('KP1') && !script['data-2.csv'].includes('NIM'), 'file kedua ikut tanpa identitas');
+  assert.match(script['preparation.R'], /append_rows\(data, other/);
+  await page.click('#undo-data');
+  await page.click('#undo-data');
+  await page.click('#tab-overview');
+  await waitRows(50);
+
+  await page.click('#tab-variables');
+  for (const name of ['KP1', 'KP2', 'LO1', 'LO2_r']) for (const [title, value] of [['Lowest', '1'], ['Highest', '5']]) { await page.fill(`#variables-table [aria-label="${title}: ${name}"]`, value); await page.keyboard.press('Tab'); }
+  await page.fill('#variables-table [aria-label="Lowest: Lama"]', '0');
+  await page.keyboard.press('Tab');
+  await page.fill('#variables-table [aria-label="Highest: Lama"]', '60');
+  await page.keyboard.press('Tab');
+  await page.click('[data-view=model]');
+  for (const [name, items] of [['Q', ['KP1', 'KP2']], ['L', ['LO1', 'LO2_r']], ['W', ['Lama']]]) {
+    for (const item of items) await page.check(`#indicator-list input[value="${item}"]`);
+    await page.fill('#construct-name', name);
+    await page.click('#create-construct');
+  }
+  for (const [from, to] of [['Q', 'L'], ['W', 'L']]) { await page.selectOption('#path-from', from); await page.selectOption('#path-to', to); await page.click('#path-form button'); }
+  await page.selectOption('#bootstrap', '0');
+  await page.selectOption('#ipma', 'columns');
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+  await page.click('#guide-action');
+  const performance = await page.locator('#table-ipma tbody tr').evaluateAll((rows) => Object.fromEntries(rows.map((row) => [row.cells[1].textContent, Number(row.cells[3].textContent)])));
+  const own = people(1, 50).reduce((sum, row) => sum + row[5], 0) / 50 / 60 * 100;
+  assert.ok(Math.abs(performance.W - own) < 0.01, `${performance.W} ${own}`);
+  await page.click('[data-view=data]');
+  await page.click('#tab-variables');
+  await page.fill('#variables-table [aria-label="Highest: Lama"]', '80');
+  await page.keyboard.press('Tab');
+  await page.click('[data-view=model]');
+  assert.match(await guide(), /changed since/, 'mengubah skala membuat hasil usang');
+});
+
 test('tidak ada galat di konsol', () => assert.deepEqual(problems, []));

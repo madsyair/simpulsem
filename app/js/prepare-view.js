@@ -5,8 +5,8 @@ import { addDataStep, rowsChanged } from './data-edit.js';
 import { addStep, codebook, tableRows } from './dataset.js';
 import { goToCell } from './data-view.js';
 import { byId, download, element, guarded } from './dom.js';
-import { workbook } from './excel.js';
-import { originalCsv } from './files.js';
+import { workbook } from './readers/excel.js';
+import { dataFiles } from './files.js';
 import { decimal, plural, t } from './language.js';
 import { parseCodes } from './data.js';
 import { quote, vector } from './prepare/rcode.js';
@@ -23,6 +23,8 @@ const shown = (value) => (typeof value === 'number' ? decimal(textOf(value)) : v
 let form = null; // { tool, fields, values, touched }
 
 // ---- Menu ----
+let chooseMerge = () => {}; // diisi main.js: membuka pemilih file
+export const connectMerge = (choose) => { chooseMerge = choose; };
 const groupText = (group) => ({ columns: t('Columns', 'Kolom'), rows: t('Respondents', 'Responden') })[group];
 const lacksColumns = (tool, table) => tool.fields(table).some((f) => f.columns && !f.columns.length);
 
@@ -35,6 +37,7 @@ export function renderMenu() {
   byId('prepare-list').replaceChildren(
     section(t('Check', 'Periksa'), item(t('Check everything', 'Periksa semuanya'), showChecks)),
     ...['columns', 'rows'].map((group) => section(groupText(group), ...menuTools.filter((tool) => tool.group === group).map((tool) => item(tool.title(), () => openTool(tool.key), lacksColumns(tool, table))))),
+    section(t('Merge files', 'Gabung file'), item(t('Add respondents from a file', 'Tambah responden dari file'), () => chooseMerge('rows')), item(t('Add columns from a file', 'Tambah kolom dari file'), () => chooseMerge('columns'))),
     section(t('Save', 'Simpan'),
       item(t('Data for SimpulSEM (.simpuldata)', 'Data untuk SimpulSEM (.simpuldata)'), () => saveData(false)),
       ...(identity ? [item(t('… including identity columns', '… beserta kolom identitas'), () => saveData(true))] : []),
@@ -52,7 +55,7 @@ const saveCsv = () => download(fileName('csv', t('-prepared', '-siap')), `\ufeff
 async function saveScript() {
   const shared = sharedDataset(false);
   const code = preparationCode(shared, parseCodes(state.project.codes), quote, vector);
-  download(fileName('zip', t('-preparation', '-persiapan')), await zip({ 'data.csv': originalCsv(shared), 'preparation.R': `${t('# Repeats the data preparation from the original data in data.csv.', '# Mengulang persiapan data dari data asli di data.csv.')}\nlibrary(simpulsem)\n\n${code}\n` }));
+  download(fileName('zip', t('-preparation', '-persiapan')), await zip({ ...dataFiles(shared, parseCodes(state.project.codes)), 'preparation.R': `${t('# Repeats the data preparation from the original data in data.csv.', '# Mengulang persiapan data dari data asli di data.csv.')}\nlibrary(simpulsem)\n\n${code}\n` }));
 }
 
 // ---- Pemeriksaan ----

@@ -4,33 +4,38 @@ import { addDataStep, changeDataset } from './data-edit.js';
 import { datasetFromColumns, datasetFromFile, derive, emptyDataset, withAnswers } from './dataset.js';
 import { byId, element, guarded, toast } from './dom.js';
 import * as engine from './engine.js';
-import { isWorkbook, workbookToCsv } from './excel.js';
 import * as files from './files.js';
 import { formatNumber } from './format.js';
 import { validComparison } from './groups.js';
 import { renderHistory } from './history.js';
 import { plural, t } from './language.js';
 import { arrange } from './layout.js';
+import { askMerge } from './merge-view.js';
 import * as edit from './model.js';
 import { parseCell, roleOf } from './prepare/table.js';
 import { checkedDataset, checkedVersions, openProject } from './project.js';
+import { readTable } from './readers/registry.js';
 import { renderSheet, showCell } from './sheet.js';
 import { app, blankProject, commit, currentData, label, model, prepared, restoreVersions, state, undoAction } from './state.js';
 import { renderVariables } from './variables.js';
 
 const MAX_SIZE = 30 * 1024 ** 2;
 
-/** Membuka file apa pun yang dikenal: Excel, CSV, project, atau data SimpulSEM. */
-export async function openFile(file) {
+/**
+ * Membuka file apa pun yang dikenal: Excel, CSV, SPSS, project, atau data SimpulSEM.
+ * @param {{purpose?: 'rows'|'columns'}|null} merge bila sudah ada data, tanyakan dahulu cara memakai file ini
+ */
+export async function openFile(file, merge = null) {
   if (file.size > MAX_SIZE) throw new Error(t('The file is larger than 30 MB. Keep only the columns you need.', 'File lebih dari 30 MB. Simpan hanya kolom yang diperlukan.'));
   const bytes = new Uint8Array(await file.arrayBuffer());
-  if (isWorkbook(bytes)) {
-    if (!files.isPacked(bytes)) return openWorkbook(bytes, file.name);
+  if (files.isPacked(bytes)) {
     const { kind, project } = await files.open(bytes);
     if (kind === 'project') return openProject(project);
     const dataset = checkedDataset(project);
-    restoreVersions(dataset.cells, checkedVersions(project));
-    return replaceData(dataset, { codes: project.codes });
+    const replace = () => { restoreVersions(dataset.cells, checkedVersions(project)); replaceData(dataset, { codes: project.codes }); };
+    if (!merge || !state.project.dataset) return replace();
+    const { table } = derive({ dataset, codes: project.codes });
+    return askMerge({ file: file.name, read: { columns: table.columns.map((c) => ({ ...c, values: table.cells[c.id] })), coded: [] }, replace }, merge.purpose);
   }
   if (/\.(simpul|simpuldata)$/i.test(file.name)) throw files.damagedFile();
   if (/\.json$/i.test(file.name)) {
@@ -38,29 +43,21 @@ export async function openFile(file) {
     try { project = JSON.parse(new TextDecoder().decode(bytes)); } catch { project = null; }
     return openProject(project);
   }
-  return importData(bytes, { file: file.name });
-}
-
-async function openWorkbook(bytes, name) {
-  const { csv, sheet, sheets, uncomputed } = await workbookToCsv(bytes);
-  await importData(csv, { file: name, sheet });
-  if (uncomputed) {
-    toast(t(`${plural(uncomputed, 'formula')} in this file have no saved result and were read as missing. Open the file in Excel, save it, and choose it again.`,
-      `${uncomputed} formula di file ini belum punya hasil tersimpan dan dibaca sebagai missing value. Buka file itu di Excel, simpan, lalu pilih lagi.`), { isError: true });
-  } else if (sheets > 1) toast(t(`Data taken from sheet "${sheet}".`, `Data diambil dari sheet "${sheet}".`));
-}
-
-async function importData(bytes, source) {
   app.setGuide(t('Reading the file…', 'Membaca file…'));
   try {
-    const { ignored, answers: open, suspects, thousands, ...read } = await engine.importCsv(bytes);
-    const dataset = datasetFromFile(read, source);
-    const extras = { import: { ignored, suspects, thousands, open } };
-    if (!Object.keys(derive({ dataset, codes: '' }).raw).length && open.length) return askAnswers(dataset, open, extras);
-    return replaceData(dataset, extras);
+    const read = await readTable(bytes, { textOnly: Boolean(merge && state.project.dataset) });
+    const replace = () => { useTable(read, { file: file.name, ...(read.sheet && { sheet: read.sheet }) }); if (read.message) toast(read.message.text, read.message); };
+    return merge && state.project.dataset ? askMerge({ file: file.name, read, replace }, merge.purpose) : replace();
   } finally {
     app.render();
   }
+}
+
+function useTable({ notes, ...read }, source) {
+  const dataset = datasetFromFile(read, source);
+  const extras = { import: notes };
+  if (!Object.keys(derive({ dataset, codes: '' }).raw).length && notes.open.length) return askAnswers(dataset, notes.open, extras);
+  return replaceData(dataset, extras);
 }
 
 /** Data baru menggantikan yang lama. Model dan kelompok dipertahankan bila kolomnya masih ada. */

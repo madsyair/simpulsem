@@ -1,7 +1,7 @@
 // Paket analisis: R script, data asli tanpa kolom identitas, dan laporan dalam
 // bentuk Quarto dan R Markdown yang menghitung ulang hasilnya saat dirender.
 import { parseCodes } from './data.js';
-import { originalCsv } from './files.js';
+import { dataFiles } from './files.js';
 import { pngFromSvg } from './image.js';
 import { currentLanguage, t } from './language.js';
 import { secretColumns } from './history.js';
@@ -55,7 +55,7 @@ export async function analysisPackage(output, diagram, { dataset, codes, code })
   const text = body(result);
   const picture = new DOMParser().parseFromString(diagram, 'image/svg+xml').documentElement.outerHTML;
   return zip({
-    'analysis.R': result.script, 'data.csv': originalCsv(shared),
+    'analysis.R': result.script, ...dataFiles(shared, parseCodes(codes)),
     [`${name}.qmd`]: `${HEADS.qmd(title)}\n${text}\n`, [`${name}.Rmd`]: `${HEADS.Rmd(title)}\n${text}\n`,
     'model.png': new Uint8Array(await (await pngFromSvg(picture)).arrayBuffer()),
   });

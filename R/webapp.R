@@ -10,10 +10,11 @@ web_reply <- function(code) {
   }))
 }
 
-web_import <- function(file) {
+# `any` benar untuk file kedua, yang boleh berisi teks saja.
+web_import <- function(file, any = FALSE) {
   web_reply({
     survey <- parse_survey(file)
-    if (!length(survey$data) && !nrow(survey$answers)) no_numeric_columns(survey$ignored)
+    if (!any && !length(survey$data) && !nrow(survey$answers)) no_numeric_columns(survey$ignored)
     list(columns = survey$table, line = survey$line,
          ignored = rows_of(survey$ignored),
          coded = as.list(survey$coded), answers = rows_of(survey$answers), suspects = as.list(suspect_codes(survey$data)), thousands = as.list(survey$thousands))

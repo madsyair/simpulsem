@@ -49,12 +49,12 @@ async function call(webR, expression, env = {}) {
 const columnsToData = ({ columns, values }) =>
   Object.fromEntries(columns.map((name, k) => [name, [values[k]].flat()]));
 
-/** Membaca file CSV: semua kolom beserta catatan pembacaannya. */
-export async function importCsv(bytes) {
+/** Membaca file CSV: semua kolom beserta catatan pembacaannya. Tanpa `textOnly`, file tanpa kolom angka ditolak. */
+export async function importCsv(bytes, { textOnly = false } = {}) {
   const webR = await worker(0);
   await speak(webR);
   await webR.FS.writeFile(DATA_FILE, bytes);
-  const { columns, line, ...notes } = await call(webR, `web_import("${DATA_FILE}")`);
+  const { columns, line, ...notes } = await call(webR, `web_import("${DATA_FILE}", ${textOnly ? 'TRUE' : 'FALSE'})`);
   // Kolom dengan satu responden tiba sebagai nilai tunggal.
   return { ...notes, line: [line].flat(), columns: columns.map((c) => ({ ...c, values: [c.values].flat() })) };
 }

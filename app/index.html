@@ -37,7 +37,7 @@
   <section id="welcome" class="welcome">
     <img src="icon.svg" alt="" width="72" height="72">
     <h2 data-id="Mulai dari data kuesioner Anda">Start with your survey data</h2>
-    <p data-id="Buka file Excel (.xlsx) atau CSV: baris pertama berisi nama kolom, setiap baris berikutnya satu responden.">Open an Excel (.xlsx) or CSV file: column names in the first row, then one respondent per row.</p>
+    <p data-id="Buka file Excel (.xlsx), CSV, atau SPSS (.sav): baris pertama berisi nama kolom, setiap baris berikutnya satu responden.">Open an Excel (.xlsx), CSV, or SPSS (.sav) file: column names in the first row, then one respondent per row.</p>
     <div class="row">
       <button type="button" class="primary choose-csv" data-id="Pilih file data">Choose a data file</button>
       <button type="button" id="load-example" data-id="Coba dengan data contoh">Try the example data</button>
@@ -218,6 +218,21 @@
     <div class="row"><p class="error dialog-error" role="alert"></p><button type="submit" class="primary" data-id="Buat tabel">Create table</button><button type="button" id="blank-cancel" data-id="Batal">Cancel</button></div>
   </form>
 </dialog>
+<dialog id="merge-dialog" aria-labelledby="merge-title">
+  <form id="merge-form">
+    <h2 id="merge-title" data-id="Pakai file ini untuk apa?">What is this file for?</h2>
+    <p id="merge-about"></p>
+    <label><input type="radio" name="purpose" value="rows"> <span data-id="Tambah responden: barisnya orang lain, pertanyaannya sama">Add respondents: other people, the same questions</span></label>
+    <label><input type="radio" name="purpose" value="columns"> <span data-id="Tambah kolom: orangnya sama, pertanyaannya lain">Add columns: the same people, other questions</span></label>
+    <label><input type="radio" name="purpose" value="replace"> <span data-id="Ganti data yang sekarang">Replace the current data</span></label>
+    <div id="merge-keys" hidden>
+      <label class="field" for="merge-key" data-id="Cocokkan kolom di data ini">Match this column of your data</label><select id="merge-key"></select>
+      <label class="field" for="merge-other" data-id="dengan kolom di file baru">with this column of the new file</label><select id="merge-other"></select>
+    </div>
+    <p id="merge-preview" role="status"></p>
+    <div class="row"><p class="error dialog-error" role="alert"></p><button type="submit" id="merge-apply" class="primary" data-id="Terapkan">Apply</button><button type="button" id="merge-cancel" data-id="Batal">Cancel</button></div>
+  </form>
+</dialog>
 <dialog id="column-dialog" aria-labelledby="column-title">
   <form id="column-form">
     <h2 id="column-title" data-id="Tambah kolom">Add column</h2>
@@ -310,7 +325,8 @@
   </div>
   <button type="button" id="about-close" class="primary" data-id="Tutup">Close</button>
 </dialog>
-<input type="file" id="csv-input" accept=".csv,.txt,.tsv,.xlsx,.xls,.simpuldata,.simpul,text/csv" hidden>
+<input type="file" id="csv-input" accept=".csv,.txt,.tsv,.xlsx,.xls,.sav,.zsav,.simpuldata,.simpul,text/csv" hidden>
+<input type="file" id="merge-input" accept=".csv,.txt,.tsv,.xlsx,.xls,.sav,.zsav,.simpuldata,text/csv" hidden>
 <input type="file" id="project-input" accept=".simpul,.simpuldata,.json,application/json" hidden>
 <script type="module" src="js/main.js"></script>
 </body>

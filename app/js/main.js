@@ -7,10 +7,11 @@ import { chooseColumn, chooseGroup, renderGroups } from './groups.js';
 import { pngFromSvg } from './image.js';
 import { constructLabels, pathLabels } from './labels.js';
 import { currentLanguage, plural, setLanguage, t, translatePage } from './language.js';
+import { installMerge } from './merge-view.js';
 import { methodOf, validSettings } from './methods/registry.js';
 import * as edit from './model.js';
 import { addCheckedTo, canvas, changeStructure, createFromForm, createHigher, fitCanvas, renderCanvas, renderModelView, separatePathEnds, tidy, toggleIndicators } from './model-view.js';
-import { installPrepare, openTool } from './prepare-view.js';
+import { connectMerge, installPrepare, openTool } from './prepare-view.js';
 import { announceTab, guardUnsaved, newProject, renderSaveNote, restoreLast, saveToFile, scheduleSave } from './project.js';
 import { showResults } from './results.js';
 import { renderSettings } from './settings.js';
@@ -147,6 +148,10 @@ function installData() {
   installSheet();
   installVariables(openTool);
   installPrepare();
+  installMerge();
+  let purpose;
+  connectMerge((next) => { purpose = next; byId('merge-input').click(); });
+  onFile('merge-input', (file) => openFile(file, { purpose }));
   // File yang dibuka dari sistem: klik ganda di aplikasi desktop, atau "Open with" pada aplikasi web terpasang.
   addEventListener('simpulsem-open', guarded(async ({ detail }) => openFile(new File([await (await fetch(detail.url)).blob()], detail.name))));
   globalThis.launchQueue?.setConsumer(guarded(async ({ files }) => { if (files.length) await openFile(await files[0].getFile()); }));
@@ -209,7 +214,7 @@ function install() {
     event.preventDefault();
     document.body.classList.remove('dropping');
     const [file] = event.dataTransfer.files;
-    if (file) await openFile(file);
+    if (file) await openFile(file, {});
   }));
   guardUnsaved();
 }
