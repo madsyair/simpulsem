@@ -37,7 +37,7 @@
   <section id="welcome" class="welcome">
     <img src="icon.svg" alt="" width="72" height="72">
     <h2 data-id="Mulai dari data kuesioner Anda">Start with your survey data</h2>
-    <p data-id="Buka file Excel (.xlsx) atau CSV: baris pertama berisi nama kolom, setiap baris berikutnya satu responden.">Open an Excel (.xlsx) or CSV file: column names in the first row, then one respondent per row.</p>
+    <p data-id="Buka file Excel (.xlsx), CSV, atau SPSS (.sav): baris pertama berisi nama kolom, setiap baris berikutnya satu responden.">Open an Excel (.xlsx), CSV, or SPSS (.sav) file: column names in the first row, then one respondent per row.</p>
     <div class="row">
       <button type="button" class="primary choose-csv" data-id="Pilih file data">Choose a data file</button>
       <button type="button" id="load-example" data-id="Coba dengan data contoh">Try the example data</button>
@@ -138,19 +138,9 @@
     </section>
     <section>
       <h2 data-id="Pengaturan analisis">Analysis settings</h2>
-      <label class="field" for="consistent" data-id="Metode">Method</label>
-      <select id="consistent"><option value="false">PLS-SEM</option><option value="true">Consistent PLS (PLSc)</option></select>
-      <label class="field" for="bootstrap">Bootstrap samples</label>
-      <select id="bootstrap"><option value="0" data-id="Tanpa bootstrapping">No bootstrapping</option><option value="500" data-id="500 (coba cepat)">500 (quick look)</option><option value="5000" data-id="5000 (untuk laporan)">5000 (for reporting)</option><option value="10000">10000</option></select>
+      <div id="settings-main"></div>
       <details><summary data-id="Lanjutan">Advanced</summary>
-        <label class="field" for="scheme">Weighting scheme</label>
-        <select id="scheme"><option value="path" data-id="Path (disarankan)">Path (recommended)</option><option value="factor">Factor</option><option value="centroid">Centroid</option></select>
-        <label class="field" for="missing">Missing values</label>
-        <select id="missing"><option value="mean">Mean replacement</option><option value="casewise">Casewise deletion</option></select>
-        <label class="field" for="level">Confidence level</label>
-        <select id="level"><option value="0.9">90%</option><option value="0.95">95%</option><option value="0.99">99%</option></select>
-        <label class="field" for="seed">Random seed</label>
-        <input id="seed" type="number" min="0" max="1000000000" step="1">
+        <div id="settings-advanced"></div>
       </details>
     </section>
     <section>
@@ -164,21 +154,13 @@
         <label class="field" for="group-second" data-id="Kelompok 2">Group 2</label>
         <select id="group-second"></select>
       </div>
-      <label class="field" for="ipma">Importance-performance map (IPMA)</label>
-      <select id="ipma">
-        <option value="none" data-id="Tidak ditampilkan">Do not show</option>
-        <option value="1-5" data-id="Skala jawaban 1 sampai 5">Answer scale 1 to 5</option>
-        <option value="1-7" data-id="Skala jawaban 1 sampai 7">Answer scale 1 to 7</option>
-        <option value="1-4" data-id="Skala jawaban 1 sampai 4">Answer scale 1 to 4</option>
-        <option value="1-6" data-id="Skala jawaban 1 sampai 6">Answer scale 1 to 6</option>
-        <option value="1-10" data-id="Skala jawaban 1 sampai 10">Answer scale 1 to 10</option>
-        <option value="0-10" data-id="Skala jawaban 0 sampai 10">Answer scale 0 to 10</option>
-        <option value="data" data-id="Nilai terkecil dan terbesar di data">Lowest and highest value in the data</option>
-      </select>
+      <div id="settings-extra"></div>
+      <div id="scale-note" class="notice" role="status" hidden></div>
     </section>
   </aside>
   <section class="canvas" aria-label="Model canvas" data-id-aria-label="Kanvas model">
     <div class="canvas-tools">
+      <div id="palette" class="palette" role="group" aria-label="Palette: drag onto the canvas or press" data-id-aria-label="Palet: drag ke kanvas atau tekan"></div>
       <button type="button" id="undo">Undo</button>
       <button type="button" id="arrange" data-id="Rapikan">Tidy up</button>
       <button type="button" id="fit" data-id="Tampilkan semua">Show all</button>
@@ -238,6 +220,23 @@
     <div class="row"><p class="error dialog-error" role="alert"></p><button type="submit" class="primary" data-id="Buat tabel">Create table</button><button type="button" id="blank-cancel" data-id="Batal">Cancel</button></div>
   </form>
 </dialog>
+<dialog id="merge-dialog" aria-labelledby="merge-title">
+  <form id="merge-form">
+    <h2 id="merge-title" data-id="Pakai file ini untuk apa?">What is this file for?</h2>
+    <p id="merge-about"></p>
+    <div id="merge-purpose" role="radiogroup" aria-labelledby="merge-title">
+      <label><input type="radio" name="purpose" value="rows"> <span data-id="Tambah responden: barisnya orang lain, pertanyaannya sama">Add respondents: other people, the same questions</span></label>
+      <label><input type="radio" name="purpose" value="columns"> <span data-id="Tambah kolom: orangnya sama, pertanyaannya lain">Add columns: the same people, other questions</span></label>
+      <label><input type="radio" name="purpose" value="replace"> <span data-id="Ganti data yang sekarang">Replace the current data</span></label>
+    </div>
+    <div id="merge-keys" hidden>
+      <label class="field" for="merge-key" data-id="Cocokkan kolom di data ini">Match this column of your data</label><select id="merge-key"></select>
+      <label class="field" for="merge-other" data-id="dengan kolom di file baru">with this column of the new file</label><select id="merge-other"></select>
+    </div>
+    <p id="merge-preview" role="status"></p>
+    <div class="row"><p class="error dialog-error" role="alert"></p><button type="submit" id="merge-apply" class="primary" data-id="Terapkan">Apply</button><button type="button" id="merge-cancel" data-id="Batal">Cancel</button></div>
+  </form>
+</dialog>
 <dialog id="column-dialog" aria-labelledby="column-title">
   <form id="column-form">
     <h2 id="column-title" data-id="Tambah kolom">Add column</h2>
@@ -260,8 +259,8 @@
     <h2>How to use SimpulSEM</h2>
     <p><a href="manual/en.html" target="_blank">Open the step-by-step manual with screenshots</a></p>
     <ol>
-      <li><b>Data.</b> Open an Excel or CSV file and check the columns. Text answers from "Strongly disagree" to "Strongly agree" become 1 to 5. Fix cells under Data table, describe columns under Variables, and use Prepare data to check, reverse, recode, or filter.</li>
-      <li><b>Constructs.</b> A construct is a concept you cannot measure directly, such as satisfaction. Tick the indicators that measure it, type a name, and press Create construct. You can also drag indicators onto the canvas.</li>
+      <li><b>Data.</b> Open an Excel, CSV, or SPSS file and check the columns. Text answers from "Strongly disagree" to "Strongly agree" become 1 to 5. Fix cells under Data table, describe columns under Variables, and use Prepare data to check, reverse, recode, filter, or add a second file.</li>
+      <li><b>Constructs.</b> A construct is a concept you cannot measure directly, such as satisfaction. Tick the indicators that measure it, type a name, and press Create construct. You can also drag Reflective or Formative from the palette onto the canvas, then drag indicators onto it. On a touch screen, press and hold first.</li>
       <li><b>Paths.</b> Drag the orange dot on a construct to another construct, following your hypotheses.</li>
       <li><b>Calculate</b>, then read the results from top to bottom: measurement first, then the relationships.</li>
     </ol>
@@ -271,7 +270,7 @@
     <h3>Moderation, quadratic effects, and higher-order constructs</h3>
     <p><b>Moderation:</b> click a path, then choose the moderator. <b>Quadratic effect:</b> click a path and choose it from the same list. <b>Higher-order construct:</b> create the components first, then combine them under Paths.</p>
     <h3>Comparing groups and IPMA</h3>
-    <p><b>Groups:</b> under Extra analyses, choose a column such as gender, then two groups. Read measurement invariance of composite models (MICOM) first and compare only the paths with "yes" under Comparable. <b>IPMA:</b> choose the answer scale of your questionnaire to see which constructs matter most and how they perform.</p>
+    <p><b>Groups:</b> under Extra analyses, choose a column such as gender, then two groups. Read measurement invariance of composite models (MICOM) first and compare only the paths with "yes" under Comparable. <b>IPMA:</b> choose the answer scale of your questionnaire to see which constructs matter most and how they perform. If the questionnaire mixes scales, choose the scale per column.</p>
     <h3>Keyboard on the canvas</h3>
     <p>Arrow keys move between objects, Enter selects, F2 renames, J draws a path, Delete removes, Alt+arrow moves, Ctrl+Z undoes. Ctrl+wheel zooms.</p>
     <h3>Not available yet</h3>
@@ -281,8 +280,8 @@
     <h2>Cara memakai SimpulSEM</h2>
     <p><a href="manual/id.html" target="_blank">Buka manual langkah demi langkah dengan screenshot</a></p>
     <ol>
-      <li><b>Data.</b> Buka file Excel atau CSV, lalu periksa kolomnya. Jawaban teks dari "Sangat tidak setuju" sampai "Sangat setuju" diubah menjadi 1 sampai 5. Perbaiki sel di Isi data, beri keterangan kolom di Variabel, dan pakai Siapkan data untuk memeriksa, membalik skor, mengubah kode, atau menyaring.</li>
-      <li><b>Konstruk.</b> Konstruk adalah konsep yang tidak dapat diukur langsung, misalnya kepuasan. Centang indikator yang mengukurnya, isi nama, lalu tekan Buat konstruk. Indikator juga bisa di-drag ke kanvas.</li>
+      <li><b>Data.</b> Buka file Excel, CSV, atau SPSS, lalu periksa kolomnya. Jawaban teks dari "Sangat tidak setuju" sampai "Sangat setuju" diubah menjadi 1 sampai 5. Perbaiki sel di Isi data, beri keterangan kolom di Variabel, dan pakai Siapkan data untuk memeriksa, membalik skor, mengubah kode, menyaring, atau menambahkan file kedua.</li>
+      <li><b>Konstruk.</b> Konstruk adalah konsep yang tidak dapat diukur langsung, misalnya kepuasan. Centang indikator yang mengukurnya, isi nama, lalu tekan Buat konstruk. Anda juga bisa men-drag Reflektif atau Formatif dari palet ke kanvas, lalu men-drag indikator ke konstruk itu. Di layar sentuh, tekan dan tahan dulu.</li>
       <li><b>Jalur.</b> Drag titik oranye di tepi konstruk ke konstruk tujuan, sesuai hipotesis Anda.</li>
       <li><b>Hitung</b>, lalu baca hasil dari atas ke bawah: pengukuran dahulu, baru hubungan antarkonstruk.</li>
     </ol>
@@ -292,7 +291,7 @@
     <h3>Moderasi, quadratic effect, dan higher-order construct</h3>
     <p><b>Moderasi:</b> klik jalur, lalu pilih moderatornya. <b>Quadratic effect:</b> klik jalur dan pilih dari daftar yang sama. <b>Higher-order construct:</b> buat dulu komponennya, lalu gabungkan di bagian Jalur.</p>
     <h3>Membandingkan kelompok dan IPMA</h3>
-    <p><b>Kelompok:</b> di Analisis tambahan, pilih kolom seperti jenis kelamin, lalu dua kelompok. Baca measurement invariance of composite models (MICOM) dahulu dan bandingkan hanya jalur yang bertanda "ya" di kolom Dapat dibandingkan. <b>IPMA:</b> pilih skala jawaban kuesioner untuk melihat konstruk mana yang paling penting dan bagaimana performance-nya.</p>
+    <p><b>Kelompok:</b> di Analisis tambahan, pilih kolom seperti jenis kelamin, lalu dua kelompok. Baca measurement invariance of composite models (MICOM) dahulu dan bandingkan hanya jalur yang bertanda "ya" di kolom Dapat dibandingkan. <b>IPMA:</b> pilih skala jawaban kuesioner untuk melihat konstruk mana yang paling penting dan bagaimana performance-nya. Bila skalanya campuran, pilih skala per kolom.</p>
     <h3>Keyboard di kanvas</h3>
     <p>Tombol panah berpindah antarobjek, Enter memilih, F2 mengganti nama, J menarik jalur, Delete menghapus, Alt+panah menggeser, Ctrl+Z untuk undo. Ctrl+scroll untuk zoom.</p>
     <h3>Belum tersedia</h3>
@@ -303,7 +302,7 @@
 <dialog id="about-dialog" aria-label="About / Tentang">
   <img src="icon.svg" alt="" width="64" height="64">
   <h2>SimpulSEM</h2>
-  <p class="muted"><span data-id="Versi">Version</span> 0.4.0 · 2027-01-01</p>
+  <p class="muted"><span data-id="Versi">Version</span> 0.5.0 · 2027-01-01</p>
   <div data-language="en">
     <p><b>SIMPUL</b>: Sistem Interaktif Model PLS Untuk variabel Laten, an interactive PLS modeling system for latent variables. <i>Simpul</i> is Indonesian for "node".</p>
     <p>Free, open-source PLS-SEM. All computation happens on your device; your data are never uploaded.</p>
@@ -312,7 +311,7 @@
       <dt>Source code</dt><dd><a href="https://github.com/madsyair/simpulsem" target="_blank" rel="noopener">github.com/madsyair/simpulsem</a></dd>
       <dt>License</dt><dd><a href="LICENSE.md" target="_blank">GNU GPL version 3 or later</a></dd>
       <dt>Built on</dt><dd>PLS Studio by Nicholas Martin (GPL-3) for the core algorithm; R and WebR (<a href="LICENSE-WebR.md" target="_blank">license</a>)</dd>
-      <dt>How to cite</dt><dd>Choir, A. S. (2027). <i>SimpulSEM</i> (Version 0.4.0) [Computer software]. https://github.com/madsyair/simpulsem</dd>
+      <dt>How to cite</dt><dd>Choir, A. S. (2027). <i>SimpulSEM</i> (Version 0.5.0) [Computer software]. https://github.com/madsyair/simpulsem</dd>
     </dl>
     <p class="muted">Not affiliated with SmartPLS GmbH.</p>
   </div>
@@ -324,13 +323,14 @@
       <dt>Source code</dt><dd><a href="https://github.com/madsyair/simpulsem" target="_blank" rel="noopener">github.com/madsyair/simpulsem</a></dd>
       <dt>Lisensi</dt><dd><a href="LICENSE.md" target="_blank">GNU GPL versi 3 atau lebih baru</a></dd>
       <dt>Dibangun dari</dt><dd>PLS Studio karya Nicholas Martin (GPL-3) untuk algoritma intinya; R dan WebR (<a href="LICENSE-WebR.md" target="_blank">lisensi</a>)</dd>
-      <dt>Cara menyitasi</dt><dd>Choir, A. S. (2027). <i>SimpulSEM</i> (Versi 0.4.0) [Perangkat lunak komputer]. https://github.com/madsyair/simpulsem</dd>
+      <dt>Cara menyitasi</dt><dd>Choir, A. S. (2027). <i>SimpulSEM</i> (Versi 0.5.0) [Perangkat lunak komputer]. https://github.com/madsyair/simpulsem</dd>
     </dl>
     <p class="muted">Tidak berafiliasi dengan SmartPLS GmbH.</p>
   </div>
   <button type="button" id="about-close" class="primary" data-id="Tutup">Close</button>
 </dialog>
-<input type="file" id="csv-input" accept=".csv,.txt,.tsv,.xlsx,.xls,.simpuldata,.simpul,text/csv" hidden>
+<input type="file" id="csv-input" accept=".csv,.txt,.tsv,.xlsx,.xls,.sav,.zsav,.simpuldata,.simpul,text/csv" hidden>
+<input type="file" id="merge-input" accept=".csv,.txt,.tsv,.xlsx,.xls,.sav,.zsav,.simpuldata,text/csv" hidden>
 <input type="file" id="project-input" accept=".simpul,.simpuldata,.json,application/json" hidden>
 <script type="module" src="js/main.js"></script>
 </body>

@@ -35,3 +35,6 @@ example_fit <- function(n = 120, ...) {
 expect_user_error <- function(code, pattern) {
   testthat::expect_error(code, pattern, class = "simpulsem_user_error")
 }
+
+# Hasil PLS yang hanya membawa model dan pengaturannya, untuk predict_fold().
+like <- function(model, settings) structure(list(model = model, settings = settings), class = "pls_fit")

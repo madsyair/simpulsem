@@ -5,9 +5,10 @@
 #'
 #' @param data `data.frame` indikator.
 #' @param model Hasil [pls_model()].
-#' @param settings Daftar pengaturan: `scheme`, `consistent`, `missing`,
+#' @param settings Daftar pengaturan: `method` (`"pls"`), `scheme`, `consistent`, `missing`,
 #'   `bootstrap` (0 bila tidak dijalankan), `level`, `seed`, dan `ipma`
-#'   (skala jawaban untuk importance-performance map, atau `"none"`).
+#'   (skala jawaban untuk importance-performance map, atau `"none"`; `"columns"`
+#'   memakai batas setiap indikator dari `scales`, misalnya `list(q1 = c(1, 7))`).
 #' @param cores Banyaknya inti prosesor untuk bootstrap.
 #' @param group Kelompok yang dibandingkan, seperti pada [compare_groups()],
 #'   atau `NULL`.
@@ -20,7 +21,7 @@
 #' @export
 run_analysis <- function(data, model, settings = list(), cores = 1, group = NULL) {
   settings <- complete_settings(settings)
-  fit <- estimate_pls(data, model, settings$scheme, settings$consistent, settings$missing)
+  fit <- estimate_model(data, model, settings)
   usable <- is_usable(fit)
   bootstrap <- if (usable && settings$bootstrap > 0) {
     try_user(bootstrap_pls(fit, settings$bootstrap, settings$level, settings$seed, cores))
@@ -43,13 +44,13 @@ try_groups <- function(run) {
 
 # Fold kecil pada PLSc dapat gagal; hasil lain tetap berguna tanpa PLSpredict.
 try_prediction <- function(fit, seed) {
-  if (!is_usable(fit)) return(NULL)
+  if (!is_usable(fit) || !all(c("scores", "refit") %in% provides(fit))) return(NULL)
   try_user(predict_pls(fit, folds = min(10, fit$n), seed = seed))
 }
 
 # Menyusun hasil dari estimasi dan bootstrap yang sudah selesai.
 analysis_result <- function(fit, settings, bootstrap = NULL, prediction = try_prediction(fit, settings$seed), groups = NULL) {
-  extras <- list(groups = groups, ipma = ipma_analysis(fit, settings$ipma), ipma_scale = settings$ipma)
+  extras <- list(groups = groups, ipma = ipma_analysis(fit, settings$ipma, settings$scales), ipma_scale = settings$ipma)
   findings <- interpret_pls(fit, bootstrap, prediction, settings$level, extras)
   if (is.null(bootstrap) && settings$bootstrap > 0 && is_usable(fit)) {
     findings <- append(findings, in_stage("solution", list(failed_bootstrap())), 1)
@@ -64,4 +65,4 @@ analysis_result <- function(fit, settings, bootstrap = NULL, prediction = try_pr
   )
 }
 
-ENGINE_VERSION <- "0.4.0"
+ENGINE_VERSION <- "0.5.0"

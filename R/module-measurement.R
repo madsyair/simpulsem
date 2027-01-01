@@ -45,8 +45,8 @@ judge_reliability <- function(fit) {
   weakest <- low_status(pmin(table[, "rho_a"], table[, "rho_c"]), RELIABILITY_GOOD, RELIABILITY_POOR)
   poor <- rownames(table)[weakest == "bad"]
   low <- rownames(table)[weakest == "warn"]
-  high <- rownames(table)[table[, "rho_c"] > RELIABILITY_REDUNDANT]
-  improper <- rownames(table)[table[, "rho_a"] > 1]
+  high <- rownames(table)[which(table[, "rho_c"] > RELIABILITY_REDUNDANT)]
+  improper <- rownames(table)[which(table[, "rho_a"] > 1)]
   poor_ave <- rownames(table)[low_status(table[, "ave"], AVE_GOOD) == "warn"]
   found <- c(
     if (length(poor)) list(finding("bad", say("Reliability is too low", "Reliabilitas terlalu rendah"), say(
@@ -91,11 +91,18 @@ judge_htmt <- function(fit, bootstrap) {
   tested <- !is.null(bootstrap)
   upper <- if (tested) bootstrap$tables$htmt$upper else values
   status <- htmt_status(values, upper)
-  severe <- status == "bad"
+  endless <- is.infinite(values)
+  severe <- status == "bad" & !endless
   uncertain <- status == "warn"
   strict <- number_text(HTMT_STRICT, 2)
   loose <- number_text(HTMT_LOOSE, 2)
+  wide <- uncertain & upper > HTMT_WIDE
   found <- c(
+    if (any(endless)) list(finding("bad", say("HTMT cannot be calculated", "HTMT tidak dapat dihitung"), say(
+      "For %s, the indicators of one construct are not correlated at all, so HTMT has no finite value. Fix the indicators first.",
+      "Pada %s, indikator salah satu konstruk tidak berkorelasi sama sekali, sehingga HTMT tidak punya nilai. Perbaiki dahulu indikatornya.",
+      quote_list(names(values)[endless])
+    ), "htmt")),
     if (any(severe)) list(finding("bad", say("Some constructs are hard to tell apart", "Ada konstruk yang sulit dibedakan"), say(
       "HTMT is %s or higher for %s. Respondents may see them as the same thing.",
       "HTMT %s atau lebih pada %s. Responden mungkin menganggap keduanya hal yang sama.",
@@ -105,6 +112,11 @@ judge_htmt <- function(fit, bootstrap) {
       "For %s, HTMT is %s or higher, or its upper bound reaches %s. That is acceptable only for conceptually similar constructs.",
       "Pada %s, HTMT %s atau lebih, atau batas atas intervalnya mencapai %s. Ini hanya wajar bila konsepnya memang mirip.",
       quote_list(names(values)[uncertain]), strict, loose
+    ), "htmt")),
+    if (any(wide)) list(finding("warn", say("The HTMT interval is very wide", "Interval HTMT sangat lebar"), say(
+      "For %s, the upper bound is above %s. The indicators of a construct are only weakly related; it does not mean the concepts are alike. Check the loadings.",
+      "Pada %s, batas atasnya di atas %s. Indikator sebuah konstruk hanya berkaitan lemah; ini bukan tanda konsepnya mirip. Periksa loading-nya.",
+      quote_list(names(values)[wide]), number_text(HTMT_WIDE, 1)
     ), "htmt"))
   )
   if (length(found)) return(found)
@@ -200,8 +212,8 @@ measurement_tables <- function() {
     ),
     htmt = list(
       title = "Heterotrait-monotrait ratio (HTMT)",
-      note = say("Whether two constructs are really different. The closer to 1, the harder to tell apart.",
-                 "Apakah dua konstruk benar-benar berbeda. Makin mendekati 1, makin sulit dibedakan."),
+      note = say("Whether two constructs are really different. The closer to 1, the harder to tell apart. A dash means no finite value: indicators hardly correlate.",
+                 "Apakah dua konstruk memang berbeda. Makin mendekati 1, makin sulit dibedakan. Tanda \u2013 berarti tak hingga: indikator nyaris tak berkorelasi."),
       columns = list(parameter = column(say("Construct pair", "Pasangan konstruk"), "text"),
                      estimate = column("HTMT"), lower = lower, upper = upper)
     ),

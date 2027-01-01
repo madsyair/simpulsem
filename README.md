@@ -12,7 +12,7 @@ All computation happens on your device, using R compiled to WebAssembly. Your da
 
 ## How to use it
 
-1. Prepare your survey data as an Excel (.xlsx) or CSV file: column names in the first row, then one respondent per row.
+1. Prepare your survey data as an Excel (.xlsx), CSV, or SPSS (.sav) file: column names in the first row, then one respondent per row.
 2. Open the app, choose the file, and check the columns.
 3. Group indicators into constructs and connect the constructs according to your hypotheses.
 4. Press **Calculate** and read the results from top to bottom: measurement first, then the relationships.
@@ -52,17 +52,18 @@ or, with pak, `pak::pak("madsyair/simpulsem")`. To cross-check results against c
 
 ## What is included
 
-| Included | Not yet |
+| Included | Not yet (planned version) |
 |---|---|
-| PLS and PLSc; path, factor, centroid schemes | PLSc with interactions or higher-order constructs |
-| Moderation with simple slopes, quadratic effects | Three-way interactions |
-| Reflective, formative, and higher-order constructs | Comparing three or more groups at once |
-| Two-group comparison: MICOM, permutation test, bootstrap MGA | NCA |
-| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF | FIMIX, POS |
-| R², f², SRMR (saturated and estimated), mediation, importance-performance map (IPMA) | CTA-PLS |
-| PLSpredict; parallel percentile bootstrapping | CVPAT, redundancy analysis, Gaussian copula |
-| Data table, variable descriptions, and data preparation with a history that can be undone and repeated in R | Merging files, SPSS files |
-| Opens Excel and CSV; HTML report, Quarto and R Markdown, CSV, PNG, SVG, R script; bilingual | GSCA, CB-SEM |
+| PLS and PLSc; path, factor, centroid schemes | PLSc with interactions or higher-order constructs (0.5.2) |
+| Moderation with simple slopes, quadratic effects | Three-way interactions (0.5.2) |
+| Reflective, formative, and higher-order constructs | Comparing three or more groups at once (0.5.2) |
+| Two-group comparison: MICOM, permutation test, bootstrap MGA | NCA (0.5.1) |
+| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF | FIMIX, POS (0.8.0) |
+| R², f², SRMR (saturated and estimated), mediation, importance-performance map (IPMA) with one answer scale per column | CTA-PLS (0.6.1) |
+| PLSpredict; parallel percentile bootstrapping | CVPAT, redundancy analysis, Gaussian copula (0.5.1) |
+| Data table, variable descriptions, and data preparation with a history that can be undone and repeated in R; adds respondents or columns from a second file | GSCA (0.6.0), CB-SEM (0.7.0) |
+| Opens Excel, CSV, and SPSS (.sav, .zsav) with labels and missing value codes; HTML report, Quarto and R Markdown, CSV, PNG, SVG, R script; bilingual | |
+| Models built by dragging, with the keyboard, or by touch | |
 
 ## Accuracy
 

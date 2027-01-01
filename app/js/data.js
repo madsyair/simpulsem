@@ -36,13 +36,14 @@ export const countCode = (raw, code) => Object.values(raw).reduce((sum, values) 
 const numbered = new WeakMap();
 /**
  * Nama panjang, misalnya kalimat pertanyaan, ditampilkan sebagai P1, P2, ...
- * menurut urutan kolom angka. Kolom yang tidak dipakai tetap menempati nomornya,
+ * menurut urutan kolom angka di file, juga setelah kolomnya dipindahkan. Kolom yang tidak dipakai tetap menempati nomornya,
  * dan hasil balik skor memakai nomor kolom asalnya: P4 menjadi P4_r.
  */
 export function shortName(table, name) {
   if (name.length <= LONG_NAME) return name;
   if (!numbered.has(table)) {
-    const own = table.columns.filter((c) => c.type === 'number' && !c.from);
+    const order = ({ id }) => Number(id.slice(1)) || 0;
+    const own = table.columns.filter((c) => c.type === 'number' && !c.from).sort((a, b) => order(a) - order(b));
     const places = new Map(own.map((c, k) => [c.id, `P${k + 1}`]));
     numbered.set(table, new Map(table.columns.map((c) => [c.name, c.from ? `${places.get(c.from) ?? c.name}_r` : places.get(c.id)])));
   }

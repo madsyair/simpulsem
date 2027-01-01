@@ -2,6 +2,7 @@
 // yang digambar, sehingga 10.000 responden tetap lancar (ADR-009).
 import { addDataStep, addDataSteps } from './data-edit.js';
 import { byId, element, guarded, toast } from './dom.js';
+import { addZone, beginDrag } from './drag.js';
 import { decimal, plural, t } from './language.js';
 import { idMaker, nextRow } from './prepare/replay.js';
 import { columnOf, freeName, isCode, isUnclear, parseCell, roleOf, textOf, typeHint } from './prepare/table.js';
@@ -390,6 +391,18 @@ function onKey(event) {
   if (event.key.length === 1 && !jump && !event.altKey) { event.preventDefault(); startEditing(event.key); }
 }
 
+const isRight = (node, { clientX }) => { const box = node.getBoundingClientRect(); return clientX > box.left + box.width / 2; };
+addZone({ // judul kolom ke judul kolom lain: urutan baru
+  nodes: ({ kind }) => (kind === 'column' ? [...byId('sheet-grid').querySelectorAll('[data-sort]')] : []),
+  accepts: ({ id }, node) => (node.dataset.sort === id ? null : true),
+  over: (load, node, event) => { node.dataset.side = isRight(node, event) ? 'after' : 'before'; },
+  drop: guarded(({ id }, node, event) => {
+    const rest = table().columns.filter((c) => c.id !== id).map((c) => c.id);
+    const at = rest.indexOf(node.dataset.sort) + (isRight(node, event) ? 1 : 0);
+    if (table().columns[at].id !== id) addDataStep('move', { column: id, before: rest.slice(at) }, { message: t('Column moved.', 'Kolom dipindahkan.') });
+  }),
+});
+
 export function installSheet() {
   const grid = byId('sheet-grid');
   const placeOf = (event) => event.target.closest?.('[data-at]')?.dataset.at.split(',').map(Number);
@@ -403,8 +416,8 @@ export function installSheet() {
   grid.addEventListener('pointerdown', (event) => {
     if (event.target.closest('.sheet-input')) return;
     finish?.();
-    const sort = event.target.closest('[data-sort]')?.dataset.sort;
-    if (sort) { sortBy(sort); return; }
+    const id = event.target.closest('[data-sort]')?.dataset.sort;
+    if (id) { beginDrag(event, { kind: 'column', id }, { text: columnOf(table(), id).name }); return; }
     const row = event.target.closest('[data-row]')?.dataset.row;
     if (row !== undefined) { view.at = { row: Number(row), column: table().columns.length - 1 }; view.from = { row: Number(row), column: 0 }; draw(); drawBar(); return; }
     const place = placeOf(event);
@@ -414,6 +427,7 @@ export function installSheet() {
   });
   grid.addEventListener('pointerover', (event) => { const place = dragging && placeOf(event); if (place) move(...place, true); });
   addEventListener('pointerup', () => { dragging = false; });
+  grid.addEventListener('click', (event) => { const id = event.target.closest('[data-sort]')?.dataset.sort; if (id) sortBy(id); });
   grid.addEventListener('dblclick', guarded((event) => { if (placeOf(event)) startEditing(); }));
   grid.addEventListener('keydown', guarded(onKey));
   grid.addEventListener('copy', (event) => { if (event.target === grid) copy(event); });

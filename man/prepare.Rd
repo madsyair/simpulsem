@@ -19,6 +19,9 @@
 \alias{cut_groups}
 \alias{compute_column}
 \alias{split_choices}
+\alias{append_rows}
+\alias{join_columns}
+\alias{move_column}
 \title{Menyiapkan data di R seperti di aplikasi}
 \usage{
 code_text(data, columns, codes)
@@ -60,6 +63,12 @@ split_choices(
   choices,
   names = paste0(column, ": ", choices)
 )
+
+append_rows(data, other, rows)
+
+join_columns(data, other, by)
+
+move_column(data, column, before = NULL)
 }
 \arguments{
 \item{data}{\code{data.frame} dengan satu baris per responden.}
@@ -93,6 +102,14 @@ banyak). Nilai yang sama dengan batas masuk ke kelompok di bawahnya.}
 \item{kind}{\code{"mean"}, \code{"sum"}, \code{"difference"}, atau \code{"log"}.}
 
 \item{separator, choices}{Pemisah dan daftar pilihan pada jawaban ganda.}
+
+\item{other}{\code{data.frame} dari file kedua. Untuk \code{append_rows()}, kolom
+bernama sama diisi dan kolom lain ditambahkan; untuk \code{join_columns()},
+kolomnya ditambahkan pada responden dengan isi \code{by} yang sama.}
+
+\item{by}{Nama kolom kunci, ada di kedua data dan tidak ganda di \code{other}.}
+
+\item{before}{Kolom yang akan berada tepat sesudahnya; \code{NULL} berarti paling belakang.}
 }
 \value{
 \code{data.frame} yang sudah diubah.

@@ -10,17 +10,17 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 <body><main>
 <header><img src="../icon.svg" alt=""><h1>Memakai SimpulSEM langkah demi langkah</h1><a href="en.html">English</a></header>
 <p>Manual ini memandu Anda dari file kuesioner sampai laporan PLS-SEM. Gambarnya diambil dari aplikasinya langsung; nomor merah muda sesuai dengan keterangan di bawah setiap gambar.</p>
-<nav aria-label="Langkah"><ol><li><a href="#step-1">Buka SimpulSEM</a></li><li><a href="#step-2">Siapkan dan periksa data</a></li><li><a href="#step-3">Ubah jawaban teks menjadi angka (bila perlu)</a></li><li><a href="#step-4">Buat konstruk</a></li><li><a href="#step-5">Beri nama dan pilih jenis konstruk</a></li><li><a href="#step-6">Tarik jalur</a></li><li><a href="#step-7">Periksa pengaturan, lalu hitung</a></li><li><a href="#step-8">Lihat angka di diagram</a></li><li><a href="#step-9">Baca ringkasan</a></li><li><a href="#step-10">Periksa pengukuran lebih dahulu</a></li><li><a href="#step-11">Lalu baca model struktural</a></li><li><a href="#step-12">Tulis dan simpan hasil</a></li><li><a href="#step-13">Opsional: tambah moderasi</a></li><li><a href="#step-14">Opsional: baca simple slopes</a></li><li><a href="#step-15">Opsional: buat higher-order construct</a></li><li><a href="#step-16">Opsional: pilih jenis pengukurannya</a></li><li><a href="#step-17">Opsional: bandingkan dua kelompok</a></li><li><a href="#step-18">Opsional: baca perbandingannya</a></li><li><a href="#step-19">Opsional: baca IPMA</a></li><li><a href="#step-20">Opsional: lihat dan sunting data</a></li><li><a href="#step-21">Opsional: beri keterangan kolom</a></li><li><a href="#step-22">Opsional: siapkan data</a></li><li><a href="#step-23">Opsional: balik skor pertanyaan negatif</a></li><li><a href="#step-24">Opsional: tinjau riwayatnya</a></li></ol></nav>
+<nav aria-label="Langkah"><ol><li><a href="#step-1">Buka SimpulSEM</a></li><li><a href="#step-2">Siapkan dan periksa data</a></li><li><a href="#step-3">Ubah jawaban teks menjadi angka (bila perlu)</a></li><li><a href="#step-4">Buat konstruk</a></li><li><a href="#step-5">Beri nama dan pilih jenis konstruk</a></li><li><a href="#step-6">Atau buat model dengan drag and drop</a></li><li><a href="#step-7">Tarik jalur</a></li><li><a href="#step-8">Periksa pengaturan, lalu hitung</a></li><li><a href="#step-9">Lihat angka di diagram</a></li><li><a href="#step-10">Baca ringkasan</a></li><li><a href="#step-11">Periksa pengukuran lebih dahulu</a></li><li><a href="#step-12">Lalu baca model struktural</a></li><li><a href="#step-13">Tulis dan simpan hasil</a></li><li><a href="#step-14">Opsional: tambah moderasi</a></li><li><a href="#step-15">Opsional: baca simple slopes</a></li><li><a href="#step-16">Opsional: buat higher-order construct</a></li><li><a href="#step-17">Opsional: pilih jenis pengukurannya</a></li><li><a href="#step-18">Opsional: bandingkan dua kelompok</a></li><li><a href="#step-19">Opsional: baca perbandingannya</a></li><li><a href="#step-20">Opsional: baca IPMA</a></li><li><a href="#step-21">Opsional: lihat dan sunting data</a></li><li><a href="#step-22">Opsional: beri keterangan kolom</a></li><li><a href="#step-23">Opsional: siapkan data</a></li><li><a href="#step-24">Opsional: balik skor pertanyaan negatif</a></li><li><a href="#step-25">Opsional: tambahkan file kedua</a></li><li><a href="#step-26">Opsional: tinjau riwayatnya</a></li></ol></nav>
 <section id="step-1">
 <h2><span>1</span>Buka SimpulSEM</h2>
 <p>Buka <a href="https://madsyair.github.io/simpulsem/">madsyair.github.io/simpulsem</a> di Chrome atau Edge. Tidak perlu instalasi dan tidak perlu akun. Kunjungan pertama men-download sekitar 20 MB. Setelah itu aplikasi juga berjalan tanpa internet.</p>
        <p>Untuk mengikuti manual ini, download file latihan <a href="survey.csv" download>survey.csv</a>. Isinya 200 responden buatan dengan empat topik: kualitas (QUA), citra (IMA), kepuasan (SAT), dan loyalitas (LOY).</p>
 <figure><img src="id/01.jpg" width="1280" height="720" loading="eager" alt="Tampilan awal">
-<ol class="marks"><li><b>1</b><span>Pilih file Excel atau CSV Anda sendiri atau file latihan.</span></li><li><b>2</b><span>Atau mulai dari contoh yang sudah jadi.</span></li><li><b>3</b><span>Ganti bahasa kapan saja.</span></li></ol></figure>
+<ol class="marks"><li><b>1</b><span>Pilih file Excel, CSV, atau SPSS Anda sendiri atau file latihan.</span></li><li><b>2</b><span>Atau mulai dari contoh yang sudah jadi.</span></li><li><b>3</b><span>Ganti bahasa kapan saja.</span></li></ol></figure>
 </section>
 <section id="step-2">
 <h2><span>2</span>Siapkan dan periksa data</h2>
-<p>File Excel (.xlsx) dan CSV dapat langsung dibuka. Dari Google Sheets, pilih <b>File → Download → Microsoft Excel</b>. Letakkan data di sheet pertama. Baris pertama berisi nama kolom, dan setiap baris berikutnya satu responden.</p>
+<p>File Excel (.xlsx) dan CSV dapat langsung dibuka. Dari Google Sheets, pilih <b>File → Download → Microsoft Excel</b>. Letakkan data di sheet pertama. Baris pertama berisi nama kolom, dan setiap baris berikutnya satu responden. File SPSS (.sav, .zsav) juga membawa label dan kode missing value-nya.</p>
        <p>Setelah file dibuka, SimpulSEM menampilkan apa yang terbaca. Pada file latihan, −99 berarti "tidak menjawab". Tekan <b>Ya, jadikan missing value</b>.</p>
 <figure><img src="id/02.jpg" width="1280" height="720" loading="eager" alt="Pemeriksaan data">
 <ol class="marks"><li><b>1</b><span>Cocokkan jumlah responden dan kolom.</span></li><li><b>2</b><span>Tentukan apakah angka yang janggal berarti "tidak menjawab".</span></li><li><b>3</b><span>Pastikan Min dan Max sesuai skala Anda, misalnya 1 sampai 7.</span></li><li><b>4</b><span>Kolom berisi teks, misalnya timestamp, tidak dipakai.</span></li></ol></figure>
@@ -45,124 +45,136 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 <ol class="marks"><li><b>1</b><span>Ketik nama, lalu tekan Enter.</span></li><li><b>2</b><span>Reflektif atau formatif.</span></li><li><b>3</b><span>Titik oranye untuk memulai jalur (langkah berikutnya).</span></li></ol></figure>
 </section>
 <section id="step-6">
-<h2><span>6</span>Tarik jalur</h2>
+<h2><span>6</span>Atau buat model dengan drag and drop</h2>
+<p>Drag <b>Reflektif</b> atau <b>Formatif</b> dari palet ke kanvas, lalu ketik namanya. Setelah itu drag indikator ke konstruknya. Untuk mengeluarkan indikator, drag kembali ke daftar. Di layar sentuh, tekan dan tahan sebentar sebelum menggeser. Tekan Esc untuk membatalkan.</p>
+<figure><img src="id/25.jpg" width="1280" height="720" loading="lazy" alt="Drag indikator ke konstruk">
+<ol class="marks"><li><b>1</b><span>Palet. Drag salah satu, atau tekan.</span></li><li><b>2</b><span>Indikator yang belum dipakai.</span></li><li><b>3</b><span>Garis putus-putus menunjukkan tempat melepaskannya.</span></li></ol></figure>
+</section>
+<section id="step-7">
+<h2><span>7</span>Tarik jalur</h2>
 <p>Setiap jalur adalah satu hipotesis: "Kualitas berhubungan positif dengan Kepuasan". Pada file latihan, tarik Kualitas → Kepuasan, Citra → Kepuasan, dan Kepuasan → Loyalitas. Diagram tertata otomatis. Salah langkah? Tekan <b>Undo</b>.</p>
 <figure><img src="id/05.jpg" width="1280" height="720" loading="lazy" alt="Menarik jalur">
 <ol class="marks"><li><b>1</b><span>Drag titik oranye konstruk asal …</span></li><li><b>2</b><span>… lalu lepaskan di konstruk tujuan.</span></li><li><b>3</b><span>Atau pilih Dari dan Ke, lalu tekan Tambah jalur.</span></li></ol></figure>
 </section>
-<section id="step-7">
-<h2><span>7</span>Periksa pengaturan, lalu hitung</h2>
+<section id="step-8">
+<h2><span>8</span>Periksa pengaturan, lalu hitung</h2>
 <p>Pengaturan bawaan cocok untuk kebanyakan penelitian. Pilih <b>Consistent PLS (PLSc)</b> bila semua konstruk reflektif dan Anda ingin mengoreksi measurement error. Pakai 5000 bootstrap sample untuk laporan.</p>
 <figure><img src="id/06.jpg" width="1280" height="720" loading="lazy" alt="Pengaturan">
 <ol class="marks"><li><b>1</b><span>Metode: PLS-SEM atau PLSc.</span></li><li><b>2</b><span>Jumlah bootstrap sample.</span></li><li><b>3</b><span>Tekan Hitung. Biasanya selesai dalam hitungan detik sampai satu menit.</span></li></ol></figure>
 </section>
-<section id="step-8">
-<h2><span>8</span>Lihat angka di diagram</h2>
+<section id="step-9">
+<h2><span>9</span>Lihat angka di diagram</h2>
 <p>Angka di panah adalah path coefficient, angka di samping indikator adalah loading (weight untuk konstruk formatif), dan R² ada di dalam konstruk. Garis putus-putus adalah jalur yang tidak signifikan.</p>
 <figure><img src="id/07.jpg" width="1280" height="720" loading="lazy" alt="Diagram dengan hasil">
 <ol class="marks"><li><b>1</b><span>Buka hasil lengkap.</span></li><li><b>2</b><span>Pilih angka yang ditampilkan.</span></li><li><b>3</b><span>Simpan diagram sebagai gambar (PNG atau SVG).</span></li></ol></figure>
 </section>
-<section id="step-9">
-<h2><span>9</span>Baca ringkasan</h2>
+<section id="step-10">
+<h2><span>10</span>Baca ringkasan</h2>
 <p>Baris pertama memberi hasil keseluruhan. Pada file latihan, ketiga jalur signifikan. Bila tertulis "Perbaiki model pengukuran dahulu", lakukan itu sebelum membaca jalurnya.</p>
 <figure><img src="id/08.jpg" width="1280" height="720" loading="lazy" alt="Ringkasan hasil">
 <ol class="marks"><li><b>1</b><span>Hasil keseluruhan.</span></li><li><b>2</b><span>Daftar isi. Tabel bertanda "perlu ditinjau" memerlukan perhatian.</span></li><li><b>3</b><span>Hasil setiap jalur. Jalur signifikan bila confidence interval-nya tidak memuat nol.</span></li></ol></figure>
 </section>
-<section id="step-10">
-<h2><span>10</span>Periksa pengukuran lebih dahulu</h2>
+<section id="step-11">
+<h2><span>11</span>Periksa pengukuran lebih dahulu</h2>
 <p>Setiap temuan diberi tanda <b>Memadai</b>, <b>Tinjau</b>, <b>Perbaiki</b>, atau <b>Catatan</b>, lengkap dengan alasan dan tautan ke tabelnya. Pedoman umum untuk konstruk reflektif:</p>
        <table><tr><th>Ukuran</th><th>Pedoman</th></tr><tr><td>Loading</td><td>0,708 atau lebih</td></tr><tr><td>rho_A dan rho_C (CR)</td><td>0,70 atau lebih; di atas 0,95 perlu dicurigai</td></tr><tr><td>AVE</td><td>0,50 atau lebih</td></tr><tr><td>HTMT</td><td>di bawah 0,85, atau di bawah 0,90 untuk konsep yang mirip</td></tr></table>
        <p>Untuk konstruk formatif, lihat VIF (idealnya di bawah 3; 5 atau lebih bermasalah) dan weight-nya.</p>
 <figure><img src="id/09.jpg" width="1280" height="720" loading="lazy" alt="Model pengukuran">
 <ol class="marks"><li><b>1</b><span>Temuan tentang pengukuran, masing-masing dengan tombol Lihat tabel.</span></li></ol></figure>
 </section>
-<section id="step-11">
-<h2><span>11</span>Lalu baca model struktural</h2>
+<section id="step-12">
+<h2><span>12</span>Lalu baca model struktural</h2>
 <p>Pada file latihan, Kualitas → Kepuasan punya koefisien 0,428 dengan confidence interval 95% dari 0,309 sampai 0,542. Interval itu tidak memuat nol, jadi jalurnya signifikan dan positif. f² sebesar 0,242 termasuk effect size sedang.</p>
        <p>Di bawahnya ada R², indirect effect (mediasi), PLSpredict, dan SRMR. Tabel <strong>Pemeriksaan asumsi</strong> memisahkan yang dapat ditunjukkan data, yang bukan syarat PLS-SEM, dan yang hanya dapat dijawab desain penelitian Anda.</p>
 <figure><img src="id/10.jpg" width="1280" height="720" loading="lazy" alt="Path coefficients">
 <ol class="marks"><li><b>1</b><span>Koefisien, standard error, p value, interval, f², dan VIF.</span></li><li><b>2</b><span>Copy tabel, lalu paste di Excel atau Word.</span></li></ol></figure>
 </section>
-<section id="step-12">
-<h2><span>12</span>Tulis dan simpan hasil</h2>
+<section id="step-13">
+<h2><span>13</span>Tulis dan simpan hasil</h2>
 <p>Pekerjaan tersimpan otomatis di browser ini, hanya di komputer ini. Untuk melanjutkan di komputer lain atau membuat cadangan, tekan <b>Simpan project</b> di bagian atas. Hasilnya file .simpul berisi data, langkah persiapan, dan model. Buka lagi file itu dengan <b>Buka project</b>.</p>
        <p><b>Download R dan Quarto</b> memberi file ZIP berisi R script, data tanpa kolom identitas, dan laporan dalam bentuk Quarto (.qmd) dan R Markdown (.Rmd). Saat dirender, laporan menghitung ulang semuanya dan menghasilkan HTML, Word, atau PDF. Jalankan script-nya sebelum publikasi: hasilnya juga diperiksa dengan package cSEM.</p>
 <figure><img src="id/11.jpg" width="1280" height="720" loading="lazy" alt="Contoh kalimat dan download">
 <ol class="marks"><li><b>1</b><span>Contoh kalimat. Sesuaikan dengan hipotesis dan teori Anda.</span></li><li><b>2</b><span>Download laporan (HTML), semua tabel (CSV), atau paket berisi file R dan Quarto.</span></li></ol></figure>
 </section>
-<section id="step-13">
-<h2><span>13</span>Opsional: tambah moderasi</h2>
+<section id="step-14">
+<h2><span>14</span>Opsional: tambah moderasi</h2>
 <p>Moderasi berarti kuat-lemahnya suatu hubungan bergantung pada konstruk lain. Klik jalurnya, buka <b>Tambah moderasi atau quadratic effect</b>, dan pilih moderatornya. SimpulSEM juga menambahkan jalur dari moderator ke konstruk tujuan karena keduanya diperlukan. Tekan <b>Hitung</b> lagi.</p>
        <p>Untuk hubungan yang melengkung, pilih <b>Quadratic effect</b> di daftar yang sama.</p>
 <figure><img src="id/13.jpg" width="1280" height="720" loading="lazy" alt="Jalur terpilih dengan daftar moderasi">
 <ol class="marks"><li><b>1</b><span>Klik jalur yang kekuatannya mungkin berubah.</span></li><li><b>2</b><span>Pilih moderatornya.</span></li></ol></figure>
 </section>
-<section id="step-14">
-<h2><span>14</span>Opsional: baca simple slopes</h2>
+<section id="step-15">
+<h2><span>15</span>Opsional: baca simple slopes</h2>
 <p>Koefisien interaksi menunjukkan seberapa besar hubungan itu berubah bila moderator naik satu simpangan baku (SD). Tabel dan grafik Simple slopes memperlihatkan hubungan itu saat moderator rendah (−1 SD), rata-rata, dan tinggi (+1 SD). Bila interval interaksinya memuat nol, seperti pada file latihan, jangan menyatakan ada moderasi walaupun garisnya tampak berbeda.</p>
 <figure><img src="id/14.jpg" width="1280" height="720" loading="lazy" alt="Tabel dan grafik simple slopes">
 <ol class="marks"><li><b>1</b><span>Hubungan pada tiga tingkat moderator.</span></li><li><b>2</b><span>Angka yang sama dalam bentuk garis. Garis yang hampir sejajar berarti moderasinya kecil.</span></li></ol></figure>
 </section>
-<section id="step-15">
-<h2><span>15</span>Opsional: buat higher-order construct</h2>
+<section id="step-16">
+<h2><span>16</span>Opsional: buat higher-order construct</h2>
 <p>Higher-order construct adalah konsep luas yang terdiri atas beberapa konstruk. Buat dulu komponennya. Kemudian buka <b>Higher-order construct</b> di bagian Jalur, centang komponennya, dan isi namanya. Tekan <b>Gabungkan</b>. Jalur komponen dipindahkan ke konstruk baru itu.</p>
 <figure><img src="id/15.jpg" width="1280" height="720" loading="lazy" alt="Formulir higher-order construct">
 <ol class="marks"><li><b>1</b><span>Centang paling sedikit dua komponen.</span></li><li><b>2</b><span>Isi nama konsep luasnya.</span></li><li><b>3</b><span>Tekan Gabungkan.</span></li></ol></figure>
 </section>
-<section id="step-16">
-<h2><span>16</span>Opsional: pilih jenis pengukurannya</h2>
+<section id="step-17">
+<h2><span>17</span>Opsional: pilih jenis pengukurannya</h2>
 <p>Pilih <b>Formatif</b> bila komponen bersama-sama membentuk konsep itu, atau <b>Reflektif</b> bila komponen adalah cerminannya. Lalu tekan <b>Hitung</b>. SimpulSEM memakai disjoint two-stage approach: skor komponen menjadi indikator higher-order construct.</p>
 <figure><img src="id/16.jpg" width="1280" height="720" loading="lazy" alt="Higher-order construct di kanvas">
 <ol class="marks"><li><b>1</b><span>Konstruk baru, terhubung ke komponennya.</span></li><li><b>2</b><span>Pilih Reflektif atau Formatif.</span></li><li><b>3</b><span>Lihat komponennya, atau lepas salah satunya.</span></li></ol></figure>
 </section>
-<section id="step-17">
-<h2><span>17</span>Opsional: bandingkan dua kelompok</h2>
+<section id="step-18">
+<h2><span>18</span>Opsional: bandingkan dua kelompok</h2>
 <p>Gunakan ini untuk mengetahui apakah jalurnya berbeda, misalnya antara dua kelas. File Anda memerlukan satu kolom berisi kelompok setiap responden; boleh berupa kata seperti A dan B. Di <b>Analisis tambahan</b>, pilih kolomnya dan dua kelompoknya.</p>
-       <p>Di tempat yang sama Anda bisa menampilkan <b>importance-performance map (IPMA)</b>. Pilih skala jawaban kuesioner; file latihan memakai 1 sampai 7. Lalu tekan <b>Hitung</b>. Membandingkan kelompok memerlukan waktu sekitar lima kali lipat.</p>
+       <p>Di tempat yang sama Anda bisa menampilkan <b>importance-performance map (IPMA)</b>. Pilih skala jawaban kuesioner; file latihan memakai 1 sampai 7. Bila skala pertanyaannya berbeda-beda, pilih <b>Skala setiap kolom</b> dan isi skalanya di tabel Variabel. Lalu tekan <b>Hitung</b>. Membandingkan kelompok memerlukan waktu sekitar lima kali lipat.</p>
 <figure><img src="id/17.jpg" width="1280" height="720" loading="lazy" alt="Pengaturan analisis tambahan">
 <ol class="marks"><li><b>1</b><span>Pilih kolom kelompok.</span></li><li><b>2</b><span>Pilih dua kelompoknya. Banyaknya responden ada di dalam kurung.</span></li><li><b>3</b><span>Pilih skala jawaban untuk menampilkan IPMA.</span></li></ol></figure>
 </section>
-<section id="step-18">
-<h2><span>18</span>Opsional: baca perbandingannya</h2>
+<section id="step-19">
+<h2><span>19</span>Opsional: baca perbandingannya</h2>
 <p>Baca dengan urutan ini. Pertama, pastikan kedua kelompok menjawab pertanyaan yang sama. Lalu <b>measurement invariance (MICOM)</b>: apakah konstruk terbentuk dengan cara yang sama di kedua kelompok? Bila tidak, jangan membandingkan jalur konstruk itu. Kemudian <b>Selisih jalur</b>: selisihnya signifikan bila p value (permutation) paling besar 0,05 (untuk confidence level 95%).</p>
        <p>Jangan menyimpulkan dari satu jalur yang signifikan di kelompok A tetapi tidak di kelompok B. Hanya uji selisihnya yang menjawab pertanyaan itu. Di file latihan, selisih jalur Kualitas ke Kepuasan signifikan.</p>
 <figure><img src="id/18.jpg" width="1280" height="720" loading="lazy" alt="Tabel MICOM dan selisih jalur">
 <ol class="marks"><li><b>1</b><span>Mulai dari sini: invariance setiap konstruk.</span></li><li><b>2</b><span>Lalu selisih jalur dan p value-nya.</span></li></ol></figure>
 </section>
-<section id="step-19">
-<h2><span>19</span>Opsional: baca IPMA</h2>
+<section id="step-20">
+<h2><span>20</span>Opsional: baca IPMA</h2>
 <p>Setiap titik adalah konstruk yang menuju konstruk tujuan. Makin ke kanan makin penting, makin ke atas makin baik performance-nya. Konstruk di sudut berwarna lebih penting dari rata-rata tetapi performance-nya di bawah rata-rata, jadi bahaslah lebih dulu. Peta ini menunjukkan hubungan di data Anda, bukan jaminan hasil suatu tindakan.</p>
 <figure><img src="id/19.jpg" width="1280" height="720" loading="lazy" alt="Importance-performance map">
 <ol class="marks"><li><b>1</b><span>Peta untuk satu konstruk tujuan.</span></li></ol></figure>
 </section>
-<section id="step-20">
-<h2><span>20</span>Opsional: lihat dan sunting data</h2>
+<section id="step-21">
+<h2><span>21</span>Opsional: lihat dan sunting data</h2>
 <p>Di tahap Data, buka <b>Isi data</b> untuk melihat semua jawaban. Klik satu sel, lalu ketik untuk menggantinya. Tekan Enter atau Tab untuk menyimpan, dan Undo bila berubah pikiran. Blok sel dari Excel dapat langsung di-paste. File asli Anda tidak pernah diubah.</p>
        <p>Belum punya file? Di tampilan awal pilih <b>Ketik data baru</b>, isi nama kolomnya, lalu isi tabelnya.</p>
 <figure><img src="id/20.jpg" width="1280" height="720" loading="lazy" alt="Isi data">
 <ol class="marks"><li><b>1</b><span>Buka tabelnya.</span></li><li><b>2</b><span>Sel yang dipilih dan isinya. Di ponsel, ketik di sini.</span></li><li><b>3</b><span>Klik sel, lalu ketik. Sel berwarna krem berarti kosong.</span></li><li><b>4</b><span>Tambah atau hapus responden dan kolom. Penghapusan responden meminta alasan.</span></li></ol></figure>
 </section>
-<section id="step-21">
-<h2><span>21</span>Opsional: beri keterangan kolom</h2>
+<section id="step-22">
+<h2><span>22</span>Opsional: beri keterangan kolom</h2>
 <p><b>Variabel</b> menampilkan satu baris per kolom: nama, bunyi pertanyaan, tipe, peran, skala jawaban, label nilai, dan kode missing value. Tanda tanya berarti SimpulSEM menebaknya dari isi kolom; pilih nilai yang benar untuk menetapkannya.</p>
        <p>Kolom yang mirip nama, alamat e-mail, atau nomor telepon diberi peran <b>Identitas</b>. Kolom itu disamarkan di layar dan tidak ikut ke laporan, R script, dan data yang dibagikan. Periksa sendiri, karena tebakan ini bisa terlewat.</p>
 <figure><img src="id/21.jpg" width="1280" height="720" loading="lazy" alt="Tabel variabel">
 <ol class="marks"><li><b>1</b><span>Ketik bunyi pertanyaannya.</span></li><li><b>2</b><span>Pilih kegunaan kolom: indikator, kelompok, identitas, atau tidak dipakai.</span></li><li><b>3</b><span>Ubah beberapa kolom sekaligus, misalnya skala 1 sampai 5.</span></li></ol></figure>
 </section>
-<section id="step-22">
-<h2><span>22</span>Opsional: siapkan data</h2>
+<section id="step-23">
+<h2><span>23</span>Opsional: siapkan data</h2>
 <p>Buka <b>Siapkan data</b>. Mulai dari <b>Periksa semuanya</b>: nilai di luar skala, missing value, responden ganda, jawaban yang seragam, dan sebaran yang sangat timpang dicari sekaligus. SimpulSEM menunjukkan temuannya; keputusannya tetap pada Anda.</p>
 <figure><img src="id/22.jpg" width="1280" height="720" loading="lazy" alt="Menu Siapkan data">
 <ol class="marks"><li><b>1</b><span>Buka menunya.</span></li><li><b>2</b><span>Alat untuk kolom dan responden, serta unduhan ke Excel, CSV, atau file data SimpulSEM.</span></li></ol></figure>
 </section>
-<section id="step-23">
-<h2><span>23</span>Opsional: balik skor pertanyaan negatif</h2>
+<section id="step-24">
+<h2><span>24</span>Opsional: balik skor pertanyaan negatif</h2>
 <p>Pertanyaan seperti "Saya sering kecewa" berlawanan arah dengan pertanyaan lainnya. Pilih <b>Balik skor</b>, centang pertanyaannya, dan periksa skalanya. Hasilnya kolom baru yang menggantikan kolom asal di model Anda. Semua alat bekerja seperti ini: pilih, lihat pratinjaunya, lalu terapkan.</p>
 <figure><img src="id/23.jpg" width="1280" height="720" loading="lazy" alt="Membalik skor">
 <ol class="marks"><li><b>1</b><span>Centang pertanyaan yang bernada negatif.</span></li><li><b>2</b><span>Isi jawaban terendah dan tertinggi yang tertulis di kuesioner.</span></li><li><b>3</b><span>Bandingkan sebelum dan sesudahnya.</span></li><li><b>4</b><span>Terapkan bila sudah benar.</span></li></ol></figure>
 </section>
-<section id="step-24">
-<h2><span>24</span>Opsional: tinjau riwayatnya</h2>
+<section id="step-25">
+<h2><span>25</span>Opsional: tambahkan file kedua</h2>
+<p>Di <b>Siapkan data</b>, lihat bagian <b>Gabung file</b>. Pilih <b>Tambah responden dari file</b> bila file kedua berisi pertanyaan yang sama untuk orang lain. Pilih <b>Tambah kolom dari file</b> bila isinya keterangan lain tentang orang yang sama dan kedua file memuat ID responden. Baca pratinjaunya sebelum menerapkan: di situ tertulis berapa responden yang cocok.</p>
+<figure><img src="id/26.jpg" width="1280" height="720" loading="lazy" alt="Menambahkan file kedua">
+<ol class="marks"><li><b>1</b><span>Kegunaan file kedua.</span></li><li><b>2</b><span>Apa yang akan berubah.</span></li><li><b>3</b><span>Terapkan. Anda bisa membatalkannya atau mematikannya di riwayat.</span></li></ol></figure>
+</section>
+<section id="step-26">
+<h2><span>26</span>Opsional: tinjau riwayatnya</h2>
 <p>Setiap perubahan dicatat sebagai langkah. Matikan satu langkah untuk melihat pengaruhnya, atau hapus. Penghapusan responden memerlukan alasan, dan langkah yang dibuat setelah Anda melihat hasil diberi tanda. Laporan memuat semua langkah dan membandingkan koefisien jalur dengan dan tanpa responden yang dihapus.</p>
 <figure><img src="id/24.jpg" width="1280" height="720" loading="lazy" alt="Struktur dan riwayat">
 <ol class="marks"><li><b>1</b><span>Ukuran data serta banyaknya kolom per tipe dan peran.</span></li><li><b>2</b><span>Semua langkah, berurutan.</span></li><li><b>3</b><span>Nyalakan atau matikan satu langkah.</span></li></ol></figure>

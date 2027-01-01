@@ -2,7 +2,7 @@
 // pernah ditimpa; hasilnya selalu kolom baru.
 import { t } from '../language.js';
 import { call, quote, vector } from './rcode.js';
-import { appendColumns, checkName, columnOf, freeName, indicatorsOf, isNumber, MEASURES, measureText, names, parseCell, requireColumns, ROLES, roleOf, roleText, textOf, withColumns } from './table.js';
+import { appendColumns, checkName, columnOf, freeName, indicatorsOf, isNumber, MEASURES, measureText, names, parseCell, requireColumns, ROLES, roleOf, roleText, textOf, withColumns, trimEdges } from './table.js';
 
 const STRAYS = 0.05;
 const numeric = (table) => table.columns.filter((c) => c.type === 'number' && roleOf(table, c) !== 'identifier');
@@ -46,6 +46,42 @@ export const properties = {
     const changes = { ...(low !== null && { low }), ...(high !== null && { high }), ...(role && { role }), ...(measure && { measure }) };
     if (!Object.keys(changes).length) throw new Error(t('Fill in at least one property.', 'Isi paling sedikit satu keterangan.'));
     return { columns, changes };
+  },
+};
+
+/** Mengubah urutan kolom. `before` adalah kolom-kolom yang seharusnya sesudahnya, sehingga tetap berlaku bila salah satunya hilang. */
+export const move = {
+  key: 'move', group: 'columns', effect: 'columns',
+  title: () => t('Move a column', 'Pindahkan kolom'),
+  hint: () => t('The order changes in the table and in downloads. In the data table you can also drag the column heading.', 'Urutannya berubah di tabel dan unduhan. Di Isi data, judul kolom juga dapat di-drag.'),
+  fields: (table) => [
+    { key: 'column', type: 'column', label: t('Column', 'Kolom'), columns: table.columns },
+    { key: 'place', type: 'choice', label: t('Place it', 'Letakkan'), options: { first: t('at the beginning', 'di paling depan'), ...Object.fromEntries(table.columns.map((c) => [c.id, t(`after ${c.name}`, `setelah ${c.name}`)])) } },
+  ],
+  build({ column, place }, table) {
+    if (column === place) throw new Error(t('Choose another place.', 'Pilih tempat lain.'));
+    const rest = table.columns.filter((c) => c.id !== column).map((c) => c.id);
+    const before = rest.slice(rest.indexOf(place) + 1);
+    if ([...rest.slice(0, rest.indexOf(place) + 1), column, ...before].every((id, k) => id === table.columns[k].id)) throw new Error(t('The column is already there. Choose another place.', 'Kolomnya sudah di tempat itu. Pilih tempat lain.'));
+    return { column, before };
+  },
+  uses: ({ column }) => (column === null ? [] : [column]),
+  only: (options, keep) => ({ ...options, before: options.before.filter(keep), ...(!keep(options.column) && { column: null }) }),
+  valid: ({ column, before }) => typeof column === 'string' && Array.isArray(before) && before.every((id) => typeof id === 'string'),
+  apply(table, { column, before }) {
+    requireColumns(table, [column]);
+    const rest = table.columns.filter((c) => c.id !== column);
+    const next = before.find((id) => rest.some((c) => c.id === id));
+    const at = next === undefined ? rest.length : rest.findIndex((c) => c.id === next);
+    return { ...table, columns: [...rest.slice(0, at), columnOf(table, column), ...rest.slice(at)] };
+  },
+  sentence({ column, before }, table) {
+    const next = before.find((id) => id !== column && columnOf(table, id));
+    return next ? t(`${names(table, [column])} moved before ${names(table, [next])}`, `${names(table, [column])} dipindahkan ke depan ${names(table, [next])}`) : t(`${names(table, [column])} moved to the end`, `${names(table, [column])} dipindahkan ke paling belakang`);
+  },
+  rcode({ column, before }, table) {
+    const next = before.find((id) => columnOf(table, id));
+    return call('move_column', quote(columnOf(table, column).name), ...(next ? [quote(columnOf(table, next).name)] : []));
   },
 };
 
@@ -102,7 +138,7 @@ export const recode = {
   ],
   build({ column, map, name }, table, newId) {
     const source = columnOf(table, column);
-    const pairs = map.filter(([from, to]) => String(textOf(from)) !== to.trim()).map(([from, to]) => [from, parseCell(to, 'text').value]);
+    const pairs = map.filter(([from, to]) => String(textOf(from)) !== to).map(([from, to]) => [from, parseCell(to, 'text').value]);
     if (!pairs.length) throw new Error(t('Change at least one value.', 'Ubah paling sedikit satu nilai.'));
     const changed = new Map(pairs);
     const results = distinct(table.cells[column]).map((v) => (changed.has(v) ? changed.get(v) : v)).filter((v) => v !== null);
@@ -115,6 +151,7 @@ export const recode = {
     const map = new Map(from.map((v, k) => [v, to[k]]));
     const values = table.cells[column].map((v, k) => {
       const next = map.has(v) ? map.get(v) : v;
+      if (type === 'text') return next === null ? null : textOf(next); // apa adanya, seperti di R
       const parsed = parseCell(next, type);
       if (!parsed) throw new Error(t(`Respondent ${table.rows[k]} has "${next}", which has no new value yet.`, `Responden ${table.rows[k]} berisi "${next}", yang belum punya nilai baru.`));
       return parsed.value;
@@ -184,7 +221,7 @@ export const compute = {
 };
 
 const MOST_CHOICES = 30;
-const pieces = (value, separator) => value.split(separator).map((text) => text.trim()).filter(Boolean);
+const pieces = (value, separator) => value.split(separator).map(trimEdges).filter(Boolean);
 
 export const split = {
   key: 'split', group: 'columns', effect: 'columns',

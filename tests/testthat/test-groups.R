@@ -169,7 +169,7 @@ test_that("FR-012 FR-021: jembatan web sama dengan run_analysis() untuk kelompok
   settings <- list(bootstrap = 100, ipma = "1-7")
   started <- jsonlite::fromJSON(web_estimate(
     unlist(example$data, use.names = FALSE), names(example$data), names(example$data), model$constructs, unname(model$mode), lengths(model$indicators),
-    FALSE, model$constructs[edges[, 1]], model$constructs[edges[, 2]], NA, settings, rep(c(1, 2, NaN), 40), c("Kelas", "A", "B")
+    FALSE, model$constructs[edges[, 1]], model$constructs[edges[, 2]], NA, settings, rep(c(1, 2, NaN), 40), c("Kelas", "A", "B", "Pagi", "Sore")
   ), simplifyVector = FALSE)
   expect_length(started$value$jobs, 4)
   for (job in 1:4) web_store(job, web_job(job))
@@ -179,7 +179,7 @@ test_that("FR-012 FR-021: jembatan web sama dengan run_analysis() untuk kelompok
   tables <- stats::setNames(shown$tables, vapply(shown$tables, function(t) t$key, ""))
   expect_equal(unlist(tables$group_paths$values[[5]]), direct$tables$group_paths$difference)
   expect_equal(unlist(tables$group_paths$values[[8]]), direct$tables$group_paths$p)
-  expect_equal(unlist(tables$group_paths$labels[3:4]), c("A", "B"))
+  expect_equal(unlist(tables$group_paths$labels[3:4]), c("Pagi", "Sore"))
   expect_equal(unlist(tables$ipma$values[[3]]), direct$tables$ipma$importance)
   # R script yang di-download menghitung perbandingan yang sama.
   file <- withr::local_tempfile(fileext = ".csv")

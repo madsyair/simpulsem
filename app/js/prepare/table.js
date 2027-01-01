@@ -30,6 +30,20 @@ export const isNumber = (type) => type === 'number';
 /** Angka sebagai teks, sama dengan as_words() di R: bilangan bulat utuh, misalnya NIK 16 angka; pecahan paling banyak 15 angka bermakna. */
 export const textOf = (value) => (typeof value !== 'number' ? value : String(Number.isSafeInteger(value) ? value : Number(value.toPrecision(15))));
 
+/** Keterangan yang dibawa kolom dari file lain; kolom pembaca menyimpan label nilainya di `labels`. */
+export const aboutOf = (c) => Object.fromEntries([['label', c.label], ['values', c.labels], ['missing', c.missing], ['measure', c.measure], ['low', c.low], ['high', c.high]].filter(([, v]) => v !== undefined && v !== null));
+const ABOUT = {
+  label: (v) => typeof v === 'string', measure: (v) => MEASURES.includes(v), low: Number.isFinite, high: Number.isFinite, missing: (v) => Array.isArray(v) && v.every(Number.isFinite),
+  values: (v) => Array.isArray(v) && v.every((pair) => Array.isArray(pair) && pair.length === 2 && typeof pair[1] === 'string'),
+};
+/** Bentuk daftar keterangan kolom dari file yang dibuka. */
+export const aboutIs = (list) => Array.isArray(list) && list.every((about) => about && typeof about === 'object' && Object.entries(about).every(([key, v]) => Object.hasOwn(ABOUT, key) && ABOUT[key](v)));
+
+// Spasi jenis apa pun di tepi, sama dengan trim_edges() di R; trim() bawaan kedua bahasa berbeda.
+const SPACES = '[\\t-\\r \\u0085\\u00a0\\u1680\\u180e\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]+';
+const EDGES = new RegExp(`^${SPACES}|${SPACES}$`, 'g');
+export const trimEdges = (text) => text.replace(EDGES, '');
+
 export const withCells = (table, changes) => ({ ...table, cells: { ...table.cells, ...changes } });
 export const withColumns = (table, change) => ({ ...table, columns: table.columns.map(change) });
 
@@ -134,8 +148,9 @@ export function roleOf(table, column) {
   if (source && roleOf(table, source) === 'identifier') return 'identifier';
   const values = table.cells[column.id];
   let guess = guesses.get(values);
-  if (guess?.name !== column.name || guess.type !== column.type) {
-    guess = { name: column.name, type: column.type, role: looksPersonal(column, values) ? 'identifier' : column.type === 'number' ? 'indicator' : 'unused' };
+  const isPair = column.measure === 'nominal' && column.values?.length === 2 && new Set(values.filter((v) => v !== null)).size <= 2; // misalnya 1 = Laki-laki, 2 = Perempuan dari file SPSS
+  if (guess?.name !== column.name || guess.type !== column.type || guess.isPair !== isPair) {
+    guess = { name: column.name, type: column.type, isPair, role: looksPersonal(column, values) ? 'identifier' : column.type === 'number' ? (isPair ? 'group' : 'indicator') : 'unused' };
     guesses.set(values, guess);
   }
   return guess.role;

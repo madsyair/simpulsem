@@ -560,7 +560,7 @@ stopifnot(all(td_jarak > 0))
 
 HTMT dibandingkan dengan seminr pada data simulasi dengan toleransi $10^{-6}$, dan dengan dua angka SmartPLS 4 pada model moderasi. Contoh 0,25 di atas juga menjadi uji tetap. Kasus satu indikator diuji terpisah. Uji lain mencocokkan diagonal dan korelasi tabel *Fornell-Larcker* dengan sumbernya.
 
-**Batas.** Turunan @eq-td-mono mengandaikan model faktor, jadi HTMT tidak berlaku untuk konstruk formatif. Ambangnya hasil kesepakatan dan simulasi. Dua konsep yang secara teori mirip dapat wajar memiliki HTMT tinggi.
+**Batas.** Bila indikator sebuah konstruk tidak berkorelasi sama sekali, pembagi @eq-td-htmt menjadi nol dan HTMT-nya tak hingga. Aplikasi tidak menyembunyikannya, tetapi menyatakan bahwa indikatornya perlu diperbaiki dahulu. Turunan @eq-td-mono mengandaikan model faktor, jadi HTMT tidak berlaku untuk konstruk formatif. Ambangnya hasil kesepakatan dan simulasi. Dua konsep yang secara teori mirip dapat wajar memiliki HTMT tinggi.
 
 ## F-05: *Consistent* PLS (PLSc)
 

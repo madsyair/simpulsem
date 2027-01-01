@@ -48,6 +48,23 @@ async function shoot(browser, language) {
   await page.click('.notice.warn button');
   await page.click('#guide-action');
   await take('03', ['#create-auto', '#indicator-list', '#construct-name']);
+  // Model dari palet: satu konstruk, lalu satu indikator yang sedang dibawa.
+  const spot = async (selector) => { const box = await page.locator(selector).boundingBox(); return [box.x + box.width / 2, box.y + box.height / 2]; };
+  const board = await spot('#board');
+  await page.mouse.move(...await spot('#palette [data-item=reflective]'));
+  await page.mouse.down();
+  await page.mouse.move(board[0], board[1], { steps: 6 });
+  await page.mouse.up();
+  await page.fill('#toolbar input', t('Quality', 'Kualitas'));
+  await page.press('#toolbar input', 'Enter');
+  await page.keyboard.press('Escape');
+  await page.mouse.move(...await spot('#indicator-list label:has(input[value=QUA1])'));
+  await page.mouse.down();
+  await page.mouse.move(board[0] + 30, board[1] + 20, { steps: 6 });
+  await take('25', ['#palette', '#indicator-list', '#board .construct ellipse.outer']);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  while (await page.locator('#board .construct').count()) await page.click('#undo');
   await page.click('#create-auto');
   const names = { QUA: t('Quality', 'Kualitas'), IMA: t('Image', 'Citra'), SAT: t('Satisfaction', 'Kepuasan'), LOY: t('Loyalty', 'Loyalitas') };
   for (const [code, name] of Object.entries(names)) {
@@ -152,6 +169,11 @@ async function shoot(browser, language) {
   await page.check('#tool-columns label:nth-child(3) input');
   await take('23', ['#tool-columns', '#tool-low', '#tool-preview', '#tool-apply']);
   await page.click('#tool-apply');
+  const second = ['ID,QUA1,QUA2,QUA3,Class', ...Array.from({ length: 24 }, (_, i) => `${201 + i},${3 + (i % 4)},${2 + (i % 5)},${3 + (i % 3)},C`)].join('\n');
+  await page.setInputFiles('#merge-input', { name: t('class-c.csv', 'kelas-c.csv'), mimeType: 'text/csv', buffer: Buffer.from(second) });
+  await page.waitForSelector('#merge-dialog[open]');
+  await take('26', ['#merge-purpose', '#merge-preview', '#merge-apply']);
+  await page.click('#merge-cancel');
   await page.click('#prepare-menu summary');
   await page.click(`#prepare-list button:has-text("${t('Keep only', 'Saring')}")`);
   await page.selectOption('#tool-column', { label: 'Class' });

@@ -24,6 +24,11 @@
 #' @param breaks,labels Batas yang makin besar, dan nama kelompoknya (satu lebih
 #'   banyak). Nilai yang sama dengan batas masuk ke kelompok di bawahnya.
 #' @param kind `"mean"`, `"sum"`, `"difference"`, atau `"log"`.
+#' @param other `data.frame` dari file kedua. Untuk `append_rows()`, kolom
+#'   bernama sama diisi dan kolom lain ditambahkan; untuk `join_columns()`,
+#'   kolomnya ditambahkan pada responden dengan isi `by` yang sama.
+#' @param before Kolom yang akan berada tepat sesudahnya; `NULL` berarti paling belakang.
+#' @param by Nama kolom kunci, ada di kedua data dan tidak ganda di `other`.
 #' @param separator,choices Pemisah dan daftar pilihan pada jawaban ganda.
 #' @return `data.frame` yang sudah diubah.
 #' @examples
@@ -239,11 +244,15 @@ compute_column <- function(data, kind, columns, name) {
 split_choices <- function(data, column, separator, choices, names = paste0(column, ": ", choices)) {
   check_columns(data, column)
   check_new(data, names)
-  chosen <- lapply(strsplit(data[[column]], separator, fixed = TRUE), trimws)
+  chosen <- lapply(strsplit(data[[column]], separator, fixed = TRUE), trim_edges)
   blank <- is.na(data[[column]])
   data[names] <- lapply(choices, function(choice) ifelse(blank, NA, as.numeric(vapply(chosen, function(x) choice %in% x, NA))))
   data
 }
+
+# Spasi jenis apa pun di tepi dibuang, termasuk spasi tak putus; sama dengan
+# trimEdges() di aplikasi.
+trim_edges <- function(x) trimws(enc2utf8(x), whitespace = "[\\h\\v]")
 
 check_columns <- function(data, columns) {
   absent <- setdiff(columns, names(data))
@@ -253,4 +262,38 @@ check_columns <- function(data, columns) {
 check_new <- function(data, names) {
   taken <- c(intersect(names, names(data)), names[duplicated(names)])
   if (length(taken)) stop_user(say("These column names are already used: ", "Nama kolom ini sudah dipakai: "), quote_list(unique(taken)))
+}
+
+#' @rdname prepare
+#' @export
+append_rows <- function(data, other, rows) {
+  if (length(rows) != nrow(other)) stop_user(say("`rows` must have one number per new respondent.", "`rows` harus punya satu nomor per responden baru."))
+  size <- nrow(data)
+  fresh <- setdiff(names(other), names(data))
+  data[fresh] <- lapply(other[fresh], function(x) rep(x[NA_integer_], size))
+  data <- add_rows(data, rows)
+  data[names(other)] <- Map(function(x, more) replace(x, size + seq_along(rows), more), data[names(other)], other)
+  data
+}
+
+#' @rdname prepare
+#' @export
+join_columns <- function(data, other, by) {
+  check_columns(data, by)
+  check_columns(other, by)
+  added <- setdiff(names(other), by)
+  check_new(data, added)
+  # Hanya A sampai Z yang disamakan, sama dengan keyText() di aplikasi.
+  key <- function(x) chartr("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz", trim_edges(if (is.numeric(x)) as_words(x) else x))
+  place <- match(key(data[[by]]), key(other[[by]]), incomparables = NA)
+  data[added] <- lapply(other[added], function(x) x[place])
+  data
+}
+
+#' @rdname prepare
+#' @export
+move_column <- function(data, column, before = NULL) {
+  check_columns(data, c(column, before))
+  rest <- setdiff(names(data), column)
+  data[append(rest, column, after = if (is.null(before)) length(rest) else match(before, rest) - 1)]
 }

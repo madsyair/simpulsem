@@ -1,7 +1,7 @@
 // Membaca lembar pertama berkas .xlsx menjadi CSV, tanpa pustaka luar. Berkas
 // .xlsx adalah arsip ZIP berisi XML; browser sudah bisa membuka keduanya.
-import { t } from './language.js';
-import { isZip, unpack, zip, zipEntries } from './zip.js';
+import { t } from '../language.js';
+import { isZip, unpack, zip, zipEntries } from '../zip.js';
 
 export const isWorkbook = isZip;
 

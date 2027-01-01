@@ -2,6 +2,7 @@
 import { sameTarget } from './canvas.js';
 import { byId, element, guarded, toast } from './dom.js';
 import { currentLanguage, plural, t } from './language.js';
+import { can } from './methods/registry.js';
 import * as edit from './model.js';
 import { app, changeModel, label, model, state, undoAction } from './state.js';
 
@@ -39,7 +40,7 @@ function toolbarContent(selection, construct) {
       app.render();
       if (model().interactions.length < before) toast(t('The interaction on this path was removed.', 'Interaksi pada jalur ini dihapus.'), { action: undoAction });
     };
-    return [button(t('Reverse', 'Balik arah'), reverse), remove, interactionChoices(selection)];
+    return [button(t('Reverse', 'Balik arah'), reverse), remove, ...(can(state.settings.method, 'interactions') ? [interactionChoices(selection)] : [])];
   }
   if (selection.type === 'interaction') return [element('span', {}, `${edit.termName(model(), construct)} → ${construct[2]}`), remove];
   if (selection.type === 'indicator') return [element('span', {}, selection.name), remove];
@@ -66,7 +67,8 @@ function toolbarContent(selection, construct) {
     return toast(t(`"${name}" is a separate construct again, without paths. Connect it or remove it.`, `"${name}" menjadi konstruk terpisah lagi, tanpa jalur. Hubungkan atau hapus.`), { action: undoAction });
   };
   const count = edit.isHigher(construct) ? t(plural(members.length, 'component'), `${members.length} komponen`) : t(plural(members.length, 'indicator'), `${members.length} indikator`);
-  return [input, mode('reflective', t('Reflective', 'Reflektif')), mode('formative', t('Formative', 'Formatif')), 
+  const modes = can(state.settings.method, 'formative') ? [mode('reflective', t('Reflective', 'Reflektif')), mode('formative', t('Formative', 'Formatif'))] : [];
+  return [input, ...modes, 
     ...(edit.isComponent(model(), construct.name) ? [] : [button(t('Draw path', 'Tarik jalur'), async () => { await pendingRename; canvas.connect(state.selection.name); })]), remove,
     element('details', {}, element('summary', {}, count),
       element('ul', { className: 'plain' }, ...members.map((name) => element('li', {}, element('span', { title: name }, label(name)),
@@ -75,7 +77,7 @@ function toolbarContent(selection, construct) {
 
 /** Pilihan moderator untuk jalur terpilih, termasuk quadratic effect. */
 function interactionChoices({ from, to }) {
-  const options = edit.mainConstructs(model()).map((c) => c.name).filter((name) => name !== to && !edit.interactionProblem(model(), from, name, to));
+  const options = edit.moderators(model(), from, to);
   const text = (name) => (name === from ? t(`Quadratic effect of ${from}`, `Quadratic effect ${from}`) : t(`Moderated by ${name}`, `Dimoderasi oleh ${name}`));
   const add = (name) => {
     const isNew = name !== from && !model().paths.some((p) => p[0] === name && p[1] === to);
@@ -100,7 +102,7 @@ export function placeToolbar() {
     { left: middle.left, top: box.top - height - 14 }, { left: box.right + 18, top: middle.top },
     { left: box.left - width - 14, top: middle.top }, { left: middle.left, top: box.bottom + 14 },
   ].map(({ left, top }) => ({
-    left: Math.max(area.left + 6, Math.min(left, innerWidth - width - 6)), top: Math.max(area.top + 48, Math.min(top, innerHeight - height - 6)),
+    left: Math.max(area.left + 6, Math.min(left, innerWidth - width - 6)), top: Math.max(area.top + 48, Math.min(top, Math.min(innerHeight, area.bottom) - height - 6)),
   }));
   // Dipilih letak pertama yang menutupi paling sedikit konstruk dan angka.
   const taken = canvas.occupiedBoxes();

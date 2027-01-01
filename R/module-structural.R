@@ -61,7 +61,7 @@ judge_attenuation <- function(fit) {
   # PLSc tidak tersedia untuk model dua tahap, jadi tidak disarankan di sana.
   two_stage <- !is.null(fit$model$lower) || !is.null(fit$model$interactions)
   correlated <- nrow(fit$reliability) && any(colSums(fit$model$structure) > 1)
-  if (fit$settings$consistent || two_stage || !correlated) return(list())
+  if (!inherits(fit, "pls_fit") || is_corrected(fit) || two_stage || !correlated) return(list())
   list(finding("info", say("Compare with PLSc", "Bandingkan dengan PLSc"), say(
     paste("Standard PLS-SEM does not correct for measurement error. When predictors are correlated, a path that is really zero can look significant.",
           "If your constructs are reflective, also run consistent PLS (PLSc) and report any difference in the conclusions."),

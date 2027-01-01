@@ -56,6 +56,7 @@ prediction_module <- function() {
       )
     },
     data = function(result) list(prediction = result$prediction),
-    findings = function(result) judge_prediction(result$fit, result$prediction)
+    findings = function(result) judge_prediction(result$fit, result$prediction),
+    needs = c("scores", "refit")
   )
 }

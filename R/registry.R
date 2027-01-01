@@ -7,7 +7,10 @@ analysis_modules <- function() {
        mediation_module(), prediction_module(), ipma_module(), groups_module())
 }
 
-from_modules <- function(part, ...) unlist(lapply(analysis_modules(), function(m) m[[part]](...)), recursive = FALSE)
+# Modul yang kebutuhannya dipenuhi hasil metode ini.
+modules_for <- function(fit) Filter(function(m) all(m$needs %in% provides(fit)), analysis_modules())
+
+from_modules <- function(part, result) unlist(lapply(modules_for(result$fit), function(m) m[[part]](result)), recursive = FALSE)
 
 table_definitions <- function() {
   unlist(lapply(analysis_modules(), function(m) lapply(m$tables(), c, list(stage = m$stage))), recursive = FALSE)

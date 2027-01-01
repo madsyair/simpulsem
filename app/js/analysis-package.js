@@ -1,10 +1,11 @@
 // Paket analisis: R script, data asli tanpa kolom identitas, dan laporan dalam
 // bentuk Quarto dan R Markdown yang menghitung ulang hasilnya saat dirender.
 import { parseCodes } from './data.js';
-import { originalCsv } from './files.js';
+import { dataFiles } from './files.js';
 import { pngFromSvg } from './image.js';
 import { currentLanguage, t } from './language.js';
 import { secretColumns } from './history.js';
+import { methodOf } from './methods/registry.js';
 import { quote, vector } from './prepare/rcode.js';
 import { preparationCode, withoutIdentities } from './prepare/replay.js';
 import { cellText, dashedNote, leadSentence, methodLines, stagesOf, stageText, tableRows } from './report.js';
@@ -49,11 +50,12 @@ export async function analysisPackage(output, diagram, { dataset, codes, code })
   const shared = withoutIdentities(dataset, parseCodes(codes), secretColumns(dataset, codes));
   const result = { ...output, script: output.script.replace(code, () => preparationCode(shared, parseCodes(codes), quote, vector)) };
   const name = t('report', 'laporan');
-  const title = t('PLS-SEM report', 'Laporan PLS-SEM');
+  const { title: method } = methodOf(output.settings.method);
+  const title = t(`${method} report`, `Laporan ${method}`);
   const text = body(result);
   const picture = new DOMParser().parseFromString(diagram, 'image/svg+xml').documentElement.outerHTML;
   return zip({
-    'analysis.R': result.script, 'data.csv': originalCsv(shared),
+    'analysis.R': result.script, ...dataFiles(shared, parseCodes(codes)),
     [`${name}.qmd`]: `${HEADS.qmd(title)}\n${text}\n`, [`${name}.Rmd`]: `${HEADS.Rmd(title)}\n${text}\n`,
     'model.png': new Uint8Array(await (await pngFromSvg(picture)).arrayBuffer()),
   });

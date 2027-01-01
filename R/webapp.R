@@ -10,10 +10,11 @@ web_reply <- function(code) {
   }))
 }
 
-web_import <- function(file) {
+# `any` benar untuk file kedua, yang boleh berisi teks saja.
+web_import <- function(file, any = FALSE) {
   web_reply({
     survey <- parse_survey(file)
-    if (!length(survey$data) && !nrow(survey$answers)) no_numeric_columns(survey$ignored)
+    if (!any && !length(survey$data) && !nrow(survey$answers)) no_numeric_columns(survey$ignored)
     list(columns = survey$table, line = survey$line,
          ignored = rows_of(survey$ignored),
          coded = as.list(survey$coded), answers = rows_of(survey$answers), suspects = as.list(suspect_codes(survey$data)), thousands = as.list(survey$thousands))
@@ -41,10 +42,14 @@ web_example <- function() {
 # Dipanggil di setiap pekerja paralel.
 # `links` berisi anggota setiap konstruk: indikator, atau nama komponen bila
 # `higher` benar. `terms` berisi tiga nama per interaksi. `member` berisi 1, 2,
-# atau NA per responden, dan `group` nama kolom beserta kedua kelompoknya.
+# atau NA per responden, dan `group` nama kolom, kedua kelompoknya, lalu kedua
+# labelnya untuk ditampilkan (misalnya 1, 2, Laki-laki, Perempuan).
+# `low` dan `high` adalah batas jawaban setiap indikator, NA bila tidak diketahui.
 # Hasilnya daftar pekerjaan yang dijalankan web_job().
-web_estimate <- function(values, items, links, names, modes, sizes, higher, from, to, terms, settings, member = NA, group = NULL) {
+web_estimate <- function(values, items, links, names, modes, sizes, higher, from, to, terms, settings, member = NA, group = NULL, low = NA, high = NA) {
   web_reply({
+    known <- is.finite(low) & is.finite(high)
+    if (any(known)) settings$scales <- stats::setNames(Map(c, low[known], high[known]), items[known])
     chosen <- complete_settings(settings)
     values[is.nan(values)] <- NA
     data <- as.data.frame(matrix(values, ncol = length(items)))
@@ -56,11 +61,11 @@ web_estimate <- function(values, items, links, names, modes, sizes, higher, from
       }, names, modes, members, higher),
       Map(c, from, to), if (!all(is.na(terms))) unname(split(terms, rep(seq_len(length(terms) / 3), each = 3)))
     )
-    fit <- estimate_pls(data, model, chosen$scheme, chosen$consistent, chosen$missing)
-    chosen_group <- if (!all(is.na(member))) list(name = group[1], values = group[1 + member], first = group[2], second = group[3])
+    fit <- estimate_model(data, model, chosen)
+    chosen_group <- if (!all(is.na(member))) list(name = group[1], values = group[3 + member], first = group[4], second = group[5])
     pair <- if (!is.null(chosen_group)) try_groups(function() group_pair(data, model, chosen, chosen_group))
     jobs <- rbind(job_table("bootstrap", if (is_usable(fit)) chosen$bootstrap else 0), if (!is.null(pair) && is.null(pair$failed)) group_jobs(pair, chosen$bootstrap))
-    web_state$pending <- list(fit = fit, settings = chosen, pair = pair, jobs = jobs, draws = vector("list", nrow(jobs)))
+    web_state$pending <- list(fit = fit, settings = chosen, pair = pair, codes = group[2:3], jobs = jobs, draws = vector("list", nrow(jobs)))
     list(jobs = as.list(jobs$size))
   })
 }
@@ -101,7 +106,7 @@ web_result <- function() {
       summarise_groups(pending$pair, pending$jobs[!own, ], pending$draws[!own], settings)
     }
     web_state$final <- list(fit = pending$fit, settings = settings, bootstrap = bootstrap,
-                            prediction = try_prediction(pending$fit, settings$seed), groups = groups)
+                            prediction = try_prediction(pending$fit, settings$seed), groups = groups, codes = pending$codes)
     TRUE
   })
 }
@@ -130,7 +135,9 @@ web_present <- function(preparation = NULL) {
     if (!is.null(result$ipma)) result$ipma$averages <- rows_of(result$ipma$averages)
     result$groups <- if (is.null(final$groups$failed)) final$groups[c("name", "labels", "size", "samples", "tested")]
     result$sentences <- as.list(result$sentences)
-    result$script <- report_script(fit$model, final$settings, preparation, if (is.null(final$groups$failed)) final$groups)
+    # Script membandingkan isi datanya, bukan labelnya.
+    result$script <- report_script(fit$model, final$settings, preparation,
+                                   if (!is.null(final$groups) && is.null(final$groups$failed)) list(name = final$groups$name, labels = final$codes))
     result
   })
 }
@@ -154,7 +161,7 @@ report_script <- function(model, settings, preparation = NULL, groups = NULL) {
     paste0("    c(", text(table$predictor), ", ", text(table$moderator), ", ", text(table$target), ")", collapse = ",\n")
   }
   paths <- paste0("    c(", text(model$constructs[edges[, 1]]), ", ", text(model$constructs[edges[, 2]]), ")")
-  values <- vapply(settings, function(v) deparse(v), "")
+  values <- vapply(settings, function(v) paste(trimws(deparse(v, width.cutoff = 500)), collapse = " "), "")
   paste(c(
     say("# Repeats the SimpulSEM analysis from the original data in data.csv.",
         "# Mengulang analisis SimpulSEM dari data asli di data.csv."),
@@ -172,7 +179,7 @@ report_script <- function(model, settings, preparation = NULL, groups = NULL) {
     paste0("result <- run_analysis(data, model, settings, cores = max(1, parallel::detectCores() - 1)", if (!is.null(groups)) ", group = group", ")"),
     "result$tables", "",
     say("# Cross-check with package cSEM: install.packages(\"cSEM\")", "# Cross-check dengan package cSEM: install.packages(\"cSEM\")"),
-    "crosscheck_csem(estimate_pls(data, model, settings$scheme, settings$consistent, settings$missing))"
+    method_of(settings)$crosscheck
   ), collapse = "\n")
 }
 

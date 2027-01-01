@@ -344,5 +344,5 @@ judge_groups <- function(result) {
 }
 
 groups_module <- function() {
-  module("groups", tables = group_modules_tables, data = groups_data, statuses = groups_statuses, findings = judge_groups)
+  module("groups", tables = group_modules_tables, data = groups_data, statuses = groups_statuses, findings = judge_groups, needs = c("weights", "scores", "refit"))
 }

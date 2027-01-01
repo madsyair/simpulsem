@@ -3,10 +3,13 @@
 test_that("FR-026, FR-027: skrip persiapan dari aplikasi memberi hasil yang sama di R", {
   script <- readLines(test_path("fixtures", "prepare-script.R"), encoding = "UTF-8")
   used <- c("code_text", "set_missing", "edit_cells", "add_rows", "drop_rows", "add_columns", "drop_columns", "rename_column", "set_type",
-            "keep_rows", "drop_sparse", "reverse_score", "recode_values", "cut_groups", "compute_column", "split_choices")
+            "keep_rows", "drop_sparse", "reverse_score", "recode_values", "cut_groups", "compute_column", "split_choices", "append_rows", "join_columns", "move_column")
   expect_true(all(vapply(used, function(name) any(grepl(name, script, fixed = TRUE)), NA)))
   expected <- utils::read.csv(test_path("fixtures", "prepare-result.csv"), check.names = FALSE, na.strings = "", encoding = "UTF-8")
-  script <- sub("\"data.csv\"", encodeString(normalizePath(test_path("fixtures", "prepare-data.csv"), "/"), quote = "\""), script, fixed = TRUE)
+  for (name in c("data.csv", "data-2.csv", "data-3.csv")) {
+    path <- normalizePath(test_path("fixtures", paste0("prepare-", name)), "/")
+    script <- sub(encodeString(name, quote = "\""), encodeString(path, quote = "\""), script, fixed = TRUE)
+  }
   scope <- new.env(parent = asNamespace("simpulsem"))
   eval(parse(text = script, encoding = "UTF-8"), scope)
   expect_identical(rownames(scope$data), as.character(expected$responden))

@@ -41,10 +41,12 @@ Inti yang tidak berubah: lapisan hitung (algoritma, estimasi, bootstrap), pembag
 |---|---|---|
 | 0.4 | Lapisan dataset dan riwayat; kontrak `tool`; uji arsitektur JavaScript | Editor data, metadata, menu Siapkan data |
 | 0.5 | Kontrak metode (ADR-010) dan `reader`; PLS menjadi metode pertama; satu modul seretan (ADR-011) | Drag and drop, SPSS, gabung file |
-| 0.5.1 | Tidak ada kontrak baru | NCA, Gaussian copula (ADR-012) |
+| 0.5.1 | Tidak ada kontrak baru | NCA, Gaussian copula (ADR-012), redundancy analysis, CVPAT (ADR-013) |
+| 0.5.2 | Kelompok menjadi daftar, bukan sepasang | Tiga kelompok atau lebih, PLSc dengan interaksi dan higher-order construct, three-way interaction (ADR-013) |
 | 0.6 | Metode kedua membuktikan kontraknya; `charts()` umum | GSCA |
+| 0.6.1 | Tidak ada kontrak baru | CTA-PLS (ADR-013) |
 | 0.7 | Keluarga berbasis faktor; kontrak `exporter` | CB-SEM dengan lavaan |
-| 0.8 | Tidak ada kontrak baru | FIMIX (ADR-012) |
+| 0.8 | Tidak ada kontrak baru | FIMIX, POS (ADR-012, ADR-013) |
 | 1.0 | Semua kontrak dibekukan dan didokumentasikan; panduan menulis modul | Perbaikan dari uji pakai di kampus |
 
 Urutan ini dipilih supaya setiap perubahan arsitektur langsung dipakai oleh fitur nyata pada versi yang sama.

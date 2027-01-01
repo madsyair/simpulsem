@@ -148,7 +148,7 @@ tabel(data.frame(
 ), c("Tempat", "Banyak uji", "Yang diperiksa"))
 ```
 
-Ketika bab ini ditulis (1 Januari 2027), uji engine R, logika antarmuka, dan browser dijalankan, dan semuanya lulus tanpa ada yang dilewati. Uji browser dijalankan sebelum penyesuaian terakhir pada tata letak kanvas. Uji desktop memerlukan aplikasi yang sudah dikemas. Uji itu dijalankan alur kerja rilis di Windows, macOS, dan Linux, dan untuk versi `r h$versi` sudah lulus di Linux. Windows dan macOS menunggu rilis.
+Ketika bab ini ditulis (1 Januari 2027), uji engine R, logika antarmuka, dan browser dijalankan, dan semuanya lulus tanpa ada yang dilewati. Uji desktop memerlukan aplikasi yang sudah dikemas. Uji itu dijalankan alur kerja rilis di Windows, macOS, dan Linux, dan untuk versi `r h$versi` sudah lulus di Linux. Windows dan macOS menunggu rilis.
 
 Banyaknya uji tidak sama dengan kekuatannya. Seperti diuraikan di @sec-vmodel, 14 dari 31 kerusakan yang sengaja dibuat masih lolos pada putaran kedua versi 0.1. Celah yang dilaporkan saat itu sudah ditutup dengan uji baru, tetapi uji mutasi tidak diulang untuk seluruh engine. Bagian kode yang rusak tanpa ketahuan uji masih mungkin ada.
 
@@ -192,11 +192,16 @@ Uji otomatis menjawab pertanyaan yang sudah terpikirkan. Agen pemeriksa dipakai 
 | 0.4 | 4 | 1 *major* | Pergeseran yang sama masih terjadi pada kolom kosong di samping data terisi |
 | 0.4 | 5 | 1 *major* | *Paste* mengubah 1.500 menjadi 1,5 dan 04071 menjadi 4071 tanpa pemberitahuan |
 | 0.4 | 6 | Tidak ada (2 *minor*) | Saran pada pesan kesalahan dan baris kosong di akhir *paste* |
-
+| 0.5 | 1 | 1 *blocker*, 10 *major* | Kolom di belakang teks panjang hilang saat file SPSS dibaca; gabung file mengusulkan kunci yang menempelkan data ke orang lain |
+| 0.5 | 2 | 1 *blocker*, 6 *major* | Satu HTMT tak hingga menghentikan seluruh perhitungan, cacat sejak 0.1 |
+| 0.5 | 3 | 2 *major* | Nomor pertanyaan di diagram dan di tabel berbeda |
+| 0.5 | 4 | 1 *major* | Label kelompok yang diperbaiki tidak membuat hasil usang |
 
 : Temuan berat pada setiap putaran tinjauan. {#tbl-ev-tinjauan}
 
 Kisah tanda konstruk paling banyak memberi pelajaran. Arah skor PLS boleh dibalik tanpa mengubah kecocokan model, seperti peta yang arah utaranya boleh digambar ke atas atau ke bawah: jarak antarkota tetap sama. Pada putaran pertama ditemukan bahwa arah itu dapat berbalik dari satu *bootstrap sample* ke sampel lain, sehingga intervalnya terlalu lebar. Perbaikannya memaksa setiap sampel searah dengan hasil asli. Pada putaran kedua, dua pemeriksa menemukan bahwa paksaan tersebut menjauhkan interval dari nol, sehingga jalur yang sebenarnya nol terlalu sering dinyatakan signifikan. Aturannya kemudian diganti lagi dan dijaga dengan simulasi. Perbaikan dapat melahirkan kesalahan baru, dan itulah alasan putaran tinjauan diulang.
+
+Tinjauan 0.5 menemukan cacat yang sudah ada sejak versi pertama. Bayangkan dua pertanyaan yang seharusnya mengukur hal yang sama, tetapi jawabannya hampir tidak berkaitan. Pada satu dari ratusan *bootstrap sample*, korelasinya dapat tepat nol. Korelasi itu menjadi pembagi HTMT, sehingga HTMT sampel tersebut tak hingga, dan fungsi kuantil R berhenti dengan galat. Akibatnya seluruh hasil hilang, termasuk jalur yang tidak bermasalah. Semua data uji sebelumnya berindikator kuat, jadi uji otomatis tidak pernah menyentuh keadaan itu. Sekarang nilai tak hingga diperlakukan sebagai nilai paling besar, yang cukup untuk menentukan batas interval, dan aplikasi menjelaskan bahwa indikatornya lemah. Pelajarannya: data uji yang bagus menyembunyikan cacat yang justru dialami pengguna dengan data kurang bagus.
 
 Menulis laporan ini juga berfungsi sebagai tinjauan. Ketika PLSpredict harus dijelaskan langkah demi langkah, terlihat bahwa kode tetap memakai *fold* yang tidak konvergen. Ketika arsitekturnya digambar, terlihat bahwa lapisan engine saling bergantung dua arah. Keduanya sudah diperbaiki dan diberi uji.
 
@@ -231,12 +236,17 @@ Dalam @tbl-ev-fr, status "terpenuhi" berarti kriteria penerimaannya punya bukti 
 | FR-029 Format file | Uji browser dan desktop | terpenuhi |
 | FR-030 Quarto dan R Markdown | Paket unduhan dirender ke HTML, Word, dan PDF | terpenuhi |
 | FR-031 Pemeriksaan asumsi | `test-assumptions.R`, @tbl-asumsi-simulasi | terpenuhi |
+| FR-032 Kontrak metode | `test-methods.R`; perbandingan angka di `harness/reviews/baseline` | terpenuhi |
+| FR-033 Skala IPMA per kolom | `test-methods.R` | terpenuhi |
+| FR-034 SPSS | `spss.test.mjs`; 15 file dari IBM SPSS (`harness/reviews/putaran-v0.5.md`) | terpenuhi |
+| FR-035 Gabung file | `prepare.test.mjs`, `test-prepare.R`, uji browser | terpenuhi |
+| FR-036 *Drag and drop* | Uji browser dengan tetikus, papan ketik, dan sentuhan | terpenuhi |
 | NFR-004 Identitas | `prepare.test.mjs`, uji browser; pengenalannya tebakan | sebagian |
 | NFR-005 Papan ketik | Uji browser dan pemeriksa GUI | terpenuhi |
 | NFR-002 Data tetap di perangkat | CSP (@sec-perancangan), uji tanpa internet | terpenuhi |
 | NFR-003 Beban server | Server hanya membagikan file statis | terpenuhi |
 
-: Pemenuhan kebutuhan versi 0.4. {#tbl-ev-fr}
+: Pemenuhan kebutuhan versi 0.5. {#tbl-ev-fr}
 
 NFR-001 dinilai terpisah karena bergantung pada pengukuran waktu: `r if (ev_nfr1 && h$waktu_bootstrap < 60) "terpenuhi pada mesin yang diukur, baik di R maupun di browser" else if (h$waktu_bootstrap < 60) "baru terpenuhi di R" else "belum terpenuhi"`. FR-010 berstatus sebagian karena kriterianya meminta ambang bersumber. Beberapa ambang ditetapkan pengembang, belum dari literatur: batas 0,8 untuk uji MICOM yang kurang peka (`WEAK_COMPOSITION`), jalur terkuat 0,25 untuk ukuran sampel kelompok (`GROUP_PATH_LIMIT`), rasio ukuran kelompok 2 (`GROUP_RATIO`), dan 5% jawaban di luar skala untuk IPMA (`STRAY_SHARE`).
 

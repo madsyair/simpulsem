@@ -74,18 +74,18 @@ bootstrap_chunk <- function(fit, stream, size, seed) {
 }
 
 bootstrap_draw <- function(fit, rows, width) {
-  refit <- tryCatch(
-    fit_matrix(fit$raw[rows, , drop = FALSE], fit$model, fit$settings, fit),
+  again <- tryCatch(
+    refit(fit, fit$raw[rows, , drop = FALSE]),
     simpulsem_user_error = function(e) NULL
   )
-  if (is.null(refit) || !refit$converged) return(c(DRAW_FAILED, rep(NA_real_, width)))
+  if (is.null(again) || !again$converged) return(c(DRAW_FAILED, rep(NA_real_, width)))
   status <- DRAW_OK
-  if (fit$settings$consistent) {
-    checks <- admissibility_checks(refit)
+  if (is_corrected(fit)) {
+    checks <- admissibility_checks(again)
     if (any(checks[IMPOSSIBLE])) return(c(DRAW_INADMISSIBLE, rep(NA_real_, width)))
     if (any(checks)) status <- DRAW_IMPROPER
   }
-  c(status, unlist(parameter_values(refit), use.names = FALSE))
+  c(status, unlist(parameter_values(again), use.names = FALSE))
 }
 
 bootstrap_summary <- function(fit, draws, level, seed) {
@@ -123,8 +123,10 @@ bootstrap_tables <- function(fit, draws, level) {
   lapply(stats::setNames(nm = names(groups)), function(group) {
     estimate <- unname(groups[[group]])
     part <- draws[, group_of == group, drop = FALSE]
-    error <- apply(part, 2, stats::sd)
-    limits <- apply(part, 2, stats::quantile, probs = c(tail, 1 - tail), names = FALSE)
+    # HTMT dapat tak hingga pada sebagian sampel. Batas intervalnya tetap berarti
+    # karena hanya memakai urutan; galat bakunya tidak.
+    error <- apply(part, 2, function(x) if (all(is.finite(x))) stats::sd(x) else NA_real_)
+    limits <- apply(part, 2, stats::quantile, probs = c(tail, 1 - tail), names = FALSE, na.rm = TRUE)
     limits <- matrix(limits, nrow = 2)
     # Muatan konstruk satu indikator selalu 1 sehingga tidak punya galat baku.
     t_value <- ifelse(error < 1e-10, NA, estimate / error)

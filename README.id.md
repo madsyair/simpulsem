@@ -10,7 +10,7 @@ Semua perhitungan berlangsung di browser Anda dengan R versi WebAssembly. Data t
 
 ## Cara memakai
 
-1. Siapkan data kuesioner sebagai file Excel (.xlsx) atau CSV. Baris pertama berisi nama kolom, setiap baris berikutnya satu responden.
+1. Siapkan data kuesioner sebagai file Excel (.xlsx), CSV, atau SPSS (.sav). Baris pertama berisi nama kolom, setiap baris berikutnya satu responden.
 2. Buka aplikasinya, pilih file datanya, dan periksa kolom yang terbaca.
 3. Kelompokkan indikator menjadi konstruk, lalu hubungkan konstruk sesuai hipotesis.
 4. Tekan **Hitung**, lalu baca hasil dari atas ke bawah: pengukuran dahulu, baru hubungan antarkonstruk.
@@ -50,16 +50,18 @@ atau, dengan pak, `pak::pak("madsyair/simpulsem")`. Untuk memeriksa silang hasil
 
 ## Yang sudah dan belum ada
 
-| Sudah | Belum |
+| Sudah | Belum (rencana versinya) |
 |---|---|
-| PLS dan PLSc; weighting scheme path, factor, centroid | PLSc dengan interaksi atau higher-order construct |
-| Moderasi dengan simple slopes, quadratic effect | Interaksi tiga arah |
-| Konstruk reflektif, formatif, dan higher-order | Membandingkan tiga kelompok atau lebih sekaligus |
-| Perbandingan dua kelompok: MICOM, permutation test, bootstrap MGA | NCA |
-| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF | FIMIX, POS |
-| R², f², SRMR (saturated dan estimated model), mediasi, importance-performance map (IPMA) | CTA-PLS |
-| PLSpredict; percentile bootstrap paralel | CVPAT, redundancy analysis, Gaussian copula |
-| Membuka Excel dan CSV; laporan HTML, CSV, PNG, SVG, R script; dwibahasa | CB-SEM |
+| PLS dan PLSc; weighting scheme path, factor, centroid | PLSc dengan interaksi atau higher-order construct (0.5.2) |
+| Moderasi dengan simple slopes, quadratic effect | Interaksi tiga arah (0.5.2) |
+| Konstruk reflektif, formatif, dan higher-order | Membandingkan tiga kelompok atau lebih sekaligus (0.5.2) |
+| Perbandingan dua kelompok: MICOM, permutation test, bootstrap MGA | NCA (0.5.1) |
+| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF | FIMIX, POS (0.8.0) |
+| R², f², SRMR (saturated dan estimated model), mediasi, importance-performance map (IPMA) dengan skala jawaban per kolom | CTA-PLS (0.6.1) |
+| PLSpredict; percentile bootstrap paralel | CVPAT, redundancy analysis, Gaussian copula (0.5.1) |
+| Tabel data, keterangan variabel, dan penyiapan data dengan riwayat yang dapat dibatalkan dan diulang di R; menambah responden atau kolom dari file kedua | GSCA (0.6.0), CB-SEM (0.7.0) |
+| Membuka Excel, CSV, dan SPSS (.sav, .zsav) beserta label dan kode missing value; laporan HTML, Quarto dan R Markdown, CSV, PNG, SVG, R script; dwibahasa | |
+| Model dibuat dengan drag and drop, papan ketik, atau sentuhan | |
 
 ## Akurasi
 

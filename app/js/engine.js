@@ -49,12 +49,12 @@ async function call(webR, expression, env = {}) {
 const columnsToData = ({ columns, values }) =>
   Object.fromEntries(columns.map((name, k) => [name, [values[k]].flat()]));
 
-/** Membaca file CSV: semua kolom beserta catatan pembacaannya. */
-export async function importCsv(bytes) {
+/** Membaca file CSV: semua kolom beserta catatan pembacaannya. Tanpa `textOnly`, file tanpa kolom angka ditolak. */
+export async function importCsv(bytes, { textOnly = false } = {}) {
   const webR = await worker(0);
   await speak(webR);
   await webR.FS.writeFile(DATA_FILE, bytes);
-  const { columns, line, ...notes } = await call(webR, `web_import("${DATA_FILE}")`);
+  const { columns, line, ...notes } = await call(webR, `web_import("${DATA_FILE}", ${textOnly ? 'TRUE' : 'FALSE'})`);
   // Kolom dengan satu responden tiba sebagai nilai tunggal.
   return { ...notes, line: [line].flat(), columns: columns.map((c) => ({ ...c, values: [c.values].flat() })) };
 }
@@ -64,7 +64,7 @@ export async function loadExample() {
   return { data: columnsToData(example), model: { constructs: example.constructs, paths: example.paths, interactions: [] } };
 }
 
-function estimateArguments(data, model, settings, comparison) {
+function estimateArguments(data, model, settings, comparison, scales = {}) {
   const items = model.constructs.flatMap((c) => c.indicators);
   return {
     values: items.flatMap((item) => data[item].map((v) => v ?? NaN)),
@@ -76,13 +76,15 @@ function estimateArguments(data, model, settings, comparison) {
     from: model.paths.map((p) => p[0]),
     to: model.paths.map((p) => p[1]),
     member: comparison ? comparison.member.map((v) => v ?? NaN) : null,
-    group: comparison ? [comparison.column, comparison.first, comparison.second] : null,
+    group: comparison ? [comparison.column, comparison.first, comparison.second, ...(comparison.titles ?? [comparison.first, comparison.second])] : null,
+    low: items.map((item) => scales[item]?.[0] ?? NaN),
+    high: items.map((item) => scales[item]?.[1] ?? NaN),
     ...settings,
   };
 }
 
 const estimateCall = (settings) => `web_estimate(values, items, links, names, modes, sizes, higher, from, to, terms,
-  list(${Object.keys(settings).map((name) => `${name} = ${name}`).join(', ')}), member, group)`;
+  list(${Object.keys(settings).map((name) => `${name} = ${name}`).join(', ')}), member, group, low, high)`;
 
 // Sampel yang dibuang berisi NA, yang tiba di sini sebagai null.
 async function runJob(webR, job) {
@@ -129,13 +131,14 @@ function discard(index) {
  * pekerja yang sedang luang; hasilnya disusun menurut nomornya, jadi tidak
  * bergantung pada banyaknya pekerja.
  * @param {{data: object, model: object, settings: object, comparison: object|null, preparation: string}} request
- *   comparison: { column, first, second, member } dengan member 1, 2, atau null per responden
+ *   comparison: { column, first, second, member } dengan member 1, 2, atau null per responden,
+   *   dan titles label kedua kelompok
  * @param {(done: number, total: number, workers: number) => void} onProgress
  * @param {AbortSignal} signal
  * @returns {Promise<object|null>} hasil, atau null bila dibatalkan
  */
-export async function analyse({ data, model, settings, comparison, preparation }, onProgress, signal) {
-  const env = estimateArguments(data, model, settings, comparison);
+export async function analyse({ data, model, settings, scales, comparison, preparation }, onProgress, signal) {
+  const env = estimateArguments(data, model, settings, comparison, scales);
   const expression = estimateCall(settings);
   const main = await worker(0);
   await speak(main);

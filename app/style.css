@@ -124,3 +124,19 @@ dialog { max-width: 660px; border: 0; border-radius: 12px; padding: 1.5rem; colo
   .wordy thead { position: absolute; clip-path: inset(50%); } .wordy tr { display: block; padding: .5rem 0; border-bottom: 1px solid var(--line); } .wordy td { display: block; max-width: none; padding: .15rem .75rem; border: 0; } .wordy td:first-child { font-weight: 700; } .wordy td:not(:first-child)::before { content: attr(data-title) ': '; color: var(--muted); font-weight: 400; }
 }
 @media (max-width: 600px) { #toast { left: 4vw; right: 4vw; transform: none; max-width: none; } .top { padding: .3rem .6rem; gap: .35rem; } .top button, .top select { min-height: 30px; padding: .1rem .5rem; } .top select { max-width: 9rem; } .guide { flex-wrap: wrap; padding: .3rem .6rem; } .page { padding: .8rem; } }
+
+/* Seretan (drag.js) */
+.ghost { display: flex; flex-direction: column; max-width: 260px; } .ghost span:empty { display: none; } .ghost.refused { background: #fae6e6; color: var(--bad); } .ghost span { font-weight: 400; font-size: .85rem; }
+body.dragging #toolbar, body.dragging #toast { visibility: hidden; } body.dragging { cursor: grabbing; user-select: none; } body.dragging * { cursor: inherit !important; }
+.can-drop:where(:not(#board)) { outline: 2px dashed var(--accent); outline-offset: 2px; } .drop-here:where(:not(#board, .path)) { outline-style: solid; outline-width: 3px; }
+#board.can-drop { box-shadow: inset 0 0 0 2px var(--accent); } #board .path.can-drop .shown { stroke: #b04a00; stroke-width: 4; } #board .path.can-drop { outline: none; } #board .path.drop-here .shown { stroke-width: 8; }
+#board .construct.can-drop { outline: none; } #board .construct.can-drop ellipse.outer { stroke: #b04a00; stroke-dasharray: 6 4; } #board .construct.drop-here ellipse.outer { stroke-dasharray: none; stroke-width: 5; }
+.steps li.can-drop, .sheet .can-drop { outline: none; } .steps li.drop-here[data-side=before] { box-shadow: 0 -3px var(--accent); } .steps li.drop-here[data-side=after] { box-shadow: 0 3px var(--accent); }
+.sheet .drop-here[data-side=before] { box-shadow: inset 4px 0 var(--accent); } .sheet .drop-here[data-side=after] { box-shadow: inset -4px 0 var(--accent); }
+.palette { display: flex; flex-wrap: wrap; gap: .35rem; flex-basis: 100%; pointer-events: none; } .palette button { pointer-events: auto; } .palette button { cursor: grab; border-style: dashed; touch-action: none; user-select: none; }
+.palette button::before { content: ''; display: inline-block; width: 1.1em; height: .7em; margin-right: .4em; border: 2px solid #14506b; border-radius: 50%; background: #e2eef5; } .palette [data-item=formative]::before { border-color: #7a4f0c; background: #fbf1de; } .palette [data-item=higher]::before { border-width: 3px; } .palette [data-item=moderation]::before { border: 0; border-top: 3px solid #6b3fa0; border-radius: 0; height: 0; vertical-align: middle; background: none; }
+.steps li { cursor: grab; } .steps .shift { padding: .2rem .5rem; margin-right: .2rem; } #indicator-list label, .steps li { -webkit-touch-callout: none; user-select: none; }
+@media (max-width: 600px) { #toolbar { max-width: calc(100vw - 12px); } #toolbar input { max-width: 130px; } }
+#merge-purpose { display: grid; gap: .5rem; margin: .75rem 0; } #merge-purpose label { display: flex; align-items: start; min-height: 0; gap: .5rem; } #merge-purpose input { flex: none; min-height: 0; margin: 0; align-self: start; margin-top: .3em; }
+#palette > span { align-self: center; } #scale-note { margin-top: .6rem; } #scale-note p { margin: 0 0 .4rem; }
+#indicator-list label:has(small) { flex-wrap: wrap; row-gap: 0; } #indicator-list small { flex: 1 0 100%; padding-left: 1.7rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }

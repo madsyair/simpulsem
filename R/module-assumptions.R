@@ -122,6 +122,7 @@ assumptions_module <- function() {
     tables = assumption_tables,
     data = function(result) if (is_usable(result$fit)) list(assumptions = rows(result)[c("assumption", "check", "value", "verdict")]),
     statuses = function(result) if (is_usable(result$fit)) list(assumptions = list(value = rows(result)$status)),
-    findings = function(result) if (is_usable(result$fit)) judge_assumptions(result$fit) else list()
+    findings = function(result) if (is_usable(result$fit)) judge_assumptions(result$fit) else list(),
+    needs = "scores"
   )
 }

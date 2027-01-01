@@ -6,6 +6,7 @@ import { formatCount } from './format.js';
 import { comparisonRequest } from './groups.js';
 import { currentLanguage, plural, t } from './language.js';
 import { resultLabels } from './labels.js';
+import { wrongSetting } from './methods/registry.js';
 import * as edit from './model.js';
 import { pictureOfModel } from './model-view.js';
 import { quote, vector } from './prepare/rcode.js';
@@ -13,8 +14,7 @@ import { toolOf } from './prepare/registry.js';
 import { preparationCode } from './prepare/replay.js';
 import { sharedDataset } from './project.js';
 import { withPreparation } from './report-data.js';
-import { seedIsValid } from './settings.js';
-import { app, currentData, dataVersion, label, model, modelIsFresh, prepared, recordVersion, signature, state } from './state.js';
+import { answerScales, app, currentData, dataVersion, label, model, modelIsFresh, prepared, recordVersion, signature, state } from './state.js';
 import { renameFinished } from './toolbar.js';
 
 /** Keadaan data saat dihitung; laporannya tetap menjelaskan data ini walau datanya berubah kemudian. */
@@ -39,11 +39,11 @@ async function pathsWithoutRemoval({ data, dataset }, request) {
 export async function calculate() {
   if (state.running) return;
   await renameFinished();
-  if (!seedIsValid(state.settings)) throw new Error(t('The random seed must be a whole number of 0 or more, e.g. 123.', 'Random seed harus bilangan bulat 0 atau lebih, misalnya 123.'));
+  if (wrongSetting(state.settings)) throw new Error(t('The random seed must be a whole number of 0 or more, e.g. 123.', 'Random seed harus bilangan bulat 0 atau lebih, misalnya 123.'));
   const controller = new AbortController();
   const signed = signature();
   const version = dataVersion(); // data dapat berubah selama menghitung
-  const request = { data: currentData(), model: edit.structure(model()), settings: { ...state.settings }, comparison: comparisonRequest() };
+  const request = { data: currentData(), model: edit.structure(model()), settings: { ...state.settings }, scales: answerScales(), comparison: comparisonRequest() };
   const preparation = preparationNow();
   request.preparation = preparation.code;
   const resampling = request.comparison ? t('Bootstrapping and permutation test', 'Bootstrapping dan permutation test') : 'Bootstrapping';
@@ -74,17 +74,36 @@ export async function calculate() {
   if (state.snapshot && state.snapshot.language !== currentLanguage()) await presentAgain();
 }
 
-const decorate = (output, preparation) => output && withPreparation(withCodes(output), preparation);
+const decorate = (output, preparation, codeOf) => output && withPreparation(withCodes(output, codeOf), preparation);
+
+/** Nomor P seperti di hasil yang sedang tampil; dipakai bila hasilnya sudah usang dan diagramnya tidak digambar lagi. */
+function shownCodes({ tables }) {
+  const known = new Map(tables.filter((table) => table.keys[0] === 'code').flatMap(({ values: [codes, names] }) => [names].flat().map((name, k) => [name, [codes].flat()[k]])));
+  return (name) => known.get(name) ?? name;
+}
 
 /** Menambah kolom kode bila gambar memakai kode, misalnya P1 untuk pertanyaan panjang. */
-function withCodes(output) {
+function withCodes(output, codeOf = label) {
   const tables = output.tables.map((table) => {
     if (table.keys[0] !== 'indicator') return table;
-    const codes = [table.values[0]].flat().map(label);
+    const codes = [table.values[0]].flat().map(codeOf);
     if (codes.every((code, k) => code === [table.values[0]].flat()[k])) return table;
     return { ...table, keys: ['code', ...table.keys], labels: [t('Code', 'Kode'), ...table.labels], types: ['text', ...table.types], values: [codes, ...table.values], flags: [codes.map(() => ''), ...table.flags] };
   });
   return { ...output, tables };
+}
+
+/** Nomor P mengikuti kolom yang ada sekarang, supaya tabel hasil dan kanvas menyebut pertanyaan yang sama. */
+export function refreshCodes() {
+  // Hasil yang sudah usang dibiarkan seperti saat dihitung; diagramnya juga tidak digambar lagi.
+  if (!modelIsFresh()) return;
+  const { tables } = state.snapshot.output;
+  const coded = tables.filter((table) => table.keys[0] === 'code');
+  const known = new Set(Object.keys(currentData() ?? {}));
+  const isCurrent = ({ values: [codes, names] }) => [names].flat().every((name, k) => !known.has(name) || label(name) === [codes].flat()[k]);
+  if (coded.every(isCurrent)) return;
+  const plain = (table) => (coded.includes(table) ? Object.fromEntries(Object.entries(table).map(([key, value]) => [key, ['keys', 'labels', 'types', 'values', 'flags'].includes(key) ? value.slice(1) : value])) : table);
+  state.snapshot = { ...state.snapshot, diagramLanguage: null, output: withCodes({ ...state.snapshot.output, tables: tables.map(plain) }) };
 }
 
 /** Menyajikan ulang hasil dalam bahasa baru tanpa menghitung lagi. */
@@ -92,7 +111,7 @@ export async function presentAgain() {
   const { snapshot } = state;
   if (!snapshot || state.running) return;
   const language = currentLanguage();
-  const output = decorate(await engine.present(snapshot.preparation.code), snapshot.preparation);
+  const output = decorate(await engine.present(snapshot.preparation.code), snapshot.preparation, modelIsFresh() ? label : shownCodes(snapshot.output));
   if (state.snapshot !== snapshot) return;
   state.snapshot = { ...snapshot, output, labels: resultLabels(output), language };
   app.render();

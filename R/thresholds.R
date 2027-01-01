@@ -11,6 +11,7 @@ RELIABILITY_REDUNDANT <- 0.95
 AVE_GOOD <- 0.5
 HTMT_STRICT <- 0.85
 HTMT_LOOSE <- 0.9
+HTMT_WIDE <- 1.5 # buatan sendiri: korelasi sejati tidak melebihi 1, jadi batas setinggi ini tanda indikator lemah
 VIF_IDEAL <- 3
 VIF_LIMIT <- 5
 # Pedoman Kock (2015) untuk full collinearity VIF pada skor komposit.

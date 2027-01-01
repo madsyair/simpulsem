@@ -11,7 +11,7 @@ const steps = [
     ],
     image: '01', alt: ['Start screen', 'Tampilan awal'],
     marks: [
-      ['Choose your own Excel or CSV file, or the practice file.', 'Pilih file Excel atau CSV Anda sendiri atau file latihan.'],
+      ['Choose your own Excel, CSV, or SPSS file, or the practice file.', 'Pilih file Excel, CSV, atau SPSS Anda sendiri atau file latihan.'],
       ['Or start with a finished example.', 'Atau mulai dari contoh yang sudah jadi.'],
       ['Switch between English and Bahasa Indonesia at any time.', 'Ganti bahasa kapan saja.'],
     ],
@@ -19,9 +19,9 @@ const steps = [
   {
     title: ['Prepare and check the data', 'Siapkan dan periksa data'],
     body: [
-      `<p>Excel files (.xlsx) and CSV files open directly. From Google Sheets, choose <b>File → Download → Microsoft Excel</b>. Put the data on the first sheet. The first row holds the column names, and each following row is one respondent.</p>
+      `<p>Excel files (.xlsx) and CSV files open directly. From Google Sheets, choose <b>File → Download → Microsoft Excel</b>. Put the data on the first sheet. The first row holds the column names, and each following row is one respondent. SPSS files (.sav, .zsav) also bring their labels and missing value codes.</p>
        <p>After you open the file, SimpulSEM shows what it read. In the practice file, −99 means "no answer". Press <b>Yes, treat as missing</b>.</p>`,
-      `<p>File Excel (.xlsx) dan CSV dapat langsung dibuka. Dari Google Sheets, pilih <b>File → Download → Microsoft Excel</b>. Letakkan data di sheet pertama. Baris pertama berisi nama kolom, dan setiap baris berikutnya satu responden.</p>
+      `<p>File Excel (.xlsx) dan CSV dapat langsung dibuka. Dari Google Sheets, pilih <b>File → Download → Microsoft Excel</b>. Letakkan data di sheet pertama. Baris pertama berisi nama kolom, dan setiap baris berikutnya satu responden. File SPSS (.sav, .zsav) juga membawa label dan kode missing value-nya.</p>
        <p>Setelah file dibuka, SimpulSEM menampilkan apa yang terbaca. Pada file latihan, −99 berarti "tidak menjawab". Tekan <b>Ya, jadikan missing value</b>.</p>`,
     ],
     image: '02', alt: ['Data check', 'Pemeriksaan data'],
@@ -70,6 +70,19 @@ const steps = [
       ['Type the name and press Enter.', 'Ketik nama, lalu tekan Enter.'],
       ['Reflective or formative.', 'Reflektif atau formatif.'],
       ['The orange dot starts a path (next step).', 'Titik oranye untuk memulai jalur (langkah berikutnya).'],
+    ],
+  },
+  {
+    title: ['Or build the model by dragging', 'Atau buat model dengan drag and drop'],
+    body: [
+      `<p>Drag <b>Reflective</b> or <b>Formative</b> from the palette onto the canvas and type a name. Then drag indicators onto the construct. Drag an indicator back to the list to take it out. On a touch screen, press and hold for a moment before you move. Press Esc to cancel a drag.</p>`,
+      `<p>Drag <b>Reflektif</b> atau <b>Formatif</b> dari palet ke kanvas, lalu ketik namanya. Setelah itu drag indikator ke konstruknya. Untuk mengeluarkan indikator, drag kembali ke daftar. Di layar sentuh, tekan dan tahan sebentar sebelum menggeser. Tekan Esc untuk membatalkan.</p>`,
+    ],
+    image: '25', alt: ['Dragging an indicator onto a construct', 'Drag indikator ke konstruk'],
+    marks: [
+      ['The palette. Drag an item, or press it.', 'Palet. Drag salah satu, atau tekan.'],
+      ['The indicators that are not used yet.', 'Indikator yang belum dipakai.'],
+      ['A dashed outline shows where you can drop.', 'Garis putus-putus menunjukkan tempat melepaskannya.'],
     ],
   },
   {
@@ -221,9 +234,9 @@ const steps = [
     title: ['Optional: compare two groups', 'Opsional: bandingkan dua kelompok'],
     body: [
       `<p>Use this to ask whether the paths differ between, for example, two classes. Your file needs a column with the group of each respondent; words such as A and B are fine. Under <b>Extra analyses</b>, choose the column and the two groups.</p>
-       <p>In the same place you can switch on the <b>importance-performance map (IPMA)</b>. Choose the answer scale of your questionnaire; the practice file uses 1 to 7. Then press <b>Calculate</b>. Comparing groups takes about five times as long.</p>`,
+       <p>In the same place you can switch on the <b>importance-performance map (IPMA)</b>. Choose the answer scale of your questionnaire; the practice file uses 1 to 7. If your questions use different scales, choose <b>Own scale per column</b> and fill in the scales under Variables. Then press <b>Calculate</b>. Comparing groups takes about five times as long.</p>`,
       `<p>Gunakan ini untuk mengetahui apakah jalurnya berbeda, misalnya antara dua kelas. File Anda memerlukan satu kolom berisi kelompok setiap responden; boleh berupa kata seperti A dan B. Di <b>Analisis tambahan</b>, pilih kolomnya dan dua kelompoknya.</p>
-       <p>Di tempat yang sama Anda bisa menampilkan <b>importance-performance map (IPMA)</b>. Pilih skala jawaban kuesioner; file latihan memakai 1 sampai 7. Lalu tekan <b>Hitung</b>. Membandingkan kelompok memerlukan waktu sekitar lima kali lipat.</p>`,
+       <p>Di tempat yang sama Anda bisa menampilkan <b>importance-performance map (IPMA)</b>. Pilih skala jawaban kuesioner; file latihan memakai 1 sampai 7. Bila skala pertanyaannya berbeda-beda, pilih <b>Skala setiap kolom</b> dan isi skalanya di tabel Variabel. Lalu tekan <b>Hitung</b>. Membandingkan kelompok memerlukan waktu sekitar lima kali lipat.</p>`,
     ],
     image: '17', alt: ['Extra analyses settings', 'Pengaturan analisis tambahan'],
     marks: [
@@ -310,6 +323,19 @@ const steps = [
       ['Enter the lowest and highest answer printed in the questionnaire.', 'Isi jawaban terendah dan tertinggi yang tertulis di kuesioner.'],
       ['Compare before and after.', 'Bandingkan sebelum dan sesudahnya.'],
       ['Apply when it looks right.', 'Terapkan bila sudah benar.'],
+    ],
+  },
+  {
+    title: ['Optional: add a second file', 'Opsional: tambahkan file kedua'],
+    body: [
+      `<p>Under <b>Prepare data</b>, look under <b>Merge files</b>. Choose <b>Add respondents from a file</b> when the second file asks the same questions to other people. Choose <b>Add columns from a file</b> when it holds other facts about the same people, and both files have a respondent ID. Read the preview before you apply it: it tells you how many respondents match.</p>`,
+      `<p>Di <b>Siapkan data</b>, lihat bagian <b>Gabung file</b>. Pilih <b>Tambah responden dari file</b> bila file kedua berisi pertanyaan yang sama untuk orang lain. Pilih <b>Tambah kolom dari file</b> bila isinya keterangan lain tentang orang yang sama dan kedua file memuat ID responden. Baca pratinjaunya sebelum menerapkan: di situ tertulis berapa responden yang cocok.</p>`,
+    ],
+    image: '26', alt: ['Adding a second file', 'Menambahkan file kedua'],
+    marks: [
+      ['What the second file is for.', 'Kegunaan file kedua.'],
+      ['What will change.', 'Apa yang akan berubah.'],
+      ['Apply. You can undo it or switch it off in the history.', 'Terapkan. Anda bisa membatalkannya atau mematikannya di riwayat.'],
     ],
   },
   {

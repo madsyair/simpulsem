@@ -55,7 +55,7 @@ group_pair <- function(data, model, settings, group) {
   rows <- lapply(labels, function(label) which(values == label))
   empty <- lengths(rows) == 0
   if (any(empty)) stop_user(say("No respondents in group: ", "Tidak ada responden di kelompok: "), quote_list(labels[empty]))
-  estimate <- function(part) estimate_pls(data[part, , drop = FALSE], model, settings$scheme, settings$consistent, settings$missing)
+  estimate <- function(part) estimate_model(data[part, , drop = FALSE], model, settings)
   fits <- Map(function(part, label) {
     tryCatch(estimate(part), simpulsem_user_error = function(e) {
       stop_user(say("Group \"%s\": ", "Kelompok \"%s\": ", label), conditionMessage(e))
@@ -154,13 +154,13 @@ permutation_chunk <- function(pair, stream, size, seed) {
 }
 
 permutation_draw <- function(pair, member, r, width) {
-  refit <- function(rows, start) {
-    tryCatch(fit_matrix(pair$pooled$raw[rows, , drop = FALSE], start$model, start$settings, start), simpulsem_user_error = function(e) NULL)
+  again <- function(rows, start) {
+    tryCatch(refit(start, pair$pooled$raw[rows, , drop = FALSE]), simpulsem_user_error = function(e) NULL)
   }
-  fits <- list(refit(member, pair$pooled), refit(!member, pair$pooled))
+  fits <- list(again(member, pair$pooled), again(!member, pair$pooled))
   failed <- any(vapply(fits, function(fit) is.null(fit) || !fit$converged, NA))
   if (failed) return(c(DRAW_FAILED, rep(NA_real_, width)))
-  impossible <- pair$pooled$settings$consistent &&
+  impossible <- is_corrected(pair$pooled) &&
     any(vapply(fits, function(fit) any(admissibility_checks(fit)[IMPOSSIBLE]), NA))
   if (impossible) return(c(DRAW_INADMISSIBLE, rep(NA_real_, width)))
   c(DRAW_OK, group_statistics(pair, fits[[1]], fits[[2]], member, r))

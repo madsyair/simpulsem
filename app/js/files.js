@@ -6,6 +6,7 @@
 // (kolom dan langkah), dan pada project juga project.json.
 import { plainCsv, readPlainCsv, tableRows } from './dataset.js';
 import { t } from './language.js';
+import { mergedFiles } from './prepare/replay.js';
 import { unpack, zip, zipEntries } from './zip.js';
 
 // Format 2 menambah interaksi dan higher-order construct, format 3 perbandingan
@@ -28,6 +29,9 @@ export const damagedFile = () => new Error(t('This is not a SimpulSEM file, or t
 
 /** Isi asli dataset sebagai CSV baku. */
 export const originalCsv = ({ columns, cells }) => plainCsv(tableRows({ columns, cells, rows: cells[columns[0].id] }));
+
+/** File yang dibaca R script: isi asli, ditambah file kedua bila ada yang digabung. */
+export const dataFiles = (dataset, codes) => ({ 'data.csv': originalCsv(dataset), ...Object.fromEntries(Object.entries(mergedFiles(dataset, codes)).map(([name, table]) => [name, plainCsv(tableRows(table))])) });
 
 /** @param {object|null} project semua bagian project selain data; null untuk .simpuldata, yang membawa kode missing value dan catatan versinya sendiri */
 export function pack(dataset, project, { codes = '', versions = [] } = {}) {

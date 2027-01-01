@@ -1,9 +1,10 @@
 // Keadaan aplikasi dan satu-satunya cara mengubah proyek yang bisa diurungkan.
 import { shortName } from './data.js';
 import { derive } from './dataset.js';
+import { enteredColumns } from './prepare/replay.js';
 import { byId, clearError } from './dom.js';
 import * as edit from './model.js';
-import { DEFAULT_SETTINGS } from './settings.js';
+import { defaultSettings } from './methods/registry.js';
 
 const UNDO_LIMIT = 100;
 const FOCUS_AREAS = '#toolbar, #path-list, #construct-form, #higher-form';
@@ -17,7 +18,7 @@ export const app = { render: () => {}, renderGuide: () => {}, setGuide: () => {}
 export const blankImport = () => ({ ignored: [], suspects: [], open: [], thousands: [] });
 export const blankProject = () => ({ dataset: null, codes: '', keptCodes: [], import: blankImport(), model: edit.emptyModel(), comparison: null, manual: false });
 export const state = {
-  project: blankProject(), settings: { ...DEFAULT_SETTINGS }, view: 'data', selection: null, highlight: null, undo: [],
+  project: blankProject(), settings: defaultSettings(), view: 'data', selection: null, highlight: null, undo: [],
   snapshot: null, running: null, checked: new Set(), pathLabel: 'estimate', constructLabel: 'r2', unsaved: false,
 };
 
@@ -34,23 +35,29 @@ export const model = () => state.project.model;
 const calculated = new WeakMap();
 export const versions = () => calculated.get(state.project.dataset?.cells) ?? [];
 /** Versi untuk data yang dibagikan: kolom yang tidak ikut dibuang dari sidiknya, supaya data yang sama tetap dikenali. */
-export const versionsFor = ({ columns }) => {
-  const kept = new Set(columns.map(({ id }) => id));
+export const versionsFor = (dataset) => {
+  const kept = enteredColumns(dataset);
   return [...new Set(versions().map((text) => text.split(' ').filter((part, k) => k === 0 || kept.has(part.split('=')[0])).join(' ')))];
 };
 export const restoreVersions = (cells, list) => calculated.set(cells, list);
 /** Hasil pernah dilihat untuk data ini; langkah data sesudahnya ditandai. */
 export const hasSeenResults = () => versions().length > 0;
-/** Sidik responden yang dipakai dan isi kolom dari file, tanpa kolom turunan dan nama. */
+/** Sidik responden yang dipakai dan isi kolom yang dimasukkan, tanpa kolom turunan dan nama. */
 export function dataVersion() {
   const { table } = prepared();
-  const { columns, cells } = state.project.dataset;
-  return { cells, mark: [mark(table.rows), ...columns.map(({ id }) => `${id}=${mark(table.cells[id] ?? [])}`)].join(' ') };
+  const { dataset } = state.project;
+  return { cells: dataset.cells, mark: [mark(table.rows), ...[...enteredColumns(dataset)].filter((id) => table.cells[id]).map((id) => `${id}=${mark(table.cells[id])}`)].join(' ') };
 }
+const partsOf = (text) => { const [rows, ...rest] = text.split(' '); return new Map([['rows', rows], ...rest.map((part) => [part.slice(0, part.indexOf('=')), part])]); };
+/** Dua sidik dari data yang sama: isi semua kolom yang ada di keduanya tidak berbeda, misalnya sebelum dan sesudah kolom ditambahkan. */
+const isSameVersion = (one, other) => { const known = partsOf(other); return [...partsOf(one)].every(([id, part]) => !known.has(id) || known.get(id) === part); };
 /** Mencatat versi yang selesai dihitung; mengembalikan banyaknya versi. */
 export function recordVersion({ cells, mark: now }) {
   const known = calculated.get(cells) ?? [];
-  if (!known.includes(now)) calculated.set(cells, [...known, now]);
+  const same = known.findIndex((text) => isSameVersion(now, text));
+  // Kolom yang baru ditambahkan melengkapi sidik versi yang sama.
+  const merged = same < 0 ? [...known, now] : known.map((text, k) => (k === same ? [...new Map([...partsOf(text), ...partsOf(now)]).values()].join(' ') : text));
+  calculated.set(cells, merged);
   return calculated.get(cells).length;
 }
 
@@ -89,6 +96,10 @@ export function undo() {
 
 export const undoAction = { label: 'Undo', run: undo };
 
+/** Batas jawaban dari tabel Variabel: { nama: [terendah, tertinggi] }; hanya bila IPMA memakainya. */
+export const answerScales = () => (state.settings.ipma === 'columns'
+  ? Object.fromEntries(prepared().table.columns.filter((c) => Number.isFinite(c.low) && Number.isFinite(c.high) && edit.usedIndicators(model()).has(c.name)).map((c) => [c.name, [c.low, c.high]])) : {});
+
 // ---- Kesegaran hasil ----
 const marks = new WeakMap();
 /** Sidik isi satu kolom, sehingga hanya perubahan pada kolom yang dipakai yang membuat hasil usang. */
@@ -106,8 +117,8 @@ export function signature() {
   return {
     data: [...edit.usedIndicators(model())].map((name) => mark(raw[name])).join(' '),
     model: JSON.stringify(edit.structure(model())),
-    settings: JSON.stringify(state.settings),
-    groups: comparison ? JSON.stringify(comparison) + mark(raw[comparison.column] ?? categories[comparison.column]) : '',
+    settings: JSON.stringify([state.settings, answerScales()]),
+    groups: comparison ? JSON.stringify([comparison, prepared().table.columns.find((c) => c.name === comparison.column)?.values ?? []]) + mark(raw[comparison.column] ?? categories[comparison.column]) : '',
   };
 }
 

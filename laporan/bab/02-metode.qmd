@@ -21,9 +21,9 @@ DSRM terdiri atas enam aktivitas: identifikasi masalah, penetapan tujuan solusi,
 
 : Aktivitas DSRM dan artefaknya {#tbl-dsrm}
 
-## Empat iterasi {#sec-iterasi}
+## Lima iterasi {#sec-iterasi}
 
-Alur DSRM diulang empat kali. Setiap ulangan menghasilkan satu *increment*, yaitu bagian aplikasi yang sudah utuh dan dapat dipakai. Lingkupnya diringkas pada @tbl-iterasi.
+Alur DSRM diulang lima kali. Setiap ulangan menghasilkan satu *increment*, yaitu bagian aplikasi yang sudah utuh dan dapat dipakai. Lingkupnya diringkas pada @tbl-iterasi.
 
 | Versi | Cakupan | Rumus | Kebutuhan baru |
 |------|-----------------|-------|---------|
@@ -31,12 +31,13 @@ Alur DSRM diulang empat kali. Setiap ulangan menghasilkan satu *increment*, yait
 | 0.2 | Moderasi, *quadratic effect*, *higher-order construct*, file Excel, gambar PNG, pemecahan menjadi modul | F-09, F-10 | FR-017 sampai FR-020 |
 | 0.3 | Perbandingan dua kelompok dan *importance-performance map* | F-11 sampai F-14 | FR-021, FR-022 |
 | 0.4 | Editor dan penyiapan data, riwayat langkah, format file sendiri, laporan Quarto, pemeriksaan asumsi | F-15 sampai F-20 | FR-023 sampai FR-031, NFR-004, NFR-005 |
+| 0.5 | Kontrak metode, *drag and drop* menyeluruh, file SPSS, gabung file, skala IPMA per kolom | Tidak ada | FR-032 sampai FR-036 |
 
 : Cakupan setiap iterasi {#tbl-iterasi}
 
 Iterasi pertama memuat perubahan rancangan terbesar. Tinjauan putaran pertama menemukan enam *blocker* unik, di antaranya kode jawaban kosong yang ikut dihitung sebagai jawaban dan pekerjaan pengguna yang mudah hilang. Atas permintaan pemilik proyek untuk meringankan server, dan karena banyak temuan bersumber pada server hitung, server itu dihapus lalu diganti R versi WebAssembly (ADR-003). Pada iterasi ini, evaluasi sampai mengubah arsitektur.
 
-Iterasi kedua menambah analisis yang mengubah cara model dihitung, sehingga estimasi disusun bertahap dan setiap analisis dipindahkan ke modulnya sendiri (ADR-006). Iterasi ketiga memerlukan pengambilan sampel ulang jenis baru. Karena itu, pekerjaan paralel dibuat umum, tidak lagi khusus untuk *bootstrapping* (ADR-007), dan file engine disusun berlapis (@sec-modularitas). Iterasi keempat memindahkan penyiapan data ke dalam aplikasi. Di sini persoalannya bukan lagi rumus, melainkan jejak: setiap perubahan harus dapat diulang di R, terlihat di laporan, dan tidak membawa identitas responden (@sec-data-editor).
+Iterasi kedua menambah analisis yang mengubah cara model dihitung, sehingga estimasi disusun bertahap dan setiap analisis dipindahkan ke modulnya sendiri (ADR-006). Iterasi ketiga memerlukan pengambilan sampel ulang jenis baru. Karena itu, pekerjaan paralel dibuat umum, tidak lagi khusus untuk *bootstrapping* (ADR-007), dan file engine disusun berlapis (@sec-modularitas). Iterasi keempat memindahkan penyiapan data ke dalam aplikasi. Di sini persoalannya bukan lagi rumus, melainkan jejak: setiap perubahan harus dapat diulang di R, terlihat di laporan, dan tidak membawa identitas responden (@sec-data-editor). Iterasi kelima tidak menambah rumus. Isinya persiapan: perhitungan PLS dipindahkan ke belakang satu kontrak agar GSCA dan CB-SEM kelak dapat dipasang (@sec-kontrak-metode), sedangkan pengguna memperoleh cara baru untuk memasukkan data dan menyusun model.
 
 ## V-Model di dalam setiap *increment* {#sec-vmodel}
 
@@ -72,7 +73,7 @@ Syarat lanjut dibagi menjadi delapan gerbang (@tbl-gerbang). Gerbang G5, G7, dan
 
 : Gerbang mutu dan syarat lolosnya {#tbl-gerbang}
 
-Laporan gerbang yang tersimpan (`harness/gate-report.md`, 31 Desember 2026, 12.15) dibuat menjelang rilis 0.1 dan belum seluruhnya lolos. G1 dan G3 lolos, sedangkan G2, G4, G6, dan G8 gagal; G5 dan G7 dilewati karena perintahnya sengaja tidak dijalankan pada saat itu. G2 gagal karena skrip verifikasi rumus tidak disimpan terpisah, walaupun uji turunannya ada. G4 gagal karena enam kebutuhan belum dilacak ke uji melalui namanya. G6 gagal karena pemeriksa belum memberi persetujuan, dan G8 mengikuti ketiganya. Laporan gerbang itu belum dibuat ulang untuk 0.2 sampai 0.4, jadi status lolos penuh tidak diklaim dalam laporan ini.
+Laporan gerbang yang tersimpan (`harness/gate-report.md`, 31 Desember 2026, 12.15) dibuat menjelang rilis 0.1 dan belum seluruhnya lolos. G1 dan G3 lolos, sedangkan G2, G4, G6, dan G8 gagal; G5 dan G7 dilewati karena perintahnya sengaja tidak dijalankan pada saat itu. G2 gagal karena skrip verifikasi rumus tidak disimpan terpisah, walaupun uji turunannya ada. G4 gagal karena enam kebutuhan belum dilacak ke uji melalui namanya. G6 gagal karena pemeriksa belum memberi persetujuan, dan G8 mengikuti ketiganya. Laporan gerbang itu belum dibuat ulang untuk 0.2 sampai 0.5, jadi status lolos penuh tidak diklaim dalam laporan ini.
 
 Selain gerbang lokal, setiap usulan perubahan ke cabang utama memicu pemeriksaan otomatis di GitHub: lint, pemeriksaan paket R, uji JavaScript, dan uji browser. Situs aplikasi diterbitkan otomatis hanya setelah pemeriksaan itu lulus di cabang utama.
 

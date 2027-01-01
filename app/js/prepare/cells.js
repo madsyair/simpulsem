@@ -1,7 +1,7 @@
 // Alat dasar: dibuat oleh editor, bukan dipilih dari menu.
 import { plural, t } from '../language.js';
 import { call, quote, vector } from './rcode.js';
-import { appendColumns, checkName, columnOf, keepRows, MEASURES, measureText, names, parseCell, requireColumns, ROLES, roleText, typeHint, TYPES, typeText, withCells, withColumns } from './table.js';
+import { aboutIs, appendColumns, checkName, columnOf, keepRows, MEASURES, measureText, names, parseCell, requireColumns, ROLES, roleText, typeHint, TYPES, typeText, withCells, withColumns } from './table.js';
 
 /** Angka per jawaban tanpa membedakan huruf besar dan kecil. */
 const lower = (codes) => Object.fromEntries(Object.entries(codes).map(([text, code]) => [text.toLowerCase(), code]));
@@ -33,7 +33,7 @@ export const answers = {
 const SHOWN_EDITS = 5;
 /** Mengubah isi sel: cells = [[nomor responden, id kolom, nilai baru]]. */
 export const edit = {
-  key: 'edit', effect: 'cells', enters: true,
+  key: 'edit', effect: 'cells', enters: true, rows: ({ cells }) => cells.map(([row]) => row),
   uses: ({ cells }) => [...new Set(cells.map(([, id]) => id))],
   only: (options, keep) => ({ ...options, cells: options.cells.filter(([, id]) => keep(id)) }),
   apply(table, { cells }) {
@@ -64,14 +64,14 @@ export const edit = {
 };
 
 export const addRows = {
-  key: 'addRows', effect: 'rows', uses: () => [],
+  key: 'addRows', effect: 'rows', adds: true, uses: () => [],
   apply: (table, { rows }) => ({ ...table, rows: [...table.rows, ...rows], cells: Object.fromEntries(Object.entries(table.cells).map(([id, values]) => [id, [...values, ...rows.map(() => null)]])) }),
   sentence: ({ rows }) => t(`${plural(rows.length, 'respondent')} added`, `${rows.length} responden ditambahkan`),
   rcode: ({ rows }) => call('add_rows', vector(rows)),
 };
 
 export const dropRows = {
-  key: 'dropRows', effect: 'rows', removes: true, uses: () => [],
+  key: 'dropRows', effect: 'rows', removes: true, uses: () => [], rows: ({ rows }) => rows,
   apply(table, { rows }) { const gone = new Set(rows); return keepRows(table, (k) => !gone.has(table.rows[k])); },
   sentence: ({ rows }) => t(`Chosen by hand: respondent ${rows.slice(0, 10).join(', ')}${rows.length > 10 ? ', …' : ''}`, `Dipilih sendiri: responden ${rows.slice(0, 10).join(', ')}${rows.length > 10 ? ', …' : ''}`),
   rcode: ({ rows }) => call('drop_rows', vector(rows)),
@@ -79,7 +79,8 @@ export const dropRows = {
 
 export const addColumns = {
   key: 'addColumns', effect: 'columns', enters: true, uses: () => [], creates: ({ ids }) => ids,
-  apply: (table, { ids, names: titles, types }) => appendColumns(table, ids.map((id, k) => ({ column: { id, name: checkName(table, titles[k]), type: types[k] }, values: table.rows.map(() => null) }))),
+  valid: ({ about = [] }) => aboutIs(about),
+  apply: (table, { ids, names: titles, types, about }) => appendColumns(table, ids.map((id, k) => ({ column: { id, name: checkName(table, titles[k]), type: types[k], ...about?.[k] }, values: table.rows.map(() => null) }))),
   sentence: ({ names: titles }) => t(`Columns added: ${titles.join(', ')}`, `Kolom ditambahkan: ${titles.join(', ')}`),
   rcode: ({ names: titles, types }) => call('add_columns', vector(titles), vector(types)),
 };

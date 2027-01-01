@@ -1,8 +1,10 @@
 // Tahap Model: kanvas, daftar indikator, formulir, dan tindakan pada model.
 import { Canvas } from './canvas.js';
 import { byId, element, guarded, toast } from './dom.js';
-import { plural, t } from './language.js';
+import { currentLanguage, plural, t } from './language.js';
 import { arrange, bottomOf } from './layout.js';
+import { addZone, beginDrag } from './drag.js';
+import { can } from './methods/registry.js';
 import * as edit from './model.js';
 import { dashedNote } from './report.js';
 import { app, changeModel, changesSince, commit, label, model, modelIsFresh, prepared, state, undoAction } from './state.js';
@@ -23,7 +25,7 @@ export const canvas = new Canvas(byId('board'), {
   reason: (from, to) => edit.pathProblem(model(), from, to),
   open: (target) => { state.selection = target; app.render(); byId('toolbar').querySelector('input')?.select(); },
   remove: removeTarget,
-  dropIndicators: guarded(dropIndicators),
+  carry: (event, names) => carryIndicators(event, names, true),
   viewChanged: placeToolbar,
 });
 
@@ -62,15 +64,97 @@ export function removeTarget(target) {
 }
 
 function dropIndicators(names, construct, position) {
-  if (edit.isHigher(edit.findConstruct(model(), construct))) throw new Error(t('A higher-order construct is measured by its components, not by indicators.', 'Higher-order construct diukur oleh komponennya, bukan oleh indikator.'));
   names.forEach((name) => state.checked.delete(name));
   if (construct) return changeModel(edit.assignIndicators(model(), construct, names));
   return createConstruct(names, position);
 }
 
-function createConstruct(names, position, name) {
+// ---- Seretan di tahap Model ----
+const carryIndicators = (event, names, now = false) => beginDrag(event, { kind: 'indicators', names }, { now, text: names.length === 1 ? label(names[0]) : t(plural(names.length, 'indicator'), `${names.length} indikator`) });
+
+const constructNodes = () => [...byId('board').querySelectorAll('.construct')];
+const pathNodes = () => [...byId('board').querySelectorAll('g.path')];
+
+addZone({ // indikator ke konstruk
+  nodes: ({ kind }) => (kind === 'indicators' ? constructNodes() : []),
+  accepts({ names }, node) {
+    const target = edit.findConstruct(model(), node.dataset.name);
+    if (edit.isHigher(target)) return t('A higher-order construct is measured by its components, not by indicators.', 'Higher-order construct diukur oleh komponennya, bukan oleh indikator.');
+    return names.every((name) => target.indicators.includes(name)) ? null : true;
+  },
+  drop: guarded(({ names }, node) => dropIndicators(names, node.dataset.name)),
+});
+addZone({ // indikator atau konstruk baru ke tempat kosong
+  nodes: ({ kind, item }) => (kind === 'indicators' || (kind === 'palette' && item !== 'moderation') ? [byId('board')] : []),
+  accepts: () => true,
+  drop: guarded((load, node, event) => (load.kind === 'indicators' ? dropIndicators(load.names, null, canvas.toScene(event)) : placeFromPalette(load.item, canvas.toScene(event)))),
+});
+addZone({ // indikator kembali ke daftar
+  nodes: ({ kind, names }) => (kind === 'indicators' && names.some((name) => edit.usedIndicators(model()).has(name)) ? [byId('indicator-list')] : []),
+  accepts: () => true,
+  drop: guarded(({ names }) => changeModel(edit.assignIndicators(model(), null, names))),
+});
+addZone({ // moderasi di luar jalur: jelaskan tempatnya
+  nodes: ({ kind, item }) => (kind === 'palette' && item === 'moderation' ? [byId('board')] : []),
+  accepts: () => (model().paths.length ? t('Drop it on a path', 'Lepaskan di atas jalur') : t('Draw a path first', 'Tarik jalur dahulu')),
+  drop: () => {},
+});
+addZone({ // moderasi ke jalur
+  nodes: ({ kind, item }) => (kind === 'palette' && item === 'moderation' ? pathNodes() : []),
+  accepts: (load, node) => (edit.moderators(model(), node.dataset.from, node.dataset.to).length ? true : t('Every possible interaction on this path already exists.', 'Semua interaksi yang mungkin di jalur ini sudah ada.')),
+  drop: guarded((load, node) => chooseModerator(node.dataset)),
+});
+
+function chooseModerator({ from, to }) {
+  state.selection = { type: 'path', from, to };
+  app.render();
+  const choices = byId('toolbar').querySelector('details');
+  choices.open = true;
+  choices.querySelector('button').focus();
+}
+
+let higherPlace = null; // tempat higher-order construct dilepas, dipakai setelah komponennya dipilih
+/** Konstruk baru dari palet. Indikator yang sedang dicentang langsung masuk ke sana. */
+function placeFromPalette(item, position) {
+  if (item === 'higher') {
+    if (byId('higher').hidden) throw new Error(t('Create at least two constructs first; they become its components.', 'Buat dahulu paling sedikit dua konstruk; keduanya menjadi komponennya.'));
+    higherPlace = position;
+    byId('higher').open = true;
+    byId('higher').scrollIntoView({ block: 'center' });
+    byId('higher-list').querySelector('input').focus();
+    return toast(t('Tick its components, name it, then press Combine.', 'Centang komponennya, beri nama, lalu tekan Gabungkan.'));
+  }
+  return createConstruct([...state.checked], position, undefined, item);
+}
+
+const PALETTE = {
+  reflective: () => [t('Reflective', 'Reflektif'), t('Its indicators reflect the concept', 'Indikatornya mencerminkan konsep')],
+  formative: () => [t('Formative', 'Formatif'), t('Its indicators form the concept', 'Indikatornya membentuk konsep')],
+  higher: () => ['Higher-order', t('Combines other constructs', 'Gabungan konstruk lain')],
+  moderation: () => [t('Moderation', 'Moderasi'), t('Drop it on a path', 'Lepas di atas jalur')],
+};
+const NEEDS = { formative: 'formative', higher: 'higher', moderation: 'interactions' };
+function pressPalette(item) {
+  if (item !== 'moderation') { placeFromPalette(item, nextPosition()); if (item !== 'higher') canvas.fit(); return; }
+  if (state.selection?.type !== 'path') throw new Error(t('Click the path to be moderated first, or drag Moderation onto it.', 'Klik dahulu jalur yang dimoderasi, atau drag Moderasi ke jalur itu.'));
+  chooseModerator(state.selection);
+}
+let paletteFor = null;
+function renderPalette() {
+  const items = Object.keys(PALETTE).filter((item) => !NEEDS[item] || can(state.settings.method, NEEDS[item]));
+  const key = `${currentLanguage()} ${items}`;
+  if (key === paletteFor) return;
+  paletteFor = key;
+  byId('palette').replaceChildren(element('span', { className: 'muted' }, t('Drag or press:', 'Drag atau tekan:')), ...items.map((item) => {
+    const [name, hint] = PALETTE[item]();
+    return element('button', { type: 'button', title: hint, 'data-item': item, onclick: guarded(() => pressPalette(item)), onpointerdown: (event) => beginDrag(event, { kind: 'palette', item }, { text: name, now: true }) }, name);
+  }));
+}
+
+function createConstruct(names, position, name, mode = 'reflective') {
   const chosen = name ?? t('Construct', 'Konstruk');
-  const next = edit.addConstruct(edit.assignIndicators(model(), null, names), names, position, chosen);
+  const added = edit.addConstruct(edit.assignIndicators(model(), null, names), names, position, chosen);
+  const next = mode === 'reflective' ? added : edit.updateConstruct(added, added.constructs.at(-1).name, { mode });
   state.selection = { type: 'construct', name: next.constructs.at(-1).name };
   state.checked.clear();
   if (name) changeStructure(next); else changeModel(next);
@@ -110,6 +194,7 @@ export function renderModelView() {
   byId('group-offer').replaceChildren(...(groups.size > 1 ? [element('p', { className: 'muted' }, t(`Found ${plural(groups.size, 'column prefix', 'column prefixes')}: ${[...groups.keys()].join(', ')}.`, `Ditemukan ${groups.size} awalan nama kolom: ${[...groups.keys()].join(', ')}.`)),
     element('button', { type: 'button', id: 'create-auto', onclick: createFromGroups }, t(`Create ${plural(groups.size, 'construct')}`, `Buat ${groups.size} konstruk`))] : []));
   renderCreateButton();
+  renderPalette();
   renderPathForm();
   renderHigherForm();
   byId('undo').disabled = !state.undo.length;
@@ -124,9 +209,11 @@ function indicatorItem(name) {
     if (event.target.checked) state.checked.add(name); else state.checked.delete(name);
     renderCreateButton();
   } });
-  const item = element('label', {}, box, ...(short === name ? [name] : [element('b', {}, short), name]));
+  // Bunyi pertanyaan, misalnya dari file SPSS, membantu mengenali kolom bernama singkat.
+  const wording = prepared().table.columns.find((c) => c.name === name)?.label;
+  const item = element('label', { title: wording ?? '' }, box, ...(short === name ? [name] : [element('b', {}, short), name]), ...(wording ? [element('small', { className: 'muted' }, wording)] : []));
   item.addEventListener('pointerdown', (event) => {
-    if (event.button === 0) canvas.carry(event, state.checked.has(name) ? [...state.checked] : [name]);
+    carryIndicators(event, state.checked.has(name) ? [...state.checked] : [name]);
   });
   return item;
 }
@@ -161,7 +248,7 @@ function renderPathForm() {
 function renderHigherForm() {
   const free = edit.mainConstructs(model()).filter((c) => !edit.isHigher(c));
   const chosen = new Set([...byId('higher-list').querySelectorAll('input:checked')].map((box) => box.value));
-  byId('higher').hidden = free.length < 2;
+  byId('higher').hidden = free.length < 2 || !can(state.settings.method, 'higher');
   byId('higher-list').replaceChildren(...free.map((c) => element('label', {}, element('input', { type: 'checkbox', value: c.name, checked: chosen.has(c.name) }), c.name)));
 }
 
@@ -171,13 +258,15 @@ export function createHigher(event) {
   const name = byId('higher-name').value.trim();
   if (!name) { byId('higher-name').focus(); throw new Error(t('Type a name for the higher-order construct.', 'Isi nama higher-order construct.')); }
   if (edit.findConstruct(model(), name)) throw new Error(t(`The name "${name}" is already used.`, `Nama "${name}" sudah dipakai.`));
-  const { model: next, dropped } = edit.addHigher(model(), chosen, nextPosition(), name);
+  const { model: next, dropped } = edit.addHigher(model(), chosen, higherPlace ?? nextPosition(), name);
+  higherPlace = null;
   state.selection = { type: 'construct', name };
   changeStructure(next);
   byId('higher-name').value = '';
   byId('higher').open = false;
   canvas.fit();
   scrollTo({ top: 0 }); // di layar sempit kanvas ada di atas formulir ini
+  byId('toast').hidden = true; // petunjuk dari palet sudah dikerjakan
   if (dropped.length) toast(t(`Not moved to "${name}": ${dropped.join(', ')}.`, `Tidak dipindahkan ke "${name}": ${dropped.join(', ')}.`), { action: undoAction });
 }
 

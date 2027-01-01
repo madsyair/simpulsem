@@ -156,6 +156,9 @@ export function interactionProblem(model, predictor, moderator, target) {
   return pathProblem(model, moderator, target);
 }
 
+/** Konstruk yang dapat menjadi moderator jalur ini; konstruk asalnya sendiri berarti quadratic effect. */
+export const moderators = (model, from, to) => mainConstructs(model).map((c) => c.name).filter((name) => name !== to && !interactionProblem(model, from, name, to));
+
 /** Moderator harus punya main effect juga, jadi jalurnya dibuat bila belum ada. */
 export function addInteraction(model, predictor, moderator, target) {
   const reason = interactionProblem(model, predictor, moderator, target);
@@ -215,7 +218,7 @@ export function constructsFromPrefixes(model, indicators) {
 }
 
 /** Yang belum lengkap: { message, construct, kind }, atau null bila siap dihitung. */
-export function problem(model) {
+export function problem(model, method) {
   if (model.constructs.length < 2) {
     const message = model.constructs.length
       ? t('Create one more construct from the unused indicators.', 'Buat satu konstruk lagi dari indikator yang belum dipakai.')
@@ -232,7 +235,7 @@ export function problem(model) {
   if (mainConstructs(model).length < 2) return { kind: 'few', message: t('A higher-order construct must be connected to another construct. Create one more.', 'Higher-order construct harus terhubung ke konstruk lain. Buat satu konstruk lagi.') };
   const isolated = mainConstructs(model).find((c) => !model.paths.some((p) => p.includes(c.name)));
   if (isolated) return { kind: 'isolated', construct: isolated.name, message: t(`Connect "${isolated.name}" to another construct.`, `Hubungkan "${isolated.name}" dengan konstruk lain.`) };
-  return null;
+  return method?.problem(model) ?? null;
 }
 
 /** Bagian model yang memengaruhi hasil; letak di kanvas tidak termasuk. */

@@ -1,5 +1,5 @@
 // Menghubungkan ketiga tahap (Data, Model, Hasil), baris panduan, dan tombol.
-import { calculate, completeDiagram, presentAgain } from './calculation.js';
+import { calculate, completeDiagram, presentAgain, refreshCodes } from './calculation.js';
 import { applyCodesText, createBlank, openExample, openFile, openSuspects, renderDataView, showPanel } from './data-view.js';
 import { byId, download, element, guarded, toast } from './dom.js';
 import * as engine from './engine.js';
@@ -7,14 +7,16 @@ import { chooseColumn, chooseGroup, renderGroups } from './groups.js';
 import { pngFromSvg } from './image.js';
 import { constructLabels, pathLabels } from './labels.js';
 import { currentLanguage, plural, setLanguage, t, translatePage } from './language.js';
+import { installMerge } from './merge-view.js';
+import { methodOf, validSettings } from './methods/registry.js';
 import * as edit from './model.js';
 import { addCheckedTo, canvas, changeStructure, createFromForm, createHigher, fitCanvas, renderCanvas, renderModelView, separatePathEnds, tidy, toggleIndicators } from './model-view.js';
-import { installPrepare, openTool } from './prepare-view.js';
+import { connectMerge, installPrepare, openTool } from './prepare-view.js';
 import { announceTab, guardUnsaved, newProject, renderSaveNote, restoreLast, saveToFile, scheduleSave } from './project.js';
 import { showResults } from './results.js';
-import { onSettingsChange, readSettings, writeSettings } from './settings.js';
+import { renderSettings } from './settings.js';
 import { installSheet } from './sheet.js';
-import { app, changesSince, model, prepared, state, undo } from './state.js';
+import { answerScales, app, changesSince, model, prepared, state, undo } from './state.js';
 import { placeToolbar } from './toolbar.js';
 import { installVariables } from './variables.js';
 
@@ -23,10 +25,20 @@ const partText = (part) => ({ data: 'data', model: 'model', settings: t('setting
 function render() {
   renderDataView();
   renderModelView();
+  renderSettings(state.settings, currentLanguage(), changeSettings);
+  renderScaleNote();
   renderGroups();
+  refreshCodes();
   completeDiagram();
   renderGuide();
   if (state.view === 'results') renderResults();
+}
+
+/** Mengganti metode membawa nilai yang juga sah di metode baru, misalnya random seed. */
+function changeSettings(change) {
+  state.settings = change.method ? validSettings(state.settings, change.method) : { ...state.settings, ...change };
+  scheduleSave();
+  render();
 }
 
 function showView(view) {
@@ -57,17 +69,29 @@ function setGuide(text, action, share) {
   if (held?.hidden) (state.running ? byId('cancel') : button).focus(); // Hitung dan Batal saling menggantikan
 }
 
+/** IPMA dengan skala setiap kolom: kolom yang skalanya belum diisi disebut sebelum menghitung. */
+function renderScaleNote() {
+  const known = answerScales();
+  const blank = state.settings.ipma === 'columns' ? [...edit.usedIndicators(model())].filter((name) => !known[name]) : [];
+  byId('scale-note').hidden = !blank.length;
+  if (!blank.length) return;
+  byId('scale-note').replaceChildren(
+    element('p', {}, t(`${plural(blank.length, 'indicator')} ${blank.length === 1 ? 'has' : 'have'} no answer scale yet.`, `${blank.length} indikator belum punya skala jawaban.`)),
+    element('button', { type: 'button', onclick: () => { showView('data'); showPanel('variables'); } }, t('Fill in the scales', 'Isi skalanya')),
+  );
+}
+
 /** Selalu menyebut satu langkah berikutnya. */
 function renderGuide() {
   if (state.running) return setGuide(state.running.text, null, state.running.share);
-  if (!state.project.dataset) return setGuide(t('Choose an Excel or CSV file to start, or try the example data first.', 'Pilih file Excel atau CSV untuk mulai, atau coba dulu dengan data contoh.'));
+  if (!state.project.dataset) return setGuide(t('Choose an Excel, CSV, or SPSS file to start, or try the example data first.', 'Pilih file Excel, CSV, atau SPSS untuk mulai, atau coba dulu dengan data contoh.'));
   const [suspect] = openSuspects();
   if (suspect !== undefined) {
-    return setGuide(t(`Does ${suspect} mean "no answer"? Please decide in the Data step.`, `Apakah ${suspect} berarti "tidak menjawab"? Jawab dulu di tahap Data.`), state.view === 'data' ? null : { label: t('Open Data', 'Buka tahap Data'), run: () => showView('data') });
+    return setGuide(t(`Does ${suspect} mean "no answer"? Please decide in the Data step.`, `Apakah ${suspect} berarti "tidak menjawab"? Jawab dulu di tahap Data.`), { label: state.view === 'data' ? t('Show the question', 'Lihat pertanyaannya') : t('Open Data', 'Buka tahap Data'), run: () => { showView('data'); showPanel('overview'); } });
   }
   const size = { rows: prepared().table.rows.length, columns: Object.keys(prepared().raw).length };
   if (state.view === 'data') return setGuide(t(`Data ready: ${plural(size.rows, 'respondent')} and ${plural(size.columns, 'numeric column')}.`, `Data siap: ${size.rows} responden dan ${size.columns} kolom angka.`), { label: t('Continue to model', 'Lanjut ke model'), run: () => showView('model') });
-  const problem = edit.problem(model());
+  const problem = edit.problem(model(), methodOf(state.settings.method));
   const toModel = { label: t('Open model', 'Buka model'), run: () => showView('model') };
   if (problem) {
     if (state.view !== 'model') return setGuide(problem.message, toModel);
@@ -138,6 +162,10 @@ function installData() {
   installSheet();
   installVariables(openTool);
   installPrepare();
+  installMerge();
+  let purpose;
+  connectMerge((next) => { purpose = next; byId('merge-input').click(); });
+  onFile('merge-input', (file) => openFile(file, { purpose }));
   // File yang dibuka dari sistem: klik ganda di aplikasi desktop, atau "Open with" pada aplikasi web terpasang.
   addEventListener('simpulsem-open', guarded(async ({ detail }) => openFile(new File([await (await fetch(detail.url)).blob()], detail.name))));
   globalThis.launchQueue?.setConsumer(guarded(async ({ files }) => { if (files.length) await openFile(await files[0].getFile()); }));
@@ -182,7 +210,6 @@ function install() {
   byId('group-column').addEventListener('change', guarded((event) => chooseColumn(event.target.value)));
   for (const side of ['first', 'second']) byId(`group-${side}`).addEventListener('change', guarded((event) => chooseGroup(side, event.target.value)));
   installData();
-  onSettingsChange(() => { state.settings = readSettings(); scheduleSave(); render(); });
   fillLabelOptions();
   for (const [id, key] of LABEL_SELECTS) byId(id).addEventListener('change', (event) => { state[key] = event.target.value; renderCanvas(); });
   byId('language').value = currentLanguage();
@@ -201,7 +228,7 @@ function install() {
     event.preventDefault();
     document.body.classList.remove('dropping');
     const [file] = event.dataTransfer.files;
-    if (file) await openFile(file);
+    if (file) await openFile(file, {});
   }));
   guardUnsaved();
 }
@@ -209,7 +236,6 @@ function install() {
 async function begin() {
   translatePage();
   install();
-  writeSettings(state.settings);
   render();
   announceTab();
   // Service worker dipasang setelah mesin siap supaya kunjungan pertama tidak

@@ -53,13 +53,14 @@ Kontrak modul analisis ditulis dalam satu fungsi pendek:
 kode("R/modules.R", "module")
 ```
 
-Fungsi ini tidak menghitung apa pun. Gunanya memastikan setiap modul mempunyai enam unsur dengan nama yang sama. Unsur yang tidak diisi memakai `none`, fungsi yang mengembalikan daftar kosong, sehingga pemanggil tidak perlu bertanya apakah unsur itu ada. Arti setiap unsur ada pada @tbl-kontrak. Argumen `result` memuat hasil estimasi, bootstrap, prediksi, serta hasil kelompok dan IPMA bila diminta.
+Fungsi ini tidak menghitung apa pun. Gunanya memastikan setiap modul mempunyai tujuh unsur dengan nama yang sama. Unsur yang tidak diisi memakai `none`, fungsi yang mengembalikan daftar kosong, sehingga pemanggil tidak perlu bertanya apakah unsur itu ada. Arti setiap unsur ada pada @tbl-kontrak. Argumen `result` memuat hasil estimasi, bootstrap, prediksi, serta hasil kelompok dan IPMA bila diminta.
 
 | Unsur | Isi | Dipakai oleh |
 |:------|:-----------|:---------|
 | `key` | Nama modul | Pengembang |
 | `stage` | Tahap hasil: `solution`, `measurement`, `structural`, atau `groups` | Urutan di layar dan laporan |
 | `tables()` | Judul, catatan, dan jenis kolom setiap tabel | `display_tables()` |
+| `needs` | Yang harus disediakan metodenya, misalnya skor konstruk (@sec-kontrak-metode) | `modules_for()` |
 | `data(result)` | Isi tabel dengan nama yang sama | `result_tables()` |
 | `statuses(result)` | Tanda "tinjau" atau "perbaiki" per sel | `cell_statuses()` |
 | `findings(result)` | Daftar temuan: status, judul, kalimat, tabel terkait | `interpret_pls()` |
@@ -91,17 +92,20 @@ Tanda di sel tabel dan kalimat temuan sama-sama memanggil `vif_status()`, sehing
 
 Janji "cukup satu modul" perlu diperiksa pada kasus nyata. IPMA ditambahkan pada versi 0.3, jadi jejaknya dapat ditelusuri dari hitungan sampai layar, seperti pada @tbl-jejak-ipma.
 
-| Urutan | File | Yang dikerjakan | Status |
-|:--|:-----|:-------------|:-----|
+| No. | File | Yang dikerjakan | Status |
+|:-|:-------|:----------|:---|
 | 1 | `R/ipma.R` | `ipma_analysis()` menghitung importance dan performance | Baru |
 | 2 | `R/module-ipma.R` | Judul tabel, isi, catatan, dan temuan | Baru |
 | 3 | `R/registry.R` | Satu nama di `analysis_modules()` | Diubah |
-| 4 | `R/settings.R` | Pilihan skala jawaban dan nilai bawaannya | Diubah |
+| 4 | `R/method-pls.R`, `R/settings.R` | Pilihan skala jawaban dan nilai bawaannya | Diubah |
 | 5 | `R/analysis.R` | Memanggil `ipma_analysis()` dan meneruskan rata-ratanya | Diubah |
 | 6 | `R/webapp.R` | Mengubah rata-rata menjadi bentuk yang dapat dikirim | Diubah |
-| 7 | `app/js/settings.js`, `app/index.html` | Menampilkan pilihan skala | Diubah |
+| 7 | `app/js/methods/pls.js` | Menampilkan pilihan skala | Diubah |
 | 8 | `app/js/ipma.js` | Menggambar peta | Baru |
 | 9 | `app/js/report.js` | Menempatkan peta di bawah tabelnya | Diubah |
+| 10 | `R/methods.R` | Menerima skala setiap kolom | Diubah |
+| 11 | `app/js/state.js` | Mengumpulkan skala dari tabel Variabel | Diubah |
+| 12 | `app/js/main.js` | Menyebut indikator yang belum punya skala | Diubah |
 
 : File yang terlibat untuk menampilkan IPMA. {#tbl-jejak-ipma}
 
@@ -112,7 +116,7 @@ Modulnya sendiri ditutup oleh fungsi ini:
 kode("R/module-ipma.R", "ipma_module")
 ```
 
-Hasil pemeriksaannya campuran. Untuk tabel dan temuan, janji itu ditepati: tidak ada yang berubah di layar hasil, laporan, atau CSV. Untuk bagian lainnya tidak. Tiga file baru dibuat, dan tujuh file lama ikut menyebut IPMA. Penyebabnya dapat ditunjuk: IPMA mempunyai pengaturan sendiri, memerlukan perhitungan tambahan, dan mempunyai grafik sendiri. Ketiganya belum tercakup oleh kontrak. Perhitungan ini didasarkan pada kode sekarang, bukan pada riwayat perubahannya.
+Hasil pemeriksaannya campuran. Untuk tabel dan temuan, janji itu ditepati: tidak ada yang berubah di layar hasil, laporan, atau CSV. Untuk bagian lainnya tidak. Tiga file baru dibuat, dan sepuluh file lama ikut menyebut IPMA. Penyebabnya dapat ditunjuk: IPMA mempunyai pengaturan sendiri, memerlukan perhitungan tambahan, dan mempunyai grafik sendiri. Ketiganya belum tercakup oleh kontrak. Perhitungan ini didasarkan pada kode sekarang, bukan pada riwayat perubahannya.
 
 ## Modularitas yang diukur {#sec-ukur-modular}
 
@@ -156,9 +160,37 @@ Bagian pertama mencari pemakaian yang naik lapisan dan menyebut nama fungsinya b
 
 ## Jejak kedua: pemeriksaan asumsi {#sec-jejak-asumsi}
 
-IPMA menyentuh tujuh file lama. Apakah itu nasib setiap analisis baru? Pemeriksaan asumsi, yang ditambahkan pada versi 0.4, menjadi pembandingnya. Hitungannya ada di `assumptions.R` dan penilaiannya di `module-assumptions.R`, keduanya baru. File lama yang berubah untuk menyambungkannya hanya `registry.R`, satu nama di satu baris. Tiga file lain ikut disentuh: `thresholds.R` menerima ambang baru, sedangkan `quality.R` dan `module-structural.R` berubah karena satu rumus yang sudah ada dipindahkan supaya dipakai bersama. Tidak ada baris JavaScript yang ditulis, tetapi tabelnya muncul di layar, laporan, CSV, dan Quarto.
+IPMA menyentuh sepuluh file lama. Apakah itu nasib setiap analisis baru? Pemeriksaan asumsi, yang ditambahkan pada versi 0.4, menjadi pembandingnya. Hitungannya ada di `assumptions.R` dan penilaiannya di `module-assumptions.R`, keduanya baru. File lama yang berubah untuk menyambungkannya hanya `registry.R`, satu nama di satu baris. Tiga file lain ikut disentuh: `thresholds.R` menerima ambang baru, sedangkan `quality.R` dan `module-structural.R` berubah karena satu rumus yang sudah ada dipindahkan supaya dipakai bersama. Tidak ada baris JavaScript yang ditulis, tetapi tabelnya muncul di layar, laporan, CSV, dan Quarto.
 
 Perbedaannya menunjukkan batas kontrak dengan tepat. Analisis yang hanya menghasilkan tabel dan temuan sudah murah. Yang masih mahal adalah analisis dengan pengaturan, pekerjaan paralel, atau grafik sendiri.
+
+## Kontrak metode {#sec-kontrak-metode}
+
+Sampai versi 0.4, kata "analisis" di aplikasi ini berarti PLS. Menu *weighting scheme* ditulis langsung di halaman, dan engine memanggil estimasi PLS dengan namanya. Andaikan CB-SEM ditambahkan begitu saja. Menu *weighting scheme* tidak bermakna di sana, pilihan *estimator* belum ada tempatnya, dan *bootstrap* akan tetap menghitung PLS. Setiap perbedaan dapat ditambal dengan satu `if`, tetapi setiap `if` harus diingat oleh orang berikutnya.
+
+Versi 0.5 membalik susunannya. Satu metode membawa sendiri semua yang khas darinya, dan bagian lain hanya mengenal bentuknya (ADR-010). Di R, bentuk itu sependek ini:
+
+```{r}
+#| results: asis
+kode("R/method.R", "analysis_method")
+kode("R/methods.R", "estimate_model")
+```
+
+Hasil estimasi kemudian harus dapat menjawab dua permintaan. Permintaan pertama, `refit()`: hitung dirimu lagi pada sampel lain. *Bootstrap*, permutasi, dan PLSpredict hanya memerlukan itu, sehingga ketiganya tidak perlu tahu metode apa yang sedang dipakai. Permintaan kedua, `provides()`: sebutkan apa yang kamu punya. Modul IPMA memerlukan skor konstruk; bila metodenya tidak menyediakan skor, modul itu tidak dipasang. Pertanyaannya bukan "apakah ini PLS", melainkan "apakah ada skor".
+
+Di JavaScript, metode membawa daftar menunya, alat kanvas yang berlaku, syarat model, dan kalimat untuk laporan. Halaman tidak lagi memuat menu PLS; menunya dibuat dari daftar itu.
+
+Apakah kontrak ini benar-benar memisahkan? Ada dua cara membantahnya, dan keduanya dicoba. Pertama, pemindahan PLS mungkin mengubah angkanya. Lima analisis, yang meliputi dua kelompok, moderasi, *higher-order construct*, PLSc, dan *casewise deletion*, dijalankan pada kode versi 0.4 dan pada kode baru dalam dua bahasa. Kesepuluh keluarannya sama sampai karakter terakhir. Kedua, kontraknya mungkin diam-diam hanya cocok untuk PLS. Sebuah metode tiruan dipasang di dalam uji. Metode itu meminjam estimasi PLS, tetapi hasilnya tidak membawa pengaturan PLS dan menyatakan tidak punya skor. *Bootstrap* dan perbandingan kelompoknya berjalan, sedangkan modul yang memerlukan skor tidak muncul. Yang teruji dengan cara ini hanya sambungannya, bukan rumus baru. Bukti yang sesungguhnya tetap menunggu GSCA.
+
+## Satu modul seretan {#sec-seretan}
+
+Sebelumnya, setiap tempat yang dapat diseret menangani tetikusnya sendiri. Kode seperti itu sulit dijaga, karena pembatalan dengan Esc atau dukungan layar sentuh harus ditulis berulang-ulang. Sekarang seretan indikator, palet, kolom, dan langkah memakai satu modul, `drag.js` (ADR-011); memindahkan konstruk dan menarik jalur tetap ditangani kanvas. Sumber menyebut apa yang dibawanya, misalnya "indikator QUA1". Sasaran menyebut apa yang diterimanya. Ketika dilepas, sasaran memanggil fungsi yang sama dengan tombol dan formulir, sehingga pemeriksaan model dan Undo tidak ditulis dua kali (@fig-seret).
+
+![Indikator QUA1 sedang dibawa ke konstruk. Sasaran yang dapat menerimanya diberi garis tepi.](layar/18-seret.png){#fig-seret width=100%}
+
+Layar sentuh menimbulkan satu kesulitan: gerakan jari yang sama dapat berarti menyeret atau menggulir halaman. Pembedanya waktu. Jari yang langsung bergerak menggulir, sedangkan jari yang menahan 0,4 detik mengangkat benda. Palet dan kanvas tidak digulir, jadi di sana seretan langsung dimulai. Setiap seretan juga punya padanan klik atau papan ketik, sebab tidak semua orang dapat menyeret.
+
+Ujinya membuat model yang sama tiga kali: sekali hanya dengan tetikus, sekali hanya dengan papan ketik, dan sekali dengan sentuhan pada layar 360 piksel. Ketiga modelnya harus sama persis. Uji ini langsung menemukan satu kesalahan: pada layar sempit, *toolbar* kecil menutupi daftar indikator sehingga indikator di bawahnya tidak dapat disentuh.
 
 ## Yang belum modular {#sec-belum-modular}
 
@@ -168,14 +200,13 @@ Kekurangan lain yang sudah dikenali sebelumnya ada pada @tbl-belum-modular.
 
 | Hal | Keadaan sekarang | Akibat saat menambah analisis |
 |:----|:-----------|:---------|
-| Pengaturan | Daftarnya ada di `settings.js`, `index.html`, dan `settings.R` | Tiga tempat diubah |
+| Pengaturan | Daftarnya ada di `methods/pls.js` dan `method-pls.R` | Dua tempat diubah |
 | Pekerjaan paralel | `JOB_KINDS`, `run_job()`, dan `web_result()` mengenal setiap jenis | Tiga bagian diubah |
 | Grafik | `report.js` mengenal grafik setiap analisis | Satu file baru dan satu pendaftaran |
-| Metode | `web_estimate()`, `settings.js`, dan kalimat metode memanggil PLS langsung | GSCA dan CB-SEM belum dapat dipasang |
 
-: Bagian yang belum modular pada versi 0.4. {#tbl-belum-modular}
+: Bagian yang belum modular pada versi 0.5. {#tbl-belum-modular}
 
-Penyiapan data sudah keluar dari daftar ini. Alat baru kini satu objek dengan kontrak yang sama, ditambah satu fungsi R (@sec-kontrak-alat).
+Penyiapan data, metode, dan pembacaan file sudah keluar dari daftar ini. Masing-masing kini punya kontrak dan daftar sendiri (@sec-kontrak-alat, @sec-kontrak-metode, @sec-file-lain).
 
 ## Rencana sampai versi 1.0 {#sec-rencana-arsitektur}
 
@@ -185,24 +216,20 @@ Mulai bagian ini, semua yang diuraikan adalah **rencana**. Pada @fig-rencana, ko
 
 | Versi | Perubahan arsitektur | Fitur yang langsung memakainya |
 |:--|:-------------|:-----------|
-| 0.5 | Kontrak metode, dengan PLS sebagai metode pertama; kontrak pembaca data; satu modul seretan | *Drag and drop* menyeluruh, membaca SPSS, menggabung file, skala per kolom untuk IPMA |
-| 0.5.1 | Tidak ada kontrak baru | *Necessary condition analysis* (NCA), *Gaussian copula* |
-| 0.6 | Metode kedua menguji kontraknya | *Generalized structured component analysis* (GSCA) |
+| 0.5.1 | Tidak ada kontrak baru | *Necessary condition analysis* (NCA), *Gaussian copula*, *redundancy analysis*, CVPAT |
+| 0.5.2 | Tidak ada kontrak baru | Tiga kelompok atau lebih, PLSc dengan interaksi atau *higher-order construct*, interaksi tiga arah |
+| 0.6 | Metode kedua menguji kontraknya | *Generalized structured component analysis* (GSCA); CTA-PLS pada 0.6.1 |
 | 0.7 | Keluarga metode berbasis faktor; kontrak keluaran | SEM berbasis kovarians (CB-SEM) |
-| 0.8 | Tidak ada kontrak baru | *Finite mixture* PLS (FIMIX) |
+| 0.8 | Tidak ada kontrak baru | *Finite mixture* PLS (FIMIX) dan *prediction-oriented segmentation* (POS) |
 | 1.0 | Semua kontrak dibekukan; panduan menulis modul | Perbaikan dari uji pakai di kampus |
 
 : Tahapan rencana arsitektur. Semua baris belum dikerjakan. {#tbl-tahapan-arsitektur}
 
 Urutan pada @tbl-tahapan-arsitektur mengikuti satu aturan: kontrak baru hanya dibuat bersama fitur yang langsung memakainya. Kontrak tanpa pemakai hanyalah tebakan. Modul juga tidak akan dimuat dari internet, karena kode asing yang berjalan di halaman yang sama dapat membaca data responden. Modul dari pihak lain masuk lewat *pull request* yang ditinjau.
 
-## Kontrak metode: PLS, GSCA, dan CB-SEM {#sec-kontrak-metode}
+## Metode berikutnya: GSCA dan CB-SEM {#sec-rencana-metode}
 
-Menambah CB-SEM tidak sama dengan menambah satu tabel. Misalnya, menu *weighting scheme* tidak bermakna di sana, sedangkan pilihan *estimator* belum ada tempatnya. Syarat modelnya pun berbeda. Bila perbedaan itu ditangani dengan `if` yang tersebar, setiap metode baru menambah cabang di puluhan tempat.
-
-Rencananya, satu metode membawa sendiri semua yang khas darinya: pengaturan (menunya dibuat dari daftar itu), alat kanvas yang berlaku, syarat model, perhitungan, pekerjaan paralel, dan kalimat metodenya. Bagian lain hanya mengenal kontraknya (ADR-010).
-
-Modul hasil dipakai bersama, tetapi tidak semuanya cocok untuk semua metode. Pertanyaan yang diajukan modul karena itu bukan "metode apa ini", melainkan "apakah hasil ini punya *weight*". Jawabannya membagi metode menjadi dua keluarga (@tbl-keluarga).
+Apa yang dijawab `provides()` membagi metode menjadi dua keluarga (@tbl-keluarga). Pembagian ini menentukan modul hasil mana yang dapat dipakai kembali.
 
 | Yang tersedia | Berbasis komponen: PLS, GSCA | Berbasis faktor: CB-SEM |
 |:-----|:--------|:--------|
@@ -235,10 +262,10 @@ LISREL dan AMOS berbayar dan tidak dapat dijalankan dalam proyek ini, sehingga p
 
 Ketiganya sudah punya paket R yang dirakit ke WebAssembly: `NCA`, `REndo`, dan `seminrExtras`. Memuatnya langsung tampak paling mudah, tetapi setiap paket membawa 75 sampai 95 paket pendukung, sebagian besar untuk grafik dan halaman web. Rencananya sama dengan perlakuan terhadap cSEM: intinya ditulis dengan R dasar, dan paket tersebut menjadi pembanding pada uji rilis (ADR-012). NCA dapat memakai mesin permutasi yang sudah ada, dan *Gaussian copula* memakai *bootstrap* yang sama. FIMIX dikerjakan belakangan karena algoritmanya harus diulang dari banyak titik awal dan hasilnya mudah ditafsirkan berlebihan.
 
-### *Drag and drop* {#sec-rencana-seret}
+### Daftar yang belum tersedia
 
-Sekarang file, indikator, konstruk, dan jalur sudah dapat diseret, tetapi setiap tempat menangani seretannya sendiri. Rencana versi 0.5 menyatukannya (ADR-011). Sumber seretan menyebut apa yang dibawanya, sasaran menyebut apa yang diterimanya, dan tindakannya memanggil fungsi yang sama dengan formulir. Dengan demikian, palet konstruk, urutan kolom, dan urutan langkah persiapan data dapat diseret tanpa menulis ulang pemeriksaan dan undo.
+README aplikasi memuat daftar "Not yet", yaitu kemampuan SmartPLS yang belum ada. Daftar seperti itu mudah menjadi tempat janji, jadi setiap butirnya dinilai dengan tiga pertanyaan: apakah rumusnya sudah terbit, apakah ada paket R untuk membandingkan hasilnya, dan mesin mana yang dapat dipakai ulang (ADR-013). Semua butir dapat dikerjakan, tetapi tidak sama beratnya. Redundancy analysis hanya memerlukan satu regresi tambahan asalkan kuesionernya memuat pertanyaan global. PLSc dengan interaksi memerlukan koreksi momen yang lebih sering menghasilkan solusi tidak layak; bila simulasinya menunjukkan galat tipe I di luar 3 sampai 7%, fiturnya ditahan. Sebuah butir baru dihapus dari daftar setelah hasilnya cocok dengan pembandingnya dan tinjauannya lolos.
 
-Setiap seretan tetap mempunyai padanan klik dan papan ketik, sebab tidak semua orang dapat menyeret. Ujinya sederhana: model contoh dibuat sekali hanya dengan menyeret, sekali hanya dengan papan ketik, dan sekali dengan sentuhan di layar 360 piksel. Ketiganya harus menghasilkan model yang sama.
+### Ukuran kegagalan
 
-Rencana ini dapat salah, dan ukuran kegagalannya ditetapkan sekarang. Pemindahan PLS ke kontrak metode harus menghasilkan angka yang identik dengan versi 0.4. Bila GSCA masih memerlukan perubahan di luar foldernya sendiri selain satu baris pendaftaran dan grafik baru, kontraknya dinyatakan gagal dan ditinjau lagi. Ada juga bahaya dari arah sebaliknya: kontrak yang terlalu umum lebih sulit dibaca daripada beberapa baris kode khusus.
+Rencana ini dapat salah, dan ukuran kegagalannya ditetapkan sekarang. Bila GSCA masih memerlukan perubahan di luar foldernya sendiri selain satu baris pendaftaran dan grafik baru, kontraknya dinyatakan gagal dan ditinjau lagi. Ada juga bahaya dari arah sebaliknya: kontrak yang terlalu umum lebih sulit dibaca daripada beberapa baris kode khusus.

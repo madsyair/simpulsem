@@ -41,6 +41,9 @@ export function validComparison(comparison, source = currentSource()) {
   return first !== second && names.includes(first) && names.includes(second) ? { column, first, second } : null;
 }
 
+/** Label nilai kolom, misalnya "1" menjadi "Laki-laki". */
+const valueLabels = (column) => new Map(prepared().table.columns.find((c) => c.name === column)?.values?.map(([value, text]) => [String(value), text]));
+
 /** Bentuk yang dikirim ke engine, atau null bila tidak membandingkan kelompok. */
 export function comparisonRequest() {
   const { comparison } = state.project;
@@ -49,7 +52,9 @@ export function comparisonRequest() {
     throw new Error(t(`The groups in "${comparison.column}" can no longer be used, for example because this column is now an indicator. Choose the groups again.`,
       `Kelompok di "${comparison.column}" tidak dapat dipakai lagi, misalnya karena kolom ini sekarang menjadi indikator. Pilih ulang kelompoknya.`));
   }
-  return { ...comparison, member: groupValues(comparison.column).map((v) => (v === comparison.first ? 1 : v === comparison.second ? 2 : null)) };
+  const labels = valueLabels(comparison.column);
+  const titles = [comparison.first, comparison.second].map((name) => labels.get(name) ?? name);
+  return { ...comparison, ...(titles[0] !== titles[1] && { titles }), member: groupValues(comparison.column).map((v) => (v === comparison.first ? 1 : v === comparison.second ? 2 : null)) };
 }
 
 export function chooseColumn(column) {
@@ -83,8 +88,10 @@ export function renderGroups() {
   const counts = comparison ? countGroups(groupValues(comparison.column)) : [];
   byId('group-pair').hidden = counts.length < 2;
   if (counts.length < 2) return;
+  const labels = valueLabels(comparison.column);
+  const titleOf = (name) => (labels.has(name) ? `${name} = ${labels.get(name)}` : name);
   for (const side of ['first', 'second']) {
     const gone = counts.every(([name]) => name !== comparison[side]);
-    byId(`group-${side}`).replaceChildren(...(gone ? [element('option', { value: '', selected: true, disabled: true }, t('Choose a group', 'Pilih kelompok'))] : []), ...counts.map(([name, count]) => element('option', { value: name, selected: name === comparison[side] }, `${name} (${count})`)));
+    byId(`group-${side}`).replaceChildren(...(gone ? [element('option', { value: '', selected: true, disabled: true }, t('Choose a group', 'Pilih kelompok'))] : []), ...counts.map(([name, count]) => element('option', { value: name, selected: name === comparison[side] }, `${titleOf(name)} (${count})`)));
   }
 }

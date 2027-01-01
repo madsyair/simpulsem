@@ -42,14 +42,14 @@ test_that("FR-008 F-07: tolok ukur LM sama dengan lm() dan tanpa kebocoran data 
   test <- x[61:80, ]
   source <- unlist(model$indicators[model$exogenous])
   settings <- list(scheme = "path", consistent = FALSE)
-  predicted <- predict_fold(train, test, model, settings, source, "LOY1")
+  predicted <- predict_fold(train, test, like(model, settings), source, "LOY1")
   reference <- stats::lm(LOY1 ~ ., as.data.frame(train[, c("LOY1", source)]))
   expect_equal(drop(predicted$lm), unname(stats::predict(reference, as.data.frame(test))), ignore_attr = TRUE)
   expect_equal(drop(predicted$mean), rep(mean(train[, "LOY1"]), 20))
   # Nilai endogen pada data uji tidak boleh memengaruhi prediksi.
   changed <- test
   changed[, c("LOY1", "SAT1")] <- 7
-  again <- predict_fold(train, changed, model, settings, source, "LOY1")
+  again <- predict_fold(train, changed, like(model, settings), source, "LOY1")
   expect_equal(again$pls, predicted$pls)
 })
 
@@ -180,6 +180,6 @@ test_that("F-07: galat LM dan imputasi memakai data latih saja", {
   settings <- list(scheme = "path", consistent = FALSE)
   filled <- test
   filled[1, "QUA1"] <- mean(train[, "QUA1"], na.rm = TRUE)
-  expect_equal(predict_fold(train, test, example$model, settings, source, "LOY1")$pls,
-               predict_fold(train, filled, example$model, settings, source, "LOY1")$pls)
+  expect_equal(predict_fold(train, test, like(example$model, settings), source, "LOY1")$pls,
+               predict_fold(train, filled, like(example$model, settings), source, "LOY1")$pls)
 })

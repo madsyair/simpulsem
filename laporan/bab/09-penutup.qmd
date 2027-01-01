@@ -4,7 +4,7 @@ Laporan ini dimulai dari keadaan sederhana: mahasiswa mempunyai data kuesioner d
 
 ## Jawaban atas rumusan masalah {#sec-jawaban}
 
-**Kebutuhan.** Agar dapat menggantikan SmartPLS untuk pekerjaan dasar, aplikasi harus melakukan lebih dari menghitung. Aplikasi perlu menerima data apa adanya, menuntun penyusunan model, menilai pengukuran sebelum hubungan, menjelaskan hasilnya, dan dapat diperiksa ulang. Kebutuhan itu dirumuskan menjadi 31 kebutuhan fungsional dan 5 kebutuhan nonfungsional yang semuanya punya kriteria penerimaan (@sec-kebutuhan). Menurut @tbl-ev-fr, sebagian besar terpenuhi. FR-009, FR-010, FR-013, FR-015, FR-028, dan NFR-004 baru terpenuhi sebagian.
+**Kebutuhan.** Agar dapat menggantikan SmartPLS untuk pekerjaan dasar, aplikasi harus melakukan lebih dari menghitung. Aplikasi perlu menerima data apa adanya, menuntun penyusunan model, menilai pengukuran sebelum hubungan, menjelaskan hasilnya, dan dapat diperiksa ulang. Kebutuhan itu dirumuskan menjadi 36 kebutuhan fungsional dan 5 kebutuhan nonfungsional yang semuanya punya kriteria penerimaan (@sec-kebutuhan). Menurut @tbl-ev-fr, sebagian besar terpenuhi. FR-009, FR-010, FR-013, FR-015, FR-028, dan NFR-004 baru terpenuhi sebagian.
 
 **Dari teori ke kode.** Dua puluh rumus, F-01 sampai F-20, ditelusuri dari sumbernya ke algoritma, fungsi, dan uji (@sec-teori-dasar, @sec-teori-lanjut, @sec-data-editor, dan @sec-lamp-matriks). Gagasan yang membuatnya ringkas adalah bahwa hampir seluruh PLS-SEM dapat dihitung dari korelasi antarindikator, tanpa menyentuh data responden berulang kali. Kebenaran rumusnya tidak disimpulkan dari satu bukti. Setiap rumus diperiksa dengan satu atau beberapa pembanding: angka terbit, paket lain, implementasi terpisah, hitungan tangan, atau simulasi.
 
@@ -22,7 +22,7 @@ Pertama, tidak ada pengamatan terhadap pengguna sungguhan. Aplikasi yang hitunga
 
 Kedua, metode yang tersedia belum lengkap. Peneliti yang memerlukan PLSc untuk model berinteraksi, perbandingan tiga kelompok, NCA, atau analisis heterogenitas masih memerlukan perangkat lain.
 
-Ketiga, pemeriksanya agen sejenis. Pada versi `r h$versi`, dua putaran pertama menemukan enam *blocker*, sebagian di antaranya lahir dari perbaikan putaran sebelumnya, dan tinjauan baru lolos pada putaran keenam, batas yang ditetapkan. Kesalahan lain yang belum ditemukan tetap mungkin ada. Laporan gerbang mutu juga belum dibuat ulang untuk versi ini (@sec-harness).
+Ketiga, pemeriksanya agen sejenis. Pada versi `r h$versi`, dua putaran pertama menemukan dua *blocker*, salah satunya cacat yang lolos dari semua tinjauan sejak versi 0.1. Sebagian temuan berikutnya lahir dari perbaikan putaran sebelumnya. Kesalahan lain yang belum ditemukan tetap mungkin ada. Laporan gerbang mutu juga belum dibuat ulang untuk versi ini (@sec-harness).
 
 Di luar itu, aplikasi tidak dapat memperbaiki rancangan penelitian. Koefisien yang dihitung dengan benar dari data yang buruk tetap tidak menjawab pertanyaan penelitian, dan hubungan dalam satu survei tidak menunjukkan sebab-akibat.
 
@@ -34,7 +34,7 @@ Aktivitas terakhir DSRM adalah menyampaikan hasilnya kepada pihak yang dapat mem
 
 Langkah pertama sebaiknya menutup celah bukti, baru kemudian menambah fitur. Uji pakai paling mendesak. Beberapa mahasiswa diminta menyelesaikan satu analisis dari file mentah sampai kalimat kesimpulan tanpa bantuan, lalu dicatat di mana mereka berhenti dan kesimpulan apa yang mereka tulis. Uji itu dinyatakan berhasil bila sebagian besar peserta menyelesaikan analisis tanpa bantuan dan kesimpulannya sesuai dengan hasil; batas pastinya ditetapkan pemilik proyek sebelum uji dimulai. Berikutnya, satu model dihitung langsung di SmartPLS dengan beberapa pengaturan. Uji browser juga perlu diperluas ke Firefox dan Safari.
 
-Dari sisi kemampuan, langkah berikutnya adalah kontrak metode. PLS dipindahkan ke kontrak itu tanpa mengubah satu angka pun, lalu GSCA dan CB-SEM menyusul (@sec-kontrak-metode). Untuk CB-SEM, kesesuaian dengan keluaran terbit LISREL dan AMOS menjadi syarat sebelum dirilis. Pembacaan SPSS dan penggabungan file melengkapi penyiapan data, sedangkan NCA, *Gaussian copula*, dan *drag and drop* menyeluruh sudah punya rancangan dan jadwalnya (@sec-rencana-arsitektur).
+Dari sisi kemampuan, kontrak metode sudah siap dan PLS sudah berjalan di belakangnya (@sec-kontrak-metode). Langkah berikutnya melengkapi PLS-SEM dengan NCA, *Gaussian copula*, *redundancy analysis*, CVPAT, dan perbandingan tiga kelompok, lalu memasang GSCA dan CB-SEM (@sec-rencana-metode). Untuk CB-SEM, kesesuaian dengan keluaran terbit LISREL dan AMOS menjadi syarat sebelum dirilis. Jadwal lengkapnya ada pada @tbl-tahapan-arsitektur.
 
 Semuanya masih rencana dan akan melewati pemeriksaan yang sama dengan rumus-rumus sebelumnya.
 

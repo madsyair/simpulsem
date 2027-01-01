@@ -89,7 +89,7 @@ Di dalam `web_result()`, hasil sementara dibaca dari `web_state$pending` dan bar
 
 ## Langkah 1: membuka dan memeriksa data {#sec-langkah-data}
 
-Pengguna memilih file CSV. Fungsi `openCsv()` mengirim isinya ke `web_import()`, lalu layar Data menampilkan ringkasan setiap kolom, seperti pada @fig-layar-data.
+Pengguna memilih file CSV. Fungsi `readTable()` memilih pembaca CSV, yang mengirim isinya ke `web_import()`, lalu layar Data menampilkan ringkasan setiap kolom, seperti pada @fig-layar-data.
 
 ![Tahap Data. Aplikasi menanyakan apakah −99 berarti "tidak menjawab".](layar/01-data.png){#fig-layar-data width=100%}
 

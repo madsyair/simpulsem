@@ -1,7 +1,8 @@
 // Struktur dan riwayat: ukuran data, langkah persiapan, dan kalimat untuk laporan.
-import { removeStep, rowsChanged, switchStep } from './data-edit.js';
+import { moveStep, removeStep, rowsChanged, switchStep } from './data-edit.js';
 import { summariseSteps } from './dataset.js';
 import { byId, element, guarded } from './dom.js';
+import { addZone, beginDrag } from './drag.js';
 import { parseCodes } from './data.js';
 import { plural, t } from './language.js';
 import { toolOf } from './prepare/registry.js';
@@ -65,13 +66,28 @@ export function renderHistory() {
   const secret = secretColumns(dataset, state.project.codes);
   const played = new Map(trail.map((entry) => [entry.step, entry]));
   const shown = (step) => (played.has(step) ? sentenceOf(played.get(step), secret) : (step.on ? t('Not needed now', 'Tidak diperlukan sekarang') : t('Switched off', 'Dimatikan')) + (toolOf(step.tool).title ? `: ${toolOf(step.tool).title()}` : ''));
+  const focused = byId('steps').contains(document.activeElement) ? document.activeElement.dataset.key : null;
   byId('steps').replaceChildren(...dataset.steps.map((step, k) => {
     const entry = played.get(step);
     const notes = [entry && toolOf(step.tool).removes && rowsChanged(entry.before, entry.after), step.reason && `${t('Reason', 'Alasan')}: ${step.reason}`, step.late && t('Made after seeing results', 'Dibuat setelah melihat hasil')].filter(Boolean);
-    return element('li', { className: step.on ? '' : 'off' },
+    const shift = (place, sign, text) => element('button', { type: 'button', className: 'shift', 'data-key': `${step.id}${sign}`, 'aria-label': text, title: text, disabled: place < 0 || place >= dataset.steps.length, onclick: guarded(() => moveStep(step.id, place)) }, sign);
+    return element('li', { className: step.on ? '' : 'off', 'data-step': step.id, onpointerdown: (event) => { if (!event.target.closest('button, input')) beginDrag(event, { kind: 'step', id: step.id }, { text: t(`Step ${k + 1}`, `Langkah ${k + 1}`) }); } },
       element('input', { type: 'checkbox', checked: step.on, 'aria-label': t(`Use step ${k + 1}`, `Pakai langkah ${k + 1}`), onchange: guarded((event) => { try { switchStep(step.id, event.target.checked); } catch (error) { event.target.checked = step.on; throw error; } }) }),
       element('div', {}, element('span', {}, shown(step)), ...notes.map((note) => element('p', { className: 'muted' }, note))),
+      shift(k - 1, '↑', t(`Move step ${k + 1} up`, `Naikkan langkah ${k + 1}`)), shift(k + 1, '↓', t(`Move step ${k + 1} down`, `Turunkan langkah ${k + 1}`)),
       element('button', { type: 'button', onclick: guarded(() => removeStep(step.id)), 'aria-label': t(`Remove step ${k + 1}`, `Hapus langkah ${k + 1}`) }, t('Remove', 'Hapus')));
   }));
+  if (focused) { const same = byId('steps').querySelector(`[data-key="${CSS.escape(focused)}"]`); (same?.disabled ? same.parentElement.querySelector('.shift:not([disabled])') : same)?.focus(); }
   byId('steps-none').hidden = dataset.steps.length > 0;
 }
+
+const isBelow = (node, { clientY }) => { const box = node.getBoundingClientRect(); return clientY > box.top + box.height / 2; };
+addZone({
+  nodes: ({ kind }) => (kind === 'step' ? [...byId('steps').children] : []),
+  accepts: ({ id }, node) => (node.dataset.step === id ? null : true),
+  over: (load, node, event) => { node.dataset.side = isBelow(node, event) ? 'after' : 'before'; },
+  drop: guarded(({ id }, node, event) => {
+    const others = state.project.dataset.steps.filter((s) => s.id !== id);
+    moveStep(id, others.findIndex((s) => s.id === node.dataset.step) + (isBelow(node, event) ? 1 : 0));
+  }),
+});

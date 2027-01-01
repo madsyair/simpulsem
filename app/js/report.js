@@ -2,7 +2,8 @@
 import { element } from './dom.js';
 import { formatCount, formatNumber, formatP } from './format.js';
 import { ipmaChart, ipmaGroups, ipmaNote } from './ipma.js';
-import { currentLanguage, plural, t } from './language.js';
+import { currentLanguage, t } from './language.js';
+import { methodOf } from './methods/registry.js';
 import { slopeChart, slopeNote } from './slopes.js';
 
 const statusText = (status) => ({ bad: t('Fix', 'Perbaiki'), warn: t('Review', 'Tinjau'), ok: t('Good', 'Memadai'), info: t('Note', 'Catatan') })[status];
@@ -106,23 +107,9 @@ export function answersElement(result) {
     }))));
 }
 
-export function methodLines({ settings, sample, version, interactions, higher, groups, preparation }) {
-  const method = settings.consistent ? 'Consistent PLS (PLSc)' : 'PLS-SEM';
-  const treatment = settings.missing === 'mean' ? 'mean replacement' : 'casewise deletion';
-  const lines = [
-    ...preparation,
-    t(`${method}, ${settings.scheme} weighting scheme, standardized indicators.`, `${method}, weighting scheme ${settings.scheme}, indikator distandardisasi.`),
-    t(`${sample.n_used} of ${sample.n_total} respondents used; ${plural(sample.n_missing, 'missing value')}, handled by ${treatment}.`,
-      `${sample.n_used} dari ${sample.n_total} responden dipakai; ${sample.n_missing} missing value, ditangani dengan ${treatment}.`),
-  ];
-  if (higher) lines.push(t('Higher-order constructs estimated with the disjoint two-stage approach.', 'Higher-order construct diestimasi dengan disjoint two-stage approach.'));
-  if (interactions.length) lines.push(t('Interactions and quadratic effects estimated with the two-stage approach: products of standardized construct scores, not standardized again.',
-    'Interaksi dan quadratic effect diestimasi dengan two-stage approach: hasil kali skor konstruk baku, tanpa distandardisasi ulang.'));
-  if (settings.bootstrap) {
-    const [samples, level] = [formatCount(settings.bootstrap), formatNumber(settings.level * 100, 0)];
-    lines.push(t(`Bootstrapping with ${samples} samples, ${level}% percentile intervals, construct signs set by the sum of their indicators in every sample, random seed ${settings.seed}.`,
-      `Bootstrapping ${samples} sampel, percentile interval ${level}%, tanda konstruk ditentukan oleh jumlah indikatornya di setiap sampel, random seed ${settings.seed}.`));
-  }
+export function methodLines(output) {
+  const { settings, version, groups, preparation } = output;
+  const lines = [...preparation, ...methodOf(settings.method).lines(output)];
   if (groups?.name) {
     const [a, b] = groups.labels.map((name, k) => `${name} (n = ${groups.size[k]})`);
     lines.push(t(`Groups compared by ${groups.name}: ${a} and ${b}. All other results use the whole sample.`, `Kelompok dibandingkan menurut ${groups.name}: ${a} dan ${b}. Hasil lainnya memakai seluruh sampel.`));
@@ -142,16 +129,18 @@ h1{color:#14506b}h2{margin-top:2rem}table{border-collapse:collapse;width:100%;fo
 svg{max-width:100%;height:auto}.findings{padding-left:0;list-style:none}.findings li{margin:.6rem 0}.status{font-weight:700;margin-right:.6rem}.findings p{margin:.1rem 0}
 @media print{body{margin:0;max-width:none}h2,h3{break-after:avoid}tr,svg{break-inside:avoid}}`;
 
+const reportTitle = ({ settings }) => t(`${methodOf(settings.method).title} report`, `Laporan ${methodOf(settings.method).title}`);
+
 /** Laporan mandiri dalam satu berkas HTML. */
 export function reportHtml(result, diagram) {
-  const page = document.implementation.createHTMLDocument(t('PLS-SEM report', 'Laporan PLS-SEM'));
+  const page = document.implementation.createHTMLDocument(reportTitle(result));
   page.documentElement.lang = currentLanguage();
   page.head.append(element('meta', { charset: 'utf-8' }), element('style', {}, REPORT_STYLE));
   const picture = element('div');
   picture.innerHTML = diagram; // SVG buatan kanvas sendiri; semua teksnya sudah diloloskan
   const heading = (tag, text) => element(tag, {}, text);
   page.body.append(
-    heading('h1', t('PLS-SEM report', 'Laporan PLS-SEM')), element('p', {}, element('b', {}, leadSentence(result))), picture, element('p', {}, dashedNote(result)), answersElement(result),
+    heading('h1', reportTitle(result)), element('p', {}, element('b', {}, leadSentence(result))), picture, element('p', {}, dashedNote(result)), answersElement(result),
     heading('h2', t('Method', 'Metode')), element('ul', {}, ...methodLines(result).map((line) => element('li', {}, line))),
     ...stagesOf(result).flatMap((stage) => [
       heading('h2', stageText(stage)),

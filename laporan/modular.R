@@ -3,7 +3,7 @@
 lapisan_r <- list(
   "Dasar" = c("utils", "language", "thresholds"),
   "Data dan model" = c("data", "prepare", "model", "parameters", "settings", "example"),
-  "Hitung" = c("algorithm", "estimate", "quality", "bootstrap", "groups", "predict", "ipma", "assumptions"),
+  "Hitung" = c("algorithm", "estimate", "quality", "bootstrap", "groups", "predict", "ipma", "assumptions", "method", "method-pls", "methods"),
   "Kontrak modul" = "modules",
   "Modul analisis" = c("module-solution", "module-assumptions", "module-measurement", "module-structural", "module-moderation",
               "module-mediation", "module-prediction", "module-ipma", "module-groups"),

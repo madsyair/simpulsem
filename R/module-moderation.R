@@ -100,6 +100,7 @@ moderation_module <- function() {
       ))
     },
     data = function(result) list(slopes = parameter_table(result, "slopes")),
-    findings = function(result) if (result$sound) judge_moderation(result$fit, result$bootstrap)
+    findings = function(result) if (result$sound) judge_moderation(result$fit, result$bootstrap),
+    needs = "scores"
   )
 }

@@ -28,13 +28,14 @@ Langkah 2 tampak berlebihan sampai dicoba. Pada tinjauan pertama, seorang pemeri
 
 ## Satu alat, satu kontrak {#sec-kontrak-alat}
 
-Menu Siapkan data memuat alat pada @tbl-alat. Alat yang mengubah data, yaitu kelompok Kolom dan Responden, mematuhi kontrak yang sama, seperti modul analisis di @sec-kontrak-modul: menyusun formulirnya, menjalankan perubahan, menulis kalimat untuk riwayat, dan menulis padanannya dalam R.
+Menu Siapkan data memuat alat pada @tbl-alat. Alat yang mengubah data, yaitu kelompok Kolom dan Responden, mematuhi kontrak yang sama, seperti modul analisis di @sec-kontrak-modul: menyusun formulirnya, menjalankan perubahan, menulis kalimat untuk riwayat, dan menulis padanannya dalam R. Gabung file memakai kontrak langkah yang sama, tetapi formulirnya dialog sendiri (@sec-file-lain).
 
 | Kelompok | Alat |
 |:---|:--------------------|
 | Periksa | Periksa semuanya: nilai di luar skala, missing value, responden ganda, jawaban seragam, ejaan kategori, sebaran jawaban |
-| Kolom | Beri keterangan beberapa kolom, balik skor, ubah kode, buat kelompok dari angka, hitung kolom baru, pisahkan jawaban pilihan ganda |
+| Kolom | Beri keterangan beberapa kolom, balik skor, ubah kode, buat kelompok dari angka, hitung kolom baru, pisahkan jawaban pilihan ganda, pindahkan kolom |
 | Responden | Saring, hapus yang banyak kosong, hapus yang ganda |
+| Gabung file | Tambah responden, tambah kolom |
 | Simpan | Data untuk SimpulSEM, Excel beserta *codebook*, CSV, R script |
 
 : Alat di menu Siapkan data. {#tbl-alat}
@@ -68,7 +69,7 @@ Pada tinjauan pertama, pemeriksa menjalankan 1.500 urutan acak dan menemukan has
 2. **Koma desimal.** Teks "3,5" dibaca 3,5 oleh aplikasi, tetapi menjadi kosong di R tanpa pesan.
 3. **Pembulatan di batas.** `rowSums()` di R memakai presisi lebih tinggi daripada penjumlahan biasa. Rata-rata yang seharusnya tepat 4 dapat jatuh sedikit di bawahnya di satu tempat dan tepat 4 di tempat lain. Saringan "paling sedikit 4" kemudian menyisakan jumlah responden yang berbeda.
 
-Setelah diperbaiki, 2.499 urutan acak hanya berbeda pada angka di atas 15 digit. Putaran terakhir menjalankan 2.000 urutan baru dan menemukan satu perbedaan, yaitu tabel tanpa responden, keadaan yang memang ditolak aplikasi. Selain uji acak, satu skenario yang memakai enam belas fungsi R persiapan disimpan di repositori dan dijalankan pada setiap perubahan kode.
+Setelah diperbaiki, 2.499 urutan acak hanya berbeda pada angka di atas 15 digit. Putaran terakhir menjalankan 2.000 urutan baru dan menemukan satu perbedaan, yaitu tabel tanpa responden, keadaan yang memang ditolak aplikasi. Selain uji acak, satu skenario yang memakai sembilan belas fungsi R persiapan disimpan di repositori dan dijalankan pada setiap perubahan kode.
 
 ## Memeriksa tanpa memutuskan {#sec-periksa-data}
 
@@ -116,6 +117,18 @@ Menyembunyikan satu kolom ternyata jauh lebih sulit daripada kedengarannya. Dala
 
 Perbaikannya mengubah pendekatan. Data yang dibagikan tidak lagi dibuat dengan membuang bagian yang diketahui, tetapi disusun ulang dari langkah yang benar-benar berlaku. Penghapusan berdasarkan nama ditulis ulang menjadi daftar nomor responden. Status identitas dikunci sejak pertama kali dikenali, dan hanya pengguna yang dapat mencabutnya. Pengenalannya tetap tebakan: kolom identitas bernama tidak lazim dan berisi teks bebas dapat lolos, sehingga pengguna tetap perlu memeriksa.
 
+## File dari tempat lain {#sec-file-lain}
+
+Banyak data kampus tersimpan dalam format SPSS. Mengubahnya ke Excel dahulu membuang sebagian isinya: bunyi pertanyaan, arti kode 1 dan 2, dan kode untuk "tidak menjawab". Sejak versi 0.5, file `.sav` dan `.zsav` dibuka langsung beserta keterangan itu. Setiap format adalah satu pembaca dengan kontrak yang sama: kenali isinya, lalu serahkan daftar kolom. Jenis file dikenali dari byte awalnya, bukan dari namanya, karena nama file mudah diganti. Pembaca SPSS ditulis sendiri karena paket R yang lazim untuk itu akan menambah unduhan bagi semua pengguna. Hasilnya dibandingkan dengan pyreadstat pada 20 file dari kumpulan uji haven, pyreadstat, dan ReadStat; 15 di antaranya disimpan oleh IBM SPSS Statistics versi 21 sampai 27. Percobaan itu menemukan dua cacat yang kemudian diperbaiki. Perbedaan yang tersisa disengaja, misalnya triwulan ditampilkan sebagai tanggal.
+
+Penggabungan file terdengar seperti satu pekerjaan, padahal ada dua, dan keduanya gagal dengan cara yang berbeda. Misalkan kelas A dan kelas B mengisi kuesioner yang sama dalam dua file. Yang diperlukan adalah menambah **baris**. Misalkan pula nilai ujian kelas A ada di file lain. Yang diperlukan adalah menambah **kolom**, dan setiap nilai harus sampai kepada orang yang tepat.
+
+Menambah kolom menurut urutan baris adalah kesalahan yang paling berbahaya, karena hasilnya tampak rapi. Bila satu orang tidak ikut ujian, semua nilai sesudahnya bergeser ke orang lain tanpa tanda apa pun. Aplikasi karena itu hanya mencocokkan lewat ID. Dua baris dengan ID yang sama di file kedua ditolak, sebab tidak jelas nilai mana yang benar. Sebelum diterapkan, pratinjau menyebut berapa responden yang cocok, berapa yang akan kosong, dan berapa baris yang tidak terpakai (@fig-gabung).
+
+![Dialog gabung file menyebut akibatnya sebelum diterapkan.](layar/19-gabung.png){#fig-gabung width=100%}
+
+Menambah baris punya jebakan lain. Bila kelas A sudah dibalik skornya, kelas B harus dibalik juga. Maka responden baru dimasukkan di awal riwayat, sebelum semua langkah lain, sehingga setiap langkah berlaku untuk semua orang. Kedua alat ditulis ke R script dan file tambahannya ikut di dalam paket unduhan.
+
 ## Format file sendiri {#sec-format-file}
 
 Sejak versi 0.4, aplikasi memakai dua format file. Keduanya arsip ZIP, seperti `.xlsx`, yang isinya CSV dan JSON (@tbl-format).
@@ -135,4 +148,4 @@ Hasil analisis dapat diunduh sebagai paket berisi R script, data, dan laporan da
 
 ## Batas {#sec-data-batas}
 
-Gabung file dan pembacaan SPSS belum ada. Satu sel tidak dapat berisi rumus. Saringan hanya memakai satu syarat per langkah; syarat "dan" ditulis sebagai dua langkah, sedangkan syarat "atau" antarkolom belum tersedia. Batas skala yang sudah dicatat di tabel Variabel belum dipakai oleh IPMA. Semua uji dijalankan di Chromium.
+Gabung file mencocokkan nama kolom tanpa membedakan huruf besar dan kecil; kolom yang namanya berbeda menjadi kolom baru. Satu sel tidak dapat berisi rumus. Saringan hanya memakai satu syarat per langkah; syarat "dan" ditulis sebagai dua langkah, sedangkan syarat "atau" antarkolom belum tersedia. Semua uji dijalankan di Chromium.

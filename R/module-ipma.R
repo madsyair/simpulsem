@@ -47,6 +47,10 @@ ipma_notes <- function(ipma) {
           paste("Skala 0 sampai 100 memakai jawaban terendah dan tertinggi di data Anda.",
                 "Bila tidak ada yang memilih ujung skala, pilih skala jawabannya di pengaturan."))
     },
+    if (length(ipma$blank)) {
+      say("No answer scale is filled in under Variables for %s, so the range in the data was used.",
+          "Skala jawaban di tabel Variabel belum diisi untuk %s, jadi dipakai rentang di data.", quote_list(ipma$blank))
+    },
     if (length(ipma$own)) {
       say("These indicators go beyond the chosen scale, so the range in the data was used: %s.",
           "Indikator ini melampaui skala yang dipilih, jadi dipakai rentang di data: %s.", quote_list(ipma$own))
@@ -73,10 +77,11 @@ judge_ipma <- function(result) {
     ))))
   }
   text <- c(if (result$sound && nrow(ipma$table)) ipma_priorities(ipma$table, result$bootstrap), ipma_notes(ipma))
-  list(finding(if (length(ipma$negative) || length(ipma$own)) "warn" else "info", "Importance-performance map (IPMA)",
+  list(finding(if (length(c(ipma$negative, ipma$own, ipma$blank))) "warn" else "info", "Importance-performance map (IPMA)",
                paste(text, collapse = " "), if (nrow(ipma$table)) "ipma"))
 }
 
 ipma_module <- function() {
-  module("ipma", "structural", tables = ipma_tables, data = function(result) list(ipma = result$ipma$table), findings = judge_ipma)
+  module("ipma", "structural", tables = ipma_tables, data = function(result) list(ipma = result$ipma$table),
+         findings = judge_ipma, needs = c("weights", "scores"))
 }

@@ -25,7 +25,7 @@ interpret_pls <- function(fit, bootstrap = NULL, prediction = NULL, level = 0.95
   if (!is.null(result$groups$fits)) {
     result$groups$sound <- mapply(function(fit, k) is_usable(fit) && is_sound(fit, result$groups$bootstraps[[k]]), result$groups$fits, 1:2)
   }
-  modules <- analysis_modules()
+  modules <- modules_for(fit)
   of_stage <- function(stage) {
     unlist(lapply(Filter(function(m) m$stage == stage, modules), function(m) m$findings(result)), recursive = FALSE)
   }
