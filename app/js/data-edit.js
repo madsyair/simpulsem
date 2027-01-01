@@ -70,6 +70,13 @@ export function moveStep(id, place) {
   if (trial.failed) {
     throw new Error(t(`The steps do not work in this order: step ${trial.failed.index + 1} would fail. ${trial.failed.message}`, `Langkahnya tidak dapat dijalankan dengan urutan ini: langkah ${trial.failed.index + 1} akan gagal. ${trial.failed.message}`));
   }
+  // Langkah yang tadinya berlaku tetapi kini dilewati, misalnya ganti nama sebelum kolomnya dibuat.
+  const works = new Set(trial.trail.map(({ step }) => step.id));
+  const idle = prepared().trail.find(({ step }) => !works.has(step.id));
+  if (idle) {
+    const place = dataset.steps.findIndex((s) => s.id === idle.step.id) + 1;
+    throw new Error(t(`The steps do not work in this order: step ${place} uses a column that does not exist yet at that point.`, `Langkahnya tidak dapat dijalankan dengan urutan ini: langkah ${place} memakai kolom yang pada saat itu belum ada.`));
+  }
   changeDataset({ ...dataset, steps }, { message: t(`Step ${from + 1} is now step ${at + 1}.`, `Langkah ${from + 1} menjadi langkah ${at + 1}.`) });
 }
 export const removeStep = (id) => changeDataset({ ...state.project.dataset, steps: state.project.dataset.steps.filter((s) => s.id !== id) }, { message: t('Step removed.', 'Langkah dihapus.') });

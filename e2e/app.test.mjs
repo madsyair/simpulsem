@@ -812,4 +812,154 @@ test('SPSS dibuka beserta keterangannya; file kedua menambah responden dan kolom
   assert.match(await guide(), /changed since/, 'mengubah skala membuat hasil usang');
 });
 
+/** Model yang sama dibuat dengan tiga cara; hasilnya harus sama persis selain letaknya. */
+const builtModel = async (target) => {
+  const files = await (async () => { const [item] = await Promise.all([target.waitForEvent('download'), target.click('#save-project')]); return zipEntries(new Uint8Array(readFileSync(await item.path()))); })();
+  const { model } = JSON.parse(await unpack(files.get('project.json')));
+  return { constructs: model.constructs.map(({ name, mode, indicators, components }) => ({ name, mode, indicators, components })), paths: model.paths, interactions: model.interactions };
+};
+const middle = async (target, selector) => { const box = await target.locator(selector).first().boundingBox(); return [box.x + box.width / 2, box.y + box.height / 2]; };
+const onPath = (target, from, to) => target.locator(`#board g.path[data-from="${from}"][data-to="${to}"] .hit`).evaluate((node) => { const at = node.getPointAtLength(node.getTotalLength() / 2).matrixTransform(node.getScreenCTM()); return [at.x, at.y]; });
+const modelCsv = () => file('tiga.csv', csv.replace('Pelayanan petugas ramah;Pelayanan petugas cepat;Saya puas dengan layanan;Saya akan datang lagi', 'A1;A2;B1;C1'));
+const typeName = async (target, name) => { await target.waitForSelector('#toolbar input'); await target.fill('#toolbar input', name); await target.press('#toolbar input', 'Enter'); };
+
+test('model dibuat hanya dengan seretan, hanya dengan papan ketik, dan dengan sentuhan: hasilnya sama', async () => {
+  const open = async (target) => {
+    await target.click('[data-view=data]');
+    if (await target.isVisible('#new-project')) await target.click('#new-project');
+    await target.setInputFiles('#csv-input', modelCsv());
+    await target.waitForSelector('#data-check:not([hidden])');
+    await target.click('[data-view=model]');
+  };
+  // 1. Tetikus
+  await open(page);
+  const drag = async (from, to) => { await page.mouse.move(...from); await page.mouse.down(); await page.mouse.move(from[0] + 20, from[1] + 20, { steps: 2 }); await page.mouse.move(...to, { steps: 6 }); await page.mouse.up(); };
+  const item = (name) => `#indicator-list label:has(input[value="${name}"])`;
+  const [x, y] = await middle(page, '#board');
+  const spots = { A: [x - 250, y - 60], B: [x - 20, y + 120], C: [x + 250, y - 60] };
+  await drag(await middle(page, '#palette [data-item=reflective]'), spots.A);
+  await typeName(page, 'A');
+  for (const name of ['A1', 'A2']) await drag(await middle(page, item(name)), await middle(page, '#board .construct[data-name="A"] ellipse.outer'));
+  await drag(await middle(page, '#palette [data-item=formative]'), spots.B);
+  await typeName(page, 'B');
+  await drag(await middle(page, item('B1')), await middle(page, '#board .construct[data-name="B"] ellipse.outer'));
+  await drag(await middle(page, item('C1')), spots.C);
+  await typeName(page, 'C');
+  for (const [from, to] of [['A', 'C'], ['B', 'C']]) await drag(await middle(page, `#board .construct[data-name="${from}"] .handle`), await middle(page, `#board .construct[data-name="${to}"] ellipse.outer`));
+  await drag(await middle(page, '#palette [data-item=moderation]'), await onPath(page, 'A', 'C'));
+  await page.click('#toolbar button:has-text("Moderated by B")');
+  const byMouse = await builtModel(page);
+  assert.equal(byMouse.interactions.length, 1);
+  // Kembali ke daftar, lalu Esc.
+  await page.click('#fit');
+  await page.check('#show-indicators');
+  await drag(await middle(page, '#board .indicator[data-name="A2"] rect'), await middle(page, '#indicator-list'));
+  assert.ok(await page.isVisible(item('A2')));
+  await page.click('#undo');
+  const start = await middle(page, '#palette [data-item=reflective]');
+  await page.mouse.move(...start);
+  await page.mouse.down();
+  await page.mouse.move(x, y, { steps: 4 });
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  assert.equal(await page.locator('#board .construct').count(), 3, 'Esc membatalkan');
+  assert.equal(await page.locator('.ghost, .can-drop').count(), 0);
+
+  // 2. Papan ketik
+  await open(page);
+  const press = async (selector, key = 'Enter') => { await page.focus(selector); await page.keyboard.press(key); };
+  for (const [name, names, kind] of [['A', ['A1', 'A2'], 'reflective'], ['B', ['B1'], 'formative'], ['C', ['C1'], 'reflective']]) {
+    for (const one of names) { await press(`#indicator-list input[value="${one}"]`, 'Space'); assert.ok(await page.isChecked(`#indicator-list input[value="${one}"]`), `${one} tercentang`); }
+    await press(`#palette [data-item=${kind}]`);
+    await page.keyboard.type(name);
+    await page.keyboard.press('Enter');
+  }
+  for (const [from, to] of [['A', 'C'], ['B', 'C']]) { await page.selectOption('#path-from', from); await page.selectOption('#path-to', to); await press('#path-form button'); }
+  await page.locator('#board g.path[data-from="A"]').focus();
+  await page.keyboard.press('Enter');
+  await press('#palette [data-item=moderation]');
+  await page.locator('#toolbar button:has-text("Moderated by B")').focus();
+  await page.keyboard.press('Enter');
+  assert.deepEqual(await builtModel(page), byMouse);
+
+  // 3. Sentuhan pada 360 px
+  const phone = await (await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true })).newPage();
+  phone.on('pageerror', (error) => problems.push(error.message));
+  await phone.goto(url);
+  await open(phone);
+  const client = await phone.context().newCDPSession(phone);
+  const finger = (type, at) => client.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [{ x: at[0], y: at[1] }] : [] });
+  const touch = async (source, goal, hold = 500) => {
+    await phone.locator(source).first().scrollIntoViewIfNeeded();
+    const from = await middle(phone, source);
+    await finger('touchStart', from);
+    await phone.waitForTimeout(hold);
+    // Di layar sempit kanvas bisa di luar layar: tahan di tepi sampai halaman bergulir ke sana.
+    for (let k = 0; k < 60; k += 1) {
+      const at = await goal();
+      if (at[1] > 120 && at[1] < 620) break;
+      await finger('touchMove', [180 + (k % 2), at[1] <= 120 ? 20 : 720]);
+      await phone.waitForTimeout(60);
+    }
+    await finger('touchMove', [180, 370]);
+    const at = await goal();
+    await finger('touchMove', [at[0] + 1, at[1]]);
+    await finger('touchMove', at);
+    await finger('touchEnd');
+    await phone.waitForTimeout(50);
+  };
+  const board = (dx, dy) => async () => { const box = await phone.locator('#board').boundingBox(); return [box.x + box.width * dx, box.y + box.height * dy]; };
+  const over = (name) => () => middle(phone, `#board .construct[data-name="${name}"] ellipse.outer`);
+  await touch('#palette [data-item=reflective]', board(0.2, 0.55));
+  await typeName(phone, 'A');
+  for (const name of ['A1', 'A2']) await touch(item(name), over('A'));
+  await touch('#palette [data-item=formative]', board(0.5, 0.85));
+  await typeName(phone, 'B');
+  await touch(item('B1'), over('B'));
+  await touch(item('C1'), board(0.82, 0.55));
+  await typeName(phone, 'C');
+  for (const [from, to] of [['A', 'C'], ['B', 'C']]) await touch(`#board .construct[data-name="${from}"] .handle`, over(to), 0);
+  await touch('#palette [data-item=moderation]', () => onPath(phone, 'A', 'C'));
+  await phone.click('#toolbar button:has-text("Moderated by B")');
+  assert.deepEqual(await builtModel(phone), byMouse);
+  // Menggulir daftar dengan jari tidak menyeret apa pun.
+  await phone.context().close();
+});
+
+test('kolom dan langkah diseret: urutan berubah, alat terbuka, dan urutan yang merusak ditolak', async () => {
+  await page.click('[data-view=data]');
+  await page.click('#new-project');
+  await page.setInputFiles('#csv-input', modelCsv());
+  await page.waitForFunction(() => /90 respondents/.test(document.querySelector('#data-summary').textContent));
+  await page.click('#tab-sheet');
+  const heading = (name) => page.locator('#sheet-grid [data-sort]', { hasText: name });
+  const at = async (locator, share = 0.5) => { const box = await locator.boundingBox(); return [box.x + box.width * share, box.y + box.height * 0.5]; };
+  const drag = async (from, ...stops) => { await page.mouse.move(...from); await page.mouse.down(); for (const stop of stops) await page.mouse.move(...(typeof stop === 'function' ? await stop() : stop), { steps: 5 }); await page.mouse.up(); };
+  const titles = () => page.locator('#sheet-grid [data-sort]').allTextContents();
+  await drag(await at(heading('C1')), await at(heading('A1'), 0.2));
+  assert.deepEqual((await titles()).slice(0, 3), ['Timestamp', 'C1', 'A1']);
+  await heading('A2').click();
+  assert.deepEqual((await titles()).filter((text) => /▲/.test(text)), ['A2 ▲'], 'klik tetap mengurutkan');
+  const menu = page.locator('#prepare-menu summary');
+  await drag(await at(heading('A2')), await at(menu), await at(menu, 0.6), () => at(page.locator('#prepare-list [data-tool=reverse]')), () => at(page.locator('#prepare-list [data-tool=reverse]'), 0.6));
+  await page.waitForSelector('#tool-dialog[open]');
+  assert.deepEqual(await page.locator('#tool-columns input:checked').count(), 1);
+  await page.click('#tool-apply');
+  await page.click('#tab-variables');
+  await page.fill('#variables-table [aria-label="Name: A2_r"]', 'Balik');
+  await page.keyboard.press('Tab');
+  await page.click('#tab-history');
+  const steps = () => page.locator('#steps li > div > span').allTextContents();
+  const before = await steps();
+  assert.equal(before.length, 3);
+  const row = (k) => page.locator('#steps li').nth(k);
+  await drag(await at(row(2).locator('span')), await (async () => { const box = await row(0).boundingBox(); return [box.x + 60, box.y + 4]; })());
+  assert.match(await page.textContent('#toast'), /do not work in this order|no longer exists/);
+  assert.deepEqual(await steps(), before);
+  await page.click('#steps li:nth-child(1) button[aria-label="Move step 1 down"]');
+  assert.deepEqual((await steps()).map((text) => before.indexOf(text)), [1, 0, 2]);
+  await drag(await at(row(1).locator('span')), await (async () => { const box = await row(0).boundingBox(); return [box.x + 60, box.y + 4]; })());
+  assert.deepEqual((await steps()).map((text) => before.indexOf(text)), [0, 1, 2]);
+});
+
 test('tidak ada galat di konsol', () => assert.deepEqual(problems, []));

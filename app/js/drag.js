@@ -18,7 +18,6 @@ const zones = [];
 export const addZone = (zone) => zones.push(zone);
 
 let active = false;
-export const isDragging = () => active;
 
 // Harus terpasang sejak sebelum sentuhan dimulai; hanya menahan guliran selama menyeret.
 if (typeof document !== 'undefined') document.addEventListener('touchmove', (event) => { if (active && event.cancelable) event.preventDefault(); }, { passive: false });
@@ -110,7 +109,8 @@ export function beginDrag(start, load, { text, now = false } = {}) {
     // Klik yang menyusul pelepasan tidak boleh menekan tombol atau centang yang diseret.
     const swallow = (click) => { click.preventDefault(); click.stopPropagation(); };
     addEventListener('click', swallow, { capture: true, once: true });
-    setTimeout(() => { removeEventListener('click', swallow, true); active = false; });
+    setTimeout(() => removeEventListener('click', swallow, true));
+    active = false;
     if (target?.answer === true) target.zone.drop(load, target.node, event);
   }
   const listeners = { pointermove: move, pointerup: stop, pointercancel: stop, keydown: stop, contextmenu: (event) => { if (mustHold) event.preventDefault(); } };

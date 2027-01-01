@@ -55,7 +55,7 @@ addZone({ // menunjuk menunya membuka daftar alat
   drop: () => {},
 });
 addZone({
-  nodes: ({ kind }) => (kind === 'column' && byId('prepare-menu').open ? [...byId('prepare-list').querySelectorAll('[data-tool]:not([data-tool=""])')] : []),
+  nodes: ({ kind }) => (kind === 'column' && byId('prepare-menu').open ? [...byId('prepare-list').querySelectorAll('[data-tool]:not([data-tool=""], :disabled)')] : []),
   accepts: ({ id }, node) => (fieldFor(node.dataset.tool, id) ? true : t('This tool cannot use this column.', 'Alat ini tidak dapat memakai kolom ini.')),
   drop: guarded(({ id }, node) => {
     const field = fieldFor(node.dataset.tool, id);

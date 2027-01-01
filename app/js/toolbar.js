@@ -102,7 +102,7 @@ export function placeToolbar() {
     { left: middle.left, top: box.top - height - 14 }, { left: box.right + 18, top: middle.top },
     { left: box.left - width - 14, top: middle.top }, { left: middle.left, top: box.bottom + 14 },
   ].map(({ left, top }) => ({
-    left: Math.max(area.left + 6, Math.min(left, innerWidth - width - 6)), top: Math.max(area.top + 48, Math.min(top, innerHeight - height - 6)),
+    left: Math.max(area.left + 6, Math.min(left, innerWidth - width - 6)), top: Math.max(area.top + 48, Math.min(top, Math.min(innerHeight, area.bottom) - height - 6)),
   }));
   // Dipilih letak pertama yang menutupi paling sedikit konstruk dan angka.
   const taken = canvas.occupiedBoxes();
