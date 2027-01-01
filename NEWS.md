@@ -1,4 +1,4 @@
-# SimpulSEM 0.4.0 (unreleased)
+# SimpulSEM 0.4.0 (2027-01-01)
 
 - Data table: see, type, edit, sort, search, and paste data, including text columns. New data can be typed from an empty table.
 - Variables: name, label, type, role, measurement level, answer scale, value labels, and missing value codes for every column.
