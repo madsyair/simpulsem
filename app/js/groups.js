@@ -5,11 +5,15 @@ import * as edit from './model.js';
 import { commit, currentData, model, state } from './state.js';
 
 const MAX_GROUPS = 12;
+export const isGroupCount = (count) => count >= 2 && count <= MAX_GROUPS;
 
-/** Isi satu kolom kelompok sebagai teks; kosong menjadi null. */
-function groupValues(column) {
-  const values = currentData()?.[column] ?? state.project.categories[column];
-  return values?.map((v) => (v === null || v === undefined ? null : String(v))) ?? null;
+/** Keadaan yang menentukan kolom kelompok; bisa diisi keadaan lain sebelum disimpan. */
+const currentSource = () => ({ data: currentData() ?? {}, categories: state.project.categories, model: model() });
+
+/** Isi satu kolom kelompok sebagai teks; kosong menjadi null, kolom yang tidak ada menjadi daftar kosong. */
+function groupValues(column, { data, categories } = currentSource()) {
+  const holder = [data, categories].find((table) => Object.hasOwn(table, column));
+  return (holder?.[column] ?? []).map((v) => (v === null || v === undefined ? null : String(v)));
 }
 
 /** Kelompok dan banyak anggotanya, dari yang terbanyak. */
@@ -20,19 +24,19 @@ export function countGroups(values) {
 }
 
 /** Kolom yang dapat menjadi kelompok: teks yang berulang, atau angka yang sedikit nilainya dan bukan indikator. */
-export function groupColumns() {
-  const used = edit.usedIndicators(model());
-  const numeric = Object.entries(currentData() ?? {}).filter(([name, values]) => {
+export function groupColumns({ data, categories, model: current } = currentSource()) {
+  const used = edit.usedIndicators(current);
+  const numeric = Object.entries(data).filter(([name, values]) => {
     const distinct = new Set(values.filter((v) => v !== null)).size;
-    return !used.has(name) && distinct >= 2 && distinct <= MAX_GROUPS;
+    return !used.has(name) && isGroupCount(distinct);
   }).map(([name]) => name);
-  return [...Object.keys(state.project.categories), ...numeric];
+  return [...Object.keys(categories), ...numeric];
 }
 
 /** Pilihan yang masih cocok dengan data dan modelnya; selain itu null. */
-export function validComparison(comparison) {
-  if (!comparison || !groupColumns().includes(comparison.column)) return null;
-  const names = countGroups(groupValues(comparison.column)).map(([name]) => name);
+export function validComparison(comparison, source = currentSource()) {
+  if (!comparison || !groupColumns(source).includes(comparison.column)) return null;
+  const names = countGroups(groupValues(comparison.column, source)).map(([name]) => name);
   const { column, first, second } = comparison;
   return first !== second && names.includes(first) && names.includes(second) ? { column, first, second } : null;
 }
@@ -59,7 +63,11 @@ export function chooseGroup(side, value) {
   const { comparison } = state.project;
   const other = side === 'first' ? 'second' : 'first';
   const next = { ...comparison, [side]: value };
-  if (comparison[other] === value) next[other] = comparison[side];
+  if (comparison[other] === value) {
+    // Nilai lama bisa sudah hilang, misalnya karena menjadi missing value.
+    const names = countGroups(groupValues(comparison.column)).map(([name]) => name);
+    next[other] = names.includes(comparison[side]) ? comparison[side] : names.find((name) => name !== value);
+  }
   commit({ comparison: next });
 }
 
@@ -72,10 +80,11 @@ export function renderGroups() {
     ...shown.map((name) => element('option', { value: name, selected: name === comparison?.column }, name)));
   byId('group-column').disabled = !shown.length;
   byId('group-none').hidden = shown.length > 0;
-  const counts = comparison ? countGroups(groupValues(comparison.column) ?? []) : [];
+  const counts = comparison ? countGroups(groupValues(comparison.column)) : [];
   byId('group-pair').hidden = counts.length < 2;
   if (counts.length < 2) return;
   for (const side of ['first', 'second']) {
-    byId(`group-${side}`).replaceChildren(...counts.map(([name, count]) => element('option', { value: name, selected: name === comparison[side] }, `${name} (${count})`)));
+    const gone = counts.every(([name]) => name !== comparison[side]);
+    byId(`group-${side}`).replaceChildren(...(gone ? [element('option', { value: '', selected: true, disabled: true }, t('Choose a group', 'Pilih kelompok'))] : []), ...counts.map(([name, count]) => element('option', { value: name, selected: name === comparison[side] }, `${name} (${count})`)));
   }
 }

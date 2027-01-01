@@ -1,5 +1,5 @@
 // Tahap Data: membuka berkas, jawaban teks, kode kosong, dan pemeriksaan kolom.
-import { countCode, parseCodes, respondents, summarise } from './data.js';
+import { applyCodes, countCode, parseCodes, respondents, summarise } from './data.js';
 import { byId, element, guarded, toast } from './dom.js';
 import * as engine from './engine.js';
 import { isWorkbook, workbookToCsv } from './excel.js';
@@ -39,13 +39,16 @@ async function importData(bytes, answers) {
     state.checked.clear();
     csvBytes = bytes;
     const { codes, keptCodes } = again ? state.project : blankProject();
-    const before = state.project;
-    commit({ raw: data, categories, comparison: null, codes, keptCodes, answers, import: { ...notes, open }, ...(matches ? { model: kept } : { model: edit.emptyModel(), manual: false }) });
-    state.project.comparison = validComparison(before.comparison); // dipertahankan bila kolomnya masih ada
+    // Pilihan kelompok dipertahankan bila kolom dan kelompoknya masih ada.
+    const { comparison } = state.project;
+    const nextModel = matches ? kept : edit.emptyModel();
+    const keptComparison = validComparison(comparison, { data: applyCodes(data, parseCodes(codes)), categories, model: nextModel });
+    const lostGroups = comparison && !keptComparison ? t(' The group comparison was switched off because its column or groups are not in the new data.', ' Perbandingan kelompok dimatikan karena kolom atau kelompoknya tidak ada di data baru.') : '';
+    commit({ raw: data, categories, comparison: keptComparison, codes, keptCodes, answers, import: { ...notes, open }, model: nextModel, ...(matches ? {} : { manual: false }) });
     if (had) {
-      toast(matches === had ? t('Data replaced; your model is kept.', 'Data diganti dan model dipertahankan.')
+      toast((matches === had ? t('Data replaced; your model is kept.', 'Data diganti dan model dipertahankan.')
         : matches ? t(`Data replaced. Removed from the model because they are not in the new file: ${plural(had - matches, 'indicator')}.`, `Data diganti. ${had - matches} indikator tidak ada di file baru dan dilepas dari model.`)
-          : t('Data replaced. No indicators match, so the model was cleared.', 'Data diganti. Tidak ada indikator yang cocok, jadi model dikosongkan.'), { action: undoAction });
+          : t('Data replaced. No indicators match, so the model was cleared.', 'Data diganti. Tidak ada indikator yang cocok, jadi model dikosongkan.')) + lostGroups, { action: undoAction });
     }
     return app.showView('data');
   } finally {

@@ -2,7 +2,7 @@
 import { isData, parseCodes, respondents } from './data.js';
 import { forgetFile } from './data-view.js';
 import { byId, download, toast } from './dom.js';
-import { validComparison } from './groups.js';
+import { countGroups, isGroupCount, validComparison } from './groups.js';
 import { t } from './language.js';
 import * as edit from './model.js';
 import { validSettings, writeSettings } from './settings.js';
@@ -17,11 +17,12 @@ const AUTOSAVE_DELAY = 1000;
 
 const serialise = () => ({ format: PROJECT_FORMAT, ...state.project, settings: state.settings });
 
-/** Kolom kelompok dari berkas proyek: teks atau null, sepanjang datanya. */
+/** Kolom kelompok dari berkas proyek: teks atau null sepanjang datanya, 2 sampai 12 kelompok, dan namanya tidak bentrok. */
 function validCategories({ categories, raw }) {
   const size = respondents(raw);
-  const isText = (values) => Array.isArray(values) && values.length === size && values.every((v) => v === null || typeof v === 'string');
-  return Object.fromEntries(Object.entries(categories ?? {}).filter(([, values]) => isText(values)));
+  const usable = ([name, values]) => !Object.hasOwn(raw, name) && Array.isArray(values) && values.length === size
+    && values.every((v) => v === null || typeof v === 'string') && isGroupCount(countGroups(values).length);
+  return Object.fromEntries(Object.entries(categories ?? {}).filter(usable));
 }
 
 export function restore(project) {

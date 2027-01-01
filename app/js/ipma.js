@@ -6,7 +6,6 @@ const FRAME = { width: 520, height: 360, left: 62, right: 24, top: 44, bottom: 5
 const LABEL_GAP = 15;
 const LABEL_SPACE = 150;
 const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const mean = (values) => values.reduce((a, b) => a + b, 0) / values.length;
 
 /** Baris tabel IPMA dari R dikelompokkan per tujuan; hanya yang punya paling sedikit dua konstruk. */
 export function ipmaGroups(table) {
@@ -25,7 +24,9 @@ function range(values, pad) {
 // Gaya ditulis inline karena stylesheet kanvas juga mengatur elemen text.
 const text = (x, y, content, style = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" style="text-anchor:middle;dominant-baseline:central;fill:#52636e;${style}">${content}</text>`;
 
-export function ipmaChart([target, points]) {
+/** `averages` dan `sound` (pengukuran layak ditafsirkan) berasal dari R, sama dengan yang dipakai temuannya. */
+export function ipmaChart([target, points], { averages, sound }) {
+  const average = averages.find((row) => row.target === target);
   const [x0, x1] = range(points.map((p) => p.importance), 0.05);
   const [low, high] = range(points.map((p) => p.performance), 5);
   const [y0, y1] = [Math.max(0, low), Math.min(100, high)];
@@ -33,7 +34,7 @@ export function ipmaChart([target, points]) {
   const bottom = FRAME.height - FRAME.bottom;
   const px = (x) => FRAME.left + ((x - x0) / (x1 - x0)) * (right - FRAME.left);
   const py = (y) => bottom - ((y - y0) / (y1 - y0)) * (bottom - FRAME.top);
-  const [mx, my] = [px(mean(points.map((p) => p.importance))), py(mean(points.map((p) => p.performance)))];
+  const [mx, my] = [px(average.importance), py(average.performance)];
   const title = escape(t(`Importance and performance for ${target}`, `Importance dan performance untuk ${target}`));
   // Label ditaruh di kanan titik, atau di kiri bila terpotong, lalu digeser agar tidak bertumpuk.
   const labels = points.map((p) => ({ name: p.name.length > 20 ? `${p.name.slice(0, 19)}…` : p.name, x: px(p.importance), y: py(p.performance) })).sort((a, b) => a.y - b.y);
@@ -45,8 +46,8 @@ export function ipmaChart([target, points]) {
   const middle = (FRAME.top + bottom) / 2;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FRAME.width} ${FRAME.height}" width="${FRAME.width}" height="${FRAME.height}" role="img" aria-label="${title}" style="font:12px system-ui,'Segoe UI',sans-serif">`
     + text(FRAME.left, 14, title, `${dark}text-anchor:start`)
-    + `<rect x="${mx}" y="${my}" width="${right - mx}" height="${bottom - my}" fill="#fbf1de"/>`
-    + text(right - 6, bottom - 12, t('discuss first', 'bahas lebih dulu'), 'fill:#7a4a00;text-anchor:end')
+    + (sound ? `<rect x="${mx}" y="${my}" width="${right - mx}" height="${bottom - my}" fill="#fbf1de"/>`
+      + text(right - 6, bottom - 12, t('discuss first', 'bahas lebih dulu'), 'fill:#7a4a00;text-anchor:end') : '')
     + `<path d="M${FRAME.left} ${FRAME.top}V${bottom}H${right}" fill="none" stroke="#52636e"/>`
     + `<path d="M${mx} ${FRAME.top}V${bottom}M${FRAME.left} ${my}H${right}" stroke="#52636e" stroke-dasharray="4 4"/>`
     + [x0, (x0 + x1) / 2, x1].map((x) => text(px(x), bottom + 14, formatNumber(x, 2))).join('')

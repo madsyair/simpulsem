@@ -64,7 +64,7 @@ export const dashedNote = (result) => (result.answers.some((a) => a.code === 'un
 export function chartsFor(table, result) {
   const makers = {
     slopes: () => [result.interactions.map(slopeChart), slopeNote()],
-    ipma: () => [ipmaGroups(table).map(ipmaChart), ipmaNote()],
+    ipma: () => [ipmaGroups(table).map((group) => ipmaChart(group, result.ipma)), ipmaNote()],
   };
   const [pictures, note] = makers[table.key]?.() ?? [[], ''];
   if (!pictures.length) return [];
@@ -122,7 +122,7 @@ export function methodLines({ settings, sample, version, interactions, higher, g
   if (groups?.name) {
     const [a, b] = groups.labels.map((name, k) => `${name} (n = ${groups.size[k]})`);
     lines.push(t(`Groups compared by ${groups.name}: ${a} and ${b}. All other results use the whole sample.`, `Kelompok dibandingkan menurut ${groups.name}: ${a} dan ${b}. Hasil lainnya memakai seluruh sampel.`));
-    if (groups.samples) {
+    if (groups.tested) {
       lines.push(t(`MICOM and path differences tested with ${formatCount(groups.samples)} permutations; bootstrap MGA follows Henseler et al. (2009).`,
         `MICOM dan selisih jalur diuji dengan ${formatCount(groups.samples)} permutasi; bootstrap MGA mengikuti Henseler dkk. (2009).`));
     }

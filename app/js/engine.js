@@ -106,6 +106,16 @@ export async function present({ codes, answers }) {
   return call(main, 'web_present(codes, texts, numbers)', { codes, ...answerArguments(answers) });
 }
 
+// Pekerja yang mati tidak pernah menjawab. Setelah pekerja utama selesai,
+// yang lain ditunggu sebentar saja, lalu dibuang dan pekerjaannya diulang.
+const MIN_GRACE = 5000;
+const delay = (time) => new Promise((resolve) => { setTimeout(resolve, time); });
+
+function discard(index) {
+  workers[index]?.then((webR) => webR.close()).catch(() => {});
+  workers[index] = undefined;
+}
+
 /**
  * Menghitung model. Pekerjaan (potongan bootstrap dan permutasi) dibagi ke
  * pekerja yang sedang luang; hasilnya disusun menurut nomornya, jadi tidak
@@ -128,6 +138,8 @@ export async function analyse({ data, model, settings, comparison, codes, answer
   let next = 0;
   let done = 0;
   let active = 0;
+  let longest = 0;
+  const busy = new Set();
 
   async function work(index) {
     let webR = main;
@@ -140,16 +152,22 @@ export async function analyse({ data, model, settings, comparison, codes, answer
     while (next < jobs.length && !signal.aborted) {
       const job = next;
       next += 1;
+      const started = performance.now();
       draws[job] = await runJob(webR, job + 1);
+      longest = Math.max(longest, performance.now() - started);
       done += jobs[job];
       onProgress(done, total, active);
     }
   }
-  const helpers = Array.from({ length: Math.max(0, count - 1) }, (_, k) =>
+  const helpers = Array.from({ length: Math.max(0, count - 1) }, async (_, k) => {
+    busy.add(k + 1);
     // Pekerja tambahan boleh gagal dimulai, misalnya karena memori kurang.
-    work(k + 1).catch((error) => { console.warn('Pekerja tambahan tidak dipakai:', error); }));
+    try { await work(k + 1); } catch (error) { console.warn('Pekerja tambahan tidak dipakai:', error); }
+    busy.delete(k + 1);
+  });
   await work(0);
-  await Promise.all(helpers);
+  await Promise.race([Promise.all(helpers), delay(Math.max(MIN_GRACE, 4 * longest))]);
+  busy.forEach(discard);
   if (signal.aborted) return null;
   for (let job = 0; job < jobs.length; job += 1) {
     // Pekerjaan milik pekerja yang gagal di tengah jalan dihitung ulang.

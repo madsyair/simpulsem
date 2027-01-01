@@ -69,11 +69,16 @@ ipma_tables <- function() {
   ))
 }
 
+# Rata-rata importance dan performance per konstruk tujuan: garis di peta dan
+# batas prioritas.
+ipma_averages <- function(table) stats::aggregate(table[c("importance", "performance")], table["target"], mean)
+
 # Konstruk yang lebih penting tetapi performance-nya lebih rendah dari rata-rata.
 ipma_priorities <- function(table) {
+  averages <- ipma_averages(table)
   priority <- lapply(split(table, factor(table$target, unique(table$target))), function(rows) {
-    if (nrow(rows) < 2) return(character(0))
-    rows$construct[rows$importance > mean(rows$importance) & rows$performance < mean(rows$performance)]
+    average <- averages[averages$target == rows$target[1], ]
+    rows$construct[rows$importance > average$importance & rows$performance < average$performance]
   })
   named <- priority[lengths(priority) > 0]
   if (!length(named)) {

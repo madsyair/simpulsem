@@ -80,7 +80,7 @@ comparable_paths <- function(groups) {
 
 groups_data <- function(result) {
   groups <- result$groups
-  if (is.null(groups)) return(list())
+  if (is.null(groups) || !is.null(groups$failed)) return(list())
   yes <- comparable_paths(groups)
   verdict <- ifelse(is.na(yes), say("not tested", "belum diuji"), ifelse(yes, say("yes", "ya"), say("no", "tidak")))
   paths <- cbind(groups$paths["parameter"], comparable = verdict, groups$paths[-1])
@@ -120,7 +120,7 @@ invariance_text <- function(micom) {
 
 groups_statuses <- function(result) {
   groups <- result$groups
-  if (is.null(groups)) return(list())
+  if (is.null(groups) || !is.null(groups$failed)) return(list())
   quality <- groups_data(result)$group_reliability
   list(
     group_micom = list(c = ifelse(groups$micom$composed %in% FALSE, "warn", "")),
@@ -219,6 +219,7 @@ judge_group_quality <- function(groups) {
 judge_groups <- function(result) {
   groups <- result$groups
   if (is.null(groups)) return(list())
+  if (!is.null(groups$failed)) return(list(finding("warn", say("The groups cannot be compared", "Kedua kelompok tidak dapat dibandingkan"), groups$failed)))
   sizes <- judge_group_sizes(groups)
   if (!groups$usable) {
     return(c(sizes, list(finding("warn", say("The groups cannot be compared", "Kedua kelompok tidak dapat dibandingkan"), say(

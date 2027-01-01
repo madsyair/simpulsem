@@ -46,11 +46,15 @@ compare_groups <- function(data, model, group, settings = list(), cores = 1) {
 
 # Estimasi per kelompok dan gabungannya. Baris kelompok pertama selalu di atas.
 group_pair <- function(data, model, settings, group) {
-  labels <- c(as_text(group$first), as_text(group$second))
-  values <- as.character(group$values)
+  labels <- group_labels(c(group$first, group$second))
+  values <- group_labels(group$values)
   if (length(values) != nrow(data)) stop_user(say("The group column must have one value per respondent.", "Kolom kelompok harus punya satu nilai per responden."))
-  if (!all(nzchar(labels)) || labels[1] == labels[2]) stop_user(say("Choose two different groups.", "Pilih dua kelompok yang berbeda."))
+  if (length(labels) != 2 || anyNA(labels) || !all(nzchar(labels)) || labels[1] == labels[2]) {
+    stop_user(say("Choose two different groups.", "Pilih dua kelompok yang berbeda."))
+  }
   rows <- lapply(labels, function(label) which(values == label))
+  empty <- lengths(rows) == 0
+  if (any(empty)) stop_user(say("No respondents in group: ", "Tidak ada responden di kelompok: "), quote_list(labels[empty]))
   estimate <- function(part) estimate_pls(data[part, , drop = FALSE], model, settings$scheme, settings$consistent, settings$missing)
   fits <- Map(function(part, label) {
     tryCatch(estimate(part), simpulsem_user_error = function(e) {
@@ -62,6 +66,13 @@ group_pair <- function(data, model, settings, group) {
   list(name = as_text(group$name), labels = labels, fits = unname(fits), pooled = pooled, size = unname(size),
        others = nrow(data) - sum(lengths(rows)), usable = all(vapply(c(fits, list(pooled)), is_usable, NA)),
        scores = pooled_scores(pooled))
+}
+
+# Nama kelompok sebagai teks. Angka ditulis lengkap (100000, bukan 1e+05),
+# sama seperti di antarmuka.
+group_labels <- function(x) {
+  text <- if (is.numeric(x)) vapply(x, format, "", scientific = FALSE, digits = 15, trim = TRUE) else trimws(as.character(x))
+  ifelse(is.na(x), NA, text)
 }
 
 # Bobot setiap komposit pada indikator mentah. Untuk higher-order construct,
@@ -237,7 +248,8 @@ bootstrap_probability <- function(first, second, fit) {
   vapply(seq_along(columns), function(j) {
     u <- sort(2 * mean(a[, j]) - a[, j])
     v <- 2 * mean(b[, j]) - b[, j]
-    greater <- 1 - mean(findInterval(v, u)) / length(u)
+    # Pasangan seri dihitung setengah, supaya hasilnya sama bila kelompok ditukar.
+    greater <- 1 - mean(findInterval(v, u) + findInterval(v, u, left.open = TRUE)) / (2 * length(u))
     2 * min(greater, 1 - greater)
   }, 0)
 }

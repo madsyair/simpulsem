@@ -4,7 +4,7 @@
 antarmuka (utas utama)                     pekerja WebAssembly (1 sampai 6)
 main.js  ── state.js; model.js, data.js (murni)      R + engine.R
    │     ── layout.js (murni), canvas.js      web_estimate  → pls_model, estimate_pls
-   │     ── results.js, report.js             web_chunk     → bootstrap_chunk (potongan 100 sampel)
+   │     ── results.js, report.js             web_job       → run_job (potongan 100 sampel)
    └── engine.js ── pesan ────────────────▶   web_result    → bootstrap_summary, predict_pls,
         store.js (IndexedDB)                                   interpret_pls, display_tables
 ```

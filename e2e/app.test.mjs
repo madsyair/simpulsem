@@ -410,6 +410,45 @@ test('perbandingan kelompok dan IPMA: dipilih, dihitung, dilaporkan, disimpan, d
   assert.equal(await page.inputValue('#ipma'), '1-5');
 });
 
+test('kelompok yang hilang dapat dipilih ulang, dan kolom angka bisa menjadi kelompok', async () => {
+  const raw = { ...survey(), Kelas: Array.from({ length: 300 }, (_, k) => 1 + (k % 3)) };
+  const project = { format: 3, raw, codes: '', categories: { constructor: ['x'], Sama: Array(300).fill('a') }, comparison: { column: 'Kelas', first: '2', second: '3' }, settings: { scheme: 'path', consistent: false, missing: 'mean', bootstrap: 0, level: 0.95, seed: 1, ipma: 'none' },
+    model: { constructs: [measured('X', 0, 0), measured('M', 0, 200), measured('Y', 300, 100)], paths: [['X', 'Y'], ['M', 'Y']], interactions: [] } };
+  await openProject(project);
+  assert.deepEqual(await page.locator('#group-column option').allTextContents(), ['Do not compare', 'Kelas']);
+  await page.click('nav [data-view=data]');
+  await page.fill('#missing-codes', '3');
+  await page.press('#missing-codes', 'Enter');
+  await page.click('nav [data-view=model]');
+  assert.equal(await page.inputValue('#group-second'), '');
+  await page.selectOption('#group-second', '2');
+  assert.equal(await page.inputValue('#group-first'), '1');
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+  await page.click('#guide-action');
+  const text = await page.textContent('#view-results');
+  assert.match(text, /The differences have not been tested/);
+  assert.doesNotMatch(text, /tested with .* permutations/);
+});
+
+test('pekerja yang mati di tengah jalan tidak menggantung perhitungan', async (context) => {
+  const other = await browser.newPage();
+  context.after(() => other.close());
+  await other.addInitScript(() => {
+    window.pekerja = [];
+    window.Worker = class extends Worker { constructor(...options) { super(...options); window.pekerja.push(this); } };
+    Object.defineProperty(navigator, 'hardwareConcurrency', { value: 2 });
+  });
+  await other.goto(url);
+  await other.click('#load-example');
+  await other.waitForSelector('#view-model:not([hidden])', { timeout: 60000 });
+  await other.selectOption('#bootstrap', '5000');
+  await other.click('#guide-action');
+  await other.waitForFunction(() => /2 parallel workers/.test(document.querySelector('#guide-text').textContent), null, { timeout: 90000 });
+  await other.evaluate(() => window.pekerja.at(-1).terminate());
+  await other.waitForFunction(() => /Calculation finished/.test(document.querySelector('#guide-text').textContent), null, { timeout: 120000 });
+});
+
 test('file Excel dibuka langsung, dan gambar diunduh sebagai PNG', async () => {
   await page.setInputFiles('#csv-input', path.join(import.meta.dirname, 'survey.xlsx'));
   await page.waitForFunction(() => /30 respondents, 4 numeric columns, 1 missing/.test(document.querySelector('#data-summary').textContent));

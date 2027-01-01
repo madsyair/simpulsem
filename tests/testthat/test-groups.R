@@ -67,6 +67,10 @@ test_that("F-13: peluang bootstrap MGA sama dengan rumus Henseler per pasangan",
   b[, 2] <- b[, 2] - 0.1
   pairs <- outer(2 * mean(a[, 2]) - a[, 2], 2 * mean(b[, 2]) - b[, 2], ">")
   expect_equal(bootstrap_probability(a, b, fit)[1], 2 * min(mean(pairs), 1 - mean(pairs)))
+  # Simetris bila kelompok ditukar, juga saat semua pasangan seri.
+  expect_equal(bootstrap_probability(a, b, fit), bootstrap_probability(b, a, fit))
+  a[, -1] <- 0.3
+  expect_equal(bootstrap_probability(a, a, fit)[1], 1)
 })
 
 test_that("F-11: weight yang berbeda membuat jalur tidak boleh dibandingkan", {
@@ -185,4 +189,19 @@ test_that("FR-012 FR-021: jembatan web sama dengan run_analysis() untuk kelompok
   scope <- new.env(parent = environment(run_analysis))
   eval(parse(text = sub("cores = max.*- 1\\)", "cores = 1", code)), scope)
   expect_equal(scope$result$tables$group_paths, direct$tables$group_paths)
+})
+
+test_that("FR-021: kelompok angka besar sama di aplikasi dan di R, dan kelompok kosong punya pesan sendiri", {
+  set_language("en")
+  on.exit(set_language("id"))
+  example <- example_survey(60)
+  group <- list(name = "Code", values = rep(c(100000, 200000.5), 30), first = "100000", second = "200000.5")
+  expect_equal(compare_groups(example$data, example$model, group, list(bootstrap = 0))$size, c(30, 30))
+  group$second <- "3"
+  expect_error(compare_groups(example$data, example$model, group), "No respondents in group: \"3\"", class = "simpulsem_user_error")
+  result <- run_analysis(example$data, example$model, list(bootstrap = 0), group = group)
+  found <- Filter(function(f) f$stage == "groups", result$findings)
+  expect_match(found[[1]]$text, "No respondents")
+  expect_false("group_paths" %in% names(result$tables))
+  expect_equal(nrow(result$tables$paths), 3)
 })

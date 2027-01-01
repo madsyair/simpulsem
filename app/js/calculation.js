@@ -30,13 +30,13 @@ export async function calculate() {
       );
       app.renderGuide();
     }, controller.signal));
-    if (!output) return;
-    state.snapshot = { output, signature: signed, labels: resultLabels(output), diagram: '', source: { codes: request.codes, answers: request.answers }, language: currentLanguage() };
+    if (output) state.snapshot = { output, signature: signed, labels: resultLabels(output), diagram: '', source: { codes: request.codes, answers: request.answers }, language: currentLanguage() };
   } finally {
     state.running = null;
     app.render();
   }
-  if (state.snapshot?.language !== currentLanguage()) await presentAgain();
+  // Juga setelah dibatalkan: bahasa bisa diganti selama menghitung.
+  if (state.snapshot && state.snapshot.language !== currentLanguage()) await presentAgain();
 }
 
 /** Menambah kolom kode bila gambar memakai kode, misalnya P1 untuk pertanyaan panjang. */

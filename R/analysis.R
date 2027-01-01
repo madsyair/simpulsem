@@ -25,7 +25,7 @@ run_analysis <- function(data, model, settings = list(), cores = 1, group = NULL
   bootstrap <- if (usable && settings$bootstrap > 0) {
     try_user(bootstrap_pls(fit, settings$bootstrap, settings$level, settings$seed, cores))
   }
-  groups <- if (!is.null(group)) compare_groups(data, model, group, settings, cores)
+  groups <- if (!is.null(group)) try_groups(compare_groups(data, model, group, settings, cores))
   analysis_result(fit, settings, bootstrap, groups = groups)
 }
 
@@ -33,6 +33,9 @@ is_usable <- function(fit) fit$converged && !length(inadmissible_reasons(fit))
 
 # NULL bila gagal karena data atau modelnya; galat program tetap terlihat.
 try_user <- function(result) tryCatch(result, simpulsem_user_error = function(e) NULL)
+
+# Kelompok yang tidak dapat dihitung menjadi temuan; analisis utamanya tetap berguna.
+try_groups <- function(result) tryCatch(result, simpulsem_user_error = function(e) list(failed = conditionMessage(e)))
 
 # Fold kecil pada PLSc dapat gagal; hasil lain tetap berguna tanpa PLSpredict.
 try_prediction <- function(fit, seed) {
@@ -49,6 +52,7 @@ analysis_result <- function(fit, settings, bootstrap = NULL, prediction = try_pr
   }
   answers <- path_answers(fit, bootstrap, findings)
   list(
+    ipma = if (!is.null(extras$ipma)) list(sound = is_sound(fit, bootstrap), averages = ipma_averages(extras$ipma$table)),
     settings = settings, sample = fit$sample, version = ENGINE_VERSION, findings = findings,
     answers = answers, sentences = example_sentences(fit, bootstrap, answers),
     early = settings$bootstrap > 0 && settings$bootstrap < RECOMMENDED_SAMPLES,

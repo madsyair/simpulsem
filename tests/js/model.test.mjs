@@ -166,6 +166,8 @@ test('IPMA: hanya tujuan dengan dua konstruk atau lebih yang digambar, dan nama 
   const table = { values: [['Y', 'Y', 'Z'], ['<A>', 'B', 'Y'], [0.5, 0.2, 0.4], [40, 60, 50]] };
   const groups = ipmaGroups(table);
   assert.deepEqual(groups.map(([target]) => target), ['Y']);
-  const picture = ipmaChart(groups[0]);
+  const averages = [{ target: 'Y', importance: 0.35, performance: 50 }];
+  const picture = ipmaChart(groups[0], { averages, sound: true });
+  assert.ok(picture.includes('<rect') && !ipmaChart(groups[0], { averages, sound: false }).includes('<rect'));
   assert.ok(picture.includes('&lt;A&gt;') && !picture.includes('NaN'));
 });

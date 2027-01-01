@@ -22,10 +22,8 @@ interpret_pls <- function(fit, bootstrap = NULL, prediction = NULL, level = 0.95
   if (solution$status == "bad") return(in_stage("solution", list(solution)))
 
   result <- c(list(fit = fit, bootstrap = bootstrap, prediction = prediction, level = level, sound = FALSE), extras)
-  is_bad <- function(findings) any(vapply(findings, function(f) f$status == "bad", NA))
-  measured <- !is_bad(measurement_module()$findings(result))
-  # Jalur, moderasi, dan mediasi hanya dinilai bila pengukuran dan prediktornya layak.
-  result$sound <- measured && !any(structural_module()$statuses(result)$paths$vif == "bad")
+  measured <- is_measured(result)
+  result$sound <- is_sound(fit, bootstrap)
   blocker <- if (!measured) {
     list(finding("bad", say("Fix the measurement model first", "Perbaiki model pengukuran lebih dahulu"), say(
       "The measurement model has serious problems, so the numbers in this stage should not be interpreted yet.",
@@ -45,6 +43,15 @@ interpret_pls <- function(fit, bootstrap = NULL, prediction = NULL, level = 0.95
       "Hasil ini menunjukkan apakah data sesuai dengan model Anda. Arah jalur berasal dari teori dan desain penelitian, bukan dari perhitungan."
     ))))
   )
+}
+
+is_measured <- function(result) !any(vapply(measurement_module()$findings(result), function(f) f$status == "bad", NA))
+
+# Jalur, moderasi, mediasi, dan IPMA hanya ditafsirkan bila pengukuran dan
+# prediktornya layak.
+is_sound <- function(fit, bootstrap) {
+  result <- list(fit = fit, bootstrap = bootstrap)
+  is_measured(result) && !any(structural_module()$statuses(result)$paths$vif == "bad")
 }
 
 in_stage <- function(stage, findings) lapply(findings, function(f) c(f, list(stage = stage)))
