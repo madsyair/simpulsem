@@ -35,6 +35,8 @@ export const pls = {
       t(`${sample.n_used} of ${sample.n_total} respondents used; ${sample.n_missing} missing value${sample.n_missing === 1 ? '' : 's'}, handled by ${treatment}.`,
         `${sample.n_used} dari ${sample.n_total} responden dipakai; ${sample.n_missing} missing value, ditangani dengan ${treatment}.`),
     ];
+    if (settings.consistent && (higher || interactions.length)) lines.push(t('Measurement error is also removed from products of construct scores and from higher-order constructs (Dijkstra and Schermelleh-Engel, 2014; Van Riel et al., 2017).',
+      'Measurement error juga dikeluarkan dari hasil kali skor konstruk dan dari higher-order construct (Dijkstra dan Schermelleh-Engel, 2014; Van Riel dkk., 2017).'));
     if (higher) lines.push(t('Higher-order constructs estimated with the disjoint two-stage approach.', 'Higher-order construct diestimasi dengan disjoint two-stage approach.'));
     if (interactions.length) lines.push(t('Interactions and quadratic effects estimated with the two-stage approach: products of standardized construct scores, not standardized again.',
       'Interaksi dan quadratic effect diestimasi dengan two-stage approach: hasil kali skor konstruk baku, tanpa distandardisasi ulang.'));

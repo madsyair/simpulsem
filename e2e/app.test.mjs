@@ -307,7 +307,7 @@ test('tombol yang hilang memindahkan fokus, dan Esc membatalkan seretan indikato
   await page.mouse.up();
   assert.equal(await page.locator('.ghost').count(), 0);
   await page.click('#about');
-  assert.match(await page.textContent('#about-dialog'), /Version 0\.5\.1/);
+  assert.match(await page.textContent('#about-dialog'), /Version 0\.5\.2/);
   await shot('8-tentang');
   await page.click('#about-close');
 });
@@ -608,7 +608,7 @@ test('interaksi tiga arah: ditambahkan dari panah moderasi, dihitung, digambar, 
   const raw = await savedOld();
   const block = (name, x, y) => ({ name, mode: 'reflective', indicators: Object.keys(raw.raw).filter((column) => column.startsWith(name)).slice(0, 3), x, y });
   await openProject({ ...raw, comparison: null, rivals: [], model: { constructs: [block('QUA', 0, 200), block('IMA', 0, 0), block('SAT', 0, 400), block('LOY', 500, 200)], paths: [['QUA', 'LOY'], ['IMA', 'LOY']], interactions: [['QUA', 'IMA', 'LOY']] },
-    settings: { ...raw.settings, bootstrap: 200, ipma: 'none', nca: 'none', copula: false } });
+    settings: { ...raw.settings, bootstrap: 500, ipma: 'none', nca: 'none', copula: false } });
   await page.locator('#board .interaction').first().focus();
   await page.keyboard.press('Enter');
   await page.click('#toolbar summary:has-text("three-way")');
@@ -631,6 +631,28 @@ test('interaksi tiga arah: ditambahkan dari panah moderasi, dihitung, digambar, 
   assert.deepEqual(project.model.interactions.at(-1), ['QUA', 'IMA', 'LOY', 'SAT']);
   await openProject(project);
   assert.equal(await page.locator('#board .interaction').count(), 4);
+});
+
+test('PLSc menghitung interaksi dan higher-order construct, dan menjelaskan koreksinya', async () => {
+  const raw = await savedOld();
+  const block = (name, x, y) => ({ name, mode: 'reflective', indicators: Object.keys(raw.raw).filter((column) => column.startsWith(name)).slice(0, 3), x, y });
+  const settings = { ...raw.settings, bootstrap: 500, consistent: true };
+  await openProject({ ...raw, settings, model: { constructs: [block('QUA', 0, 200), block('IMA', 0, 0), block('LOY', 500, 200)], paths: [['QUA', 'LOY'], ['IMA', 'LOY']], interactions: [['QUA', 'IMA', 'LOY'], ['QUA', 'QUA', 'LOY']] } });
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+  await page.click('#guide-action');
+  let text = await page.textContent('#view-results');
+  assert.match(text, /Measurement error is also removed from products/);
+  assert.match(text, /PLSc and quadratic effects/);
+  const higher = { name: 'BRAND', mode: 'formative', indicators: [], components: ['QUA', 'IMA'], x: 200, y: 200 };
+  await openProject({ ...raw, settings, model: { constructs: [block('QUA', 0, 0), block('IMA', 0, 400), higher, block('LOY', 500, 200)], paths: [['BRAND', 'LOY']], interactions: [] } });
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+  await page.click('#guide-action');
+  text = await page.textContent('#view-results');
+  assert.match(text, /Consistent PLS \(PLSc\)/);
+  assert.match(text, /higher-order constructs \(Dijkstra/);
+  await openProject(raw);
 });
 
 // ---- Editor data ----

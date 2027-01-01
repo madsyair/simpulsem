@@ -205,6 +205,46 @@ const steps = [
     ],
   },
   {
+    title: ['Optional: does the indirect effect depend on the moderator?', 'Opsional: apakah indirect effect bergantung pada moderator?'],
+    body: [
+      `<p>In this model Quality affects Loyalty through Satisfaction, and Image changes the first leg. The indirect effect therefore has no single value. <b>Conditional indirect effects</b> shows it when the moderator is low, average, and high. The <b>index of moderated mediation</b> is the change in the indirect effect when the moderator rises by one SD.</p>
+       <p>Decide from the index: if its interval contains zero, you cannot claim that the indirect effect depends on the moderator. One row being significant and another not is not enough.</p>`,
+      `<p>Di model ini Kualitas memengaruhi Loyalitas lewat Kepuasan, dan Citra mengubah ruas pertamanya. Karena itu indirect effect-nya tidak hanya satu nilai. <b>Conditional indirect effects</b> menampilkannya saat moderator rendah, rata-rata, dan tinggi. <b>Index of moderated mediation</b> adalah perubahan indirect effect bila moderator naik satu SD.</p>
+       <p>Putuskan dari index itu: bila intervalnya memuat nol, Anda belum dapat menyatakan bahwa indirect effect bergantung pada moderator. Satu baris signifikan dan baris lain tidak, itu belum cukup.</p>`,
+    ],
+    image: '29', alt: ['Index of moderated mediation', 'Index of moderated mediation'],
+    marks: [
+      ['The index and its interval. Read this first.', 'Index dan intervalnya. Baca ini lebih dulu.'],
+      ['The indirect effect at three levels of the moderator.', 'Indirect effect pada tiga tingkat moderator.'],
+    ],
+  },
+  {
+    title: ['Optional: add a second moderator', 'Opsional: tambah moderator kedua'],
+    body: [
+      `<p>A three-way interaction asks whether a moderation itself depends on another construct. Add a moderation first. Then click its purple arrow, open <b>Add a second moderator</b>, and choose the construct. SimpulSEM adds the paths and two-way interactions that are needed.</p>
+       <p>Use this only when your theory predicts it. These effects are usually small, so you need many respondents; the results warn you when the sample is too small.</p>`,
+      `<p>Interaksi tiga arah menanyakan apakah suatu moderasi juga bergantung pada konstruk lain. Tambahkan dulu moderasinya. Lalu klik panah ungunya, buka <b>Tambah moderator kedua</b>, dan pilih konstruknya. SimpulSEM ikut menambahkan jalur dan interaksi dua arah yang diperlukan.</p>
+       <p>Pakai hanya bila teori Anda memperkirakannya. Pengaruh seperti ini biasanya kecil, jadi respondennya harus banyak; hasil perhitungan memberi peringatan bila sampelnya terlalu kecil.</p>`,
+    ],
+    image: '30', alt: ['A selected moderation', 'Moderasi yang dipilih'],
+    marks: [
+      ['Click the arrow of the moderation.', 'Klik panah moderasinya.'],
+      ['Choose the second moderator.', 'Pilih moderator kedua.'],
+    ],
+  },
+  {
+    title: ['Optional: read the four lines', 'Opsional: baca keempat garisnya'],
+    body: [
+      `<p>Each line is the relationship at one combination of the two moderators, low (−1 SD) or high (+1 SD). Colour shows the first moderator; solid or dashed shows the second. Look at the three-way coefficient first. Only if its interval excludes zero, go on to <b>Slope differences</b>, and read the p value with the Holm correction, because six pairs are tested at once.</p>`,
+      `<p>Setiap garis adalah hubungan pada satu kombinasi kedua moderator, rendah (−1 SD) atau tinggi (+1 SD). Warnanya menunjukkan moderator pertama; garis utuh atau putus-putus menunjukkan moderator kedua. Lihat dulu koefisien interaksi tiga arahnya. Hanya bila intervalnya tidak memuat nol, lanjutkan ke <b>Selisih slope</b>, dan baca p value dengan koreksi Holm karena enam pasangan diuji sekaligus.</p>`,
+    ],
+    image: '31', alt: ['Four simple slopes', 'Empat simple slopes'],
+    marks: [
+      ['Four lines, one for each combination.', 'Empat garis, satu untuk setiap kombinasi.'],
+      ['Tests of the differences between two lines.', 'Uji selisih antara dua garis.'],
+    ],
+  },
+  {
     title: ['Optional: build a higher-order construct', 'Opsional: buat higher-order construct'],
     body: [
       `<p>A higher-order construct is a broad concept made up of several constructs. Create the components first. Then open <b>Higher-order construct</b> under Paths, tick the components, and type a name. Press <b>Combine</b>. Their paths move to the new construct.</p>`,
@@ -260,6 +300,29 @@ const steps = [
     ],
   },
   {
+    title: ['Optional: compare three to five groups', 'Opsional: bandingkan tiga sampai lima kelompok'],
+    body: [
+      `<p>If your column has more than two groups, tick the others under the first two, or press <b>Choose all groups</b>. The practice file has two classes, so this picture uses a copy in which some respondents were moved to a class C.</p>`,
+      `<p>Bila kolom Anda memuat lebih dari dua kelompok, centang kelompok lainnya di bawah dua yang pertama, atau tekan <b>Pilih semua kelompok</b>. File latihan hanya punya dua kelas, jadi gambar ini memakai salinannya dengan sebagian responden dipindahkan ke kelas C.</p>`,
+    ],
+    image: '34', alt: ['Choosing three groups', 'Memilih tiga kelompok'],
+    marks: [
+      ['The first two groups.', 'Dua kelompok pertama.'],
+      ['The other groups.', 'Kelompok lainnya.'],
+    ],
+  },
+  {
+    title: ['Optional: read the test across all groups', 'Opsional: baca uji semua kelompok'],
+    body: [
+      `<p>Start with <b>Test across all groups</b>: is there any difference at all? If so, the next tables show which pairs differ. Use the p value with the Holm correction, because testing many pairs raises the chance of a false finding. MICOM is checked for every pair; compare only paths marked "yes" under Comparable.</p>`,
+      `<p>Mulai dari <b>Uji semua kelompok sekaligus</b>: adakah perbedaan sama sekali? Bila ada, tabel berikutnya menunjukkan pasangan mana yang berbeda. Pakai p value dengan koreksi Holm, karena menguji banyak pasangan memperbesar peluang temuan keliru. MICOM diperiksa untuk setiap pasangan; bandingkan hanya jalur yang bertanda "ya" di kolom Dapat dibandingkan.</p>`,
+    ],
+    image: '35', alt: ['Test across all groups', 'Uji semua kelompok'],
+    marks: [
+      ['One test per path, across all groups.', 'Satu uji per jalur, untuk semua kelompok.'],
+    ],
+  },
+  {
     title: ['Optional: read the IPMA', 'Opsional: baca IPMA'],
     body: [
       `<p>Each dot is a construct that leads to the target. Further right means more important, higher means better performance. Constructs in the shaded corner matter more than average but perform below average, so discuss them first. The map shows associations in your data; it does not promise what an action will achieve.</p>`,
@@ -267,6 +330,29 @@ const steps = [
     ],
     image: '19', alt: ['Importance-performance map', 'Importance-performance map'],
     marks: [['The map for one target construct.', 'Peta untuk satu konstruk tujuan.']],
+  },
+  {
+    title: ['Optional: save a competing model', 'Opsional: simpan model pembanding'],
+    body: [
+      `<p>Two theories may lead to two models. Draw the first, press <b>Save for comparison</b>, and then change the paths on the canvas. The saved model keeps its own name, which you can change. Press <b>Calculate</b> to compare them.</p>`,
+      `<p>Dua teori dapat menghasilkan dua model. Gambar yang pertama, tekan <b>Simpan sebagai pembanding</b>, lalu ubah jalurnya di kanvas. Model yang disimpan punya nama sendiri dan dapat Anda ganti. Tekan <b>Hitung</b> untuk membandingkannya.</p>`,
+    ],
+    image: '32', alt: ['A saved model', 'Model yang disimpan'],
+    marks: [
+      ['The saved model. Open or remove it here.', 'Model yang disimpan. Buka atau hapus di sini.'],
+      ['Save the model that is on the canvas now.', 'Simpan model yang ada di kanvas sekarang.'],
+    ],
+  },
+  {
+    title: ['Optional: read the model comparison', 'Opsional: baca perbandingan modelnya'],
+    body: [
+      `<p><b>BIC</b> weighs how much is explained against the number of predictors; lower is better. The weight next to it tells how much the data favour each model among those compared. <b>CVPAT</b> tests which model predicts new respondents better. Neither can tell you which model is true, so choose the models from theory before you look.</p>`,
+      `<p><b>BIC</b> menimbang besarnya varians yang dijelaskan dengan banyaknya prediktor; makin kecil makin baik. Bobot di sampingnya menunjukkan seberapa kuat data mendukung setiap model di antara yang dibandingkan. <b>CVPAT</b> menguji model mana yang lebih baik memprediksi responden baru. Keduanya tidak dapat menunjukkan model mana yang benar, jadi pilih modelnya dari teori sebelum melihat hasil.</p>`,
+    ],
+    image: '33', alt: ['Model comparison', 'Perbandingan model'],
+    marks: [
+      ['BIC and weight of each model.', 'BIC dan bobot setiap model.'],
+    ],
   },
   {
     title: ['Optional: find what must be in place first (NCA)', 'Opsional: cari yang harus ada lebih dulu (NCA)'],
@@ -415,7 +501,7 @@ ${steps.map(section).join('\n')}
 <h2>${pick(['When something goes wrong', 'Bila ada masalah'])}</h2>
 <dl>${problems.map(([problem, answer]) => `<dt>${pick(problem)}</dt><dd>${pick(answer)}</dd>`).join('')}</dl>
 <h2>${pick(['What SimpulSEM cannot do yet', 'Yang belum tersedia'])}</h2>
-<p>${pick(['PLSc with moderation or higher-order constructs, comparing three or more groups at once, NCA, FIMIX and POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, and CB-SEM.', 'PLSc dengan moderasi atau higher-order construct, membandingkan tiga kelompok atau lebih sekaligus, NCA, FIMIX dan POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, dan CB-SEM.'])}</p>
+<p>${pick(['FIMIX and POS, CTA-PLS, GSCA, and CB-SEM.', 'FIMIX dan POS, CTA-PLS, GSCA, dan CB-SEM.'])}</p>
 </main></body></html>
 `;
 }

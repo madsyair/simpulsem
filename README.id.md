@@ -52,13 +52,14 @@ atau, dengan pak, `pak::pak("madsyair/simpulsem")`. Untuk memeriksa silang hasil
 
 | Sudah | Belum (rencana versinya) |
 |---|---|
-| PLS dan PLSc; weighting scheme path, factor, centroid | PLSc dengan interaksi atau higher-order construct (0.5.2) |
-| Moderasi dengan simple slopes, quadratic effect | Interaksi tiga arah, index of moderated mediation (0.5.2) |
-| Konstruk reflektif, formatif, dan higher-order | Membandingkan tiga kelompok atau lebih sekaligus, membandingkan model dengan BIC (0.5.2) |
-| Perbandingan dua kelompok: MICOM, permutation test, bootstrap MGA | FIMIX, POS (0.8.0) |
-| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF, redundancy analysis untuk konstruk formatif | CTA-PLS (0.6.1) |
-| R², f², SRMR (saturated dan estimated model), mediasi, importance-performance map (IPMA) dengan skala jawaban per kolom | GSCA (0.6.0), CB-SEM (0.7.0) |
-| Necessary condition analysis (NCA), juga digabung dengan IPMA (cIPMA) | Membandingkan dua model dengan CVPAT di aplikasi (0.5.2); di R pakai `compare_predictions()` |
+| PLS dan PLSc, juga dengan interaksi dan higher-order construct; weighting scheme path, factor, centroid | GSCA (0.6.0), CB-SEM (0.7.0) |
+| Moderasi dengan simple slopes, quadratic effect, interaksi tiga arah, index of moderated mediation | CTA-PLS (0.6.1) |
+| Konstruk reflektif, formatif, dan higher-order | FIMIX, POS (0.8.0) |
+| Perbandingan dua sampai lima kelompok: MICOM, permutation test, bootstrap MGA | |
+| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF, redundancy analysis untuk konstruk formatif | |
+| R², f², SRMR (saturated dan estimated model), mediasi, importance-performance map (IPMA) dengan skala jawaban per kolom | |
+| Necessary condition analysis (NCA), juga digabung dengan IPMA (cIPMA) | |
+| Membandingkan model dengan BIC dan CVPAT | |
 | PLSpredict dan CVPAT terhadap dua pembanding; Gaussian copula untuk memeriksa endogenitas; percentile bootstrap paralel | |
 | Tabel data, keterangan variabel, dan penyiapan data dengan riwayat yang dapat dibatalkan dan diulang di R; menambah responden atau kolom dari file kedua | |
 | Membuka Excel, CSV, dan SPSS (.sav, .zsav) beserta label dan kode missing value; laporan HTML, Quarto dan R Markdown, CSV, PNG, SVG, R script; dwibahasa | |
@@ -68,11 +69,12 @@ atau, dengan pak, `pak::pak("madsyair/simpulsem")`. Untuk memeriksa silang hasil
 
 - Path coefficient dan R² model reputasi perusahaan sama dengan yang diterbitkan Hair dkk. (2022) sampai tiga desimal.
 - Weight, loading, path, R², f², dan SRMR dibandingkan otomatis dengan package R [cSEM](https://github.com/FloSchuberth/cSEM); reliabilitas dan HTMT dengan [seminr](https://github.com/sem-in-r/seminr).
+- PLSc dengan interaksi cocok dengan cSEM, dengan selisih kecil karena pembaginya berbeda. PLSc dengan higher-order construct formatif menghasilkan nilai populasi Van Riel dkk. (2017).
 - MICOM dan IPMA cocok dengan `testMICOM()` dan `doIPMA()` di cSEM.
 - Effect size dan bottleneck table NCA sama dengan package R [NCA](https://cran.r-project.org/package=NCA). Redundancy analysis sama dengan hasil SmartPLS yang diterbitkan untuk model reputasi perusahaan sampai tiga desimal.
 - CVPAT memberi kesimpulan yang sama dengan kode penulisnya pada contoh reputasi perusahaan. Nilai loss-nya sedikit berbeda karena SimpulSEM memprediksi dari konstruk paling awal di model, sedangkan kode itu dari prediktor langsungnya.
 - Gaussian copula diperiksa dengan simulasi. Hasilnya buruk bila skor mendekati normal atau konstruknya hanya punya satu pertanyaan, jadi SimpulSEM melewati jalur seperti itu dan menyebutkan sebabnya.
-- Higher-order construct cocok dengan two-stage approach di seminr. Interaksi sama dengan regresi pada skor konstruk; hasil kalinya tidak distandardisasi ulang, jadi koefisiennya adalah perubahan slope per satu simpangan baku moderator.
+- Higher-order construct cocok dengan two-stage approach di seminr, dan dengan contoh terbitan Sarstedt dkk. (2019) sampai tiga desimal. Interaksi sama dengan regresi pada skor konstruk; hasil kalinya tidak distandardisasi ulang, jadi koefisiennya adalah perubahan slope per satu simpangan baku moderator.
 - Hasil di browser sama dengan hasil di R untuk random seed yang sama, berapa pun banyaknya core CPU.
 - File hasil yang diterbitkan pembuat SmartPLS juga cocok: skor konstruk 336 responden (sampai sembilan desimal), moderasi beserta simple slopes, moderated mediation, dan template Excel cIPMA. SmartPLS sendiri belum pernah kami jalankan.
 

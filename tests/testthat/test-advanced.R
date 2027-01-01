@@ -100,7 +100,6 @@ test_that("F-09: interaksi yang tidak masuk akal ditolak dengan alasan", {
   expect_user_error(moderated_model(list(c("X", "Z", "Y"))), "tidak ada")
   expect_user_error(moderated_model(list(c("X", "Y", "M"))), "main effect")
   expect_user_error(moderated_model(list(c("X", "M", "Y"), c("M", "X", "Y"))), "dua kali")
-  expect_user_error(estimate_pls(moderated_data(), moderated_model(), consistent = TRUE), "PLSc")
   binary <- moderated_data(100)
   binary[c("x1", "x2", "x3")] <- rep(c(0, 1), 50)
   model <- pls_model(list(construct("X", "x1"), construct("Y", "y1")), list(c("X", "Y")), list(c("X", "X", "Y")))

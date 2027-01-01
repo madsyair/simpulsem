@@ -58,10 +58,8 @@ judge_effect_sizes <- function(fit) {
 # Galat ukur melemahkan koefisien PLS baku dan, bila prediktor berkorelasi,
 # memindahkan pengaruh satu prediktor ke prediktor lain.
 judge_attenuation <- function(fit) {
-  # PLSc tidak tersedia untuk model dua tahap, jadi tidak disarankan di sana.
-  two_stage <- !is.null(fit$model$lower) || !is.null(fit$model$interactions)
   correlated <- nrow(fit$reliability) && any(colSums(fit$model$structure) > 1)
-  if (!inherits(fit, "pls_fit") || is_corrected(fit) || two_stage || !correlated) return(list())
+  if (!inherits(fit, "pls_fit") || is_corrected(fit) || !correlated) return(list())
   list(finding("info", say("Compare with PLSc", "Bandingkan dengan PLSc"), say(
     paste("Standard PLS-SEM does not correct for measurement error. When predictors are correlated, a path that is really zero can look significant.",
           "If your constructs are reflective, also run consistent PLS (PLSc) and report any difference in the conclusions."),
@@ -142,6 +140,8 @@ structural_data <- function(result) {
   # bagian dari model korelasi antarindikator.
   linear <- structural_model(fit$correlation, model$inner)$paths
   implied <- implied_correlation(fit$correlation, linear, model)
+  # Komponen higher-order construct berupa skor; PLSc melemahkannya kembali agar sebanding dengan data.
+  loadings <- if (is_corrected(fit)) fit$loadings * sqrt(part_quality(model$item, fit$lower)) else fit$loadings
   list(
     paths = cbind(
       data.frame(from = model$nodes[edges[, 1]], to = model$nodes[edges[, 2]]),
@@ -150,7 +150,7 @@ structural_data <- function(result) {
     r2 = r2_table(fit),
     total = parameter_table(result, "total"),
     fit = data.frame(measure = c("Saturated model", "Estimated model"), value = c(
-      srmr(fit$r, fit$loadings, fit$correlation, model), srmr(fit$r, fit$loadings, implied, model)
+      srmr(fit$r, loadings, fit$correlation, model), srmr(fit$r, loadings, implied, model)
     ))
   )
 }

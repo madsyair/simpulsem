@@ -1,0 +1,52 @@
+# Galat tipe I istilah nonlinear pada PLSc (F-29), dibandingkan dengan PLS biasa pada data yang sama.
+# Jalankan dari akar repo: Rscript laporan/simulasi-plsc.R [ulangan] [sampel bootstrap] [inti]
+# Lamanya sekitar 30 menit dengan 10 inti, jadi terpisah dari hitung.R. Hasilnya dibaca hitung.R.
+suppressMessages(pkgload::load_all(".", quiet = TRUE))
+argumen <- as.integer(commandArgs(TRUE))
+pilih <- function(k, bawaan) if (length(argumen) < k) bawaan else argumen[k]
+ulangan <- pilih(1, 1000)
+sampel <- pilih(2, 300)
+inti <- pilih(3, max(1, parallel::detectCores() - 2))
+istilah <- list(
+  "Interaksi dua arah" = list(c("X", "W", "Y")),
+  "Quadratic effect" = list(c("X", "X", "Y")),
+  "Interaksi tiga arah" = list(c("X", "W", "Y"), c("X", "Z", "Y"), c("W", "Z", "Y"), c("X", "W", "Y", "Z"))
+)
+# Semua jalur linear benar, semua istilah nonlinear nol; prediktor berkorelasi 0,3.
+buat_data <- function(n, loading, nama) {
+  p <- length(nama) - 1
+  laten <- matrix(rnorm(n * p), n) %*% chol(matrix(.3, p, p) + diag(.7, p))
+  lurus <- drop(laten %*% c(.4, .3, .2)[seq_len(p)])
+  laten <- cbind(laten, lurus + rnorm(n, sd = sqrt(max(.1, 1 - var(lurus)))))
+  data <- do.call(cbind, lapply(seq_len(p + 1), function(j) loading * laten[, j] + matrix(rnorm(3 * n, sd = sqrt(1 - loading^2)), n)))
+  stats::setNames(as.data.frame(data), unlist(lapply(nama, paste0, 1:3)))
+}
+satu_kondisi <- function(jenis, n, loading) {
+  nama <- if (jenis == "Interaksi tiga arah") c("X", "W", "Z", "Y") else c("X", "W", "Y")
+  model <- pls_model(lapply(nama, function(v) construct(v, paste0(v, 1:3))), lapply(setdiff(nama, "Y"), c, "Y"), istilah[[jenis]])
+  suku <- utils::tail(model$interactions$term, 1)
+  taksir <- function(data) {
+    vapply(c(TRUE, FALSE), function(konsisten) {
+      fit <- tryCatch(estimate_pls(data, model, consistent = konsisten), simpulsem_user_error = function(e) NULL)
+      if (is.null(fit) || any(admissibility_checks(fit)[IMPOSSIBLE])) NA_real_ else fit$paths[suku, "Y"]
+    }, 0)
+  }
+  ulang <- function(i) {
+    set.seed(1000 * i + n)
+    data <- buat_data(n, loading, nama)
+    asli <- taksir(data)
+    tarikan <- replicate(sampel, taksir(data[sample.int(n, replace = TRUE), ]))
+    batas <- apply(tarikan, 1, quantile, c(.025, .975), na.rm = TRUE)
+    c(ifelse(is.na(asli), NA, batas[1, ] > 0 | batas[2, ] < 0), mean(is.na(tarikan[1, ])))
+  }
+  hasil <- do.call(rbind, parallel::mclapply(seq_len(ulangan), ulang, mc.cores = inti))
+  data.frame(istilah = jenis, n, loading, ulangan, sampel, plsc = 100 * mean(hasil[, 1], na.rm = TRUE), pls = 100 * mean(hasil[, 2]),
+             tidak_layak = 100 * mean(is.na(hasil[, 1])), dibuang = 100 * mean(hasil[, 3]))
+}
+kondisi <- data.frame(
+  istilah = rep(names(istilah), c(4, 2, 2)), n = c(100, 200, 200, 500, 200, 500, 200, 500), loading = c(.8, .7, .8, .8, .8, .8, .8, .8)
+)
+if (!is.na(pilih(4, NA))) kondisi <- kondisi[pilih(4, NA), ]
+hasil <- do.call(rbind, lapply(seq_len(nrow(kondisi)), function(k) satu_kondisi(kondisi$istilah[k], kondisi$n[k], kondisi$loading[k])))
+print(hasil, digits = 3)
+if (is.na(pilih(4, NA))) utils::write.csv(hasil, "laporan/data/plsc_simulasi.csv", row.names = FALSE)

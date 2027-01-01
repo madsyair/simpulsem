@@ -25,10 +25,6 @@ DEFAULT_TOLERANCE <- 1e-7
 estimate_pls <- function(data, model, scheme = "path", consistent = FALSE, missing = "mean") {
   if (!inherits(model, "pls_model")) stop_user(say("`model` must come from pls_model().", "`model` harus dibuat dengan pls_model()."))
   check_choice(scheme, say("The weighting scheme", "Weighting scheme"), SCHEMES)
-  if (isTRUE(consistent) && (!is.null(model$lower) || !is.null(model$interactions))) {
-    stop_user(say("PLSc is not available yet for interactions and higher-order constructs. Choose PLS-SEM.",
-                  "PLSc belum tersedia untuk interaksi dan higher-order construct. Pilih PLS-SEM."))
-  }
   prepared <- prepare_data(data, model, missing)
   fit <- fit_matrix(prepared$x, model, list(scheme = scheme, consistent = isTRUE(consistent)))
   fit$raw <- prepared$x
@@ -54,7 +50,7 @@ fit_matrix <- function(x, model, settings, start = NULL) {
   x <- x[, model$item, drop = FALSE]
   scaled <- standardise(impute_mean(x))
   r <- crossprod(scaled$z) / (nrow(x) - 1)
-  fit <- c(list(z = scaled$z), fit_correlation(r, nrow(x), model, settings, start$weights))
+  fit <- c(list(z = scaled$z), fit_correlation(r, nrow(x), model, settings, start$weights, lower))
   fit$scaling <- scaled[c("mean", "sd")]
   if (!is.null(model$interactions)) fit <- fit_interactions(fit)
   if (!is.null(lower)) {
@@ -70,25 +66,32 @@ construct_scores <- function(fit) fit$z %*% fit$weights
 # Tahap kedua two-stage approach (F-09): istilah interaksi adalah hasil kali
 # skor konstruk baku. Hasil kali itu tidak dibakukan ulang, sehingga
 # koefisiennya langsung menyatakan perubahan slope per 1 SD moderator.
+# Pada PLSc, kovarians hasil kalinya dikoreksi lebih dahulu (F-29).
 fit_interactions <- function(fit) {
-  model <- fit$model
-  terms <- unique_terms(model$interactions)
-  scores <- construct_scores(fit)
-  products <- term_products(scores, terms)
-  means <- colMeans(products)
-  spread <- apply(products, 2, stats::sd)
-  if (any(spread < sqrt(.Machine$double.eps))) {
-    stop_user(say("This interaction does not vary in the data: ", "Interaksi ini tidak bervariasi di data: "),
-              quote_list(terms$term[spread < sqrt(.Machine$double.eps)]))
+  terms <- unique_terms(fit$model$interactions)
+  nodes <- if (is_corrected(fit)) latent_products(fit, construct_scores(fit), terms) else observed_products(fit, terms)
+  flat <- nodes$spread < sqrt(.Machine$double.eps)
+  if (any(flat)) {
+    stop_user(say("This interaction does not vary in the data: ", "Interaksi ini tidak bervariasi di data: "), quote_list(terms$term[flat]))
   }
-  structural <- structural_model(stats::cor(cbind(scores, products)), model$structure)
-  structural$paths[terms$term, ] <- structural$paths[terms$term, ] / spread
+  structural <- structural_model(nodes$correlation, fit$model$structure)
+  structural$paths[terms$term, ] <- structural$paths[terms$term, ] / nodes$spread
   fit[names(structural)] <- structural
-  fit$product_mean <- means
+  fit$product_mean <- nodes$mean
+  if (is_corrected(fit)) fit$node_correlation <- nodes$correlation
   fit
 }
 
-fit_correlation <- function(r, n, model, settings, reference = NULL) {
+observed_products <- function(fit, terms) {
+  scores <- construct_scores(fit)
+  products <- term_products(scores, terms)
+  spread <- apply(products, 2, stats::sd)
+  # Istilah yang tidak bervariasi ditolak pemanggilnya dengan pesan yang jelas.
+  correlation <- suppressWarnings(stats::cor(cbind(scores, products)))
+  list(correlation = correlation, spread = spread, mean = colMeans(products))
+}
+
+fit_correlation <- function(r, n, model, settings, reference = NULL, lower = NULL) {
   outer <- outer_weights(r, model, settings$scheme, DEFAULT_MAX_ITERATIONS, DEFAULT_TOLERANCE, reference)
   weights <- outer$weights
   cross <- r %*% weights
@@ -104,14 +107,17 @@ fit_correlation <- function(r, n, model, settings, reference = NULL) {
     rho_a(weights[rows, j], r[rows, rows])
   }, 0)
   if (settings$consistent) {
-    corrected <- correct_attenuation(weights, loadings, correlation, reliability, model)
+    corrected <- correct_attenuation(r, weights, loadings, reliability, model, lower)
+    weights <- corrected$weights
     loadings <- corrected$loadings
     correlation <- corrected$correlation
+  } else {
+    corrected <- NULL
   }
   c(
     list(model = model, settings = settings, n = n, r = r, weights = weights, loadings = loadings,
          cross_loadings = cross, correlation = correlation, iterations = outer$iterations,
-         converged = outer$converged, rho_a = reliability,
+         converged = outer$converged, rho_a = reliability, quality = corrected$quality, reported_weights = corrected$reported,
          reliability = if (is.null(reference)) reliability_table(r, loadings, reliability, model)),
     structural_model(correlation, model$inner)
   )
@@ -126,10 +132,11 @@ is_corrected <- function(fit) isTRUE(fit$settings$consistent)
 # korelasi yang mustahil. rho_A tidak dipakai dalam estimasi PLS baku.
 admissibility_checks <- function(fit) {
   slack <- 1e-8
-  eigenvalues <- eigen(fit$correlation, symmetric = TRUE, only.values = TRUE)$values
+  correlation <- fit$node_correlation %||% fit$correlation
+  eigenvalues <- eigen(correlation, symmetric = TRUE, only.values = TRUE)$values
   c(
     not_positive = min(eigenvalues) < -slack,
-    correlation = any(abs(fit$correlation) > 1 + slack),
+    correlation = any(abs(correlation) > 1 + slack),
     r2 = any(fit$r2 > 1 + slack | fit$r2 < -slack),
     loading = any(abs(fit$loadings) > 1 + slack),
     rho_a = is_corrected(fit) && any(fit$rho_a > 1 + slack)
@@ -152,25 +159,6 @@ inadmissible_reasons <- function(fit) {
     rho_a = say("a rho_A value exceeds 1", "ada rho_A di atas 1")
   )
   unname(texts[names(checks)[checks]])
-}
-
-# Koreksi atenuasi PLSc (F-05). Korelasi terkoreksi di atas 1 berarti solusi
-# tidak wajar dan dilaporkan, bukan dipotong diam-diam.
-correct_attenuation <- function(weights, loadings, correlation, reliability, model) {
-  if (any(!is.finite(reliability) | reliability <= 0)) {
-    stop_user(say("PLSc cannot be used: rho_A is inadmissible for ", "PLSc tidak dapat dipakai: nilai rho_A tidak layak (inadmissible) pada "),
-              quote_list(names(reliability)[!is.finite(reliability) | reliability <= 0]), ".")
-  }
-  quality <- stats::setNames(rep(1, length(model$constructs)), model$constructs)
-  quality[names(reliability)] <- reliability
-  correlation <- correlation / sqrt(tcrossprod(quality))
-  diag(correlation) <- 1
-  for (name in names(reliability)) {
-    rows <- model$block[[name]]
-    w <- weights[rows, name]
-    loadings[rows, name] <- w * sqrt(quality[[name]]) / sum(w^2)
-  }
-  list(loadings = loadings, correlation = correlation)
 }
 
 reliability_table <- function(r, loadings, rho, model) {
@@ -196,7 +184,7 @@ parameter_values <- function(fit) {
     specific = vapply(index$routes, function(route) prod(fit$paths[route]), 0),
     total = fit$total[index$reach],
     loadings = c(fit$loadings[index$cells], fit$lower$loadings[index$lower_cells]),
-    weights = c(fit$weights[index$cells], fit$lower$weights[index$lower_cells]),
+    weights = c((fit$reported_weights %||% fit$weights)[index$cells], fit$lower$weights[index$lower_cells]),
     htmt = c(pair_values(fit, index$pairs), pair_values(fit$lower, index$lower_pairs)),
     slopes = simple_slopes(fit), differences = slope_differences(fit),
     moderated = moderated_indexes(fit), conditional = conditional_effects(fit)

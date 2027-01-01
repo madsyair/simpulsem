@@ -2,7 +2,7 @@
 // npm run build; gambarnya diambil dari aplikasi yang sungguhan, jadi manual
 // cukup dibuat ulang bila tampilannya berubah.
 import { spawn } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
@@ -115,6 +115,8 @@ async function shoot(browser, language) {
   await page.click('#guide-action');
   await scrollTo('#table-slopes');
   await take('14', ['#table-slopes .table-wrap', '#table-slopes svg']);
+  await scrollTo('#table-moderated');
+  await take('29', ['#table-moderated .table-wrap', '#table-conditional .table-wrap']);
   await model();
   await page.locator('#higher').evaluate((node) => { node.open = true; });
   for (const name of [names.QUA, names.IMA]) await page.check(`#higher-list input[value="${name}"]`);
@@ -157,7 +159,68 @@ async function shoot(browser, language) {
   await page.click('#toolbar summary');
   await page.selectOption('#global-question', 'QUA3');
   await take('28', ['#toolbar button[aria-pressed=true]', '#global-question']);
+  await page.click(`#toolbar button:has-text("${t('Reflective', 'Reflektif')}")`);
   await page.keyboard.press('Escape');
+
+  // Interaksi tiga arah: Kepuasan ke Loyalitas, dimoderasi Kualitas dan Citra.
+  await page.selectOption('#nca', 'none');
+  await page.selectOption('#ipma', 'none');
+  const loyal = `#board .path[data-from="${names.SAT}"][data-to="${names.LOY}"]`;
+  await page.locator(`${loyal} .hit`).dispatchEvent('pointerdown', { button: 0 });
+  await page.click('#toolbar summary');
+  await page.click(`#toolbar li button:has-text("${names.QUA}")`);
+  await page.keyboard.press('Escape');
+  await page.locator('#board .interaction').first().focus();
+  await page.keyboard.press('Enter');
+  await page.click('#toolbar summary');
+  await page.waitForTimeout(200);
+  await take('30', ['#board .interaction', '#toolbar details']);
+  await page.click(`#toolbar li button:has-text("${names.IMA}")`);
+  await page.click('#guide-action');
+  await finished();
+  await page.click('#guide-action');
+  await page.locator('#table-slopes svg').last().evaluate((node) => node.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, -130));
+  await page.locator('#table-slopes svg').last().evaluate((node) => { node.id = 'four-lines'; });
+  await take('31', ['#four-lines', '#table-slope_differences .table-wrap']);
+  await model();
+  while (await page.locator('#board .interaction').count()) await page.click('#undo');
+  await page.keyboard.press('Escape');
+
+  // Membandingkan model: simpan, tambah jalur langsung, hitung.
+  await page.click('#save-rival');
+  await page.selectOption('#path-from', names.QUA);
+  await page.selectOption('#path-to', names.LOY);
+  await page.click('#path-form button');
+  await page.keyboard.press('Escape');
+  await page.locator('#save-rival').evaluate((node) => node.scrollIntoView({ block: 'end' }));
+  await take('32', ['#rival-list', '#save-rival']);
+  await page.click('#guide-action');
+  await finished();
+  await page.click('#guide-action');
+  await scrollTo('#table-bic');
+  await take('33', ['#table-bic .table-wrap']);
+  await model();
+  await page.click('#rival-list button:last-child');
+
+  // Tiga kelompok: file latihan dengan sebagian responden dipindah ke kelas C.
+  const [head, ...people] = readFileSync(path.join(target, 'survey.csv'), 'utf8').trim().split(/\r?\n/);
+  const moved = people.map((row, k) => (k % 3 === 2 ? row.replace(/[^,]*$/, 'C') : row));
+  await page.setInputFiles('#csv-input', { name: 'three-classes.csv', mimeType: 'text/csv', buffer: Buffer.from([head, ...moved].join('\n')) });
+  await page.waitForFunction(() => document.querySelector('#data-summary').textContent.startsWith('200'));
+  await page.click('#data-notices .notice.warn button');
+  await model();
+  await page.selectOption('#group-column', 'Class');
+  await page.click('#group-all');
+  await page.locator('#group-more').evaluate((node) => node.scrollIntoView({ block: 'center' }));
+  await take('34', ['#group-pair', '#group-more']);
+  await page.click('#guide-action');
+  await finished();
+  await page.click('#guide-action');
+  await scrollTo('#table-group_omnibus');
+  await take('35', ['#table-group_omnibus .table-wrap']);
+  await model();
+  await page.selectOption('#group-column', '');
 
   const rows = Array.from({ length: 40 }, (_, i) => [0, 1, 2, 3].map((k) => ['STS', 'TS', 'S', 'SS'][(i * (k + 1) + (i % 3) * k) % 4]).join(','));
   rows[3] = 'STS,TS,Setju,S';

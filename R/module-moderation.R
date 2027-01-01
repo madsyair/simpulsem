@@ -2,6 +2,19 @@
 
 is_quadratic <- function(interactions) interactions$predictor == interactions$moderator
 
+# Koreksi PLSc atas hasil kali konstruk berbeda cukup memerlukan galat yang bebas;
+# pangkat dua sebuah konstruk juga memerlukan bentuk sebaran galatnya (F-29).
+judge_normal_error <- function(fit) {
+  table <- fit$model$interactions
+  if (is.null(table) || !is_corrected(fit) || !any(table$predictor == table$moderator)) return(list())
+  list(finding("info", say("PLSc and quadratic effects", "PLSc dan quadratic effect"), say(
+    paste("For a quadratic effect, PLSc also assumes that the measurement errors are normally distributed.",
+          "With very skewed answers, compare the result with PLS-SEM and report both."),
+    paste("Untuk quadratic effect, PLSc juga mengandaikan measurement error berdistribusi normal.",
+          "Bila jawabannya sangat menceng, bandingkan dengan hasil PLS-SEM dan laporkan keduanya.")
+  )))
+}
+
 judge_moderation <- function(fit, bootstrap) {
   table <- fit$model$interactions
   if (is.null(table) || is.null(bootstrap)) return(list())
@@ -190,7 +203,7 @@ moderation_module <- function() {
     data = function(result) {
       list(slopes = parameter_table(result, "slopes"), slope_differences = with_holm(parameter_table(result, "differences")))
     },
-    findings = function(result) if (result$sound) judge_moderation(result$fit, result$bootstrap),
+    findings = function(result) c(judge_normal_error(result$fit), if (result$sound) judge_moderation(result$fit, result$bootstrap)),
     needs = "scores"
   )
 }
