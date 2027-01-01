@@ -3,6 +3,7 @@ import { Canvas } from './canvas.js';
 import { byId, element, guarded, toast } from './dom.js';
 import { plural, t } from './language.js';
 import { arrange, bottomOf } from './layout.js';
+import { can } from './methods/registry.js';
 import * as edit from './model.js';
 import { dashedNote } from './report.js';
 import { app, changeModel, changesSince, commit, label, model, modelIsFresh, prepared, state, undoAction } from './state.js';
@@ -161,7 +162,7 @@ function renderPathForm() {
 function renderHigherForm() {
   const free = edit.mainConstructs(model()).filter((c) => !edit.isHigher(c));
   const chosen = new Set([...byId('higher-list').querySelectorAll('input:checked')].map((box) => box.value));
-  byId('higher').hidden = free.length < 2;
+  byId('higher').hidden = free.length < 2 || !can(state.settings.method, 'higher');
   byId('higher-list').replaceChildren(...free.map((c) => element('label', {}, element('input', { type: 'checkbox', value: c.name, checked: chosen.has(c.name) }), c.name)));
 }
 

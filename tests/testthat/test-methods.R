@@ -1,0 +1,64 @@
+# Kontrak metode (ADR-010)
+
+# Metode tiruan: bobot sama besar untuk setiap indikator, tanpa skor. Bila
+# metode ini dapat dipasang tanpa mengubah berkas lain, kontraknya cukup.
+equal_method <- function() {
+  analysis_method(
+    "equal", "Equal weights",
+    defaults = list(missing = "mean", bootstrap = 5000, level = 0.95, seed = 123, ipma = "none"),
+    check = function(settings) check_choice(settings$missing, "Missing", MISSING_METHODS),
+    estimate = function(data, model, settings) {
+      fit <- estimate_pls(data, model, missing = settings$missing)
+      class(fit) <- c("equal_fit", class(fit))
+      fit
+    }
+  )
+}
+
+with_second_method <- function(env = parent.frame()) {
+  testthat::local_mocked_bindings(analysis_methods = function() list(pls_method(), equal_method()), .env = env)
+  registerS3method("provides", "equal_fit", function(fit) c("loadings", "paths"), envir = asNamespace("simpulsem"))
+}
+
+test_that("FR-032: metode kedua dipasang tanpa mengubah bagian lain, dan modul mengikuti kemampuannya", {
+  with_second_method()
+  example <- example_survey(120)
+  result <- run_analysis(example$data, example$model, list(method = "equal", bootstrap = 100, ipma = "1-7"))
+  expect_identical(result$settings$method, "equal")
+  expect_true(all(c("indicators", "paths", "htmt") %in% names(Filter(NROW, result$tables))))
+  expect_length(intersect(c("assumptions", "prediction", "ipma", "slopes"), names(result$tables)), 0)
+  expect_match(report_script(example$model, result$settings), "method = \"equal\"", fixed = TRUE)
+  expect_no_match(report_script(example$model, result$settings), "crosscheck_csem")
+  expect_user_error(complete_settings(list(method = "equal", scheme = "path")), "scheme")
+})
+
+test_that("FR-032: metode yang tidak dikenal ditolak, dan PLS menjadi bawaan", {
+  expect_user_error(complete_settings(list(method = "cbsem")), "Metode analisis")
+  expect_identical(complete_settings(list())$method, "pls")
+})
+
+test_that("FR-033: skala IPMA per kolom sama dengan skala umum bila batasnya sama", {
+  example <- example_survey(150)
+  fit <- estimate_pls(example$data, example$model)
+  scales <- stats::setNames(rep(list(c(1, 7)), ncol(example$data)), names(example$data))
+  expect_equal(ipma_analysis(fit, "columns", scales)$table, ipma_analysis(fit, "1-7")$table)
+})
+
+test_that("FR-033: indikator berskala lain memakai batasnya sendiri; yang kosong disebut", {
+  example <- example_survey(150)
+  plain <- ipma_analysis(estimate_pls(example$data, example$model), "1-7")
+  data <- example$data
+  first <- names(data)[1]
+  data[[first]] <- (data[[first]] - 1) * 10 # skala 0 sampai 60
+  fit <- estimate_pls(data, example$model)
+  scales <- stats::setNames(rep(list(c(1, 7)), ncol(data)), names(data))
+  scales[[first]] <- c(0, 60)
+  expect_equal(ipma_analysis(fit, "columns", scales)$table, plain$table)
+  result <- run_analysis(data, example$model, list(bootstrap = 0, ipma = "columns", scales = scales[-2]))
+  text <- Filter(function(f) grepl("IPMA", f$title), result$findings)[[1]]$text
+  expect_match(text, paste0("\"", names(data)[2], "\""), fixed = TRUE)
+  script <- report_script(example$model, result$settings)
+  expect_match(script, "scales = list(", fixed = TRUE)
+  expect_no_error(parse(text = script))
+  expect_user_error(complete_settings(list(ipma = "columns", scales = list(a = c(7, 1)))), "scales")
+})

@@ -7,15 +7,21 @@ STRAY_SHARE <- 0.05
 # Batas skala setiap indikator. Indikator yang memang berskala lain, misalnya
 # umur, memakai batas dari datanya sendiri. `strays` berisi indikator dengan
 # sedikit jawaban di luar skala; satu saja mengubah hasil, jadi IPMA ditahan.
-ipma_ranges <- function(x, scale) {
+ipma_ranges <- function(x, scale, given = NULL) {
   observed <- apply(x, 2, range, na.rm = TRUE)
   if (scale == "data") return(list(limits = observed, own = character(0), strays = character(0)))
-  chosen <- as.numeric(strsplit(scale, "-", fixed = TRUE)[[1]])
-  outside <- observed[1, ] < chosen[1] | observed[2, ] > chosen[2]
-  share <- colMeans(x < chosen[1] | x > chosen[2], na.rm = TRUE)
-  limits <- matrix(chosen, 2, ncol(x), dimnames = list(NULL, colnames(x)))
+  # Batas yang ditulis di tabel Variabel; yang belum diisi memakai datanya sendiri.
+  chosen <- if (scale == "columns") {
+    vapply(colnames(x), function(name) as.numeric(given[[name]] %||% observed[, name]), numeric(2))
+  } else {
+    matrix(as.numeric(strsplit(scale, "-", fixed = TRUE)[[1]]), 2, ncol(x), dimnames = list(NULL, colnames(x)))
+  }
+  outside <- observed[1, ] < chosen[1, ] | observed[2, ] > chosen[2, ]
+  share <- colMeans(t(t(x) < chosen[1, ] | t(x) > chosen[2, ]), na.rm = TRUE)
+  limits <- chosen
   limits[, outside] <- observed[, outside]
-  list(limits = limits, own = colnames(x)[outside], strays = colnames(x)[share > 0 & share <= STRAY_SHARE])
+  blank <- if (scale == "columns") setdiff(colnames(x), names(given)) else character(0)
+  list(blank = blank, limits = limits, own = colnames(x)[outside], strays = colnames(x)[share > 0 & share <= STRAY_SHARE])
 }
 
 ipma_reason <- function(fit) {
@@ -29,11 +35,11 @@ ipma_reason <- function(fit) {
 
 # Hasil: tabel per tujuan, konstruk dengan weight negatif, dan indikator yang
 # memakai batasnya sendiri.
-ipma_analysis <- function(fit, scale) {
+ipma_analysis <- function(fit, scale, limits = NULL) {
   if (scale == "none" || !is_usable(fit) || !is.null(ipma_reason(fit))) return(NULL)
   constructs <- fit$model$constructs
   x <- impute_mean(fit$raw)
-  ranges <- ipma_ranges(fit$raw, scale)
+  ranges <- ipma_ranges(fit$raw, scale, limits)
   if (length(ranges$strays)) return(list(table = data.frame(), strays = ranges$strays, scale = scale))
   weights <- composite_weights(fit)[, constructs, drop = FALSE]
   negative <- constructs[colSums(weights < 0) > 0]
@@ -52,7 +58,7 @@ ipma_analysis <- function(fit, scale) {
     importance = total[reach] * spread[reach[, 2]] / spread[reach[, 1]], performance = colMeans(scores)[reach[, 1]], row.names = NULL
   )
   list(table = table[order(match(table$target, fit$model$order), -table$importance), ], negative = negative,
-       own = ranges$own, scale = scale, performance = colMeans(scores))
+       own = ranges$own, blank = ranges$blank, scale = scale, performance = colMeans(scores))
 }
 
 # Rata-rata importance dan performance per konstruk tujuan: garis di peta dan

@@ -138,19 +138,9 @@
     </section>
     <section>
       <h2 data-id="Pengaturan analisis">Analysis settings</h2>
-      <label class="field" for="consistent" data-id="Metode">Method</label>
-      <select id="consistent"><option value="false">PLS-SEM</option><option value="true">Consistent PLS (PLSc)</option></select>
-      <label class="field" for="bootstrap">Bootstrap samples</label>
-      <select id="bootstrap"><option value="0" data-id="Tanpa bootstrapping">No bootstrapping</option><option value="500" data-id="500 (coba cepat)">500 (quick look)</option><option value="5000" data-id="5000 (untuk laporan)">5000 (for reporting)</option><option value="10000">10000</option></select>
+      <div id="settings-main"></div>
       <details><summary data-id="Lanjutan">Advanced</summary>
-        <label class="field" for="scheme">Weighting scheme</label>
-        <select id="scheme"><option value="path" data-id="Path (disarankan)">Path (recommended)</option><option value="factor">Factor</option><option value="centroid">Centroid</option></select>
-        <label class="field" for="missing">Missing values</label>
-        <select id="missing"><option value="mean">Mean replacement</option><option value="casewise">Casewise deletion</option></select>
-        <label class="field" for="level">Confidence level</label>
-        <select id="level"><option value="0.9">90%</option><option value="0.95">95%</option><option value="0.99">99%</option></select>
-        <label class="field" for="seed">Random seed</label>
-        <input id="seed" type="number" min="0" max="1000000000" step="1">
+        <div id="settings-advanced"></div>
       </details>
     </section>
     <section>
@@ -164,17 +154,7 @@
         <label class="field" for="group-second" data-id="Kelompok 2">Group 2</label>
         <select id="group-second"></select>
       </div>
-      <label class="field" for="ipma">Importance-performance map (IPMA)</label>
-      <select id="ipma">
-        <option value="none" data-id="Tidak ditampilkan">Do not show</option>
-        <option value="1-5" data-id="Skala jawaban 1 sampai 5">Answer scale 1 to 5</option>
-        <option value="1-7" data-id="Skala jawaban 1 sampai 7">Answer scale 1 to 7</option>
-        <option value="1-4" data-id="Skala jawaban 1 sampai 4">Answer scale 1 to 4</option>
-        <option value="1-6" data-id="Skala jawaban 1 sampai 6">Answer scale 1 to 6</option>
-        <option value="1-10" data-id="Skala jawaban 1 sampai 10">Answer scale 1 to 10</option>
-        <option value="0-10" data-id="Skala jawaban 0 sampai 10">Answer scale 0 to 10</option>
-        <option value="data" data-id="Nilai terkecil dan terbesar di data">Lowest and highest value in the data</option>
-      </select>
+      <div id="settings-extra"></div>
     </section>
   </aside>
   <section class="canvas" aria-label="Model canvas" data-id-aria-label="Kanvas model">

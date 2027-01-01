@@ -7,12 +7,13 @@ import { chooseColumn, chooseGroup, renderGroups } from './groups.js';
 import { pngFromSvg } from './image.js';
 import { constructLabels, pathLabels } from './labels.js';
 import { currentLanguage, plural, setLanguage, t, translatePage } from './language.js';
+import { methodOf, validSettings } from './methods/registry.js';
 import * as edit from './model.js';
 import { addCheckedTo, canvas, changeStructure, createFromForm, createHigher, fitCanvas, renderCanvas, renderModelView, separatePathEnds, tidy, toggleIndicators } from './model-view.js';
 import { installPrepare, openTool } from './prepare-view.js';
 import { announceTab, guardUnsaved, newProject, renderSaveNote, restoreLast, saveToFile, scheduleSave } from './project.js';
 import { showResults } from './results.js';
-import { onSettingsChange, readSettings, writeSettings } from './settings.js';
+import { renderSettings } from './settings.js';
 import { installSheet } from './sheet.js';
 import { app, changesSince, model, prepared, state, undo } from './state.js';
 import { placeToolbar } from './toolbar.js';
@@ -23,10 +24,18 @@ const partText = (part) => ({ data: 'data', model: 'model', settings: t('setting
 function render() {
   renderDataView();
   renderModelView();
+  renderSettings(state.settings, currentLanguage(), changeSettings);
   renderGroups();
   completeDiagram();
   renderGuide();
   if (state.view === 'results') renderResults();
+}
+
+/** Mengganti metode membawa nilai yang juga sah di metode baru, misalnya random seed. */
+function changeSettings(change) {
+  state.settings = change.method ? validSettings(state.settings, change.method) : { ...state.settings, ...change };
+  scheduleSave();
+  render();
 }
 
 function showView(view) {
@@ -67,7 +76,7 @@ function renderGuide() {
   }
   const size = { rows: prepared().table.rows.length, columns: Object.keys(prepared().raw).length };
   if (state.view === 'data') return setGuide(t(`Data ready: ${plural(size.rows, 'respondent')} and ${plural(size.columns, 'numeric column')}.`, `Data siap: ${size.rows} responden dan ${size.columns} kolom angka.`), { label: t('Continue to model', 'Lanjut ke model'), run: () => showView('model') });
-  const problem = edit.problem(model());
+  const problem = edit.problem(model(), methodOf(state.settings.method));
   const toModel = { label: t('Open model', 'Buka model'), run: () => showView('model') };
   if (problem) {
     if (state.view !== 'model') return setGuide(problem.message, toModel);
@@ -182,7 +191,6 @@ function install() {
   byId('group-column').addEventListener('change', guarded((event) => chooseColumn(event.target.value)));
   for (const side of ['first', 'second']) byId(`group-${side}`).addEventListener('change', guarded((event) => chooseGroup(side, event.target.value)));
   installData();
-  onSettingsChange(() => { state.settings = readSettings(); scheduleSave(); render(); });
   fillLabelOptions();
   for (const [id, key] of LABEL_SELECTS) byId(id).addEventListener('change', (event) => { state[key] = event.target.value; renderCanvas(); });
   byId('language').value = currentLanguage();
@@ -209,7 +217,6 @@ function install() {
 async function begin() {
   translatePage();
   install();
-  writeSettings(state.settings);
   render();
   announceTab();
   // Service worker dipasang setelah mesin siap supaya kunjungan pertama tidak

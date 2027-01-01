@@ -3,7 +3,7 @@ import { shortName } from './data.js';
 import { derive } from './dataset.js';
 import { byId, clearError } from './dom.js';
 import * as edit from './model.js';
-import { DEFAULT_SETTINGS } from './settings.js';
+import { defaultSettings } from './methods/registry.js';
 
 const UNDO_LIMIT = 100;
 const FOCUS_AREAS = '#toolbar, #path-list, #construct-form, #higher-form';
@@ -17,7 +17,7 @@ export const app = { render: () => {}, renderGuide: () => {}, setGuide: () => {}
 export const blankImport = () => ({ ignored: [], suspects: [], open: [], thousands: [] });
 export const blankProject = () => ({ dataset: null, codes: '', keptCodes: [], import: blankImport(), model: edit.emptyModel(), comparison: null, manual: false });
 export const state = {
-  project: blankProject(), settings: { ...DEFAULT_SETTINGS }, view: 'data', selection: null, highlight: null, undo: [],
+  project: blankProject(), settings: defaultSettings(), view: 'data', selection: null, highlight: null, undo: [],
   snapshot: null, running: null, checked: new Set(), pathLabel: 'estimate', constructLabel: 'r2', unsaved: false,
 };
 
@@ -89,6 +89,10 @@ export function undo() {
 
 export const undoAction = { label: 'Undo', run: undo };
 
+/** Batas jawaban dari tabel Variabel: { nama: [terendah, tertinggi] }; hanya bila IPMA memakainya. */
+export const answerScales = () => (state.settings.ipma === 'columns'
+  ? Object.fromEntries(prepared().table.columns.filter((c) => Number.isFinite(c.low) && Number.isFinite(c.high) && edit.usedIndicators(model()).has(c.name)).map((c) => [c.name, [c.low, c.high]])) : {});
+
 // ---- Kesegaran hasil ----
 const marks = new WeakMap();
 /** Sidik isi satu kolom, sehingga hanya perubahan pada kolom yang dipakai yang membuat hasil usang. */
@@ -106,7 +110,7 @@ export function signature() {
   return {
     data: [...edit.usedIndicators(model())].map((name) => mark(raw[name])).join(' '),
     model: JSON.stringify(edit.structure(model())),
-    settings: JSON.stringify(state.settings),
+    settings: JSON.stringify([state.settings, answerScales()]),
     groups: comparison ? JSON.stringify(comparison) + mark(raw[comparison.column] ?? categories[comparison.column]) : '',
   };
 }

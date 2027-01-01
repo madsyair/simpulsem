@@ -74,18 +74,18 @@ bootstrap_chunk <- function(fit, stream, size, seed) {
 }
 
 bootstrap_draw <- function(fit, rows, width) {
-  refit <- tryCatch(
-    fit_matrix(fit$raw[rows, , drop = FALSE], fit$model, fit$settings, fit),
+  again <- tryCatch(
+    refit(fit, fit$raw[rows, , drop = FALSE]),
     simpulsem_user_error = function(e) NULL
   )
-  if (is.null(refit) || !refit$converged) return(c(DRAW_FAILED, rep(NA_real_, width)))
+  if (is.null(again) || !again$converged) return(c(DRAW_FAILED, rep(NA_real_, width)))
   status <- DRAW_OK
   if (fit$settings$consistent) {
-    checks <- admissibility_checks(refit)
+    checks <- admissibility_checks(again)
     if (any(checks[IMPOSSIBLE])) return(c(DRAW_INADMISSIBLE, rep(NA_real_, width)))
     if (any(checks)) status <- DRAW_IMPROPER
   }
-  c(status, unlist(parameter_values(refit), use.names = FALSE))
+  c(status, unlist(parameter_values(again), use.names = FALSE))
 }
 
 bootstrap_summary <- function(fit, draws, level, seed) {

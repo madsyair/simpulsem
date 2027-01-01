@@ -64,7 +64,7 @@ export async function loadExample() {
   return { data: columnsToData(example), model: { constructs: example.constructs, paths: example.paths, interactions: [] } };
 }
 
-function estimateArguments(data, model, settings, comparison) {
+function estimateArguments(data, model, settings, comparison, scales = {}) {
   const items = model.constructs.flatMap((c) => c.indicators);
   return {
     values: items.flatMap((item) => data[item].map((v) => v ?? NaN)),
@@ -77,12 +77,14 @@ function estimateArguments(data, model, settings, comparison) {
     to: model.paths.map((p) => p[1]),
     member: comparison ? comparison.member.map((v) => v ?? NaN) : null,
     group: comparison ? [comparison.column, comparison.first, comparison.second] : null,
+    low: items.map((item) => scales[item]?.[0] ?? NaN),
+    high: items.map((item) => scales[item]?.[1] ?? NaN),
     ...settings,
   };
 }
 
 const estimateCall = (settings) => `web_estimate(values, items, links, names, modes, sizes, higher, from, to, terms,
-  list(${Object.keys(settings).map((name) => `${name} = ${name}`).join(', ')}), member, group)`;
+  list(${Object.keys(settings).map((name) => `${name} = ${name}`).join(', ')}), member, group, low, high)`;
 
 // Sampel yang dibuang berisi NA, yang tiba di sini sebagai null.
 async function runJob(webR, job) {
@@ -134,8 +136,8 @@ function discard(index) {
  * @param {AbortSignal} signal
  * @returns {Promise<object|null>} hasil, atau null bila dibatalkan
  */
-export async function analyse({ data, model, settings, comparison, preparation }, onProgress, signal) {
-  const env = estimateArguments(data, model, settings, comparison);
+export async function analyse({ data, model, settings, scales, comparison, preparation }, onProgress, signal) {
+  const env = estimateArguments(data, model, settings, comparison, scales);
   const expression = estimateCall(settings);
   const main = await worker(0);
   await speak(main);

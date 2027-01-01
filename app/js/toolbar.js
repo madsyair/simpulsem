@@ -2,6 +2,7 @@
 import { sameTarget } from './canvas.js';
 import { byId, element, guarded, toast } from './dom.js';
 import { currentLanguage, plural, t } from './language.js';
+import { can } from './methods/registry.js';
 import * as edit from './model.js';
 import { app, changeModel, label, model, state, undoAction } from './state.js';
 
@@ -39,7 +40,7 @@ function toolbarContent(selection, construct) {
       app.render();
       if (model().interactions.length < before) toast(t('The interaction on this path was removed.', 'Interaksi pada jalur ini dihapus.'), { action: undoAction });
     };
-    return [button(t('Reverse', 'Balik arah'), reverse), remove, interactionChoices(selection)];
+    return [button(t('Reverse', 'Balik arah'), reverse), remove, ...(can(state.settings.method, 'interactions') ? [interactionChoices(selection)] : [])];
   }
   if (selection.type === 'interaction') return [element('span', {}, `${edit.termName(model(), construct)} → ${construct[2]}`), remove];
   if (selection.type === 'indicator') return [element('span', {}, selection.name), remove];
@@ -66,7 +67,8 @@ function toolbarContent(selection, construct) {
     return toast(t(`"${name}" is a separate construct again, without paths. Connect it or remove it.`, `"${name}" menjadi konstruk terpisah lagi, tanpa jalur. Hubungkan atau hapus.`), { action: undoAction });
   };
   const count = edit.isHigher(construct) ? t(plural(members.length, 'component'), `${members.length} komponen`) : t(plural(members.length, 'indicator'), `${members.length} indikator`);
-  return [input, mode('reflective', t('Reflective', 'Reflektif')), mode('formative', t('Formative', 'Formatif')), 
+  const modes = can(state.settings.method, 'formative') ? [mode('reflective', t('Reflective', 'Reflektif')), mode('formative', t('Formative', 'Formatif'))] : [];
+  return [input, ...modes, 
     ...(edit.isComponent(model(), construct.name) ? [] : [button(t('Draw path', 'Tarik jalur'), async () => { await pendingRename; canvas.connect(state.selection.name); })]), remove,
     element('details', {}, element('summary', {}, count),
       element('ul', { className: 'plain' }, ...members.map((name) => element('li', {}, element('span', { title: name }, label(name)),

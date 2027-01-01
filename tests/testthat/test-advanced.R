@@ -208,7 +208,7 @@ test_that("F-07 F-09 PLSpredict tidak bias bila anggota istilah nonlinear endoge
   data <- local_people()
   fit <- estimate_pls(data, local_model(list(c("M", "M", "Y"))))
   train <- 1:300
-  predicted <- predict_fold(as.matrix(data[train, ]), as.matrix(data[-train, ]), fit$model, fit$settings, c("x", "w"), "y")
+  predicted <- predict_fold(as.matrix(data[train, ]), as.matrix(data[-train, ]), fit, c("x", "w"), "y")
   # Bias rancangan lama sekitar -0,4; galat baku rerata 100 responden sekitar 0,12.
   expect_lt(abs(mean(data$y[-train] - predicted$pls)), 0.3)
   expect_lt(abs(mean(predicted$pls) - mean(data$y[train])), 0.15)

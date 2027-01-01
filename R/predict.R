@@ -31,7 +31,7 @@ predict_pls <- function(fit, folds = 10, repetitions = 10, seed = 123) {
     fold <- sample(rep_len(seq_len(folds), fit$n))
     for (k in seq_len(folds)) {
       predicted <- predict_fold(x[fold != k, , drop = FALSE], x[fold == k, , drop = FALSE],
-                                model, fit$settings, source, target)
+                                fit, source, target)
       for (method in names(squared)) {
         error <- x[fold == k, target, drop = FALSE] - predicted[[method]]
         error[is.na(error)] <- 0
@@ -50,8 +50,9 @@ predict_pls <- function(fit, folds = 10, repetitions = 10, seed = 123) {
   )
 }
 
-predict_fold <- function(train, test, model, settings, source, target) {
-  fit <- fit_matrix(train, model, settings)
+predict_fold <- function(train, test, original, source, target) {
+  model <- original$model
+  fit <- refit(original, train, start = NULL)
   if (!fit$converged) {
     stop_user(say("PLSpredict stopped: the PLS algorithm did not converge in one of the folds.",
                   "PLSpredict berhenti: algoritma PLS tidak konvergen di salah satu fold."))

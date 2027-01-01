@@ -42,9 +42,12 @@ web_example <- function() {
 # `links` berisi anggota setiap konstruk: indikator, atau nama komponen bila
 # `higher` benar. `terms` berisi tiga nama per interaksi. `member` berisi 1, 2,
 # atau NA per responden, dan `group` nama kolom beserta kedua kelompoknya.
+# `low` dan `high` adalah batas jawaban setiap indikator, NA bila tidak diketahui.
 # Hasilnya daftar pekerjaan yang dijalankan web_job().
-web_estimate <- function(values, items, links, names, modes, sizes, higher, from, to, terms, settings, member = NA, group = NULL) {
+web_estimate <- function(values, items, links, names, modes, sizes, higher, from, to, terms, settings, member = NA, group = NULL, low = NA, high = NA) {
   web_reply({
+    known <- is.finite(low) & is.finite(high)
+    if (any(known)) settings$scales <- stats::setNames(Map(c, low[known], high[known]), items[known])
     chosen <- complete_settings(settings)
     values[is.nan(values)] <- NA
     data <- as.data.frame(matrix(values, ncol = length(items)))
@@ -56,7 +59,7 @@ web_estimate <- function(values, items, links, names, modes, sizes, higher, from
       }, names, modes, members, higher),
       Map(c, from, to), if (!all(is.na(terms))) unname(split(terms, rep(seq_len(length(terms) / 3), each = 3)))
     )
-    fit <- estimate_pls(data, model, chosen$scheme, chosen$consistent, chosen$missing)
+    fit <- estimate_model(data, model, chosen)
     chosen_group <- if (!all(is.na(member))) list(name = group[1], values = group[1 + member], first = group[2], second = group[3])
     pair <- if (!is.null(chosen_group)) try_groups(function() group_pair(data, model, chosen, chosen_group))
     jobs <- rbind(job_table("bootstrap", if (is_usable(fit)) chosen$bootstrap else 0), if (!is.null(pair) && is.null(pair$failed)) group_jobs(pair, chosen$bootstrap))
@@ -154,7 +157,7 @@ report_script <- function(model, settings, preparation = NULL, groups = NULL) {
     paste0("    c(", text(table$predictor), ", ", text(table$moderator), ", ", text(table$target), ")", collapse = ",\n")
   }
   paths <- paste0("    c(", text(model$constructs[edges[, 1]]), ", ", text(model$constructs[edges[, 2]]), ")")
-  values <- vapply(settings, function(v) deparse(v), "")
+  values <- vapply(settings, function(v) paste(trimws(deparse(v, width.cutoff = 500)), collapse = " "), "")
   paste(c(
     say("# Repeats the SimpulSEM analysis from the original data in data.csv.",
         "# Mengulang analisis SimpulSEM dari data asli di data.csv."),
@@ -172,7 +175,7 @@ report_script <- function(model, settings, preparation = NULL, groups = NULL) {
     paste0("result <- run_analysis(data, model, settings, cores = max(1, parallel::detectCores() - 1)", if (!is.null(groups)) ", group = group", ")"),
     "result$tables", "",
     say("# Cross-check with package cSEM: install.packages(\"cSEM\")", "# Cross-check dengan package cSEM: install.packages(\"cSEM\")"),
-    "crosscheck_csem(estimate_pls(data, model, settings$scheme, settings$consistent, settings$missing))"
+    method_of(settings)$crosscheck
   ), collapse = "\n")
 }
 

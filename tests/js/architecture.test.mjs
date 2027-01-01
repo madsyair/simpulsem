@@ -21,7 +21,7 @@ test('tidak ada putaran ketergantungan antarberkas', () => {
 });
 
 test('alat persiapan dan dataset tidak menyentuh layar atau keadaan aplikasi', () => {
-  const pure = files.filter((file) => file.startsWith('prepare/') || ['dataset.js', 'checks.js', 'files.js', 'zip.js', 'data.js', 'model.js'].includes(file));
+  const pure = files.filter((file) => file.startsWith('prepare/') || file.startsWith('methods/') || ['dataset.js', 'checks.js', 'files.js', 'zip.js', 'data.js', 'model.js'].includes(file));
   for (const file of pure) {
     assert.deepEqual(imports[file].filter((target) => !pure.includes(target) && !['language.js', 'format.js'].includes(target)), [], file);
     assert.doesNotMatch(readFileSync(path.join(root, file), 'utf8'), /\bdocument\./, file);

@@ -11,9 +11,10 @@ run_analysis(data, model, settings = list(), cores = 1, group = NULL)
 
 \item{model}{Hasil \code{\link[=pls_model]{pls_model()}}.}
 
-\item{settings}{Daftar pengaturan: \code{scheme}, \code{consistent}, \code{missing},
+\item{settings}{Daftar pengaturan: \code{method} (\code{"pls"}), \code{scheme}, \code{consistent}, \code{missing},
 \code{bootstrap} (0 bila tidak dijalankan), \code{level}, \code{seed}, dan \code{ipma}
-(skala jawaban untuk importance-performance map, atau \code{"none"}).}
+(skala jawaban untuk importance-performance map, atau \code{"none"}; \code{"columns"}
+memakai batas setiap indikator dari \code{scales}, misalnya \code{list(q1 = c(1, 7))}).}
 
 \item{cores}{Banyaknya inti prosesor untuk bootstrap.}
 

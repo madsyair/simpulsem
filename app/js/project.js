@@ -5,9 +5,9 @@ import { byId, download, toast } from './dom.js';
 import { damagedFile, pack, PROJECT_FORMAT } from './files.js';
 import { validComparison } from './groups.js';
 import { t } from './language.js';
+import { DEFAULT_METHOD, isMethod, validSettings } from './methods/registry.js';
 import * as edit from './model.js';
 import { withoutIdentities } from './prepare/replay.js';
-import { validSettings, writeSettings } from './settings.js';
 import { app, blankImport, blankProject, commit, restoreVersions, state, versions, versionsFor } from './state.js';
 import * as store from './store.js';
 import { renameFinished } from './toolbar.js';
@@ -16,9 +16,7 @@ const AUTOSAVE_DELAY = 1000;
 
 // Metode analisis dicatat sejak format 4, supaya file dari versi yang punya
 // metode lain, misalnya CB-SEM, dikenali dan tidak dihitung sebagai PLS (ADR-010).
-const METHOD = 'pls';
-
-const serialise = () => ({ format: PROJECT_FORMAT, method: METHOD, ...state.project, settings: state.settings, versions: versions() });
+const serialise = () => ({ format: PROJECT_FORMAT, method: state.settings.method, ...state.project, settings: state.settings, versions: versions() });
 
 /** Kolom teks dari project format 3: teks atau null sepanjang datanya. */
 function oldCategories({ categories, raw }) {
@@ -44,7 +42,7 @@ const newer = () => new Error(t('This file was made with a newer version of Simp
 
 /** Dataset yang sudah diperiksa dari file project atau data. */
 export function checkedDataset(project) {
-  if (project?.format > PROJECT_FORMAT || (project?.method ?? METHOD) !== METHOD) throw newer();
+  if (project?.format > PROJECT_FORMAT || !isMethod(project?.method ?? DEFAULT_METHOD)) throw newer();
   if (!(project?.format >= 1)) throw damagedFile();
   const dataset = project.format < 4 ? migrate(project) : validDataset(project.dataset);
   if (!dataset) throw damagedFile();
@@ -66,8 +64,7 @@ export function restore(project) {
   state.snapshot = null;
   state.selection = null;
   restoreVersions(dataset.cells, checkedVersions(project));
-  state.settings = validSettings(project.settings);
-  writeSettings(state.settings);
+  state.settings = validSettings(project.settings, project.method);
   state.project = {
     dataset, codes, keptCodes: list(project.keptCodes), model: cleanModel, comparison: null, manual: project.manual !== false,
     import: Object.fromEntries(Object.keys(blankImport()).map((key) => [key, list(project.import?.[key])])),
