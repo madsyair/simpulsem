@@ -22,10 +22,10 @@ export const respondents = (data) => Object.values(data)[0].length;
 export function summarise(data) {
   return Object.entries(data).map(([name, values]) => {
     const known = values.filter((v) => v !== null);
-    const mean = known.reduce((a, b) => a + b, 0) / known.length;
+    const over = (combine) => (known.length ? known.reduce(combine) : null);
     return {
-      name, missing: values.length - known.length, mean,
-      min: known.reduce((a, b) => Math.min(a, b), Infinity), max: known.reduce((a, b) => Math.max(a, b), -Infinity),
+      name, missing: values.length - known.length, mean: known.length ? over((a, b) => a + b) / known.length : null,
+      min: over((a, b) => Math.min(a, b)), max: over((a, b) => Math.max(a, b)),
       distinct: new Set(known).size,
     };
   });

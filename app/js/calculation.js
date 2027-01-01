@@ -1,4 +1,6 @@
 // Menjalankan perhitungan dan menyimpan hasilnya sebagai potret (state.snapshot).
+import { parseCodes } from './data.js';
+import { derive } from './dataset.js';
 import * as engine from './engine.js';
 import { formatCount } from './format.js';
 import { comparisonRequest } from './groups.js';
@@ -6,9 +8,29 @@ import { currentLanguage, plural, t } from './language.js';
 import { resultLabels } from './labels.js';
 import * as edit from './model.js';
 import { pictureOfModel } from './model-view.js';
+import { quote, vector } from './prepare/rcode.js';
+import { toolOf } from './prepare/registry.js';
+import { preparationCode } from './prepare/replay.js';
+import { sharedDataset } from './project.js';
+import { withPreparation } from './report-data.js';
 import { seedIsValid } from './settings.js';
-import { app, currentData, label, model, modelIsFresh, signature, state } from './state.js';
+import { app, currentData, label, model, modelIsFresh, prepared, signature, state } from './state.js';
 import { renameFinished } from './toolbar.js';
+
+/** Keadaan data saat dihitung; laporannya tetap menjelaskan data ini walau datanya berubah kemudian. */
+function preparationNow() {
+  const { dataset, codes } = state.project;
+  return { data: prepared(), dataset, codes, code: preparationCode(sharedDataset(false), parseCodes(codes), quote, vector) };
+}
+
+/** Koefisien bila tidak ada responden yang dihapus; null bila memang tidak ada yang dihapus atau tidak dapat dihitung. */
+async function pathsWithoutRemoval({ data, dataset }, request) {
+  const removes = (step) => step.on && toolOf(step.tool).removes;
+  if (!data.trail.some(({ step, before, after }) => removes(step) && after.rows.length < before.rows.length)) return null;
+  const all = derive({ dataset: { ...dataset, steps: dataset.steps.map((step) => (removes(step) ? { ...step, on: false } : step)) }, codes: state.project.codes });
+  if (all.failed || [...edit.usedIndicators(request.model)].some((name) => !all.raw[name])) return null;
+  return engine.pathsOnly({ data: all.raw, model: request.model, settings: request.settings });
+}
 
 export async function calculate() {
   if (state.running) return;
@@ -16,13 +38,16 @@ export async function calculate() {
   if (!seedIsValid(state.settings)) throw new Error(t('The random seed must be a whole number of 0 or more, e.g. 123.', 'Random seed harus bilangan bulat 0 atau lebih, misalnya 123.'));
   const controller = new AbortController();
   const signed = signature();
-  const request = { data: currentData(), model: edit.structure(model()), settings: { ...state.settings }, comparison: comparisonRequest(), codes: state.project.codes, answers: state.project.answers };
+  const request = { data: currentData(), model: edit.structure(model()), settings: { ...state.settings }, comparison: comparisonRequest() };
+  const preparation = preparationNow();
+  request.preparation = preparation.code;
   const resampling = request.comparison ? t('Bootstrapping and permutation test', 'Bootstrapping dan permutation test') : 'Bootstrapping';
   state.running = { controller, text: t('Estimating the coefficients…', 'Menghitung koefisien…'), share: 0 };
   app.render();
   try {
+    preparation.everyone = await pathsWithoutRemoval(preparation, request);
     const started = performance.now();
-    const output = withCodes(await engine.analyse(request, (done, total, workers) => {
+    const output = decorate(await engine.analyse(request, (done, total, workers) => {
       const left = ((performance.now() - started) / 1000 / done) * (total - done);
       state.running.share = done / total;
       state.running.text = t(
@@ -30,8 +55,12 @@ export async function calculate() {
         `${resampling}: ${formatCount(done)} dari ${formatCount(total)} sampel, sekitar ${Math.ceil(left)} detik lagi (${workers} parallel worker).`,
       );
       app.renderGuide();
-    }, controller.signal));
-    if (output) state.snapshot = { output, signature: signed, labels: resultLabels(output), diagram: '', source: { codes: request.codes, answers: request.answers }, language: currentLanguage() };
+    }, controller.signal), preparation);
+    if (output) {
+      state.snapshot = { output, signature: signed, labels: resultLabels(output), diagram: '', preparation, language: currentLanguage() };
+      state.seen = true;
+      app.changed();
+    }
   } finally {
     state.running = null;
     app.render();
@@ -40,9 +69,10 @@ export async function calculate() {
   if (state.snapshot && state.snapshot.language !== currentLanguage()) await presentAgain();
 }
 
+const decorate = (output, preparation) => output && withPreparation(withCodes(output), preparation);
+
 /** Menambah kolom kode bila gambar memakai kode, misalnya P1 untuk pertanyaan panjang. */
 function withCodes(output) {
-  if (!output) return output;
   const tables = output.tables.map((table) => {
     if (table.keys[0] !== 'indicator') return table;
     const codes = [table.values[0]].flat().map(label);
@@ -57,7 +87,7 @@ export async function presentAgain() {
   const { snapshot } = state;
   if (!snapshot || state.running) return;
   const language = currentLanguage();
-  const output = withCodes(await engine.present(snapshot.source));
+  const output = decorate(await engine.present(snapshot.preparation.code), snapshot.preparation);
   if (state.snapshot !== snapshot) return;
   state.snapshot = { ...snapshot, output, labels: resultLabels(output), language };
   app.render();

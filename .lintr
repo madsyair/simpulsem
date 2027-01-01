@@ -4,4 +4,4 @@ linters: linters_with_defaults(
     object_usage_linter = NULL,
     cyclocomp_linter = cyclocomp_linter(15)
   )
-exclusions: list("harness", "desktop", "tests/reference", "laporan")
+exclusions: list("harness", "desktop", "tests/reference", "laporan", "tests/testthat/fixtures")

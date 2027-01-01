@@ -8,6 +8,15 @@
   "display": "standalone",
   "background_color": "#f4f7f8",
   "theme_color": "#14506b",
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "application/x-simpulsem": [".simpul", ".simpuldata"],
+        "text/csv": [".csv"]
+      }
+    }
+  ],
   "icons": [
     {
       "src": "icon.svg",

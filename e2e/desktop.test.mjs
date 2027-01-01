@@ -1,6 +1,6 @@
 // Uji versi desktop: SIMPULSEM_DESKTOP=<berkas program> node --test e2e/desktop.test.mjs
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -12,8 +12,8 @@ test('jendela desktop menghitung tanpa internet dan menyimpan pekerjaan', { skip
   // Program yang tertinggal setelah uji gagal akan menahan proses uji.
   const running = [];
   context.after(() => running.forEach((child) => child.kill('SIGKILL')));
-  const launch = async () => {
-    const started = await electron.launch({ executablePath: process.env.SIMPULSEM_DESKTOP, args: [...flags, `--user-data-dir=${profile}`] });
+  const launch = async (...files) => {
+    const started = await electron.launch({ executablePath: process.env.SIMPULSEM_DESKTOP, args: [...flags, `--user-data-dir=${profile}`, ...files] });
     running.push(started.process());
     started.process().stderr.on('data', (text) => console.log(String(text).trim()));
     return started;
@@ -40,5 +40,19 @@ test('jendela desktop menghitung tanpa internet dan menyimpan pekerjaan', { skip
   page = await app.firstWindow();
   await page.waitForSelector('#board .construct', { timeout: 60000 });
   assert.equal(await page.locator('#board .construct').count(), 4);
+
+  // File project yang diberikan sistem operasi langsung terbuka.
+  const entries = await page.evaluate(async () => {
+    const { pack } = await import('./js/files.js');
+    const dataset = { source: {}, columns: [{ id: 'c1', name: 'Dari sistem', type: 'number' }], cells: { c1: [1, 2, 3] }, line: null, steps: [] };
+    return [...new Uint8Array(await (await pack(dataset, null)).arrayBuffer())];
+  });
+  const file = path.join(profile, 'dibuka.simpuldata');
+  writeFileSync(file, Buffer.from(entries));
+  assert.ok(readFileSync(file).length > 100);
+  await app.close();
+  app = await launch(file);
+  page = await app.firstWindow();
+  await page.waitForFunction(() => /3 respondents/.test(document.querySelector('#data-summary').textContent), null, { timeout: 60000 });
   await app.close();
 });

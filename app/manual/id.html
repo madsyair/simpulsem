@@ -10,7 +10,7 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 <body><main>
 <header><img src="../icon.svg" alt=""><h1>Memakai SimpulSEM langkah demi langkah</h1><a href="en.html">English</a></header>
 <p>Manual ini memandu Anda dari file kuesioner sampai laporan PLS-SEM. Gambarnya diambil dari aplikasinya langsung; nomor merah muda sesuai dengan keterangan di bawah setiap gambar.</p>
-<nav aria-label="Langkah"><ol><li><a href="#step-1">Buka SimpulSEM</a></li><li><a href="#step-2">Siapkan dan periksa data</a></li><li><a href="#step-3">Ubah jawaban teks menjadi angka (bila perlu)</a></li><li><a href="#step-4">Buat konstruk</a></li><li><a href="#step-5">Beri nama dan pilih jenis konstruk</a></li><li><a href="#step-6">Tarik jalur</a></li><li><a href="#step-7">Periksa pengaturan, lalu hitung</a></li><li><a href="#step-8">Lihat angka di diagram</a></li><li><a href="#step-9">Baca ringkasan</a></li><li><a href="#step-10">Periksa pengukuran lebih dahulu</a></li><li><a href="#step-11">Lalu baca model struktural</a></li><li><a href="#step-12">Tulis dan simpan hasil</a></li><li><a href="#step-13">Opsional: tambah moderasi</a></li><li><a href="#step-14">Opsional: baca simple slopes</a></li><li><a href="#step-15">Opsional: buat higher-order construct</a></li><li><a href="#step-16">Opsional: pilih jenis pengukurannya</a></li><li><a href="#step-17">Opsional: bandingkan dua kelompok</a></li><li><a href="#step-18">Opsional: baca perbandingannya</a></li><li><a href="#step-19">Opsional: baca IPMA</a></li></ol></nav>
+<nav aria-label="Langkah"><ol><li><a href="#step-1">Buka SimpulSEM</a></li><li><a href="#step-2">Siapkan dan periksa data</a></li><li><a href="#step-3">Ubah jawaban teks menjadi angka (bila perlu)</a></li><li><a href="#step-4">Buat konstruk</a></li><li><a href="#step-5">Beri nama dan pilih jenis konstruk</a></li><li><a href="#step-6">Tarik jalur</a></li><li><a href="#step-7">Periksa pengaturan, lalu hitung</a></li><li><a href="#step-8">Lihat angka di diagram</a></li><li><a href="#step-9">Baca ringkasan</a></li><li><a href="#step-10">Periksa pengukuran lebih dahulu</a></li><li><a href="#step-11">Lalu baca model struktural</a></li><li><a href="#step-12">Tulis dan simpan hasil</a></li><li><a href="#step-13">Opsional: tambah moderasi</a></li><li><a href="#step-14">Opsional: baca simple slopes</a></li><li><a href="#step-15">Opsional: buat higher-order construct</a></li><li><a href="#step-16">Opsional: pilih jenis pengukurannya</a></li><li><a href="#step-17">Opsional: bandingkan dua kelompok</a></li><li><a href="#step-18">Opsional: baca perbandingannya</a></li><li><a href="#step-19">Opsional: baca IPMA</a></li><li><a href="#step-20">Opsional: lihat dan sunting data</a></li><li><a href="#step-21">Opsional: beri keterangan kolom</a></li><li><a href="#step-22">Opsional: siapkan data</a></li><li><a href="#step-23">Opsional: balik skor pertanyaan negatif</a></li><li><a href="#step-24">Opsional: tinjau riwayatnya</a></li></ol></nav>
 <section id="step-1">
 <h2><span>1</span>Buka SimpulSEM</h2>
 <p>Buka <a href="https://madsyair.github.io/simpulsem/">madsyair.github.io/simpulsem</a> di Chrome atau Edge. Tidak perlu instalasi dan tidak perlu akun. Kunjungan pertama men-download sekitar 20 MB. Setelah itu aplikasi juga berjalan tanpa internet.</p>
@@ -85,10 +85,10 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 </section>
 <section id="step-12">
 <h2><span>12</span>Tulis dan simpan hasil</h2>
-<p>Pekerjaan tersimpan otomatis di browser ini, hanya di komputer ini. Untuk melanjutkan di komputer lain atau membuat cadangan, tekan <b>Simpan project</b> di bagian atas. Buka lagi file itu dengan <b>Buka project</b>.</p>
-       <p>Sebelum publikasi, jalankan R script-nya. Script itu mengulang analisis dan memeriksanya dengan package cSEM.</p>
+<p>Pekerjaan tersimpan otomatis di browser ini, hanya di komputer ini. Untuk melanjutkan di komputer lain atau membuat cadangan, tekan <b>Simpan project</b> di bagian atas. Hasilnya file .simpul berisi data, langkah persiapan, dan model. Buka lagi file itu dengan <b>Buka project</b>.</p>
+       <p><b>Download R dan Quarto</b> memberi file ZIP berisi R script, data tanpa kolom identitas, dan laporan dalam bentuk Quarto (.qmd) dan R Markdown (.Rmd). Saat dirender, laporan menghitung ulang semuanya dan menghasilkan HTML, Word, atau PDF. Jalankan script-nya sebelum publikasi: hasilnya juga diperiksa dengan package cSEM.</p>
 <figure><img src="id/11.jpg" width="1280" height="720" loading="lazy" alt="Contoh kalimat dan download">
-<ol class="marks"><li><b>1</b><span>Contoh kalimat. Sesuaikan dengan hipotesis dan teori Anda.</span></li><li><b>2</b><span>Download laporan (HTML), semua tabel (CSV), atau R script.</span></li></ol></figure>
+<ol class="marks"><li><b>1</b><span>Contoh kalimat. Sesuaikan dengan hipotesis dan teori Anda.</span></li><li><b>2</b><span>Download laporan (HTML), semua tabel (CSV), atau paket berisi file R dan Quarto.</span></li></ol></figure>
 </section>
 <section id="step-13">
 <h2><span>13</span>Opsional: tambah moderasi</h2>
@@ -135,8 +135,40 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 <figure><img src="id/19.jpg" width="1280" height="720" loading="lazy" alt="Importance-performance map">
 <ol class="marks"><li><b>1</b><span>Peta untuk satu konstruk tujuan.</span></li></ol></figure>
 </section>
+<section id="step-20">
+<h2><span>20</span>Opsional: lihat dan sunting data</h2>
+<p>Di tahap Data, buka <b>Isi data</b> untuk melihat semua jawaban. Klik satu sel, lalu ketik untuk menggantinya. Tekan Enter atau Tab untuk menyimpan, dan Undo bila berubah pikiran. Blok sel dari Excel dapat langsung di-paste. File asli Anda tidak pernah diubah.</p>
+       <p>Belum punya file? Di tampilan awal pilih <b>Ketik data baru</b>, isi nama kolomnya, lalu isi tabelnya.</p>
+<figure><img src="id/20.jpg" width="1280" height="720" loading="lazy" alt="Isi data">
+<ol class="marks"><li><b>1</b><span>Buka tabelnya.</span></li><li><b>2</b><span>Sel yang dipilih dan isinya. Di ponsel, ketik di sini.</span></li><li><b>3</b><span>Klik sel, lalu ketik. Sel berwarna krem berarti kosong.</span></li><li><b>4</b><span>Tambah atau hapus responden dan kolom. Penghapusan responden meminta alasan.</span></li></ol></figure>
+</section>
+<section id="step-21">
+<h2><span>21</span>Opsional: beri keterangan kolom</h2>
+<p><b>Variabel</b> menampilkan satu baris per kolom: nama, bunyi pertanyaan, tipe, peran, skala jawaban, label nilai, dan kode missing value. Tanda tanya berarti SimpulSEM menebaknya dari isi kolom; pilih nilai yang benar untuk menetapkannya.</p>
+       <p>Kolom yang mirip nama, alamat e-mail, atau nomor telepon diberi peran <b>Identitas</b>. Kolom itu disamarkan di layar dan tidak ikut ke laporan, R script, dan data yang dibagikan. Periksa sendiri, karena tebakan ini bisa terlewat.</p>
+<figure><img src="id/21.jpg" width="1280" height="720" loading="lazy" alt="Tabel variabel">
+<ol class="marks"><li><b>1</b><span>Ketik bunyi pertanyaannya.</span></li><li><b>2</b><span>Pilih kegunaan kolom: indikator, kelompok, identitas, atau tidak dipakai.</span></li><li><b>3</b><span>Ubah beberapa kolom sekaligus, misalnya skala 1 sampai 5.</span></li></ol></figure>
+</section>
+<section id="step-22">
+<h2><span>22</span>Opsional: siapkan data</h2>
+<p>Buka <b>Siapkan data</b>. Mulai dari <b>Periksa semuanya</b>: nilai di luar skala, missing value, responden ganda, jawaban yang seragam, dan sebaran yang sangat timpang dicari sekaligus. SimpulSEM menunjukkan temuannya; keputusannya tetap pada Anda.</p>
+<figure><img src="id/22.jpg" width="1280" height="720" loading="lazy" alt="Menu Siapkan data">
+<ol class="marks"><li><b>1</b><span>Buka menunya.</span></li><li><b>2</b><span>Alat untuk kolom dan responden, serta unduhan ke Excel, CSV, atau file data SimpulSEM.</span></li></ol></figure>
+</section>
+<section id="step-23">
+<h2><span>23</span>Opsional: balik skor pertanyaan negatif</h2>
+<p>Pertanyaan seperti "Saya sering kecewa" berlawanan arah dengan pertanyaan lainnya. Pilih <b>Balik skor</b>, centang pertanyaannya, dan periksa skalanya. Hasilnya kolom baru yang menggantikan kolom asal di model Anda. Semua alat bekerja seperti ini: pilih, lihat pratinjaunya, lalu terapkan.</p>
+<figure><img src="id/23.jpg" width="1280" height="720" loading="lazy" alt="Membalik skor">
+<ol class="marks"><li><b>1</b><span>Centang pertanyaan yang bernada negatif.</span></li><li><b>2</b><span>Isi jawaban terendah dan tertinggi yang tertulis di kuesioner.</span></li><li><b>3</b><span>Bandingkan sebelum dan sesudahnya.</span></li><li><b>4</b><span>Terapkan bila sudah benar.</span></li></ol></figure>
+</section>
+<section id="step-24">
+<h2><span>24</span>Opsional: tinjau riwayatnya</h2>
+<p>Setiap perubahan dicatat sebagai langkah. Matikan satu langkah untuk melihat pengaruhnya, atau hapus. Penghapusan responden memerlukan alasan, dan langkah yang dibuat setelah Anda melihat hasil diberi tanda. Laporan memuat semua langkah dan membandingkan koefisien jalur dengan dan tanpa responden yang dihapus.</p>
+<figure><img src="id/24.jpg" width="1280" height="720" loading="lazy" alt="Struktur dan riwayat">
+<ol class="marks"><li><b>1</b><span>Ukuran data serta banyaknya kolom per tipe dan peran.</span></li><li><b>2</b><span>Semua langkah, berurutan.</span></li><li><b>3</b><span>Nyalakan atau matikan satu langkah.</span></li></ol></figure>
+</section>
 <h2>Bila ada masalah</h2>
-<dl><dt>"Ini file Excel lama (.xls)"</dt><dd>Di Excel pilih Save As, lalu Excel Workbook (.xlsx).</dd><dt>Ada pertanyaan yang tidak muncul di daftar</dt><dd>Kolom itu berisi teks. Tahap Data menunjukkan baris dan isinya. Perbaiki sel itu, lalu pilih Ganti data; model Anda dipertahankan.</dd><dt>Loading negatif</dt><dd>Pernyataannya mungkin bernada negatif. Balik skornya di file (pada skala 1 sampai 5: skor baru = 6 − skor lama).</dd><dt>"Solusi tidak layak (inadmissible)"</dt><dd>Biasanya terjadi pada PLSc bila dua konstruk hampir sama atau sampelnya kecil. Periksa indikatornya, atau pakai PLS-SEM standar dengan alasannya.</dd><dt>Jalur tidak signifikan</dt><dd>Itu hasil yang sah. Laporkan apa adanya. Jangan menghapus jalur atau responden hanya supaya signifikan.</dd><dt>Perhitungan lambat</dt><dd>Pakai 500 sampel saat mencoba-coba, dan 5000 untuk hasil akhir.</dd></dl>
+<dl><dt>"Ini file Excel lama (.xls)"</dt><dd>Di Excel pilih Save As, lalu Excel Workbook (.xlsx).</dd><dt>Ada pertanyaan yang tidak muncul di daftar</dt><dd>Kolom itu berisi teks. Tahap Data menunjukkan baris dan isinya. Perbaiki sel itu di Isi data, lalu ubah tipenya menjadi Angka di Variabel.</dd><dt>Loading negatif</dt><dd>Pernyataannya mungkin bernada negatif. Pakai Siapkan data, lalu Balik skor.</dd><dt>"Solusi tidak layak (inadmissible)"</dt><dd>Biasanya terjadi pada PLSc bila dua konstruk hampir sama atau sampelnya kecil. Periksa indikatornya, atau pakai PLS-SEM standar dengan alasannya.</dd><dt>Jalur tidak signifikan</dt><dd>Itu hasil yang sah. Laporkan apa adanya. Jangan menghapus jalur atau responden hanya supaya signifikan.</dd><dt>Perhitungan lambat</dt><dd>Pakai 500 sampel saat mencoba-coba, dan 5000 untuk hasil akhir.</dd></dl>
 <h2>Yang belum tersedia</h2>
 <p>PLSc dengan moderasi atau higher-order construct, membandingkan tiga kelompok atau lebih sekaligus, NCA, FIMIX dan POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, dan CB-SEM.</p>
 </main></body></html>

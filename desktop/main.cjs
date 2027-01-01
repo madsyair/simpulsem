@@ -17,8 +17,27 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'simpulsem', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
 ]);
 
+// File yang dibuka dari sistem operasi, misalnya lewat klik ganda. Halaman hanya
+// dapat membaca file yang benar-benar diberikan pengguna, lewat alamat sementara.
+const OPENED = '/opened/';
+const given = new Map();
+const isProject = (file) => /\.(simpul|simpuldata)$/i.test(file);
+const waiting = []; // file yang datang sebelum halaman siap
+let isReady = false;
+
+function openInWindow(file) {
+  const [window] = BrowserWindow.getAllWindows();
+  if (!window || !isReady) { waiting.push(file); return; }
+  const url = `${OPENED}${given.size + 1}`;
+  given.set(url, file);
+  const detail = JSON.stringify({ url, name: path.basename(file) });
+  window.webContents.executeJavaScript(`dispatchEvent(new CustomEvent('simpulsem-open', { detail: ${detail} })); true`);
+}
+const openFrom = (args) => args.filter(isProject).forEach((file) => openInWindow(path.resolve(file)));
+
 async function serveFile(request) {
   const { pathname } = new URL(request.url);
+  if (given.has(pathname)) return new Response(await readFile(given.get(pathname)));
   const file = path.normalize(path.join(ROOT, decodeURIComponent(pathname === '/' ? '/index.html' : pathname)));
   if (!file.startsWith(ROOT + path.sep)) return new Response(null, { status: 403 });
   try {
@@ -46,15 +65,23 @@ function createWindow() {
     if (closing) event.preventDefault();
     else { closing = true; setTimeout(() => window.close(), 1500); }
   });
+  window.webContents.once('did-finish-load', () => {
+    isReady = true;
+    waiting.splice(0).forEach(openInWindow);
+  });
+  window.on('closed', () => { isReady = false; });
   window.loadURL(`${ORIGIN}/`);
 }
 
 // Dua jendela akan berebut tempat simpan yang sama; jendela pertama yang dipakai.
 if (!app.requestSingleInstanceLock()) app.quit();
-app.on('second-instance', () => {
+app.on('open-file', (event, file) => { event.preventDefault(); openInWindow(file); }); // macOS
+openFrom(process.argv.slice(1));
+app.on('second-instance', (_, args) => {
   const [window] = BrowserWindow.getAllWindows();
   if (window?.isMinimized()) window.restore();
   window?.focus();
+  openFrom(args.slice(1));
 });
 
 app.whenReady().then(() => {

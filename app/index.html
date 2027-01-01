@@ -41,6 +41,7 @@
     <div class="row">
       <button type="button" class="primary choose-csv" data-id="Pilih file data">Choose a data file</button>
       <button type="button" id="load-example" data-id="Coba dengan data contoh">Try the example data</button>
+      <button type="button" id="blank-open" data-id="Ketik data baru">Type in new data</button>
     </div>
     <p class="muted" data-id="File juga bisa di-drag ke halaman ini. Data diolah di komputer ini dan tidak dikirim ke mana pun.">You can also drop a file on this page. Your data stay on this computer and are never uploaded.</p>
     <p class="muted"><b>SIMPUL</b>: Sistem Interaktif Model PLS Untuk variabel Laten<span data-id="."> (Interactive PLS Modeling System for Latent Variables).</span></p>
@@ -48,6 +49,17 @@
   <section id="data-check" class="page" hidden>
     <div class="heading"><h2 data-id="Periksa data">Check your data</h2>
       <div class="row"><button type="button" class="choose-csv" data-id="Ganti data">Replace data</button><button type="button" id="new-project" data-id="Mulai baru">Start over</button></div></div>
+    <div class="tabs">
+      <div role="tablist" aria-label="Data views" data-id-aria-label="Tampilan data">
+        <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" data-id="Ringkasan">Overview</button>
+        <button type="button" role="tab" id="tab-sheet" aria-controls="panel-sheet" data-id="Isi data">Data table</button>
+        <button type="button" role="tab" id="tab-variables" aria-controls="panel-variables" data-id="Variabel">Variables</button>
+        <button type="button" role="tab" id="tab-history" aria-controls="panel-history" data-id="Struktur dan riwayat">Structure and history</button>
+      </div>
+      <button type="button" id="undo-data">Undo</button>
+      <details id="prepare-menu" class="menu"><summary data-id="Siapkan data">Prepare data</summary><div id="prepare-list"></div></details>
+    </div>
+    <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
     <p id="data-summary"></p>
     <div id="data-notices"></div>
     <form id="codes-form" class="row inline">
@@ -57,6 +69,37 @@
       <span id="codes-error" class="error" role="alert"></span>
     </form>
     <div id="data-table" class="table-wrap" tabindex="0"></div>
+    </div>
+    <div id="panel-sheet" role="tabpanel" aria-labelledby="tab-sheet" hidden>
+      <form id="sheet-bar" class="sheet-bar">
+        <label for="sheet-value" id="sheet-place"></label>
+        <input id="sheet-value" autocomplete="off">
+        <button type="submit" data-id="Simpan sel">Save cell</button>
+      </form>
+      <div id="sheet-grid" class="sheet" role="grid" tabindex="0" aria-label="Data table" data-id-aria-label="Isi data" aria-multiselectable="true"></div>
+      <div class="row">
+        <button type="button" id="row-add" data-id="Tambah responden">Add respondent</button>
+        <button type="button" id="row-drop" data-id="Hapus responden">Remove respondent</button>
+        <button type="button" id="column-add" data-id="Tambah kolom">Add column</button>
+        <button type="button" id="column-drop" data-id="Hapus kolom">Remove column</button>
+        <form id="sheet-find-form" class="row"><input id="sheet-find" autocomplete="off" aria-label="Find in the data" data-id-aria-label="Cari di data" placeholder="Find" data-id-placeholder="Cari"><button type="submit" data-id="Cari berikutnya">Find next</button></form>
+        <label><input type="checkbox" id="sheet-reveal"> <span data-id="Tampilkan kolom identitas">Show identity columns</span></label>
+      </div>
+      <p class="muted" data-id="Ketik untuk mengganti isi sel, Enter untuk menyunting, Delete untuk mengosongkan. Blok sel dapat di-copy dan di-paste dari dan ke Excel. Klik nama kolom untuk mengurutkan tampilan.">Type to replace a cell, Enter to edit it, Delete to clear it. Blocks can be copied from and pasted into Excel. Click a column name to sort the view.</p>
+    </div>
+    <div id="panel-variables" role="tabpanel" aria-labelledby="tab-variables" hidden>
+      <div class="row"><input id="variables-find" autocomplete="off" aria-label="Find a column" data-id-aria-label="Cari kolom" placeholder="Find a column" data-id-placeholder="Cari kolom"><button type="button" id="variables-many" data-id="Ubah beberapa kolom">Change several columns</button></div>
+      <div id="variables-table" class="table-wrap" tabindex="0"></div>
+      <p class="muted" data-id="Tanda tanya berarti usulan dari isi kolom. Terendah dan Tertinggi adalah batas skala di kuesioner, bukan nilai yang kebetulan muncul. Label nilai ditulis seperti 1 = Laki-laki; 2 = Perempuan.">A question mark means a suggestion based on the contents. Lowest and Highest are the limits of the questionnaire scale, not the values that happen to appear. Write value labels as 1 = Male; 2 = Female.</p>
+    </div>
+    <div id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+      <h3 data-id="Struktur data">Data structure</h3>
+      <dl id="structure"></dl>
+      <h3 data-id="Langkah persiapan">Preparation steps</h3>
+      <p class="muted" data-id="File asli tidak pernah diubah. Setiap langkah dapat dimatikan atau dihapus, dan semuanya ditulis di laporan dan R script.">Your original file is never changed. Every step can be switched off or removed, and all of them are written in the report and the R script.</p>
+      <p id="steps-none" data-id="Belum ada perubahan.">No changes yet.</p>
+      <ol id="steps" class="steps"></ol>
+    </div>
   </section>
 </main>
 
@@ -165,12 +208,57 @@
     <div class="row"><button type="submit" class="primary" data-id="Terapkan">Apply</button><button type="button" id="answers-cancel" data-id="Batal">Cancel</button></div>
   </form>
 </dialog>
+<dialog id="tool-dialog" aria-labelledby="tool-title">
+  <form id="tool-form">
+    <h2 id="tool-title"></h2>
+    <p id="tool-hint" class="muted"></p>
+    <div id="tool-fields"></div>
+    <h3 data-id="Sebelum dan sesudah">Before and after</h3>
+    <div id="tool-preview" class="preview" aria-live="polite"></div>
+    <div id="tool-reason-field"><label class="field" for="tool-reason" data-id="Alasan (masuk ke laporan)">Reason (will appear in the report)</label><input id="tool-reason" autocomplete="off" maxlength="300"></div>
+    <p id="tool-late" class="notice warn" data-id="Anda sudah melihat hasil. Menghapus responden sesudahnya dicatat di laporan.">You have already seen results. Removing respondents now will be noted in the report.</p>
+    <div class="row"><button type="submit" id="tool-apply" class="primary" data-id="Terapkan">Apply</button><button type="button" id="tool-cancel" data-id="Batal">Cancel</button></div>
+  </form>
+</dialog>
+<dialog id="checks-dialog" aria-labelledby="checks-title">
+  <h2 id="checks-title" data-id="Hasil pemeriksaan data">Data check</h2>
+  <p id="checks-none" data-id="Tidak ada masalah yang ditemukan.">No problems found.</p>
+  <ul id="checks-list" class="findings"></ul>
+  <button type="button" id="checks-close" class="primary" data-id="Tutup">Close</button>
+</dialog>
+<dialog id="blank-dialog" aria-labelledby="blank-title">
+  <form id="blank-form">
+    <h2 id="blank-title" data-id="Ketik data baru">Type in new data</h2>
+    <label class="field" for="blank-names" data-id="Nama kolom, dipisahkan koma">Column names, separated by commas</label>
+    <textarea id="blank-names" rows="3" placeholder="KP1, KP2, KP3, LO1, LO2"></textarea>
+    <label class="field" for="blank-rows" data-id="Banyaknya responden">Number of respondents</label>
+    <input id="blank-rows" type="number" min="1" max="10000" value="100">
+    <p class="muted" data-id="Kolom dan responden dapat ditambah kapan saja, termasuk dengan paste dari Excel.">You can add columns and respondents at any time, also by pasting from Excel.</p>
+    <div class="row"><button type="submit" class="primary" data-id="Buat tabel">Create table</button><button type="button" id="blank-cancel" data-id="Batal">Cancel</button></div>
+  </form>
+</dialog>
+<dialog id="column-dialog" aria-labelledby="column-title">
+  <form id="column-form">
+    <h2 id="column-title" data-id="Tambah kolom">Add column</h2>
+    <label class="field" for="column-name" data-id="Nama">Name</label><input id="column-name" autocomplete="off">
+    <label class="field" for="column-type" data-id="Tipe">Type</label>
+    <select id="column-type"><option value="number" data-id="Angka">Number</option><option value="text" data-id="Teks">Text</option><option value="date" data-id="Tanggal">Date</option><option value="logical" data-id="Benar/salah">True/false</option></select>
+    <div class="row"><button type="submit" class="primary" data-id="Tambah">Add</button><button type="button" id="column-cancel" data-id="Batal">Cancel</button></div>
+  </form>
+</dialog>
+<dialog id="reason-dialog" aria-labelledby="reason-text">
+  <form id="reason-form">
+    <h2 id="reason-text"></h2>
+    <label class="field" for="reason" data-id="Alasan (masuk ke laporan)">Reason (will appear in the report)</label><input id="reason" autocomplete="off" maxlength="300">
+    <div class="row"><button type="submit" class="primary" data-id="Hapus">Remove</button><button type="button" id="reason-cancel" data-id="Batal">Cancel</button></div>
+  </form>
+</dialog>
 <dialog id="help-dialog" aria-label="Help / Bantuan">
   <div data-language="en">
     <h2>How to use SimpulSEM</h2>
     <p><a href="manual/en.html" target="_blank">Open the step-by-step manual with screenshots</a></p>
     <ol>
-      <li><b>Data.</b> Open an Excel or CSV file and check the columns. Text answers from "Strongly disagree" to "Strongly agree" become 1 to 5.</li>
+      <li><b>Data.</b> Open an Excel or CSV file and check the columns. Text answers from "Strongly disagree" to "Strongly agree" become 1 to 5. Fix cells under Data table, describe columns under Variables, and use Prepare data to check, reverse, recode, or filter.</li>
       <li><b>Constructs.</b> A construct is a concept you cannot measure directly, such as satisfaction. Tick the indicators that measure it, type a name, and press Create construct. You can also drag indicators onto the canvas.</li>
       <li><b>Paths.</b> Drag the orange dot on a construct to another construct, following your hypotheses.</li>
       <li><b>Calculate</b>, then read the results from top to bottom: measurement first, then the relationships.</li>
@@ -191,7 +279,7 @@
     <h2>Cara memakai SimpulSEM</h2>
     <p><a href="manual/id.html" target="_blank">Buka manual langkah demi langkah dengan screenshot</a></p>
     <ol>
-      <li><b>Data.</b> Buka file Excel atau CSV, lalu periksa kolomnya. Jawaban teks dari "Sangat tidak setuju" sampai "Sangat setuju" diubah menjadi 1 sampai 5.</li>
+      <li><b>Data.</b> Buka file Excel atau CSV, lalu periksa kolomnya. Jawaban teks dari "Sangat tidak setuju" sampai "Sangat setuju" diubah menjadi 1 sampai 5. Perbaiki sel di Isi data, beri keterangan kolom di Variabel, dan pakai Siapkan data untuk memeriksa, membalik skor, mengubah kode, atau menyaring.</li>
       <li><b>Konstruk.</b> Konstruk adalah konsep yang tidak dapat diukur langsung, misalnya kepuasan. Centang indikator yang mengukurnya, isi nama, lalu tekan Buat konstruk. Indikator juga bisa di-drag ke kanvas.</li>
       <li><b>Jalur.</b> Drag titik oranye di tepi konstruk ke konstruk tujuan, sesuai hipotesis Anda.</li>
       <li><b>Hitung</b>, lalu baca hasil dari atas ke bawah: pengukuran dahulu, baru hubungan antarkonstruk.</li>
@@ -213,7 +301,7 @@
 <dialog id="about-dialog" aria-label="About / Tentang">
   <img src="icon.svg" alt="" width="64" height="64">
   <h2>SimpulSEM</h2>
-  <p class="muted"><span data-id="Versi">Version</span> 0.3.0 · 2027-01-01</p>
+  <p class="muted"><span data-id="Versi">Version</span> 0.4.0 · 2027-01-01</p>
   <div data-language="en">
     <p><b>SIMPUL</b>: Sistem Interaktif Model PLS Untuk variabel Laten, an interactive PLS modeling system for latent variables. <i>Simpul</i> is Indonesian for "node".</p>
     <p>Free, open-source PLS-SEM. All computation happens on your device; your data are never uploaded.</p>
@@ -222,7 +310,7 @@
       <dt>Source code</dt><dd><a href="https://github.com/madsyair/simpulsem" target="_blank" rel="noopener">github.com/madsyair/simpulsem</a></dd>
       <dt>License</dt><dd><a href="LICENSE.md" target="_blank">GNU GPL version 3 or later</a></dd>
       <dt>Built on</dt><dd>PLS Studio by Nicholas Martin (GPL-3) for the core algorithm; R and WebR (<a href="LICENSE-WebR.md" target="_blank">license</a>)</dd>
-      <dt>How to cite</dt><dd>Choir, A. S. (2027). <i>SimpulSEM</i> (Version 0.3.0) [Computer software]. https://github.com/madsyair/simpulsem</dd>
+      <dt>How to cite</dt><dd>Choir, A. S. (2027). <i>SimpulSEM</i> (Version 0.4.0) [Computer software]. https://github.com/madsyair/simpulsem</dd>
     </dl>
     <p class="muted">Not affiliated with SmartPLS GmbH.</p>
   </div>
@@ -234,14 +322,14 @@
       <dt>Source code</dt><dd><a href="https://github.com/madsyair/simpulsem" target="_blank" rel="noopener">github.com/madsyair/simpulsem</a></dd>
       <dt>Lisensi</dt><dd><a href="LICENSE.md" target="_blank">GNU GPL versi 3 atau lebih baru</a></dd>
       <dt>Dibangun dari</dt><dd>PLS Studio karya Nicholas Martin (GPL-3) untuk algoritma intinya; R dan WebR (<a href="LICENSE-WebR.md" target="_blank">lisensi</a>)</dd>
-      <dt>Cara menyitasi</dt><dd>Choir, A. S. (2027). <i>SimpulSEM</i> (Versi 0.3.0) [Perangkat lunak komputer]. https://github.com/madsyair/simpulsem</dd>
+      <dt>Cara menyitasi</dt><dd>Choir, A. S. (2027). <i>SimpulSEM</i> (Versi 0.4.0) [Perangkat lunak komputer]. https://github.com/madsyair/simpulsem</dd>
     </dl>
     <p class="muted">Tidak berafiliasi dengan SmartPLS GmbH.</p>
   </div>
   <button type="button" id="about-close" class="primary" data-id="Tutup">Close</button>
 </dialog>
-<input type="file" id="csv-input" accept=".csv,.txt,.tsv,.xlsx,.xls,text/csv" hidden>
-<input type="file" id="project-input" accept=".json,application/json" hidden>
+<input type="file" id="csv-input" accept=".csv,.txt,.tsv,.xlsx,.xls,.simpuldata,.simpul,text/csv" hidden>
+<input type="file" id="project-input" accept=".simpul,.simpuldata,.json,application/json" hidden>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

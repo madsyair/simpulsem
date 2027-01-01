@@ -1,68 +1,99 @@
-// Tahap Data: membuka berkas, jawaban teks, kode kosong, dan pemeriksaan kolom.
-import { applyCodes, countCode, parseCodes, respondents, summarise } from './data.js';
+// Tahap Data: membuka file, jawaban teks, kode missing value, dan ringkasan.
+import { countCode, parseCodes, summarise } from './data.js';
+import { changeDataset } from './data-edit.js';
+import { datasetFromColumns, datasetFromFile, derive, emptyDataset, withAnswers } from './dataset.js';
 import { byId, element, guarded, toast } from './dom.js';
 import * as engine from './engine.js';
 import { isWorkbook, workbookToCsv } from './excel.js';
+import * as files from './files.js';
 import { formatNumber } from './format.js';
 import { validComparison } from './groups.js';
+import { renderHistory } from './history.js';
 import { plural, t } from './language.js';
 import { arrange } from './layout.js';
 import * as edit from './model.js';
-import { app, blankProject, commit, currentData, label, model, state, undoAction } from './state.js';
+import { roleOf } from './prepare/table.js';
+import { checkedDataset, openProject } from './project.js';
+import { renderSheet, showCell } from './sheet.js';
+import { app, blankProject, commit, currentData, label, model, prepared, state, undoAction } from './state.js';
+import { renderVariables } from './variables.js';
 
-let csvBytes = null; // untuk membaca ulang setelah jawaban teks diberi angka
+const MAX_SIZE = 30 * 1024 ** 2;
 
-export const forgetFile = () => { csvBytes = null; };
-
-export async function openCsv(file) {
-  if (file.size > 30 * 1024 ** 2) throw new Error(t('The file is larger than 30 MB. Keep only the columns you need.', 'File lebih dari 30 MB. Simpan hanya kolom yang diperlukan.'));
+/** Membuka file apa pun yang dikenal: Excel, CSV, project, atau data SimpulSEM. */
+export async function openFile(file) {
+  if (file.size > MAX_SIZE) throw new Error(t('The file is larger than 30 MB. Keep only the columns you need.', 'File lebih dari 30 MB. Simpan hanya kolom yang diperlukan.'));
   const bytes = new Uint8Array(await file.arrayBuffer());
-  if (!isWorkbook(bytes)) return importData(bytes, {});
+  if (isWorkbook(bytes)) {
+    if (!files.isPacked(bytes)) return openWorkbook(bytes, file.name);
+    const { kind, project } = await files.open(bytes);
+    if (kind === 'project') return openProject(project);
+    return replaceData(checkedDataset(project), { codes: project.codes });
+  }
+  if (/\.(simpul|simpuldata)$/i.test(file.name)) throw files.damagedFile();
+  if (/\.json$/i.test(file.name)) {
+    let project;
+    try { project = JSON.parse(new TextDecoder().decode(bytes)); } catch { project = null; }
+    return openProject(project);
+  }
+  return importData(bytes, { file: file.name });
+}
+
+async function openWorkbook(bytes, name) {
   const { csv, sheet, sheets, uncomputed } = await workbookToCsv(bytes);
-  await importData(csv, {});
+  await importData(csv, { file: name, sheet });
   if (uncomputed) {
     toast(t(`${plural(uncomputed, 'formula')} in this file have no saved result and were read as missing. Open the file in Excel, save it, and choose it again.`,
       `${uncomputed} formula di file ini belum punya hasil tersimpan dan dibaca sebagai missing value. Buka file itu di Excel, simpan, lalu pilih lagi.`), { isError: true });
   } else if (sheets > 1) toast(t(`Data taken from sheet "${sheet}".`, `Data diambil dari sheet "${sheet}".`));
-  return undefined;
 }
 
-async function importData(bytes, answers) {
-  const again = bytes === csvBytes; // file yang sama, hanya angka jawabannya yang berubah
+async function importData(bytes, source) {
   app.setGuide(t('Reading the file…', 'Membaca file…'));
   try {
-    const { data, answers: open, categories, ...notes } = await engine.importCsv(bytes, answers);
-    if (!Object.keys(data).length) return askAnswers(open, bytes, answers);
-    const had = edit.usedIndicators(model()).size;
-    const kept = edit.keepIndicators(model(), new Set(Object.keys(data)));
-    const matches = edit.usedIndicators(kept).size;
-    state.checked.clear();
-    csvBytes = bytes;
-    const { codes, keptCodes } = again ? state.project : blankProject();
-    // Pilihan kelompok dipertahankan bila kolom dan kelompoknya masih ada.
-    const { comparison } = state.project;
-    const nextModel = matches ? kept : edit.emptyModel();
-    const keptComparison = validComparison(comparison, { data: applyCodes(data, parseCodes(codes)), categories, model: nextModel });
-    const lostGroups = comparison && !keptComparison ? t(' The group comparison was switched off because its column or groups are not in the new data.', ' Perbandingan kelompok dimatikan karena kolom atau kelompoknya tidak ada di data baru.') : '';
-    commit({ raw: data, categories, comparison: keptComparison, codes, keptCodes, answers, import: { ...notes, open }, model: nextModel, ...(matches ? {} : { manual: false }) });
-    if (had) {
-      toast((matches === had ? t('Data replaced; your model is kept.', 'Data diganti dan model dipertahankan.')
-        : matches ? t(`Data replaced. Removed from the model because they are not in the new file: ${plural(had - matches, 'indicator')}.`, `Data diganti. ${had - matches} indikator tidak ada di file baru dan dilepas dari model.`)
-          : t('Data replaced. No indicators match, so the model was cleared.', 'Data diganti. Tidak ada indikator yang cocok, jadi model dikosongkan.')) + lostGroups, { action: undoAction });
-    }
-    return app.showView('data');
+    const { ignored, answers: open, suspects, thousands, ...read } = await engine.importCsv(bytes);
+    const dataset = datasetFromFile(read, source);
+    const extras = { import: { ignored, suspects, thousands, open } };
+    if (!Object.keys(derive({ dataset, codes: '' }).raw).length && open.length) return askAnswers(dataset, open, extras);
+    return replaceData(dataset, extras);
   } finally {
     app.render();
   }
 }
 
-/** Menanyakan angka untuk setiap jawaban teks, lalu membaca ulang file. */
-function askAnswers(open, bytes, known) {
+/** Data baru menggantikan yang lama. Model dan kelompok dipertahankan bila kolomnya masih ada. */
+function replaceData(dataset, extras = {}) {
+  const codes = extras.codes ?? '';
+  const data = derive({ dataset, codes });
+  const had = edit.usedIndicators(model()).size;
+  const kept = edit.keepIndicators(model(), new Set(Object.keys(data.raw)));
+  const matches = edit.usedIndicators(kept).size;
+  const nextModel = matches ? kept : edit.emptyModel();
+  const { comparison, manual } = state.project;
+  const keptComparison = validComparison(comparison, { data: data.raw, categories: data.categories, model: nextModel });
+  const lostGroups = comparison && !keptComparison ? t(' The group comparison was switched off because its column or groups are not in the new data.', ' Perbandingan kelompok dimatikan karena kolom atau kelompoknya tidak ada di data baru.') : '';
+  state.checked.clear();
+  state.seen = false;
+  commit({ ...blankProject(), dataset, codes, ...extras, comparison: keptComparison, model: nextModel, manual: matches ? manual : false });
+  if (had) {
+    toast((matches === had ? t('Data replaced; your model is kept.', 'Data diganti dan model dipertahankan.')
+      : matches ? t(`Data replaced. Removed from the model because they are not in the new file: ${plural(had - matches, 'indicator')}.`, `Data diganti. ${had - matches} indikator tidak ada di file baru dan dilepas dari model.`)
+        : t('Data replaced. No indicators match, so the model was cleared.', 'Data diganti. Tidak ada indikator yang cocok, jadi model dikosongkan.')) + lostGroups, { action: undoAction });
+  }
+  showPanel('overview');
+  app.showView('data');
+}
+
+/** Menanyakan angka untuk setiap jawaban teks. `extras` diisi bila datanya belum dipakai. */
+function askAnswers(dataset, open, extras) {
   const inputs = open.map(({ text, code }) => element('input', { type: 'number', step: 'any', value: code ?? '', 'aria-label': text }));
   byId('answers-list').replaceChildren(...open.map(({ text }, k) => element('label', {}, element('span', {}, text), inputs[k])));
-  byId('answers-form').onsubmit = guarded(async () => {
-    const chosen = open.map(({ text }, k) => [text, inputs[k].value]).filter(([, value]) => value !== '');
-    if (chosen.length) await importData(bytes, { ...known, ...Object.fromEntries(chosen.map(([text, value]) => [text, Number(value)])) });
+  byId('answers-form').onsubmit = guarded(() => {
+    const codes = Object.fromEntries(open.map(({ text }, k) => [text, inputs[k].value]).filter(([, value]) => value !== '').map(([text, value]) => [text, Number(value)]));
+    if (!Object.keys(codes).length) return;
+    const next = withAnswers(dataset, codes, extras ? [] : parseCodes(state.project.codes));
+    if (next === dataset) throw new Error(t('No column could be converted yet: give every answer in a column a number.', 'Belum ada kolom yang dapat diubah: beri angka pada semua jawaban di satu kolom.'));
+    if (extras) replaceData(next, extras); else changeDataset(next);
   });
   byId('answers-dialog').showModal();
 }
@@ -71,62 +102,107 @@ export async function openExample() {
   app.setGuide(t('Preparing the example data…', 'Menyiapkan data contoh…'));
   const { data, model: example } = await engine.loadExample();
   state.undo = [];
-  commit({ ...blankProject(), raw: data, model: arrange(example) });
-  csvBytes = null;
+  state.seen = false;
+  commit({ ...blankProject(), dataset: datasetFromColumns(data, {}, {}), model: arrange(example) });
   app.showView('model');
+}
+
+const MOST_NEW_ROWS = 10000;
+/** Tabel kosong untuk data yang diketik sendiri, misalnya dari kuesioner kertas. */
+export function createBlank(event) {
+  event.preventDefault();
+  const names = byId('blank-names').value.split(/[;,\n]/).map((name) => name.trim()).filter(Boolean);
+  const count = Number(byId('blank-rows').value);
+  if (!names.length || new Set(names).size !== names.length) throw new Error(t('Enter different column names, separated by commas.', 'Isi nama kolom yang berbeda-beda, dipisahkan koma.'));
+  if (!Number.isInteger(count) || count < 1 || count > MOST_NEW_ROWS) throw new Error(t('Enter 1 to 10000 respondents.', 'Isi 1 sampai 10000 responden.'));
+  byId('blank-dialog').close();
+  replaceData(emptyDataset(names, count));
+  showPanel('sheet');
 }
 
 export function applyCodesText(text) {
   parseCodes(text); // memastikan kodenya sah sebelum disimpan
-  commit({ codes: text.trim() });
+  changeDataset(state.project.dataset, { codes: text.trim() });
 }
 
+const originals = () => { const { columns, cells } = state.project.dataset; return Object.fromEntries(columns.filter((c) => c.type === 'number').map((c) => [c.id, cells[c.id]])); };
 export const openSuspects = () => {
-  const { raw, codes, keptCodes, import: { suspects } } = state.project;
-  if (!raw) return [];
+  const { dataset, codes, keptCodes, import: { suspects } } = state.project;
+  if (!dataset) return [];
   const settled = [...parseCodes(codes), ...keptCodes];
   return suspects.filter((code) => !settled.includes(code));
 };
 
-const answerText = () => Object.entries(state.project.answers).map(([text, value]) => `${text} = ${value}`).join(', ');
+// ---- Empat tampilan di tahap Data ----
+const PANELS = { overview: renderOverview, sheet: renderSheet, variables: renderVariables, history: renderHistory };
+let panel = 'overview';
+export function showPanel(name) {
+  panel = name;
+  if (state.project.dataset) renderDataView();
+}
+/** Membuka tabel tepat di satu sel, misalnya dari hasil pemeriksaan. */
+export function goToCell(cell) {
+  showPanel('sheet');
+  showCell(cell);
+}
 
 export function renderDataView() {
-  const { raw, codes, categories, import: notes } = state.project;
-  byId('welcome').hidden = Boolean(raw);
-  byId('data-check').hidden = !raw;
-  if (!raw || state.view !== 'data') return;
-  const rows = summarise(currentData());
+  const { dataset } = state.project;
+  byId('welcome').hidden = Boolean(dataset);
+  byId('data-check').hidden = !dataset;
+  if (!dataset || state.view !== 'data') return;
+  for (const name of Object.keys(PANELS)) {
+    byId(`panel-${name}`).hidden = name !== panel;
+    byId(`tab-${name}`).setAttribute('aria-selected', name === panel);
+    byId(`tab-${name}`).tabIndex = name === panel ? 0 : -1;
+  }
+  byId('undo-data').disabled = !state.undo.length;
+  PANELS[panel]();
+}
+
+function renderOverview() {
+  const { codes, import: notes } = state.project;
+  const { table, categories, trail } = prepared();
+  const data = currentData();
+  const rows = summarise(data);
   const missing = rows.reduce((sum, r) => sum + r.missing, 0);
-  byId('data-summary').textContent = t(`${plural(respondents(raw), 'respondent')}, ${plural(rows.length, 'numeric column')}, ${plural(missing, 'missing value')}.`, `${respondents(raw)} responden, ${rows.length} kolom angka, ${missing} missing value.`);
+  byId('data-summary').textContent = t(`${plural(table.rows.length, 'respondent')}, ${plural(rows.length, 'numeric column')}, ${plural(missing, 'missing value')}.`, `${table.rows.length} responden, ${rows.length} kolom angka, ${missing} missing value.`);
   if (document.activeElement !== byId('missing-codes')) byId('missing-codes').value = codes;
 
+  const named = new Map(table.columns.map((c) => [c.name, c]));
+  const isWaiting = (name) => named.has(name) && named.get(name).type === 'text' && roleOf(table, named.get(name)) === 'unused';
   const groupNames = Object.keys(categories);
-  const unused = notes.ignored.filter((c) => !groupNames.includes(c.column));
+  const unused = notes.ignored.filter((c) => isWaiting(c.column) && !groupNames.includes(c.column));
+  const identity = table.columns.filter((c) => roleOf(table, c) === 'identifier');
+  const waiting = table.columns.filter((c) => isWaiting(c.name)).flatMap((c) => table.cells[c.id]);
+  const still = new Set(waiting.map((v) => String(v).toLowerCase()));
+  const open = notes.open.filter(({ text }) => still.has(text.toLowerCase()));
+  const coded = trail.filter(({ step }) => step.tool === 'answers').map(({ step }) => step.options);
   const notice = (kind, text, ...buttons) => element('div', { className: `notice ${kind}` }, element('p', {}, text), ...(buttons.length ? [element('div', { className: 'row' }, ...buttons)] : []));
   const button = (text, run) => element('button', { type: 'button', onclick: guarded(run) }, text);
+  const numbers = openSuspects().length ? originals() : {};
   byId('data-notices').replaceChildren(
-    ...openSuspects().map((code) => notice('warn', t(`${code} appears ${plural(countCode(raw, code), 'time')}, far outside the other answers. Does it mean "no answer"?`, `${code} muncul ${countCode(raw, code)} kali, jauh di luar jawaban lain. Apakah ini berarti "tidak menjawab"?`),
+    ...openSuspects().map((code) => notice('warn', t(`${code} appears ${plural(countCode(numbers, code), 'time')}, far outside the other answers. Does it mean "no answer"?`, `${code} muncul ${countCode(numbers, code)} kali, jauh di luar jawaban lain. Apakah ini berarti "tidak menjawab"?`),
       button(t('Yes, treat as missing', 'Ya, jadikan missing value'), () => applyCodesText([codes, code].filter((c) => c !== '').join('; '))),
       button(t('No, it is an answer', 'Bukan, ini jawaban'), () => commit({ keptCodes: [...state.project.keptCodes, code] })))),
     ...(notes.thousands.length ? [notice('warn', t(`Dots were read as thousands separators, so 1.500 means 1500, in: ${notes.thousands.join(', ')}. If they are decimals, save the file with decimal commas.`,
       `Titik dibaca sebagai pemisah ribuan, jadi 1.500 berarti 1500, pada: ${notes.thousands.join(', ')}. Bila itu desimal, simpan ulang file dengan desimal koma.`))] : []),
-    ...(notes.open.length ? [notice('warn', t('Some questions are not used because their text answers have no numbers yet.', 'Sebagian pertanyaan belum dipakai karena jawaban teksnya belum punya angka.'),
-      ...(csvBytes ? [button(t('Give the answers numbers', 'Beri angka pada jawaban'), () => askAnswers(notes.open, csvBytes, state.project.answers))] : []))] : []),
-    ...(notes.coded.length && Object.keys(state.project.answers).length ? [notice('', t(
-      `Text answers converted to numbers in ${plural(notes.coded.length, 'column')}: ${answerText()}.`, `Jawaban teks diubah menjadi angka di ${notes.coded.length} kolom: ${answerText()}.`))] : []),
-    ...(notes.coded.length && !Object.keys(state.project.answers).length ? [notice('', t(
-      `Text answers converted to numbers in ${plural(notes.coded.length, 'column')}: Strongly disagree = 1, Disagree = 2, Neutral = 3, Agree = 4, Strongly agree = 5.`,
-      `Jawaban teks diubah menjadi angka di ${notes.coded.length} kolom: Sangat tidak setuju = 1, Tidak setuju = 2, Netral atau Ragu-ragu = 3, Setuju = 4, Sangat setuju = 5.`,
-    ))] : []),
+    ...(open.length ? [notice('warn', t('Some questions are not used because their text answers have no numbers yet.', 'Sebagian pertanyaan belum dipakai karena jawaban teksnya belum punya angka.'),
+      button(t('Give the answers numbers', 'Beri angka pada jawaban'), () => askAnswers(state.project.dataset, open)))] : []),
+    ...coded.map(({ columns, codes: numbersOf }) => notice('', t(`Text answers converted to numbers in ${plural(columns.length, 'column')}: `, `Jawaban teks diubah menjadi angka di ${columns.length} kolom: `)
+      + `${Object.entries(numbersOf).sort((a, b) => a[1] - b[1]).map(([text, value]) => `${text} = ${value}`).join(', ')}.`)),
     ...(groupNames.length ? [notice('', t(`Can be used to compare groups: ${groupNames.join(', ')}. Choose the groups in the Model step.`, `Dapat dipakai untuk membandingkan kelompok: ${groupNames.join(', ')}. Pilih kelompoknya di tahap Model.`))] : []),
+    ...(identity.length ? [notice('', t(`Looks like personal identity, so it is hidden on screen and left out of reports and R scripts: ${identity.map((c) => c.name).join(', ')}. Change the role under Variables if this is wrong.`,
+      `Tampak seperti identitas pribadi, jadi disamarkan di layar dan tidak ikut ke laporan dan skrip R: ${identity.map((c) => c.name).join(', ')}. Ubah perannya di Variabel bila keliru.`))] : []),
     ...(unused.length ? [element('details', { className: 'notice', open: unused.length < 12 },
       element('summary', {}, t(`Not used because of text values: ${plural(unused.length, 'column')}`, `${unused.length} kolom tidak dipakai karena berisi teks`)),
       element('ul', {}, ...unused.map((c) => element('li', {}, t(`${c.column}: row ${c.row} contains "${c.example}"`, `${c.column}: baris ${c.row} berisi "${c.example}"`)))),
-      element('p', { className: 'muted' }, t('If a column should be numeric, fix that cell in the original file and choose Replace data.', 'Bila seharusnya angka, perbaiki sel itu di file asal, lalu pilih Ganti data.')))] : []),
+      element('p', { className: 'muted' }, t('If a column should be numeric, fix that cell under Data table, then change its type under Variables.', 'Bila seharusnya angka, perbaiki sel itu di Isi data, lalu ubah tipenya di Variabel.')))] : []),
   );
   const cell = (value, isNumber) => element('td', { className: isNumber ? 'number' : '' }, value);
+  const number = (value) => formatNumber(value, Number.isInteger(value) ? 0 : 2);
   byId('data-table').replaceChildren(element('table', {},
     element('thead', {}, element('tr', {}, ...[t('Code', 'Kode'), t('Column', 'Kolom'), 'Mean', 'Min', 'Max', 'Missing'].map((text, k) => element('th', { scope: 'col', className: k > 1 ? 'number' : '' }, text)))),
     element('tbody', {}, ...rows.map((r) => element('tr', {}, cell(label(r.name)), cell(r.name), cell(formatNumber(r.mean, 2), true),
-      cell(formatNumber(r.min, Number.isInteger(r.min) ? 0 : 2), true), cell(formatNumber(r.max, Number.isInteger(r.max) ? 0 : 2), true), cell(String(r.missing), true))))));
+      cell(number(r.min), true), cell(number(r.max), true), cell(String(r.missing), true))))));
 }

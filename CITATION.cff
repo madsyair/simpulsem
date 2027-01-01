@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: Bila memakai SimpulSEM dalam penelitian, sitasilah perangkat lunak ini.
 title: "SimpulSEM: Sistem Interaktif Model PLS Untuk variabel Laten"
 type: software
-version: 0.3.0
+version: 0.4.0
 date-released: 2027-01-01
 license: GPL-3.0-or-later
 repository-code: https://github.com/madsyair/simpulsem

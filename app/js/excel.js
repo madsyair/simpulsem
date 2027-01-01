@@ -1,43 +1,16 @@
 // Membaca lembar pertama berkas .xlsx menjadi CSV, tanpa pustaka luar. Berkas
 // .xlsx adalah arsip ZIP berisi XML; browser sudah bisa membuka keduanya.
 import { t } from './language.js';
+import { isZip, unpack, zip, zipEntries } from './zip.js';
 
-const MAX_UNZIPPED = 300 * 1024 ** 2;
-const END_OF_DIRECTORY = 0x06054b50;
+export const isWorkbook = isZip;
+
 const DAY = 86400000;
 
 // Di atas ini satu sel yang tersesat jauh di bawah akan membuat jutaan baris kosong.
 const MOST_ROWS = 200000;
 
-export const isWorkbook = (bytes) => bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 3 && bytes[3] === 4;
-
 const damaged = () => new Error(t('This Excel file cannot be read. Open it in Excel, choose Save As CSV, then open the CSV here.', 'File Excel ini tidak dapat dibaca. Buka di Excel, pilih Save As CSV, lalu buka CSV-nya di sini.'));
-
-/** Daftar isi ZIP: nama berkas ke fungsi yang membuka isinya. */
-function zipEntries(bytes) {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  let end = bytes.length - 22;
-  while (end >= 0 && view.getUint32(end, true) !== END_OF_DIRECTORY) end -= 1;
-  if (end < 0) throw damaged();
-  const entries = new Map();
-  let at = view.getUint32(end + 16, true);
-  for (let k = view.getUint16(end + 10, true); k > 0; k -= 1) {
-    const [method, packed, size] = [view.getUint16(at + 10, true), view.getUint32(at + 20, true), view.getUint32(at + 24, true)];
-    const [nameLength, extra, comment, local] = [view.getUint16(at + 28, true), view.getUint16(at + 30, true), view.getUint16(at + 32, true), view.getUint32(at + 42, true)];
-    const name = new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + nameLength));
-    const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
-    entries.set(name, { method, size, body: bytes.subarray(start, start + packed) });
-    at += 46 + nameLength + extra + comment;
-  }
-  return entries;
-}
-
-async function unpack({ method, size, body }) {
-  if (size > MAX_UNZIPPED) throw damaged();
-  if (method === 0) return new TextDecoder().decode(body);
-  const stream = new Blob([body]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  return new Response(stream).text();
-}
 
 const all = (node, tag) => [...node.getElementsByTagNameNS('*', tag)];
 
@@ -67,6 +40,7 @@ export async function workbookToCsv(bytes) {
   let info;
   try {
     const entries = zipEntries(bytes);
+    if (!entries) throw damaged();
     const read = async (name) => (entries.has(name) ? new DOMParser().parseFromString(await unpack(entries.get(name)), 'application/xml') : null);
     const book = await read('xl/workbook.xml');
     const relations = new Map(all(await read('xl/_rels/workbook.xml.rels'), 'Relationship').map((node) => [node.getAttribute('Id'), node]));
@@ -114,4 +88,25 @@ export async function workbookToCsv(bytes) {
   // Tanda kutip hanya untuk teks, supaya angka tetap dibaca sebagai angka.
   const csv = rows.map((row) => Array.from({ length: width }, (_, k) => row[k] ?? '').map((value) => (/^-?[\d.]*(E[-+]?\d+)?$/i.test(value) ? value : quote(value))).join(',')).join('\n');
   return { csv: new TextEncoder().encode(csv), ...info };
+}
+
+const xml = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ' ');
+const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const PACKAGE = 'http://schemas.openxmlformats.org/package/2006';
+const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+
+/** Membuat file .xlsx. @param {Object<string, Array<Array>>} sheets nama sheet ke baris-barisnya */
+export function workbook(sheets) {
+  const names = Object.keys(sheets);
+  const cell = (value) => (value === null || value === undefined ? '<c/>'
+    : typeof value === 'number' ? `<c><v>${value}</v></c>` : `<c t="inlineStr"><is><t xml:space="preserve">${xml(value)}</t></is></c>`);
+  const relation = (id, type, target) => `<Relationship Id="${id}" Type="${OFFICE}/${type}" Target="${target}"/>`;
+  return zip({
+    '[Content_Types].xml': `${HEAD}<Types xmlns="${PACKAGE}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${names.map((_, k) => `<Override PartName="/xl/worksheets/sheet${k + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`,
+    '_rels/.rels': `${HEAD}<Relationships xmlns="${PACKAGE}/relationships">${relation('r1', 'officeDocument', 'xl/workbook.xml')}</Relationships>`,
+    'xl/workbook.xml': `${HEAD}<workbook xmlns="${MAIN}" xmlns:r="${OFFICE}"><sheets>${names.map((name, k) => `<sheet name="${xml(name)}" sheetId="${k + 1}" r:id="r${k + 1}"/>`).join('')}</sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels': `${HEAD}<Relationships xmlns="${PACKAGE}/relationships">${names.map((_, k) => relation(`r${k + 1}`, 'worksheet', `worksheets/sheet${k + 1}.xml`)).join('')}</Relationships>`,
+    ...Object.fromEntries(names.map((name, k) => [`xl/worksheets/sheet${k + 1}.xml`, `${HEAD}<worksheet xmlns="${MAIN}"><sheetData>${sheets[name].map((row) => `<row>${row.map(cell).join('')}</row>`).join('')}</sheetData></worksheet>`])),
+  });
 }

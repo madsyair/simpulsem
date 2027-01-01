@@ -23,7 +23,8 @@ LIKERT_CODES <- c(
 #' @param answer_codes Angka untuk setiap jawaban teks, misalnya
 #'   `c(STS = 1, TS = 2, N = 3, S = 4, SS = 5)`. `NULL` memakai pengenalan
 #'   otomatis di atas.
-#' @return `list` berisi `data` (kolom angka), `ignored` (`data.frame` kolom
+#' @return `list` berisi `data` (kolom angka), `table` (semua kolom apa adanya
+#'   beserta tipenya), `line` (nomor baris di file), `ignored` (`data.frame` kolom
 #'   yang tidak dipakai beserta contoh isinya), `coded` (kolom jawaban teks
 #'   yang dikodekan), `answers` (jawaban teks yang belum dikodekan),
 #'   `categories` (kolom teks yang dapat dipakai sebagai kelompok),
@@ -68,7 +69,12 @@ parse_survey <- function(file, missing_codes = NULL, answer_codes = NULL) {
   data <- as.data.frame(lapply(parsed[numeric], function(v) replace(v, v %in% codes, NA)),
                         optional = TRUE)
   names(data) <- names(raw)[numeric]
-  list(data = data, ignored = ignored, coded = names(likert), answers = open_answers(raw[!numeric]),
+  # Seluruh isi file untuk editor: kolom yang semula teks tetap teks, termasuk
+  # jawaban Likert yang dikodekan.
+  from_numbers <- !is_text
+  table <- Map(function(name, values, number) list(name = name, type = if (number) "number" else "text", values = values),
+               names(raw), ifelse(from_numbers, parsed, raw), from_numbers, USE.NAMES = FALSE)
+  list(data = data, table = table, line = attr(raw, "row"), ignored = ignored, coded = names(likert), answers = open_answers(raw[!numeric]),
        categories = group_columns(raw[!numeric]),
        thousands = if (thousands) names(raw)[numeric & vapply(raw, function(x) any(grepl(".", x, fixed = TRUE)), NA)], n_missing = sum(is.na(data)))
 }

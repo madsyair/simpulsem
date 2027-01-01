@@ -6,6 +6,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
+import { readPlainCsv } from '../app/js/dataset.js';
+import { unpack, zipEntries } from '../app/js/zip.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const PORT = '8124';
@@ -33,6 +35,20 @@ const guide = () => page.textContent('#guide-text');
 const waitGuide = (pattern) => page.waitForFunction((source) => new RegExp(source).test(document.querySelector('#guide-text').textContent), pattern.source, { timeout: 120000 });
 const construct = (name) => page.locator(`#board .construct[data-name="${name}"] ellipse.outer`);
 const saved = async (action, encoding = 'utf8') => { const [item] = await Promise.all([page.waitForEvent('download'), action()]); return readFileSync(await item.path(), encoding); };
+/** Isi arsip unduhan: nama file ke teksnya. */
+const savedZip = async (action) => {
+  const entries = zipEntries(new Uint8Array(await saved(action, null)));
+  return Object.fromEntries(await Promise.all([...entries].map(async ([name, entry]) => [name, await unpack(entry)])));
+};
+const savedScript = async () => (await savedZip(() => page.click('text=Download R and Quarto')))['analysis.R'];
+/** Project yang sedang terbuka dalam format 3, yang hanya memuat kolom terpakai. */
+const savedOld = async () => {
+  const files = await savedZip(() => page.click('#save-project'));
+  const { columns } = JSON.parse(files['data.json']);
+  const [, ...rows] = readPlainCsv(files['data.csv']);
+  const pick = (type, read) => Object.fromEntries(columns.flatMap((c, k) => (c.type === type ? [[c.name, rows.map((row) => (row[k] === null ? null : read(row[k])))]] : [])));
+  return { ...JSON.parse(files['project.json']), format: 3, raw: pick('number', Number), categories: pick('text', String) };
+};
 const wave = (i, k) => Math.sin(i * k);
 const respondentsCsv = Array.from({ length: 90 }, (_, i) => {
   const quality = 2 * wave(i, 12.9898);
@@ -141,7 +157,7 @@ test('hasil contoh sama dengan R, tampil lengkap, dan laporannya memuat gambar',
   assert.ok(Number(width) > 300, `lebar gambar ${width}`);
   assert.match(report, /Bootstrapping with 500 samples/);
   assert.match(await saved(() => page.click('text=Download all tables')), /From,To,Coefficient[\s\S]*,0\.41383/);
-  assert.match(await saved(() => page.click('text=Download R script')), /crosscheck_csem/);
+  assert.match(await savedScript(), /crosscheck_csem/);
   await page.click('#table-paths >> text=Copy table');
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /From\tTo\tCoefficient/);
 });
@@ -191,7 +207,7 @@ test('kanvas dapat dipakai dengan papan ketik tanpa kehilangan fokus', async () 
 test('pekerjaan tersimpan otomatis; proyek rusak ditolak tanpa menghapus pekerjaan', async () => {
   await page.waitForFunction(() => /Saved/.test(document.querySelector('#saved').textContent));
   await page.waitForTimeout(1300);
-  const project = await saved(() => page.click('#save-project'));
+  const project = JSON.stringify(await savedOld());
   await page.reload();
   await page.waitForSelector('.construct[data-name=Loyalty]');
   for (const bad of ['{"lain":1}', JSON.stringify({ ...JSON.parse(project), model: { constructs: [{ name: 'x' }], paths: [] } })]) {
@@ -210,7 +226,7 @@ test('klik lalu Delete menghapus; hitung ulang tidak tercampur setelah dibatalka
 });
 
 test('PLSc berjalan walau ada sampel bootstrap yang dibuang', async () => {
-  const project = JSON.parse(await saved(() => page.click('#save-project')));
+  const project = await savedOld();
   const small = { ...project, raw: Object.fromEntries(Object.entries(project.raw).map(([name, values]) => [name, values.slice(0, 24)])), settings: { ...project.settings, consistent: true, bootstrap: 500 } };
   await page.setInputFiles('#project-input', file('kecil.json', JSON.stringify(small)));
   await waitGuide(/Model ready/);
@@ -291,7 +307,7 @@ test('tombol yang hilang memindahkan fokus, dan Esc membatalkan seretan indikato
   await page.mouse.up();
   assert.equal(await page.locator('.ghost').count(), 0);
   await page.click('#about');
-  assert.match(await page.textContent('#about-dialog'), /Version 0\.3\.0/);
+  assert.match(await page.textContent('#about-dialog'), /Version 0\.4\.0/);
   await shot('8-tentang');
   await page.click('#about-close');
 });
@@ -365,7 +381,7 @@ test('higher-order construct: digabung dari komponen, jalurnya pindah, dan dihit
   await shot('11-higher');
   await page.click('#guide-action');
   assert.match(await page.textContent('#table-indicators'), /XDriver.*MDriver.*X1X/);
-  const script = await saved(() => page.click('text=Download R script'));
+  const script = await savedScript();
   assert.match(script, /components = c\("X", "M"\)/);
 });
 
@@ -376,8 +392,7 @@ test('perbandingan kelompok dan IPMA: dipilih, dihitung, dilaporkan, disimpan, d
   assert.match(await page.textContent('#data-notices'), /Can be used to compare groups: Class/);
   await page.click('#data-notices button:has-text("Yes, treat as missing")');
   const constructs = ['QUA', 'IMA', 'SAT', 'LOY'].map((name, k) => measured(name, k * 200, 0));
-  const raw = JSON.parse(await saved(() => page.click('#save-project')));
-  assert.equal(raw.format, 3);
+  const raw = await savedOld();
   await openProject({ ...raw, model: { constructs, paths: [['QUA', 'SAT'], ['IMA', 'SAT'], ['SAT', 'LOY']], interactions: [] }, settings: { ...raw.settings, bootstrap: 500 } });
   await page.selectOption('#group-column', 'Class');
   assert.deepEqual(await page.locator('#group-first option').allTextContents(), ['A (100)', 'B (100)']);
@@ -399,9 +414,9 @@ test('perbandingan kelompok dan IPMA: dipilih, dihitung, dilaporkan, disimpan, d
   const report = await saved(() => page.click('text=Download report'));
   assert.match(report, /Comparison of groups/);
   assert.match(report, /Importance and performance for LOY/);
-  assert.match(await saved(() => page.click('text=Download R script')), /group = group/);
+  assert.match(await savedScript(), /group = group/);
   // Mengganti kelompok membuat hasil usang; project menyimpan pilihannya.
-  const project = JSON.parse(await saved(() => page.click('#save-project')));
+  const project = await savedOld();
   assert.deepEqual(project.comparison, { column: 'Class', first: 'A', second: 'B' });
   await openProject({ ...project, comparison: { column: 'Tidak ada', first: 'A', second: 'B' } });
   assert.equal(await page.inputValue('#group-column'), '');
@@ -429,6 +444,219 @@ test('kelompok yang hilang dapat dipilih ulang, dan kolom angka bisa menjadi kel
   const text = await page.textContent('#view-results');
   assert.match(text, /The differences have not been tested/);
   assert.doesNotMatch(text, /tested with .* permutations/);
+});
+
+// ---- Editor data ----
+const sheetCell = (row, column) => page.locator(`#sheet-grid [data-at="${row},${column}"]`);
+const applied = () => page.click('#tool-apply');
+const prepare = async (text) => { await page.click('#prepare-menu summary'); await page.click(`#prepare-list button:has-text("${text}")`); };
+const answers = Array.from({ length: 60 }, (_, i) => {
+  const quality = 2 * wave(i, 12.9898);
+  const satisfied = 0.6 * quality + wave(i, 78.233);
+  const answer = (v) => Math.min(5, Math.max(1, Math.round(3 + v)));
+  return [`Orang ${i}`, answer(quality + 0.7 * wave(i, 3.1)), answer(quality + 0.7 * wave(i, 5.7)), 6 - answer(satisfied + 0.7 * wave(i, 7.3)), answer(satisfied + 0.7 * wave(i, 9.1)), i === 4 ? '4x' : answer(satisfied + wave(i, 1.7)), 18 + (i % 30)].join(',');
+});
+
+test('editor: sel disunting, diurungkan, ditempel dari Excel, dan identitas disamarkan', async () => {
+  await page.click('[data-view=data]');
+  await page.setInputFiles('#csv-input', file('layanan.csv', ['Nama,MU1,MU2,LO1,LO2,LO3,Umur', ...answers].join('\n')));
+  await page.waitForFunction(() => /60 respondents, 5 numeric columns/.test(document.querySelector('#data-summary').textContent));
+  assert.match(await page.textContent('#data-notices'), /hidden on screen.*Nama/);
+  assert.match(await page.textContent('#data-notices'), /LO3: row 6 contains "4x"/);
+  await page.click('#tab-sheet');
+  assert.equal(await sheetCell(0, 0).textContent(), '•••');
+  await page.check('#sheet-reveal');
+  assert.equal(await sheetCell(0, 0).textContent(), 'Orang 0');
+  await page.uncheck('#sheet-reveal');
+  await sheetCell(4, 5).click();
+  assert.match(await page.textContent('#sheet-place'), /Respondent 5, LO3 \(file row 6\)/);
+  await page.keyboard.type('4');
+  await page.keyboard.press('Enter');
+  assert.equal(await sheetCell(4, 5).textContent(), '4');
+  await page.keyboard.press('Control+z');
+  assert.equal(await sheetCell(4, 5).textContent(), '4x');
+  await page.fill('#sheet-value', '5'); // baris isian di atas tabel; sel terpilih sekarang responden 6
+  await sheetCell(4, 5).dblclick();
+  await page.fill('.sheet-input', '4');
+  await page.keyboard.press('Tab');
+  assert.equal(await sheetCell(4, 5).textContent(), '4');
+  assert.match(await page.textContent('#sheet-place'), /Umur/);
+  await page.keyboard.type('tua');
+  await page.keyboard.press('Enter');
+  assert.match(await page.textContent('#toast'), /does not fit Umur/);
+  await shot('14-editor');
+  await page.evaluate(() => navigator.clipboard.writeText('1\t2\r\n3\t4'));
+  await sheetCell(0, 1).click();
+  await page.keyboard.press('Control+v');
+  assert.deepEqual(await Promise.all([[0, 1], [0, 2], [1, 1], [1, 2]].map(([r, c]) => sheetCell(r, c).textContent())), ['1', '2', '3', '4']);
+  await page.keyboard.press('Control+c');
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), '1\t2\n3\t4');
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+End');
+  assert.match(await page.textContent('#sheet-place'), /Respondent 60, Umur/);
+});
+
+test('variabel: tipe, label, dan nama berubah; yang mustahil ditolak', async () => {
+  await page.click('#tab-variables');
+  await page.selectOption('#variables-table select[aria-label="Type: Nama"]', 'number');
+  assert.match(await page.textContent('#toast'), /cannot become number/);
+  await page.selectOption('#variables-table select[aria-label="Type: LO3"]', 'number');
+  await page.fill('#variables-table input[aria-label="Label: LO1"]', 'Saya tidak puas');
+  await page.press('#variables-table input[aria-label="Label: LO1"]', 'Enter');
+  await shot('15-variabel');
+  await page.click('#tab-overview');
+  assert.match(await page.textContent('#data-summary'), /60 respondents, 6 numeric columns/);
+});
+
+test('siapkan data: balik skor, kelompok dari umur, pemeriksaan, dan penghapusan beralasan', async () => {
+  await prepare('Reverse scores');
+  assert.match(await page.textContent('#tool-preview'), /Tick at least one column/);
+  await page.check('#tool-columns label:has-text("LO1") input');
+  assert.match(await page.textContent('#tool-preview'), /1 new column/);
+  await shot('16-balik-skor');
+  await applied();
+  await prepare('Make groups from numbers');
+  await page.selectOption('#tool-column', { label: 'Umur' });
+  await page.fill('#tool-breaks', '32');
+  await page.fill('#tool-labels', 'Muda; Dewasa');
+  await applied();
+  assert.match(await page.textContent('#data-notices'), /compare groups: Umur_group/);
+  await prepare('Check everything');
+  await shot('17-periksa');
+  assert.match(await page.textContent('#checks-list'), /Answer scale not recorded for 5 columns/);
+  await page.click('#checks-close');
+  await prepare('Describe several columns');
+  await page.uncheck('#tool-columns label:has-text("Umur") input');
+  await applied();
+  await page.click('[data-view=model]');
+  const names = await page.locator('#indicator-list input').evaluateAll((boxes) => boxes.map((b) => b.value));
+  assert.deepEqual(names, ['MU1', 'MU2', 'LO2', 'LO3', 'Umur', 'LO1_r']);
+  for (const [name, items] of [['Mutu', ['MU1', 'MU2']], ['Loyal', ['LO2', 'LO3', 'LO1_r']]]) {
+    for (const item of items) await page.check(`#indicator-list input[value="${item}"]`);
+    await page.fill('#construct-name', name);
+    await page.press('#construct-name', 'Enter');
+  }
+  await page.selectOption('#path-from', 'Mutu');
+  await page.selectOption('#path-to', 'Loyal');
+  await page.click('#path-form button');
+  await page.selectOption('#bootstrap', '500');
+  await page.selectOption('#group-column', '');
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+
+  // Nama diganti di data: model mengikuti. Lalu responden dihapus setelah hasil dilihat.
+  await page.click('[data-view=data]');
+  await page.click('#tab-variables');
+  await page.fill('#variables-table input[aria-label="Name: MU1"]', 'Mutu 1');
+  await page.press('#variables-table input[aria-label="Name: MU1"]', 'Enter');
+  await prepare('Keep only some respondents');
+  await page.selectOption('#tool-column', { label: 'Umur' });
+  await page.selectOption('#tool-operator', '>=');
+  await page.fill('#tool-values', '20');
+  assert.match(await page.textContent('#tool-preview'), /4 respondents removed; 56 remain/);
+  await applied();
+  assert.match(await page.textContent('#toast'), /Write the reason/);
+  await page.fill('#tool-reason', 'di luar populasi');
+  await shot('18-saring');
+  await applied();
+  await page.click('#tab-history');
+  const steps = await page.textContent('#steps');
+  assert.match(steps, /Scores reversed on the scale 1 to 5: LO1 → LO1_r/);
+  assert.match(steps, /4 respondents removed; 56 remain\.Reason: di luar populasi.*Made after seeing results/);
+  assert.doesNotMatch(steps, /Orang/);
+  await shot('19-riwayat');
+  await page.click('#steps li:has-text("Scores reversed") input'); // LO1 kembali menggantikan hasil baliknya
+  await page.waitForSelector('#steps li:has-text("Switched off: Reverse scores")');
+  await page.click('#tab-sheet');
+  assert.ok(!(await page.textContent('#sheet-grid .sheet-head')).includes('LO1_r'));
+  await page.click('#tab-history');
+  await page.click('#steps li:has-text("Switched off: Reverse scores") input');
+});
+
+test('hasil menjelaskan persiapan data, dan paket analisis memuat Quarto tanpa identitas', async () => {
+  await waitGuide(/Something changed|Data ready/);
+  await page.click('[data-view=model]');
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+  await page.click('#guide-action');
+  const text = await page.textContent('#view-results');
+  assert.match(text, /4 respondents removed during data preparation\. The path coefficients change by at most 0\.\d+\./);
+  assert.match(text, /Everyone \(n = 60\)/);
+  assert.match(text, /60 respondents in the original data, 56 after preparation, 1 cell edited/);
+  const files = await savedZip(() => page.click('text=Download R and Quarto'));
+  assert.deepEqual(Object.keys(files).sort(), ['analysis.R', 'data.csv', 'model.png', 'report.Rmd', 'report.qmd']);
+  assert.doesNotMatch(JSON.stringify(files), /Orang|Nama/);
+  assert.match(files['analysis.R'], /reverse_score\(data, "LO1", 1, 5, "LO1_r"\)[\s\S]*keep_rows\(data, "Umur", ">=", 20\)/);
+  assert.match(files['report.qmd'], /report_section\(result, "structural"\)/);
+  if (process.env.SIMPULSEM_PACKAGE) for (const [name, content] of Object.entries(files)) if (name !== 'model.png') writeFileSync(path.join(process.env.SIMPULSEM_PACKAGE, name), content);
+});
+
+test('file .simpul dan .simpuldata dibuka kembali utuh; yang rusak ditolak', async () => {
+  const project = await saved(() => page.click('#save-project'), null);
+  await page.click('[data-view=data]');
+  await page.click('#prepare-menu summary');
+  const shared = await saved(() => page.click('#prepare-list button:has-text("(.simpuldata)")'), null);
+  const sheet = await (async () => { await page.click('#prepare-menu summary'); return savedZip(() => page.click('#prepare-list button:has-text("Excel")')); })();
+  assert.match(sheet['xl/worksheets/sheet2.xml'], /Saya tidak puas/);
+  const write = (name, content) => { const target = path.join(tmpdir(), name); writeFileSync(target, content); return target; };
+  const steps = await page.locator('#steps li').count();
+  await page.click('#new-project');
+  await page.setInputFiles('#project-input', write('a.simpul', project));
+  await waitGuide(/Model ready: 2 constructs/);
+  await page.click('[data-view=data]');
+  await page.click('#tab-history');
+  assert.equal(await page.locator('#steps li').count(), steps);
+  await page.click('#new-project');
+  await page.setInputFiles('#csv-input', write('b.simpuldata', shared));
+  await page.waitForFunction(() => /56 respondents, 6 numeric columns/.test(document.querySelector('#data-summary').textContent));
+  await page.click('#tab-variables');
+  assert.equal(await page.locator('#variables-table input[aria-label="Name: Nama"]').count(), 0);
+  await page.click('#tab-overview');
+  const broken = Buffer.from(shared);
+  broken[broken.indexOf('data.csv') + 20] ^= 0xff;
+  await page.setInputFiles('#csv-input', write('c.simpuldata', broken));
+  await page.waitForSelector('#toast.error:not([hidden])');
+  await page.click('#tab-sheet');
+  assert.equal(await page.getAttribute('#sheet-grid', 'aria-rowcount'), '57');
+});
+
+test('data baru diketik dari tabel kosong, dan 10.000 responden tetap lancar', async () => {
+  await page.click('#new-project');
+  await page.click('#blank-open');
+  await page.fill('#blank-names', 'A1, A2');
+  await page.fill('#blank-rows', '2');
+  await page.click('#blank-form button[type=submit]');
+  await sheetCell(0, 0).click();
+  await page.keyboard.type('5');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('3,5');
+  await page.keyboard.press('Enter');
+  assert.equal(await sheetCell(0, 1).textContent(), '3.5');
+  await page.evaluate(() => navigator.clipboard.writeText('1\t2\n1\t2\n1\t2'));
+  await sheetCell(1, 0).click();
+  await page.keyboard.press('Control+v');
+  assert.match(await page.textContent('#toast'), /6 cells pasted, 2 respondents added/);
+  await page.click('#new-project');
+  const wide = Array.from({ length: 200 }, (_, k) => `K${k}`);
+  const rows = Array.from({ length: 10000 }, (_, i) => wide.map((_, k) => ((i * (k + 3)) % 5) + 1).join(','));
+  await page.setInputFiles('#csv-input', file('besar.csv', [wide.join(','), ...rows].join('\n')));
+  await page.waitForFunction(() => /10000 respondents, 200 numeric/.test(document.querySelector('#data-summary').textContent), null, { timeout: 120000 });
+  await page.click('#tab-sheet');
+  const time = await page.evaluate(async () => {
+    const grid = document.querySelector('#sheet-grid');
+    const frame = () => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
+    const times = [];
+    for (let k = 1; k <= 20; k += 1) { grid.scrollTop = k * 14000; grid.scrollLeft = k * 1000; const from = performance.now(); await frame(); times.push(performance.now() - from); }
+    return times.sort((a, b) => a - b)[10];
+  });
+  console.log(`menggulir 10.000 x 200: median ${time.toFixed(0)} ms per dua gambar`);
+  assert.ok(time < 200, `${time} ms`);
+  await sheetCell(Number(await page.locator('#sheet-grid [data-row]').nth(5).getAttribute('data-row')), 170).click();
+  const from = Date.now();
+  await page.keyboard.type('9');
+  await page.keyboard.press('Enter');
+  console.log(`menyunting satu sel: ${Date.now() - from} ms`);
+  await page.click('#new-project');
 });
 
 test('pekerja yang mati di tengah jalan tidak menggantung perhitungan', async (context) => {

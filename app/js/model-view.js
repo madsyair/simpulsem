@@ -5,7 +5,7 @@ import { plural, t } from './language.js';
 import { arrange, bottomOf } from './layout.js';
 import * as edit from './model.js';
 import { dashedNote } from './report.js';
-import { app, changeModel, changesSince, commit, label, model, modelIsFresh, state, undoAction } from './state.js';
+import { app, changeModel, changesSince, commit, label, model, modelIsFresh, prepared, state, undoAction } from './state.js';
 import { connectToolbar, placeToolbar, renderToolbar } from './toolbar.js';
 
 // Di bawah perbesaran ini tulisan indikator terlalu kecil untuk dibaca.
@@ -91,11 +91,14 @@ export function pictureOfModel() {
   return picture;
 }
 
+/** Kolom yang ditawarkan sebagai indikator. */
+const offered = () => Object.keys(prepared().raw).filter((name) => !prepared().closed.has(name));
+
 export function renderModelView() {
   renderCanvas();
-  if (!state.project.raw) return;
+  if (!state.project.dataset) return;
   const used = edit.usedIndicators(model());
-  const free = Object.keys(state.project.raw).filter((name) => !used.has(name));
+  const free = offered().filter((name) => !used.has(name));
   state.checked = new Set([...state.checked].filter((name) => free.includes(name)));
   const list = byId('indicator-list');
   const scroll = list.scrollTop;
@@ -215,7 +218,7 @@ export function createFromForm(event) {
 
 function createFromGroups() {
   const used = edit.usedIndicators(model());
-  changeModel(arrange(edit.constructsFromPrefixes(model(), Object.keys(state.project.raw).filter((i) => !used.has(i)))));
+  changeModel(arrange(edit.constructsFromPrefixes(model(), offered().filter((i) => !used.has(i)))));
   fitCanvas();
 }
 

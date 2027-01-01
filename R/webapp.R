@@ -10,24 +10,17 @@ web_reply <- function(code) {
   }))
 }
 
-# `texts` dan `numbers` berisi angka pilihan pengguna untuk jawaban teks.
-web_import <- function(file, texts = NULL, numbers = NULL) {
+web_import <- function(file) {
   web_reply({
-    survey <- parse_survey(file, answer_codes = answer_codes(texts, numbers))
+    survey <- parse_survey(file)
     if (!length(survey$data) && !nrow(survey$answers)) no_numeric_columns(survey$ignored)
-    list(columns = as.list(names(survey$data)), values = unname(as.list(survey$data)),
+    list(columns = survey$table, line = survey$line,
          ignored = rows_of(survey$ignored),
-         categories = lapply(names(survey$categories), function(name) list(name = name, values = as.list(survey$categories[[name]]))),
          coded = as.list(survey$coded), answers = rows_of(survey$answers), suspects = as.list(suspect_codes(survey$data)), thousands = as.list(survey$thousands))
   })
 }
 
 rows_of <- function(table) lapply(seq_len(NROW(table)), function(k) as.list(table[k, ]))
-
-# WebR mengirim null dari JavaScript sebagai NA.
-answer_codes <- function(texts, numbers) {
-  if (!all(is.na(texts))) stats::setNames(as.numeric(numbers), texts)
-}
 
 web_example <- function() {
   web_reply({
@@ -78,6 +71,17 @@ web_job <- function(job) {
   as.vector(t(run_job(pending$jobs[job, ], pending$fit, pending$pair, pending$settings$seed)))
 }
 
+# Koefisien jalur calon model menurut urutan jalurnya; dipakai untuk
+# membandingkan hasil dengan dan tanpa penghapusan responden.
+web_paths <- function() {
+  web_reply({
+    fit <- web_state$pending$fit
+    if (!is_usable(fit)) stop_user("")
+    edges <- fit$model$index$edges
+    list(n = fit$n, paths = as.list(unname(fit$paths[cbind(fit$model$nodes[edges[, 1]], fit$model$nodes[edges[, 2]])])))
+  })
+}
+
 web_store <- function(job, draws) {
   web_reply({
     web_state$pending$draws[[job]] <- matrix(draws, nrow = web_state$pending$jobs$size[job], byrow = TRUE)
@@ -103,8 +107,8 @@ web_result <- function() {
 }
 
 # Menyajikan hasil terakhir. Dipanggil lagi saat bahasa diganti, tanpa
-# menghitung ulang.
-web_present <- function(codes = "", texts = NULL, numbers = NULL) {
+# menghitung ulang. `preparation` berisi kode R yang menyiapkan data.
+web_present <- function(preparation = NULL) {
   web_reply({
     final <- web_state$final
     fit <- final$fit
@@ -126,13 +130,16 @@ web_present <- function(codes = "", texts = NULL, numbers = NULL) {
     if (!is.null(result$ipma)) result$ipma$averages <- rows_of(result$ipma$averages)
     result$groups <- if (is.null(final$groups$failed)) final$groups[c("name", "labels", "size", "samples", "tested")]
     result$sentences <- as.list(result$sentences)
-    result$script <- report_script(fit$model, final$settings, codes, answer_codes(texts, numbers), if (is.null(final$groups$failed)) final$groups)
+    result$script <- report_script(fit$model, final$settings, preparation, if (is.null(final$groups$failed)) final$groups)
     result
   })
 }
 
 # Skrip R yang menghitung ulang analisis dan memeriksanya dengan cSEM.
-report_script <- function(model, settings, codes = "", answers = NULL, groups = NULL) {
+# `preparation` ditulis aplikasi (app/js/prepare) dan membaca data.csv yang ikut
+# diunduh; tanpa itu datanya dibaca dengan read_survey().
+report_script <- function(model, settings, preparation = NULL, groups = NULL) {
+  if (is.null(preparation)) preparation <- "data <- read_survey(\"data.csv\")$data"
   text <- function(x) encodeString(x, quote = "\"")
   measured <- model$measured
   constructs <- vapply(names(measured$block), function(name) {
@@ -148,21 +155,18 @@ report_script <- function(model, settings, codes = "", answers = NULL, groups = 
   }
   paths <- paste0("    c(", text(model$constructs[edges[, 1]]), ", ", text(model$constructs[edges[, 2]]), ")")
   values <- vapply(settings, function(v) deparse(v), "")
-  answer_argument <- if (length(answers)) {
-    paste0(",\n  answer_codes = c(", paste(text(names(answers)), "=", answers, collapse = ", "), ")")
-  }
   paste(c(
-    say("# Repeats the SimpulSEM analysis. Replace data.csv with your original data file.",
-        "# Mengulang analisis SimpulSEM. Ganti data.csv dengan file data asli Anda."),
+    say("# Repeats the SimpulSEM analysis from the original data in data.csv.",
+        "# Mengulang analisis SimpulSEM dari data asli di data.csv."),
     paste0("# remotes::install_github(\"madsyair/simpulsem@v", ENGINE_VERSION, "\")"),
     "library(simpulsem)", paste0("set_language(\"", current_language(), "\")"), "",
-    paste0("survey <- read_survey(\"data.csv\", missing_codes = ", text(codes), answer_argument, ")"), "data <- survey$data", "",
+    preparation, "",
     "model <- pls_model(", "  constructs = list(", paste(constructs, collapse = ",\n"), "  ),",
     "  paths = list(", paste(paths, collapse = ",\n"), if (is.null(terms)) "  )" else c("  ),", "  interactions = list(", terms, "  )"), ")", "",
     paste0("settings <- list(", paste(names(settings), "=", values, collapse = ", "), ")"),
     if (!is.null(groups)) {
       c(paste0("column <- ", text(groups$name)),
-        paste0("group <- list(name = column, values = c(survey$data, survey$categories)[[column]], first = ", text(groups$labels[1]), ", second = ",
+        paste0("group <- list(name = column, values = data[[column]], first = ", text(groups$labels[1]), ", second = ",
                text(groups$labels[2]), ")"))
     },
     paste0("result <- run_analysis(data, model, settings, cores = max(1, parallel::detectCores() - 1)", if (!is.null(groups)) ", group = group", ")"),
@@ -191,7 +195,8 @@ to_json <- function(x) {
   if (length(x) == 1) parts else paste0("[", paste(parts, collapse = ","), "]")
 }
 
-format_exact <- function(x) vapply(x, function(v) format(v, digits = 17, scientific = NA), "", USE.NAMES = FALSE)
+# 17 angka bermakna cukup untuk memulihkan bilangan yang sama.
+format_exact <- function(x) sprintf("%.17g", x)
 
 json_string <- function(x) {
   x <- gsub("\\", "\\\\", enc2utf8(x), fixed = TRUE)
