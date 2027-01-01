@@ -12,9 +12,9 @@
 \begin{document}\begin{tikzpicture}[node distance=6mm and 5mm]
 \tikzset{ada/.style={draw=biru,fill=langit,rounded corners=3pt,text width=#1,minimum height=11mm,inner sep=4pt},rencana/.style={draw=jingga,dashed,line width=.8pt,fill=krem,rounded corners=3pt,text width=#1,minimum height=11mm,inner sep=4pt}}
 \node[ada=155mm](ui){\textbf{Antarmuka} (JavaScript): tahap Data, Model, Hasil; keadaan aplikasi; dua bahasa};
-\node[rencana=35mm,minimum height=27mm,below=8mm of ui.south west,anchor=north west](p){\textbf{Pembaca data}\\\texttt{reader} (0.5)\\[2pt]CSV, Excel (ada, belum berkontrak); SPSS};
-\node[ada=35mm,minimum height=27mm,right=of p](t){\textbf{Alat penyiapan}\\\texttt{prepare/}\\[2pt]Periksa, Kolom, Baris, Simpan};
-\node[rencana=35mm,minimum height=27mm,right=of t](m){\textbf{Kontrak metode}\\(0.5)\\[2pt]menu, syarat model, perhitungan, kalimat};
+\node[ada=35mm,minimum height=27mm,below=8mm of ui.south west,anchor=north west](p){\textbf{Pembaca data}\\\texttt{readers/}\\[2pt]CSV, Excel, SPSS};
+\node[ada=35mm,minimum height=27mm,right=of p](t){\textbf{Alat penyiapan}\\\texttt{prepare/}\\[2pt]Periksa, Kolom, Baris, Gabung, Simpan};
+\node[ada=35mm,minimum height=27mm,right=of t](m){\textbf{Kontrak metode}\\\texttt{methods/}\\[2pt]menu, syarat model, perhitungan, kalimat};
 \node[ada=35mm,minimum height=27mm,right=of m](o){\textbf{Keluaran}\\HTML, CSV, Excel, R script, Quarto};
 \node[ada=76mm,below=of p.south west,anchor=north west](ds){\textbf{Dataset}\\isi asli, metadata, dan riwayat langkah};
 \node[ada=23mm,below=of m.south west,anchor=north west](m1){\textbf{PLS}\\ada};
@@ -27,6 +27,6 @@
 \draw[garis](p.south)--(p.south|-ds.north);\draw[garis](t.south)--(t.south|-ds.north);\draw[garis](m.south-|m1)--(m1);
 \draw[garis](ds)--(ds|-mod.north);\draw[garis](m1)--(m1|-mod.north);\draw[garis](m2)--(m2|-mod.north);\draw[garis](m3)--(m3|-mod.north);
 \draw[garis](mod)--(job);\draw[garis](job)--(inti);
-\node[ada=14mm,minimum height=5mm,below=6mm of inti.south west,anchor=north west](l1){};\node[ket,right=2mm of l1](k1){sudah ada di 0.4};
+\node[ada=14mm,minimum height=5mm,below=6mm of inti.south west,anchor=north west](l1){};\node[ket,right=2mm of l1](k1){sudah ada di 0.5};
 \node[rencana=14mm,minimum height=5mm,right=8mm of k1](l2){};\node[ket,right=2mm of l2]{rencana, dengan versi sasarannya};
 \end{tikzpicture}\end{document}

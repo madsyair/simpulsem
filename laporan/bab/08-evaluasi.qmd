@@ -231,12 +231,17 @@ Dalam @tbl-ev-fr, status "terpenuhi" berarti kriteria penerimaannya punya bukti 
 | FR-029 Format file | Uji browser dan desktop | terpenuhi |
 | FR-030 Quarto dan R Markdown | Paket unduhan dirender ke HTML, Word, dan PDF | terpenuhi |
 | FR-031 Pemeriksaan asumsi | `test-assumptions.R`, @tbl-asumsi-simulasi | terpenuhi |
+| FR-032 Kontrak metode | `test-methods.R`; perbandingan angka di `harness/reviews/baseline` | terpenuhi |
+| FR-033 Skala IPMA per kolom | `test-methods.R` | terpenuhi |
+| FR-034 SPSS | `spss.test.mjs`; belum dicoba dengan file buatan SPSS | sebagian |
+| FR-035 Gabung file | `prepare.test.mjs`, `test-prepare.R`, uji browser | terpenuhi |
+| FR-036 *Drag and drop* | Uji browser dengan tetikus, papan ketik, dan sentuhan | terpenuhi |
 | NFR-004 Identitas | `prepare.test.mjs`, uji browser; pengenalannya tebakan | sebagian |
 | NFR-005 Papan ketik | Uji browser dan pemeriksa GUI | terpenuhi |
 | NFR-002 Data tetap di perangkat | CSP (@sec-perancangan), uji tanpa internet | terpenuhi |
 | NFR-003 Beban server | Server hanya membagikan file statis | terpenuhi |
 
-: Pemenuhan kebutuhan versi 0.4. {#tbl-ev-fr}
+: Pemenuhan kebutuhan versi 0.5. {#tbl-ev-fr}
 
 NFR-001 dinilai terpisah karena bergantung pada pengukuran waktu: `r if (ev_nfr1 && h$waktu_bootstrap < 60) "terpenuhi pada mesin yang diukur, baik di R maupun di browser" else if (h$waktu_bootstrap < 60) "baru terpenuhi di R" else "belum terpenuhi"`. FR-010 berstatus sebagian karena kriterianya meminta ambang bersumber. Beberapa ambang ditetapkan pengembang, belum dari literatur: batas 0,8 untuk uji MICOM yang kurang peka (`WEAK_COMPOSITION`), jalur terkuat 0,25 untuk ukuran sampel kelompok (`GROUP_PATH_LIMIT`), rasio ukuran kelompok 2 (`GROUP_RATIO`), dan 5% jawaban di luar skala untuk IPMA (`STRAY_SHARE`).
 

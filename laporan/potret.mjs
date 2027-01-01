@@ -96,6 +96,33 @@ await page.fill('#tool-reason', 'penelitian hanya mencakup pelanggan prabayar');
 await page.click('#tool-apply');
 await page.click('#tab-history');
 await shot('16-riwayat');
+// Gabung file: kelas lain dengan pertanyaan yang sama, memakai data latihan manual.
+await page.setInputFiles('#csv-input', 'app/manual/survey.csv');
+if (await page.locator('#merge-dialog[open]').count()) { await page.check('#merge-form [value=replace]'); await page.click('#merge-apply'); }
+await page.waitForFunction(() => document.querySelector('#data-summary').textContent.startsWith('200'));
+await page.setInputFiles('#merge-input', { name: 'nilai-ujian.csv', mimeType: 'text/csv', buffer: Buffer.from(['Timestamp,Nilai', ...readFileSync('app/manual/survey.csv', 'utf8').split('\n').slice(1, 181).map((line, i) => `${line.split(',')[0]},${60 + (i * 7) % 40}`)].join('\n')) });
+await page.waitForSelector('#merge-dialog[open]');
+await page.check('#merge-form [value=columns]');
+await shot('19-gabung');
+await page.click('#merge-cancel');
+// Seretan: satu konstruk dari palet, lalu indikator yang sedang dibawa.
+await page.click('nav [data-view=model]');
+while (await page.locator('#board .construct').count()) { await page.click('#board .construct ellipse.outer'); await page.keyboard.press('Delete'); }
+const tengah = async (selector) => { const k = await page.locator(selector).first().boundingBox(); return [k.x + k.width / 2, k.y + k.height / 2]; };
+const papan = await tengah('#board');
+await page.mouse.move(...await tengah('#palette [data-item=reflective]'));
+await page.mouse.down();
+await page.mouse.move(...papan, { steps: 6 });
+await page.mouse.up();
+await page.fill('#toolbar input', 'Kualitas');
+await page.press('#toolbar input', 'Enter');
+await page.keyboard.press('Escape');
+await page.mouse.move(...await tengah('#indicator-list label:has(input[value=QUA1])'));
+await page.mouse.down();
+await page.mouse.move(papan[0] + 30, papan[1] + 20, { steps: 6 });
+await shot('18-seret');
+await page.keyboard.press('Escape');
+await page.mouse.up();
 writeFileSync('laporan/data/waktu.json', JSON.stringify({ ...waktu, inti: cpus().length }));
 await browser.close();
 server.kill();

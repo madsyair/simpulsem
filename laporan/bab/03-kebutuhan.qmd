@@ -62,7 +62,7 @@ Kelompok terakhir (@tbl-fr-luaran) menyangkut keluaran dan cara aplikasi dijalan
 
 : Kebutuhan keluaran dan cara aplikasi dijalankan {#tbl-fr-luaran}
 
-Versi 0.4 menambahkan kebutuhan pada @tbl-fr-data. Sebagian besar berasal dari permintaan pemilik proyek ketika versi 0.3 selesai.
+Versi 0.4 dan 0.5 menambahkan kebutuhan pada @tbl-fr-data. Sebagian besar berasal dari permintaan pemilik proyek setelah versi 0.3 selesai.
 
 | ID | Kebutuhan | Kriteria penerimaan |
 |------|--------------------|---------------------|
@@ -73,6 +73,11 @@ Versi 0.4 menambahkan kebutuhan pada @tbl-fr-data. Sebagian besar berasal dari p
 | FR-029 | Format file sendiri | Dibuka kembali utuh; file rusak ditolak; format lama tetap terbuka |
 | FR-030 | Laporan Quarto dan R Markdown | Dapat dirender ke HTML, Word, dan PDF |
 | FR-031 | Pemeriksaan asumsi | Membedakan yang diuji, yang bukan syarat, dan yang tidak dapat diuji |
+| FR-032 | Kontrak metode | Metode tiruan kedua berjalan lewat kontrak; angka PLS identik dengan versi 0.4 |
+| FR-033 | Skala jawaban IPMA per kolom | Sama dengan hitungan tangan; kolom tanpa skala disebut namanya |
+| FR-034 | Membaca file SPSS | Isinya sama dengan bacaan pyreadstat pada file contoh |
+| FR-035 | Menggabung file | Hasil di aplikasi dan di R sama; responden tanpa pasangan disebutkan sebelum diterapkan |
+| FR-036 | *Drag and drop* | Model dari tetikus, papan ketik, dan sentuhan sama persis |
 
 : Kebutuhan penyiapan data dan pelaporan {#tbl-fr-data}
 
@@ -144,7 +149,7 @@ Engine statistik hanya memakai paket bawaan R [@rcore]. Pembatasan ini menjaga u
 |-----------------|-----------------------|---------|
 | 1. Kebutuhan aplikasi | Seluruh FR dan NFR beserta kriterianya | @sec-kebutuhan |
 | 2. Teori menjadi kode yang dapat diuji | FR-003 sampai FR-009, FR-017, FR-018, FR-021, FR-022, FR-031 | @sec-teori-dasar, @sec-teori-lanjut |
-| 3. Aplikasi tanpa server hitung, dua bahasa, modular | FR-001, FR-002, FR-010 sampai FR-016, FR-019, FR-020, FR-023 sampai FR-030, NFR-002 sampai NFR-005 | @sec-perancangan, @sec-modularitas, @sec-data-editor, @sec-pembahasan |
+| 3. Aplikasi tanpa server hitung, dua bahasa, modular | FR-001, FR-002, FR-010 sampai FR-016, FR-019, FR-020, FR-023 sampai FR-030, FR-032 sampai FR-036, NFR-002 sampai NFR-005 | @sec-perancangan, @sec-modularitas, @sec-data-editor, @sec-pembahasan |
 | 4. Kesesuaian hasil dan kinerja | FR-009, FR-012, NFR-001, serta kriteria pembanding pada FR lain | @sec-evaluasi |
 
 : Pemetaan kebutuhan ke rumusan masalah {#tbl-pemetaan}
