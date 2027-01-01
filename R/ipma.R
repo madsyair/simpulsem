@@ -25,7 +25,7 @@ ipma_ranges <- function(x, scale, given = NULL) {
 }
 
 ipma_reason <- function(fit) {
-  if (fit$settings$consistent) return(say("IPMA needs construct scores, which PLSc does not provide. Choose PLS-SEM.",
+  if (is_corrected(fit)) return(say("IPMA needs construct scores, which PLSc does not provide. Choose PLS-SEM.",
                                           "IPMA memerlukan skor konstruk yang tidak tersedia pada PLSc. Pilih PLS-SEM."))
   if (!is.null(fit$model$interactions)) {
     say("IPMA is not available for models with interactions, because the effects then depend on the level of another construct.",

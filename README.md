@@ -12,7 +12,7 @@ All computation happens on your device, using R compiled to WebAssembly. Your da
 
 ## How to use it
 
-1. Prepare your survey data as an Excel (.xlsx) or CSV file: column names in the first row, then one respondent per row.
+1. Prepare your survey data as an Excel (.xlsx), CSV, or SPSS (.sav) file: column names in the first row, then one respondent per row.
 2. Open the app, choose the file, and check the columns.
 3. Group indicators into constructs and connect the constructs according to your hypotheses.
 4. Press **Calculate** and read the results from top to bottom: measurement first, then the relationships.

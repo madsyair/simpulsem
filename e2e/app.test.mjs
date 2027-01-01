@@ -59,7 +59,7 @@ const respondentsCsv = Array.from({ length: 90 }, (_, i) => {
 const csv = ['Timestamp;Pelayanan petugas ramah;Pelayanan petugas cepat;Saya puas dengan layanan;Saya akan datang lagi', ...respondentsCsv].join('\r\n');
 
 test('keadaan awal memberi satu langkah yang jelas', async () => {
-  assert.match(await guide(), /Choose an Excel or CSV file/);
+  assert.match(await guide(), /Choose an Excel, CSV, or SPSS file/);
   await page.click('[data-view=model]');
   assert.match(await page.textContent('#toast'), /Open your data first/);
   await shot('1-awal');
@@ -307,7 +307,7 @@ test('tombol yang hilang memindahkan fokus, dan Esc membatalkan seretan indikato
   await page.mouse.up();
   assert.equal(await page.locator('.ghost').count(), 0);
   await page.click('#about');
-  assert.match(await page.textContent('#about-dialog'), /Version 0\.4\.0/);
+  assert.match(await page.textContent('#about-dialog'), /Version 0\.5\.0/);
   await shot('8-tentang');
   await page.click('#about-close');
 });
@@ -782,6 +782,19 @@ test('SPSS dibuka beserta keterangannya; file kedua menambah responden dan kolom
   await page.click('#undo-data');
   await page.click('#tab-overview');
   await waitRows(50);
+  // ID ganda: kolom identitas tetap menjadi kunci, dan gandanya disebut; kolom jawaban tidak pernah diusulkan.
+  await page.setInputFiles('#merge-input', file('ganda.csv', 'NIM,KP1,Beasiswa\nN1,1,Ya\nN1,2,Tidak\nN3,3,Ya\nN4,4,Ya\nN5,5,Ya'));
+  await page.waitForSelector('#merge-dialog[open]');
+  await page.check('#merge-form [value=columns]');
+  assert.match(await page.textContent('#merge-preview'), /"NIM" is not unique/);
+  assert.ok(await page.isDisabled('#merge-apply'));
+  await page.click('#merge-cancel');
+  // Kode -99 di file kedua ditanyakan, seperti pada file pertama.
+  await page.setInputFiles('#merge-input', file('b3.csv', `NIM,B3\n${Array.from({ length: 50 }, (_, i) => `N${i + 1},${i % 9 ? 1 + (i % 5) : -99}`).join('\n')}`));
+  await page.waitForSelector('#merge-dialog[open]');
+  await page.click('#merge-apply');
+  await page.waitForSelector('#data-notices:has-text("-99 appears 6 times")');
+  await page.click('#undo-data');
 
   await page.click('#tab-variables');
   for (const name of ['KP1', 'KP2', 'LO1', 'LO2_r']) for (const [title, value] of [['Lowest', '1'], ['Highest', '5']]) { await page.fill(`#variables-table [aria-label="${title}: ${name}"]`, value); await page.keyboard.press('Tab'); }

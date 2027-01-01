@@ -2,7 +2,7 @@
 // dijalankan berurutan. Hasil setiap langkah diingat, sehingga menambah satu
 // langkah tidak mengulang langkah sebelumnya.
 import { toolOf } from './registry.js';
-import { columnOf, lockIdentities, roleOf, withCells } from './table.js';
+import { aboutOf, columnOf, lockIdentities, roleOf, withCells } from './table.js';
 
 const remembered = new WeakMap();
 const memo = (key, tag, make) => {
@@ -20,7 +20,10 @@ const entersColumns = (key, options) => Boolean(toolOf(key).enters && toolOf(key
 /** Kode missing value setiap kolom menurut keterangan kolomnya yang terakhir. */
 function columnCodes(columns, steps) {
   const codes = Object.fromEntries(columns.filter((c) => c.missing?.length).map((c) => [c.id, c.missing]));
-  for (const { tool, options } of steps) if (tool === 'variable' && options.changes.missing) for (const id of options.columns) codes[id] = options.changes.missing;
+  for (const { tool, options } of steps) {
+    if (tool === 'variable' && options.changes.missing) for (const id of options.columns) codes[id] = options.changes.missing;
+    options.about?.forEach((about, k) => { if (about.missing) codes[options.ids[k]] = about.missing; }); // kolom dari file kedua
+  }
   return codes;
 }
 
@@ -34,6 +37,9 @@ function blankCodes(table, ids, codes, own, typed) {
   return Object.keys(changes).length ? withCells(table, changes) : table;
 }
 
+/** Kolom berisi jawaban yang dimasukkan: dari file, file kedua, atau ketikan. */
+export const enteredColumns = ({ columns, steps }) => new Set([...columns.map((c) => c.id), ...steps.filter((s) => isActive(s) && entersColumns(s.tool, s.options)).flatMap((s) => s.options.ids)]);
+
 /**
  * @param {{columns, cells, steps}} dataset
  * @param {number[]} codes kode missing value untuk semua kolom
@@ -44,7 +50,7 @@ export function replay(dataset, codes = []) {
   const active = dataset.steps.filter(isActive);
   const own = columnCodes(dataset.columns, active);
   const codesKey = JSON.stringify([codes, own]);
-  const typed = new Set([...dataset.columns.map((c) => c.id), ...active.filter(({ tool, options }) => entersColumns(tool, options)).flatMap((s) => s.options.ids)]);
+  const typed = enteredColumns(dataset);
   let table = memo(dataset.cells, [dataset.columns, codesKey], () => {
     const size = Object.values(dataset.cells)[0].length;
     const start = { columns: dataset.columns, cells: dataset.cells, rows: Array.from({ length: size }, (_, k) => k + 1) };
@@ -56,7 +62,7 @@ export function replay(dataset, codes = []) {
       const before = table;
       const tool = toolOf(step.tool);
       const options = tool.only ? memo(step.options, [before.columns], () => tool.only(step.options, (id) => Boolean(columnOf(before, id)) || Boolean(tool.creates?.(step.options).includes(id)))) : step.options;
-      if (tool.only && !tool.uses(options).length) continue;
+      if (tool.only && !tool.adds && !tool.uses(options).length) continue;
       try {
         table = memo(step, [before, codesKey, step.options], () => {
           const after = tool.apply(before, options);
@@ -110,7 +116,7 @@ export function withoutIdentities(dataset, codes, also = new Set()) {
     if (![...tool.uses(options), ...(tool.creates?.(options) ?? [])].some((id) => hidden.has(id))) return [step];
     if (tool.only) {
       const rest = tool.only(options, (id) => !hidden.has(id));
-      return tool.uses(rest).length ? [{ ...step, options: rest }] : [];
+      return tool.adds || tool.uses(rest).length ? [{ ...step, options: rest }] : [];
     }
     if (tool.effect === 'rows') {
       const kept = new Set(after.rows);
@@ -121,7 +127,7 @@ export function withoutIdentities(dataset, codes, also = new Set()) {
     if (!made.length) return [];
     const filled = made.flatMap((c) => after.cells[c.id].map((v, k) => [after.rows[k], c.id, v]).filter(([, , v]) => v !== null));
     return [
-      { ...step, tool: 'addColumns', options: { ids: made.map((c) => c.id), names: made.map((c) => c.name), types: made.map((c) => c.type), derived: true } },
+      { ...step, tool: 'addColumns', options: { ids: made.map((c) => c.id), names: made.map((c) => c.name), types: made.map((c) => c.type), about: made.map((c) => aboutOf({ ...c, labels: c.values })), derived: true } },
       ...(filled.length ? [{ ...step, id: `${step.id}-isi`, tool: 'edit', options: { cells: filled } }] : []),
       { ...step, id: `${step.id}-peran`, tool: 'variable', options: { columns: made.map((c) => c.id), changes: { role: made[0].role ?? (made[0].type === 'number' ? 'indicator' : 'unused') } } },
     ];

@@ -15,7 +15,7 @@ export const pls = {
     { id: 'level', place: 'advanced', label: 'Confidence level', initial: 0.95, options: [[0.9, '90%'], [0.95, '95%'], [0.99, '99%']] },
     { id: 'seed', place: 'advanced', label: 'Random seed', initial: 123, min: 0, max: 1e9 },
     { id: 'ipma', place: 'extra', label: 'Importance-performance map (IPMA)', initial: 'none', options: [
-      ['none', () => t('Do not show', 'Tidak ditampilkan')], ['columns', () => t('Each column\u2019s own scale (Variables)', 'Skala setiap kolom (tabel Variabel)')],
+      ['none', () => t('Do not show', 'Tidak ditampilkan')], ['columns', () => t('Own scale per column', 'Skala setiap kolom')],
       scale(1, 5), scale(1, 7), scale(1, 4), scale(1, 6), scale(1, 10), scale(0, 10),
       ['data', () => t('Lowest and highest value in the data', 'Nilai terkecil dan terbesar di data')]] },
   ],

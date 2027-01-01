@@ -41,7 +41,7 @@ function everything() {
     [column('kp1', 'number', [3, -99]), column('Puas', 'text', ['setuju', null]), column('Umur', 'text', ['21,5', '33']), column('Kota', 'text', ['Solo', 'Medan']), column('Kelas', 'text', ['A "pagi"', null]), column('Nilai', 'number', [-99, 80.5])],
     d, { file: 'kelas-b.csv', part: nextPart(d), newId: idMaker(d), firstRow: nextRow(d) },
   ));
-  d = set.addStep(d, 'join', buildJoin([column('KOTA', 'text', ['solo ', 'Bali', 'Aceh', null]), column('UMR', 'number', [2.2, -99, 3.5, 1]), column('Pulau asal', 'text', ['Jawa', 'Bali', null, 'x'])], result(d),
+  d = set.addStep(d, 'join', buildJoin([column('KOTA', 'text', ['solo\u00a0', '\u2003Bali', 'Aceh', null]), column('UMR', 'number', [2.2, -99, 3.5, 1]), column('Pulau asal', 'text', ['Jawa', 'Bali', null, 'x'])], result(d),
     { key: at('Kota'), otherKey: 'KOTA', file: 'kota.xlsx', part: nextPart(d), newId: idMaker(d) }).options);
   d = set.addStep(d, 'edit', { cells: [[1, at('KP1'), 2], [2, at('KP1'), -99], [4, at('Kota'), 'Solo'], [6, at('KP2'), 1.25]] });
   d = set.addStep(d, 'addRows', { rows: [nextRow(d), nextRow(d) + 1] });
@@ -339,4 +339,25 @@ test('FR-035: identitas dari file kedua tidak ikut dibagikan', () => {
   assert.ok(!/rahasia/i.test(JSON.stringify(safe) + preparationCode(safe, [], quote, vector)));
   assert.deepEqual(result(safe, []).rows, [1, 2, 3, 4]);
   assert.ok(set.validDataset(JSON.parse(JSON.stringify(d))));
+});
+
+test('FR-035: keterangan dan kode missing value kolom gabungan ikut; responden tetap ada walau kolomnya disembunyikan', () => {
+  const base = (d) => ({ file: 'b.sav', part: nextPart(d), newId: idMaker(d) });
+  let d = set.datasetFromColumns({ KP1: [1, 2, 3] }, { Nama: ['Ani', 'Budi', 'Cici'] });
+  const fresh = { ...column('B3', 'number', [99, 4, 5]), label: 'Saya puas', missing: [99], labels: [[1, 'Tidak'], [5, 'Ya']], measure: 'ordinal' };
+  d = set.addStep(d, 'join', buildJoin([column('Nama', 'text', ['Ani', 'Budi', 'Cici']), fresh], result(d, []), { ...base(d), key: 'c2', otherKey: 'Nama' }).options);
+  const made = result(d, []);
+  assert.deepEqual(cells(made, 'B3'), [null, 4, 5], '99 bukan jawaban');
+  assert.deepEqual([made.columns.at(-1).label, made.columns.at(-1).values], ['Saya puas', [[1, 'Tidak'], [5, 'Ya']]]);
+  assert.match(preparationCode(d, [], quote, vector), /set_missing\(data, 99, "B3"\)/);
+  assert.equal(result(withoutIdentities(d, []), []).columns.at(-1).label, 'Saya puas');
+  // Kode 9 milik file kedua tidak berlaku di file pertama.
+  const ninth = buildAppend([{ ...column('KP1', 'number', [9, 5]), missing: [9] }], result(d, []), { ...base(d), firstRow: nextRow(d) });
+  assert.deepEqual(ninth.cells.c1, [null, 5]);
+  // Hanya kolom identitas yang cocok.
+  d = set.addRespondents(d, buildAppend([column('Nama', 'text', ['Dedi', 'Evi'])], { columns: d.columns }, { ...base(d), firstRow: nextRow(d) }));
+  const safe = withoutIdentities(d, []);
+  assert.deepEqual(result(safe, []).rows, [1, 2, 3, 4, 5]);
+  assert.match(preparationCode(safe, [], quote, vector), /add_rows\(data, 4:5\)|add_rows\(data, c\(4, 5\)\)/);
+  assert.equal(set.validDataset({ ...d, steps: d.steps.map((s) => ({ ...s, options: { ...s.options, about: [{ label: 1 }] } })) }), null);
 });

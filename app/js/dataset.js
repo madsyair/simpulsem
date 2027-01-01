@@ -190,8 +190,10 @@ export function validDataset(stored) {
 /** Yang berubah dari data asli, untuk riwayat dan laporan. */
 export function summariseSteps({ trail }, dataset) {
   const removed = trail.filter(({ step }) => toolOf(step.tool).removes).map(({ step, before, after }) => ({ step, count: before.rows.length - after.rows.length }));
-  const edits = trail.filter(({ step }) => step.tool === 'edit').reduce((sum, { options }) => sum + options.cells.length, 0);
-  const emptied = trail.filter(({ step }) => step.tool === 'edit').reduce((sum, { options }) => sum + options.cells.filter(([, , value]) => value === null).length, 0);
+  // Suntingan pada responden yang sudah tidak ada tidak berpengaruh.
+  const seen = ({ cells }, { rows }) => { const present = new Set(rows); return cells.filter(([row]) => present.has(row)); };
+  const edits = trail.filter(({ step }) => step.tool === 'edit').reduce((sum, { options, before }) => sum + seen(options, before).length, 0);
+  const emptied = trail.filter(({ step }) => step.tool === 'edit').reduce((sum, { options, before }) => sum + seen(options, before).filter(([, , value]) => value === null).length, 0);
   return { original: Object.values(dataset.cells)[0].length, removed, edits, emptied, late: trail.filter(({ step }) => step.late).length };
 }
 

@@ -26,5 +26,17 @@ test('FR-034: isi, label, kode missing value, dan tipe dibaca dari .sav dan .zsa
 test('FR-034: file SPSS yang terpotong ditolak dengan penjelasan', async () => {
   const whole = load('contoh.sav');
   await assert.rejects(readSpss(whole.slice(0, 700)), /cannot be read/);
+  const last = new Uint8Array(whole.slice(0, whole.length - 2000));
+  await assert.rejects(readSpss(last), /incomplete/, 'baris terakhir yang hilang tidak diterima diam-diam');
+  const packed = load('contoh.zsav');
+  packed.fill(7, packed.length - 400, packed.length - 200);
+  await assert.rejects(readSpss(packed), /cannot be read/);
   assert.equal(isSpss(new TextEncoder().encode('a,b\n1,2\n'.repeat(50))), false);
+});
+
+test('FR-034: kolom sesudah teks selebar 253 sampai 255 huruf tidak hilang', async () => {
+  const c = await read('lebar.sav');
+  assert.deepEqual(Object.keys(c), ['t253', 'u1', 't255', 't254', 't300', 'u2']);
+  assert.deepEqual(['t253', 't255', 't254', 't300'].map((name) => c[name].values[5].length), [253, 255, 254, 300]);
+  assert.deepEqual([c.u1.values[5], c.u2.values[5]], [5, 15]);
 });

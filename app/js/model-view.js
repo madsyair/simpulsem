@@ -94,6 +94,11 @@ addZone({ // indikator kembali ke daftar
   accepts: () => true,
   drop: guarded(({ names }) => changeModel(edit.assignIndicators(model(), null, names))),
 });
+addZone({ // moderasi di luar jalur: jelaskan tempatnya
+  nodes: ({ kind, item }) => (kind === 'palette' && item === 'moderation' ? [byId('board')] : []),
+  accepts: () => (model().paths.length ? t('Drop it on a path', 'Lepaskan di atas jalur') : t('Draw a path first', 'Tarik jalur dahulu')),
+  drop: () => {},
+});
 addZone({ // moderasi ke jalur
   nodes: ({ kind, item }) => (kind === 'palette' && item === 'moderation' ? pathNodes() : []),
   accepts: (load, node) => (edit.moderators(model(), node.dataset.from, node.dataset.to).length ? true : t('Every possible interaction on this path already exists.', 'Semua interaksi yang mungkin di jalur ini sudah ada.')),
@@ -140,9 +145,9 @@ function renderPalette() {
   const key = `${currentLanguage()} ${items}`;
   if (key === paletteFor) return;
   paletteFor = key;
-  byId('palette').replaceChildren(...items.map((item) => {
+  byId('palette').replaceChildren(element('span', { className: 'muted' }, t('Drag or press:', 'Drag atau tekan:')), ...items.map((item) => {
     const [name, hint] = PALETTE[item]();
-    return element('button', { type: 'button', title: hint, 'data-item': item, onclick: guarded(() => pressPalette(item)), onpointerdown: (event) => beginDrag(event, { kind: 'palette', item }, { text: name }) }, name);
+    return element('button', { type: 'button', title: hint, 'data-item': item, onclick: guarded(() => pressPalette(item)), onpointerdown: (event) => beginDrag(event, { kind: 'palette', item }, { text: name, now: true }) }, name);
   }));
 }
 
@@ -259,6 +264,7 @@ export function createHigher(event) {
   byId('higher').open = false;
   canvas.fit();
   scrollTo({ top: 0 }); // di layar sempit kanvas ada di atas formulir ini
+  byId('toast').hidden = true; // petunjuk dari palet sudah dikerjakan
   if (dropped.length) toast(t(`Not moved to "${name}": ${dropped.join(', ')}.`, `Tidak dipindahkan ke "${name}": ${dropped.join(', ')}.`), { action: undoAction });
 }
 

@@ -61,7 +61,9 @@ export const move = {
   build({ column, place }, table) {
     if (column === place) throw new Error(t('Choose another place.', 'Pilih tempat lain.'));
     const rest = table.columns.filter((c) => c.id !== column).map((c) => c.id);
-    return { column, before: rest.slice(rest.indexOf(place) + 1) };
+    const before = rest.slice(rest.indexOf(place) + 1);
+    if ([...rest.slice(0, rest.indexOf(place) + 1), column, ...before].every((id, k) => id === table.columns[k].id)) throw new Error(t('The column is already there. Choose another place.', 'Kolomnya sudah di tempat itu. Pilih tempat lain.'));
+    return { column, before };
   },
   uses: ({ column }) => (column === null ? [] : [column]),
   only: (options, keep) => ({ ...options, before: options.before.filter(keep), ...(!keep(options.column) && { column: null }) }),

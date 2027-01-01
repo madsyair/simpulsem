@@ -14,7 +14,7 @@ import { askMerge } from './merge-view.js';
 import * as edit from './model.js';
 import { parseCell, roleOf } from './prepare/table.js';
 import { checkedDataset, checkedVersions, openProject } from './project.js';
-import { readTable } from './readers/registry.js';
+import { isFalseSpss, readTable } from './readers/registry.js';
 import { renderSheet, showCell } from './sheet.js';
 import { app, blankProject, commit, currentData, label, model, prepared, restoreVersions, state, undoAction } from './state.js';
 import { renderVariables } from './variables.js';
@@ -35,7 +35,7 @@ export async function openFile(file, merge = null) {
     const replace = () => { restoreVersions(dataset.cells, checkedVersions(project)); replaceData(dataset, { codes: project.codes }); };
     if (!merge || !state.project.dataset) return replace();
     const { table } = derive({ dataset, codes: project.codes });
-    return askMerge({ file: file.name, read: { columns: table.columns.map((c) => ({ ...c, values: table.cells[c.id] })), coded: [] }, replace }, merge.purpose);
+    return askMerge({ file: file.name, read: { columns: table.columns.map((c) => ({ ...c, labels: c.values, values: table.cells[c.id] })), coded: [] }, replace }, merge.purpose);
   }
   if (/\.(simpul|simpuldata)$/i.test(file.name)) throw files.damagedFile();
   if (/\.json$/i.test(file.name)) {
@@ -43,6 +43,7 @@ export async function openFile(file, merge = null) {
     try { project = JSON.parse(new TextDecoder().decode(bytes)); } catch { project = null; }
     return openProject(project);
   }
+  if (isFalseSpss(file.name, bytes)) throw new Error(t('The name ends in .sav, but this is not an SPSS file. Open it in the program that made it and save it as .sav, .xlsx, or .csv.', 'Namanya berakhiran .sav, tetapi isinya bukan file SPSS. Buka di program pembuatnya, lalu simpan sebagai .sav, .xlsx, atau .csv.'));
   app.setGuide(t('Reading the file…', 'Membaca file…'));
   try {
     const read = await readTable(bytes, { textOnly: Boolean(merge && state.project.dataset) });
@@ -123,7 +124,12 @@ export function applyCodesText(text) {
   changeDataset(state.project.dataset, { codes: text.trim() });
 }
 
-const originals = () => { const { columns, cells } = state.project.dataset; return Object.fromEntries(columns.filter((c) => c.type === 'number').map((c) => [c.id, cells[c.id]])); };
+/** Kolom angka dari file pertama dan file yang digabung, sebelum kode missing value dikosongkan. */
+const originals = () => {
+  const { columns, cells, steps } = state.project.dataset;
+  return Object.fromEntries([{ columns, cells }, ...steps.filter((s) => s.options.part).map(({ options }) => ({ cells: options.cells, columns: Object.keys(options.cells).map((id) => ({ id })) }))]
+    .flatMap((file, k) => file.columns.filter((c) => file.cells[c.id].some((v) => typeof v === 'number')).map((c) => [`${k} ${c.id}`, file.cells[c.id]])));
+};
 export const openSuspects = () => {
   const { dataset, codes, keptCodes, import: { suspects } } = state.project;
   if (!dataset) return [];

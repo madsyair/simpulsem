@@ -33,15 +33,21 @@ const excel = {
 const spss = {
   key: 'spss', extensions: ['.sav', '.zsav'], accepts: isSpss,
   async read(bytes) {
-    const { columns } = await readSpss(bytes);
+    const { columns, unknownPage, oddDates } = await readSpss(bytes);
     // Angka janggal yang tidak dinyatakan sebagai missing value di SPSS dicari dengan aturan yang sama seperti CSV.
     const numbers = columns.filter((c) => c.type === 'number').map((c) => ({ ...c, id: c.name, values: c.values.map((v) => (c.missing?.includes(v) ? null : v)) }));
     const plain = numbers.length ? new TextEncoder().encode(plainCsv(tableRows({ columns: numbers, cells: Object.fromEntries(numbers.map((c) => [c.id, c.values])), rows: numbers[0].values }))) : null;
     const suspects = plain ? (await engine.importCsv(plain)).suspects : [];
-    return { columns, line: null, coded: [], notes: { ignored: [], open: [], suspects, thousands: [] } };
+    const warnings = [
+      unknownPage && t(`The text encoding ${unknownPage} is not supported, so letters such as é may be wrong. Save the file again in SPSS with Unicode encoding.`, `Pengodean huruf ${unknownPage} tidak didukung, jadi huruf seperti é mungkin salah. Simpan ulang file di SPSS dengan pengodean Unicode.`),
+      oddDates && t(`${plural(oddDates, 'impossible date')} became blank.`, `${oddDates} tanggal yang tidak masuk akal dikosongkan.`),
+    ].filter(Boolean);
+    return { columns, line: null, coded: [], notes: { ignored: [], open: [], suspects, thousands: [] }, ...(warnings.length && { message: { isError: true, text: warnings.join(' ') } }) };
   },
 };
 
 const READERS = [spss, excel, csv]; // csv terakhir karena menerima apa pun
 export const DATA_EXTENSIONS = READERS.flatMap((reader) => reader.extensions);
+/** File yang akhirannya SPSS tetapi isinya bukan. */
+export const isFalseSpss = (name, bytes) => spss.extensions.some((end) => name.toLowerCase().endsWith(end)) && !isSpss(bytes);
 export const readTable = (bytes, options) => READERS.find((reader) => reader.accepts(bytes)).read(bytes, options);

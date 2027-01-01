@@ -1,6 +1,7 @@
 // Keadaan aplikasi dan satu-satunya cara mengubah proyek yang bisa diurungkan.
 import { shortName } from './data.js';
 import { derive } from './dataset.js';
+import { enteredColumns } from './prepare/replay.js';
 import { byId, clearError } from './dom.js';
 import * as edit from './model.js';
 import { defaultSettings } from './methods/registry.js';
@@ -34,23 +35,29 @@ export const model = () => state.project.model;
 const calculated = new WeakMap();
 export const versions = () => calculated.get(state.project.dataset?.cells) ?? [];
 /** Versi untuk data yang dibagikan: kolom yang tidak ikut dibuang dari sidiknya, supaya data yang sama tetap dikenali. */
-export const versionsFor = ({ columns }) => {
-  const kept = new Set(columns.map(({ id }) => id));
+export const versionsFor = (dataset) => {
+  const kept = enteredColumns(dataset);
   return [...new Set(versions().map((text) => text.split(' ').filter((part, k) => k === 0 || kept.has(part.split('=')[0])).join(' ')))];
 };
 export const restoreVersions = (cells, list) => calculated.set(cells, list);
 /** Hasil pernah dilihat untuk data ini; langkah data sesudahnya ditandai. */
 export const hasSeenResults = () => versions().length > 0;
-/** Sidik responden yang dipakai dan isi kolom dari file, tanpa kolom turunan dan nama. */
+/** Sidik responden yang dipakai dan isi kolom yang dimasukkan, tanpa kolom turunan dan nama. */
 export function dataVersion() {
   const { table } = prepared();
-  const { columns, cells } = state.project.dataset;
-  return { cells, mark: [mark(table.rows), ...columns.map(({ id }) => `${id}=${mark(table.cells[id] ?? [])}`)].join(' ') };
+  const { dataset } = state.project;
+  return { cells: dataset.cells, mark: [mark(table.rows), ...[...enteredColumns(dataset)].map((id) => `${id}=${mark(table.cells[id] ?? [])}`)].join(' ') };
 }
+const partsOf = (text) => { const [rows, ...rest] = text.split(' '); return new Map([['rows', rows], ...rest.map((part) => [part.slice(0, part.indexOf('=')), part])]); };
+/** Dua sidik dari data yang sama: isi semua kolom yang ada di keduanya tidak berbeda, misalnya sebelum dan sesudah kolom ditambahkan. */
+const isSameVersion = (one, other) => { const known = partsOf(other); return [...partsOf(one)].every(([id, part]) => !known.has(id) || known.get(id) === part); };
 /** Mencatat versi yang selesai dihitung; mengembalikan banyaknya versi. */
 export function recordVersion({ cells, mark: now }) {
   const known = calculated.get(cells) ?? [];
-  if (!known.includes(now)) calculated.set(cells, [...known, now]);
+  const same = known.findIndex((text) => isSameVersion(now, text));
+  // Kolom yang baru ditambahkan melengkapi sidik versi yang sama.
+  const merged = same < 0 ? [...known, now] : known.map((text, k) => (k === same ? [...new Map([...partsOf(text), ...partsOf(now)]).values()].join(' ') : text));
+  calculated.set(cells, merged);
   return calculated.get(cells).length;
 }
 

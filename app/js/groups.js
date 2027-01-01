@@ -83,8 +83,10 @@ export function renderGroups() {
   const counts = comparison ? countGroups(groupValues(comparison.column)) : [];
   byId('group-pair').hidden = counts.length < 2;
   if (counts.length < 2) return;
+  const labels = new Map(prepared().table.columns.find((c) => c.name === comparison.column)?.values?.map(([value, text]) => [String(value), text]));
+  const titleOf = (name) => (labels.has(name) ? `${name} = ${labels.get(name)}` : name);
   for (const side of ['first', 'second']) {
     const gone = counts.every(([name]) => name !== comparison[side]);
-    byId(`group-${side}`).replaceChildren(...(gone ? [element('option', { value: '', selected: true, disabled: true }, t('Choose a group', 'Pilih kelompok'))] : []), ...counts.map(([name, count]) => element('option', { value: name, selected: name === comparison[side] }, `${name} (${count})`)));
+    byId(`group-${side}`).replaceChildren(...(gone ? [element('option', { value: '', selected: true, disabled: true }, t('Choose a group', 'Pilih kelompok'))] : []), ...counts.map(([name, count]) => element('option', { value: name, selected: name === comparison[side] }, `${titleOf(name)} (${count})`)));
   }
 }

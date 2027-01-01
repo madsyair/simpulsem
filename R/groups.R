@@ -160,7 +160,7 @@ permutation_draw <- function(pair, member, r, width) {
   fits <- list(again(member, pair$pooled), again(!member, pair$pooled))
   failed <- any(vapply(fits, function(fit) is.null(fit) || !fit$converged, NA))
   if (failed) return(c(DRAW_FAILED, rep(NA_real_, width)))
-  impossible <- pair$pooled$settings$consistent &&
+  impossible <- is_corrected(pair$pooled) &&
     any(vapply(fits, function(fit) any(admissibility_checks(fit)[IMPOSSIBLE]), NA))
   if (impossible) return(c(DRAW_INADMISSIBLE, rep(NA_real_, width)))
   c(DRAW_OK, group_statistics(pair, fits[[1]], fits[[2]], member, r))

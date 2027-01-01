@@ -116,6 +116,10 @@ fit_correlation <- function(r, n, model, settings, reference = NULL) {
   )
 }
 
+# Hanya hasil yang korelasinya dikoreksi, yaitu PLSc, dapat menjadi mustahil.
+# Metode lain tidak perlu mempunyai pengaturan `consistent`.
+is_corrected <- function(fit) isTRUE(fit$settings$consistent)
+
 # Tanda bahwa solusi tidak sah secara statistik. PLS baku selalu sah karena
 # korelasinya berasal dari skor nyata, sedangkan koreksi PLSc dapat menghasilkan
 # korelasi yang mustahil. rho_A tidak dipakai dalam estimasi PLS baku.
@@ -127,7 +131,7 @@ admissibility_checks <- function(fit) {
     correlation = any(abs(fit$correlation) > 1 + slack),
     r2 = any(fit$r2 > 1 + slack | fit$r2 < -slack),
     loading = any(abs(fit$loadings) > 1 + slack),
-    rho_a = fit$settings$consistent && any(fit$rho_a > 1 + slack)
+    rho_a = is_corrected(fit) && any(fit$rho_a > 1 + slack)
   )
 }
 

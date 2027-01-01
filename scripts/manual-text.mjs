@@ -21,7 +21,7 @@ const steps = [
     body: [
       `<p>Excel files (.xlsx) and CSV files open directly. From Google Sheets, choose <b>File → Download → Microsoft Excel</b>. Put the data on the first sheet. The first row holds the column names, and each following row is one respondent. SPSS files (.sav, .zsav) also bring their labels and missing value codes.</p>
        <p>After you open the file, SimpulSEM shows what it read. In the practice file, −99 means "no answer". Press <b>Yes, treat as missing</b>.</p>`,
-      `<p>File Excel (.xlsx) dan CSV dapat langsung dibuka. Dari Google Sheets, pilih <b>File → Download → Microsoft Excel</b>. Letakkan data di sheet pertama. Baris pertama berisi nama kolom, dan setiap baris berikutnya satu responden. File SPSS (.sav, .zsav) juga membawa label dan kode nilai kosongnya.</p>
+      `<p>File Excel (.xlsx) dan CSV dapat langsung dibuka. Dari Google Sheets, pilih <b>File → Download → Microsoft Excel</b>. Letakkan data di sheet pertama. Baris pertama berisi nama kolom, dan setiap baris berikutnya satu responden. File SPSS (.sav, .zsav) juga membawa label dan kode missing value-nya.</p>
        <p>Setelah file dibuka, SimpulSEM menampilkan apa yang terbaca. Pada file latihan, −99 berarti "tidak menjawab". Tekan <b>Ya, jadikan missing value</b>.</p>`,
     ],
     image: '02', alt: ['Data check', 'Pemeriksaan data'],
@@ -234,7 +234,7 @@ const steps = [
     title: ['Optional: compare two groups', 'Opsional: bandingkan dua kelompok'],
     body: [
       `<p>Use this to ask whether the paths differ between, for example, two classes. Your file needs a column with the group of each respondent; words such as A and B are fine. Under <b>Extra analyses</b>, choose the column and the two groups.</p>
-       <p>In the same place you can switch on the <b>importance-performance map (IPMA)</b>. Choose the answer scale of your questionnaire; the practice file uses 1 to 7. If your questions use different scales, choose <b>Each column’s own scale</b> and fill in the scales under Variables. Then press <b>Calculate</b>. Comparing groups takes about five times as long.</p>`,
+       <p>In the same place you can switch on the <b>importance-performance map (IPMA)</b>. Choose the answer scale of your questionnaire; the practice file uses 1 to 7. If your questions use different scales, choose <b>Own scale per column</b> and fill in the scales under Variables. Then press <b>Calculate</b>. Comparing groups takes about five times as long.</p>`,
       `<p>Gunakan ini untuk mengetahui apakah jalurnya berbeda, misalnya antara dua kelas. File Anda memerlukan satu kolom berisi kelompok setiap responden; boleh berupa kata seperti A dan B. Di <b>Analisis tambahan</b>, pilih kolomnya dan dua kelompoknya.</p>
        <p>Di tempat yang sama Anda bisa menampilkan <b>importance-performance map (IPMA)</b>. Pilih skala jawaban kuesioner; file latihan memakai 1 sampai 7. Bila skala pertanyaannya berbeda-beda, pilih <b>Skala setiap kolom</b> dan isi skalanya di tabel Variabel. Lalu tekan <b>Hitung</b>. Membandingkan kelompok memerlukan waktu sekitar lima kali lipat.</p>`,
     ],

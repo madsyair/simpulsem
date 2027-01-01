@@ -138,3 +138,4 @@ body.dragging #toolbar, body.dragging #toast { visibility: hidden; } body.draggi
 .steps li { cursor: grab; } .steps .shift { padding: .2rem .5rem; margin-right: .2rem; } #indicator-list label, .steps li { -webkit-touch-callout: none; user-select: none; }
 @media (max-width: 600px) { #toolbar { max-width: calc(100vw - 12px); } #toolbar input { max-width: 130px; } }
 #merge-purpose { display: grid; gap: .5rem; margin: .75rem 0; } #merge-purpose label { display: flex; align-items: start; min-height: 0; gap: .5rem; } #merge-purpose input { flex: none; min-height: 0; margin: 0; align-self: start; margin-top: .3em; }
+#palette > span { align-self: center; } #scale-note { margin-top: .6rem; } #scale-note p { margin: 0 0 .4rem; }

@@ -1,23 +1,27 @@
 # Kontrak metode (ADR-010)
 
-# Metode tiruan: bobot sama besar untuk setiap indikator, tanpa skor. Bila
-# metode ini dapat dipasang tanpa mengubah berkas lain, kontraknya cukup.
+# Metode tiruan: hasilnya tidak membawa pengaturan PLS apa pun dan tidak
+# menyediakan skor. Bila metode ini dapat dipasang tanpa mengubah berkas lain,
+# kontraknya cukup.
+as_equal <- function(fit) {
+  fit$settings <- list(missing = "mean")
+  class(fit) <- "equal_fit"
+  fit
+}
 equal_method <- function() {
   analysis_method(
     "equal", "Equal weights",
     defaults = list(missing = "mean", bootstrap = 5000, level = 0.95, seed = 123, ipma = "none"),
     check = function(settings) check_choice(settings$missing, "Missing", MISSING_METHODS),
-    estimate = function(data, model, settings) {
-      fit <- estimate_pls(data, model, missing = settings$missing)
-      class(fit) <- c("equal_fit", class(fit))
-      fit
-    }
+    estimate = function(data, model, settings) as_equal(estimate_pls(data, model, missing = settings$missing))
   )
 }
 
 with_second_method <- function(env = parent.frame()) {
   testthat::local_mocked_bindings(analysis_methods = function() list(pls_method(), equal_method()), .env = env)
   registerS3method("provides", "equal_fit", function(fit) c("loadings", "paths"), envir = asNamespace("simpulsem"))
+  again <- function(fit, x, model = fit$model, start = NULL) as_equal(fit_matrix(x, model, list(scheme = "path", consistent = FALSE)))
+  registerS3method("refit", "equal_fit", again, envir = asNamespace("simpulsem"))
 }
 
 test_that("FR-032: metode kedua dipasang tanpa mengubah bagian lain, dan modul mengikuti kemampuannya", {
@@ -26,6 +30,8 @@ test_that("FR-032: metode kedua dipasang tanpa mengubah bagian lain, dan modul m
   result <- run_analysis(example$data, example$model, list(method = "equal", bootstrap = 100, ipma = "1-7"))
   expect_identical(result$settings$method, "equal")
   expect_true(all(c("indicators", "paths", "htmt") %in% names(Filter(NROW, result$tables))))
+  groups <- list(name = "g", values = rep(c("a", "b"), 60), first = "a", second = "b")
+  expect_no_error(run_analysis(example$data, example$model, list(method = "equal", bootstrap = 100), group = groups))
   expect_length(intersect(c("assumptions", "prediction", "ipma", "slopes"), names(result$tables)), 0)
   expect_match(report_script(example$model, result$settings), "method = \"equal\"", fixed = TRUE)
   expect_no_match(report_script(example$model, result$settings), "crosscheck_csem")

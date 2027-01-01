@@ -2,7 +2,8 @@
 // dokumentasi GNU PSPP). Tidak memakai pustaka luar dan tidak mengenal layar.
 import { t } from '../language.js';
 
-const damaged = () => new Error(t('This SPSS file cannot be read. Open it in SPSS or PSPP, save it again as .sav, and retry.', 'File SPSS ini tidak dapat dibaca. Buka di SPSS atau PSPP, simpan ulang sebagai .sav, lalu coba lagi.'));
+const clearly = (message) => Object.assign(new Error(message), { isClear: true });
+const damaged = () => clearly(t('This SPSS file cannot be read or is incomplete. Copy it again, or open it in SPSS or PSPP and save it again as .sav.', 'File SPSS ini tidak dapat dibaca atau tidak lengkap. Salin ulang filenya, atau buka di SPSS atau PSPP lalu simpan ulang sebagai .sav.'));
 const MAGIC = ['$FL2', '$FL3'];
 const latin = new TextDecoder('windows-1252');
 export const isSpss = (bytes) => bytes.length > 176 && MAGIC.includes(latin.decode(bytes.subarray(0, 4)));
@@ -18,7 +19,8 @@ const PAGES = { 2: 'windows-1252', 3: 'windows-1252', 4: 'windows-1252', 65001: 
 
 const two = (n) => String(Math.trunc(n)).padStart(2, '0');
 const clock = (seconds) => `${two(seconds / 3600)}:${two((seconds / 60) % 60)}:${two(seconds % 60)}`;
-const dateOf = (seconds) => new Date((EPOCH + seconds) * 1000).toISOString();
+/** Tanggal menurut ISO, atau null bila di luar tahun 1 sampai 9999. */
+const dateOf = (seconds) => { const at = new Date((EPOCH + seconds) * 1000); return at.getUTCFullYear() >= 1 && at.getUTCFullYear() <= 9999 ? at.toISOString() : null; };
 
 /** Membaca berurutan dengan urutan byte menurut headernya. */
 class Reader {
@@ -94,8 +96,9 @@ function decoderOf(more, little) {
   if (more[20]) page = latin.decode(more[20].data).trim();
   else if (more[3]) { const code = new Reader(more[3].data, little); code.skip(28); const number = code.int(); page = PAGES[number] ?? `windows-${number}`; }
   let decoder;
-  try { decoder = new TextDecoder(page); } catch { decoder = latin; }
-  return (bytes) => decoder.decode(bytes).replace(/\0/g, '').trimEnd();
+  let unknownPage = null;
+  try { decoder = new TextDecoder(page); } catch { decoder = latin; unknownPage = page; }
+  return { text: (bytes) => decoder.decode(bytes).replace(/\0/g, '').trimEnd(), unknownPage };
 }
 
 /** Deretan elemen 8 byte setelah pemampatan dibuka: angka, byte teks, null (kosong), atau undefined (habis). */
@@ -148,13 +151,14 @@ const blankText = (value, codes) => (value === '' || codes.includes(value) ? nul
 
 /**
  * @param {Uint8Array} bytes
- * @returns {Promise<{columns: Array<{name, type, values, label?, labels?, missing?, measure?}>}>}
+ * @returns {Promise<{columns: Array<{name, type, values, label?, labels?, missing?, measure?}>, unknownPage: string|null, oddDates: number}>}
+ *   unknownPage: pengodean huruf yang tidak dikenal browser; oddDates: tanggal yang tidak masuk akal dan dikosongkan
  */
 export async function readSpss(bytes) {
   try {
-    const { reader, compression, bias } = readHeader(bytes);
+    const { reader, compression, cases, bias } = readHeader(bytes);
     const { slots, labels, more } = readDictionary(reader);
-    const text = decoderOf(more, reader.little);
+    const { text, unknownPage } = decoderOf(more, reader.little);
     const variables = slots.filter(Boolean);
     const longNames = more[13] ? pairs(text(more[13].data)) : new Map();
     const longWidths = more[14] ? pairs(text(more[14].data)) : new Map();
@@ -173,6 +177,8 @@ export async function readSpss(bytes) {
       if (row.length < slots.length) break;
       rows.push(row);
     }
+    if (rows.length < cases) throw damaged(); // file terpotong; -1 berarti banyaknya tidak dicatat
+    let oddDates = 0;
     const number = ({ raw, value }) => {
       if (raw === undefined) return value;
       const v = new DataView(raw.buffer, raw.byteOffset, 8).getFloat64(0, reader.little);
@@ -195,7 +201,7 @@ export async function readSpss(bytes) {
         const values = rows.map((row) => number(row[v.slot]));
         const isDate = DATES.has(v.format);
         if (isDate || DATE_TIMES.has(v.format)) {
-          const written = (s) => { const at = dateOf(s); return isDate ? at.slice(0, 10) : `${at.slice(0, 10)} ${at.slice(11, 19)}`; };
+          const written = (s) => { const at = dateOf(s); if (at === null) { oddDates += 1; return null; } return isDate ? at.slice(0, 10) : `${at.slice(0, 10)} ${at.slice(11, 19)}`; };
           columns.push({ ...about, type: 'date', values: values.map((s) => (s === null ? null : written(s))) });
         } else if (TIMES.has(v.format)) columns.push({ ...about, type: 'text', values: values.map((s) => (s === null ? null : s < DAY ? clock(s) : `${Math.floor(s / DAY)} ${clock(s % DAY)}`)) });
         else {
@@ -204,8 +210,8 @@ export async function readSpss(bytes) {
           columns.push({ ...about, type: 'number', values, ...(own.length && { labels: own }), ...(missing.length && { missing }) });
         }
       } else {
-        // Teks lebih dari 255 byte disimpan sebagai beberapa variabel berturut-turut.
-        const width = Number(longWidths.get(short)?.replace(/\0/g, '')) || v.width;
+        // Teks lebih dari 255 byte disimpan sebagai beberapa variabel berturut-turut, masing-masing 252 byte.
+        const width = Number(longWidths.get(short)?.replace(/\0/g, '')) || 0;
         const parts = variables.slice(k, k + Math.max(1, Math.ceil(width / 252)));
         const codes = v.codes.map((raw) => text(raw));
         columns.push({ ...about, type: 'text',
@@ -219,10 +225,12 @@ export async function readSpss(bytes) {
         k += parts.length - 1;
       }
     }
-    if (!columns.length || !rows.length) throw damaged();
-    return { columns };
+    if (!columns.length) throw damaged();
+    if (!rows.length) throw clearly(t('This SPSS file contains variables but no respondents.', 'File SPSS ini memuat variabel, tetapi tidak ada respondennya.'));
+    return { columns, unknownPage, oddDates };
   } catch (error) {
-    if (error instanceof RangeError) throw damaged();
-    throw error;
+    if (error.isClear) throw error;
+    console.warn(error);
+    throw damaged();
   }
 }

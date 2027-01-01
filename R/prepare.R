@@ -279,7 +279,8 @@ join_columns <- function(data, other, by) {
   check_columns(other, by)
   added <- setdiff(names(other), by)
   check_new(data, added)
-  key <- function(x) tolower(trimws(if (is.numeric(x)) as_words(x) else x))
+  # Spasi jenis apa pun di tepi diabaikan; hanya A sampai Z yang disamakan, sama dengan keyText() di aplikasi.
+  key <- function(x) chartr("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz", trimws(enc2utf8(if (is.numeric(x)) as_words(x) else x), whitespace = "[\\h\\v]"))
   place <- match(key(data[[by]]), key(other[[by]]), incomparables = NA)
   data[added] <- lapply(other[added], function(x) x[place])
   data

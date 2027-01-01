@@ -16,7 +16,7 @@ import { announceTab, guardUnsaved, newProject, renderSaveNote, restoreLast, sav
 import { showResults } from './results.js';
 import { renderSettings } from './settings.js';
 import { installSheet } from './sheet.js';
-import { app, changesSince, model, prepared, state, undo } from './state.js';
+import { answerScales, app, changesSince, model, prepared, state, undo } from './state.js';
 import { placeToolbar } from './toolbar.js';
 import { installVariables } from './variables.js';
 
@@ -26,6 +26,7 @@ function render() {
   renderDataView();
   renderModelView();
   renderSettings(state.settings, currentLanguage(), changeSettings);
+  renderScaleNote();
   renderGroups();
   completeDiagram();
   renderGuide();
@@ -67,10 +68,22 @@ function setGuide(text, action, share) {
   if (held?.hidden) (state.running ? byId('cancel') : button).focus(); // Hitung dan Batal saling menggantikan
 }
 
+/** IPMA dengan skala setiap kolom: kolom yang skalanya belum diisi disebut sebelum menghitung. */
+function renderScaleNote() {
+  const known = answerScales();
+  const blank = state.settings.ipma === 'columns' ? [...edit.usedIndicators(model())].filter((name) => !known[name]) : [];
+  byId('scale-note').hidden = !blank.length;
+  if (!blank.length) return;
+  byId('scale-note').replaceChildren(
+    element('p', {}, t(`${plural(blank.length, 'indicator')} ${blank.length === 1 ? 'has' : 'have'} no answer scale yet.`, `${blank.length} indikator belum punya skala jawaban.`)),
+    element('button', { type: 'button', onclick: () => { showView('data'); showPanel('variables'); } }, t('Fill in the scales', 'Isi skalanya')),
+  );
+}
+
 /** Selalu menyebut satu langkah berikutnya. */
 function renderGuide() {
   if (state.running) return setGuide(state.running.text, null, state.running.share);
-  if (!state.project.dataset) return setGuide(t('Choose an Excel or CSV file to start, or try the example data first.', 'Pilih file Excel atau CSV untuk mulai, atau coba dulu dengan data contoh.'));
+  if (!state.project.dataset) return setGuide(t('Choose an Excel, CSV, or SPSS file to start, or try the example data first.', 'Pilih file Excel, CSV, atau SPSS untuk mulai, atau coba dulu dengan data contoh.'));
   const [suspect] = openSuspects();
   if (suspect !== undefined) {
     return setGuide(t(`Does ${suspect} mean "no answer"? Please decide in the Data step.`, `Apakah ${suspect} berarti "tidak menjawab"? Jawab dulu di tahap Data.`), state.view === 'data' ? null : { label: t('Open Data', 'Buka tahap Data'), run: () => showView('data') });

@@ -80,7 +80,7 @@ bootstrap_draw <- function(fit, rows, width) {
   )
   if (is.null(again) || !again$converged) return(c(DRAW_FAILED, rep(NA_real_, width)))
   status <- DRAW_OK
-  if (fit$settings$consistent) {
+  if (is_corrected(fit)) {
     checks <- admissibility_checks(again)
     if (any(checks[IMPOSSIBLE])) return(c(DRAW_INADMISSIBLE, rep(NA_real_, width)))
     if (any(checks)) status <- DRAW_IMPROPER
