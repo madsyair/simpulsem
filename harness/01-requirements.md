@@ -26,8 +26,18 @@ Pengguna: mahasiswa dan dosen yang belum tentu bisa R. Tujuan: pengganti SmartPL
 | FR-020 | Modular (permintaan pengguna) | AC-FR-020.1 tabel baru cukup satu modul; project format 1 tetap terbuka |
 | FR-021 | Membandingkan dua kelompok: MICOM, permutation test, bootstrap MGA (F-11, F-12, F-13) | AC-FR-021.1 statistik MICOM sama dengan cSEM < 1e-4; kolom kelompok berupa teks atau angka; jalur yang tidak setara ditandai dan tidak ditafsirkan |
 | FR-022 | IPMA (F-14) | AC-FR-022.1 sama dengan `cSEM::doIPMA()` < 1e-5; peta per konstruk tujuan di layar dan laporan |
+| FR-023 | Menampilkan seluruh data, termasuk kolom teks | AC-FR-023.1 10.000 x 200 tergulir < 100 ms per gambar; kolom dan baris sama dengan file |
+| FR-024 | Mengetik dan mengubah data | AC-FR-024.1 tabel baru dari kosong; tempel blok; isi yang tidak sesuai tipe ditolak dengan alasan; dapat diurungkan |
+| FR-025 | Metadata, tipe, dan struktur | AC-FR-025.1 semua atribut tersimpan dan masuk codebook; ganti nama tidak merusak model |
+| FR-026 | Menu Siapkan data | AC-FR-026.1 setiap alat punya pratinjau; hasil JavaScript = R |
+| FR-027 | Riwayat yang dapat diulang | AC-FR-027.1 skrip unduhan memberi tabel yang sama |
+| FR-028 | Pemeriksaan data (F-15, F-16, F-18) | AC-FR-028.1 menemukan kesalahan yang ditanam; diam pada data bersih |
+| FR-029 | Format file sendiri `.simpul` dan `.simpuldata` (permintaan pengguna) | AC-FR-029.1 dibuka kembali utuh; yang rusak ditolak; format 1 sampai 3 tetap terbuka |
+| FR-030 | Laporan Quarto dan R Markdown (permintaan pengguna) | AC-FR-030.1 dirender ke HTML, Word, dan PDF dari paket unduhan |
+| NFR-004 | Kolom identitas tidak ikut ke laporan, skrip, dan data yang dibagikan | AC-NFR-004.1 diuji pada paket unduhan |
+| NFR-005 | Tabel dapat dipakai dengan papan ketik | AC-NFR-005.1 diuji di browser |
 | NFR-001 | Bootstrap 5.000 model 8 konstruk < 60 detik | AC-NFR-001.1 diukur |
 | NFR-002 | Data tidak keluar dari perangkat pengguna | AC-NFR-002.1 kebijakan CSP dan uji luring |
 | NFR-003 | Beban server tidak bertambah dengan banyaknya analisis | AC-NFR-003.1 server hanya membagikan berkas statis |
 
-Di luar cakupan v0.3: PLSc untuk interaksi dan higher-order construct, interaksi tiga arah, membandingkan tiga kelompok atau lebih sekaligus, NCA, FIMIX/POS, CTA, CVPAT, analisis redundansi, login pengguna.
+Di luar cakupan v0.4: PLSc untuk interaksi dan higher-order construct, interaksi tiga arah, membandingkan tiga kelompok atau lebih sekaligus, NCA, FIMIX/POS, CTA, CVPAT, analisis redundansi, login pengguna.

@@ -5,3 +5,4 @@ Keterbatasan proses: uji ditulis setelah kode mesin, bukan sebelumnya.
 NFR-001 diukur manual: 1.000 sampel = 5,3 detik di 2 inti, jadi 5.000 ≈ 27 detik.
 0.2: F-09, F-10 di `test-advanced.R`; interaksi, higher-order construct, Excel, dan PNG di `tests/js` dan `e2e` (project format 1 dipakai sebagai masukan, jadi kompatibilitasnya ikut teruji).
 0.3: F-11 sampai F-14 di `test-groups.R` (pembanding cSEM `testMICOM()` dan `doIPMA()`, simulasi tanpa perbedaan, jembatan web, R script dijalankan ulang); pemilihan kelompok, laporan, dan project format 3 di `e2e`.
+0.4: F-15, F-16, dan semua alat persiapan di `tests/js/prepare.test.mjs`; skrip dan hasilnya ditulis ke `tests/testthat/fixtures` lalu dijalankan `test-prepare.R` (JavaScript = R); arsitektur antarmuka di `tests/js/architecture.test.mjs`; editor, format file, dan paket analisis di `e2e`.
