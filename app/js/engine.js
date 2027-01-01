@@ -76,7 +76,7 @@ function estimateArguments(data, model, settings, comparison, scales = {}) {
     from: model.paths.map((p) => p[0]),
     to: model.paths.map((p) => p[1]),
     member: comparison ? comparison.member.map((v) => v ?? NaN) : null,
-    group: comparison ? [comparison.column, comparison.first, comparison.second] : null,
+    group: comparison ? [comparison.column, comparison.first, comparison.second, ...(comparison.titles ?? [comparison.first, comparison.second])] : null,
     low: items.map((item) => scales[item]?.[0] ?? NaN),
     high: items.map((item) => scales[item]?.[1] ?? NaN),
     ...settings,
@@ -131,7 +131,8 @@ function discard(index) {
  * pekerja yang sedang luang; hasilnya disusun menurut nomornya, jadi tidak
  * bergantung pada banyaknya pekerja.
  * @param {{data: object, model: object, settings: object, comparison: object|null, preparation: string}} request
- *   comparison: { column, first, second, member } dengan member 1, 2, atau null per responden
+ *   comparison: { column, first, second, member } dengan member 1, 2, atau null per responden,
+   *   dan titles label kedua kelompok
  * @param {(done: number, total: number, workers: number) => void} onProgress
  * @param {AbortSignal} signal
  * @returns {Promise<object|null>} hasil, atau null bila dibatalkan

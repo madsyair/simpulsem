@@ -90,7 +90,7 @@ export function moveStep(id, place) {
   const lost = trial.trail.find(({ step, options, before }) => { const now = new Set(before.rows); return toolOf(step.tool).rows?.(options).some((row) => earlier.get(step.id).has(row) && !now.has(row)); });
   if (lost) {
     const number = dataset.steps.findIndex((s) => s.id === lost.step.id) + 1;
-    throw new Error(t(`The steps do not work in this order: step ${number} changes respondents who are not in the data yet at that point.`, `Langkahnya tidak dapat dijalankan dengan urutan ini: langkah ${number} mengubah responden yang pada saat itu belum ada atau sudah dihapus.`));
+    throw new Error(t(`The steps do not work in this order: step ${number} changes respondents who are not in the data yet, or already removed, at that point.`, `Langkahnya tidak dapat dijalankan dengan urutan ini: langkah ${number} mengubah responden yang pada saat itu belum ada atau sudah dihapus.`));
   }
   changeDataset({ ...dataset, steps }, { message: [t(`Step ${from + 1} is now step ${at + 1}.`, `Langkah ${from + 1} menjadi langkah ${at + 1}.`), ...difference(prepared().table, trial.table)].join(' ') });
 }

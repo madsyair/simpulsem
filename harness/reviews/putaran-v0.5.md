@@ -35,3 +35,13 @@ Delapan dari sembilan temuan besar kode dan 13 dari 16 temuan GUI tertutup.
 | Pertanyaan skala yang hanya ujungnya berlabel dijadikan kelompok | major | Hanya bila datanya paling banyak dua nilai |
 | Metode tanpa pengaturan `ipma` gagal | major | Dianggap tidak meminta IPMA |
 | 9 temuan minor | minor | Diperbaiki, kecuali nomor kolom yang dipakai ulang setelah Undo dapat menambah hitungan versi data |
+
+## Putaran 3 (2027-01-01): CHANGES-REQUESTED
+
+Uji acak dengan seed baru: 3.497 dari 3.500 sama; tiga sisanya berakhir tanpa responden, keadaan yang ditolak aplikasi. Bootstrap pada 1.552 model lemah: tidak ada yang berhenti (versi sebelumnya: 97 dari 900).
+
+| Temuan | Tingkat | Tindakan |
+|---|---|---|
+| Diagram di laporan memakai nomor P lama, tabelnya nomor baru | major | Keduanya digambar ulang bersama; hasil yang usang dibiarkan |
+| Bunyi pertanyaan membuat baris indikator setinggi 1.262 piksel | major | Satu baris di bawah nama, selebihnya di tooltip |
+| 8 temuan minor: HTMT tak hingga dan interval lebar belum dijelaskan, label kelompok di Hasil, rho_A untuk "NA", nomor urut memicu peringatan kunci, kalimat Inggris | minor | Diperbaiki; saran menggabung ulang file ketika namanya ganda belum ditambahkan |

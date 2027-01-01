@@ -150,7 +150,8 @@ export function buildJoin(columns, table, { key, otherKey, file, part, newId }) 
   const place = new Map(keys.map((text, k) => [text, filled[k]]));
   const differs = matches(added, table.columns.filter((c) => c.id !== key)).filter(([c, own]) => {
     const both = table.cells[own.id].map((value, k) => [value, c.values[place.get(keyText(table.cells[key][k]))] ?? null]).filter(([a, b]) => a !== null && b !== null);
-    return both.filter(([a, b]) => keyText(a) !== keyText(b)).length > both.length / 2;
+    const counts = (values) => values.every((v, k) => Number(v) === k + 1); // nomor urut wajar berbeda
+    return !counts(c.values) && !counts(table.cells[own.id]) && both.filter(([a, b]) => keyText(a) !== keyText(b)).length > both.length / 2;
   }).map(([c]) => c.name);
   const shares = table.cells[key].map(keyText).filter((text) => known.has(text));
   return {

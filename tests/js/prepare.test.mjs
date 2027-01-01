@@ -384,5 +384,5 @@ test('FR-035: kunci yang keliru dikenali dari kolom lain yang isinya berbeda', (
   const other = [column('No', 'number', [1, 2, 3, 4]), column('ID', 'text', ['d', 'c', 'b', 'a'])];
   const join = (key, otherKey) => buildJoin(other, result(d, []), { key, otherKey, file: 'x', part: 2, newId: idMaker(d) });
   assert.deepEqual(join('c1', 'No').differs, ['ID']);
-  assert.deepEqual(join('c2', 'ID').differs, ['No']);
+  assert.deepEqual(join('c2', 'ID').differs, [], 'nomor urut wajar berbeda');
 });
