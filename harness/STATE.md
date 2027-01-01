@@ -32,3 +32,4 @@
 | 2027-01-01 | INC-03 | pemeriksa putaran 3 | G6 | APPROVED: semua temuan tertutup; 2 minor baru (P3-1, P3-2) diperbaiki | 3/6 | verifikasi akhir, PR |
 | 2027-01-01 | INC-03 | empat pemeriksa laporan, putaran 1 | G6, G7 | CHANGES-REQUESTED: 1 blocker kode (K1), 13 major naskah | 1/6 | semua diperbaiki, tinjauan ulang |
 | 2027-01-01 | INC-03 | pemeriksa laporan, putaran 2 | G6, G7 | kode APPROVED; naskah CHANGES-REQUESTED: 1 blocker tata letak, 2 major | 2/6 | diperbaiki |
+| 2027-01-01 | INC-03 | pemeriksa laporan, putaran 3 | G6, G7 | APPROVED; 2 catatan kosmetik | 3/6 | menunggu digabung |

@@ -46,3 +46,7 @@ Empat pemeriksa memeriksa naskah terhadap kode (sekaligus meninjau kode), hasil,
 # Laporan pengembangan, putaran 2
 
 Kode **LOLOS**: K1, K3, K4 dan CSV pada K2 tertutup. Naskah belum lolos karena isi satu halaman PDF keluar dari kertas, panah hilang di Tabel 4.7, dan tabel tinjauan belum memuat blocker K1. Ketiganya diperbaiki, begitu pula nomor baris Excel yang melompati baris kosong. Gerbang `laporan/periksa.py` kini memeriksa isi yang keluar dari halaman.
+
+# Laporan pengembangan, putaran 3
+
+Putusan: **LOLOS**, tanpa blocker atau major terbuka. Sisa kosmetik: Tabel 11.2 tercantum dua kali di Daftar Tabel PDF, dan satu nama fungsi menjorok sedikit ke margin (hlm. 66).
