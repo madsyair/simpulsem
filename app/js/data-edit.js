@@ -58,6 +58,20 @@ export function addDataSteps(list, { reason, message } = {}) {
 export const addDataStep = (tool, options, notes) => addDataSteps([[tool, options]], notes);
 
 export const switchStep = (id, on) => changeDataset({ ...state.project.dataset, steps: state.project.dataset.steps.map((s) => (s.id === id ? { ...s, on, ...(hasSeenResults() && { late: true }) } : s)) });
+/** Memindahkan langkah. Urutan yang membuat langkah lain gagal ditolak dengan alasannya. */
+export function moveStep(id, place) {
+  const { dataset } = state.project;
+  const from = dataset.steps.findIndex((s) => s.id === id);
+  const rest = dataset.steps.filter((s) => s.id !== id);
+  const at = Math.max(0, Math.min(place, rest.length));
+  if (at === from) return;
+  const steps = [...rest.slice(0, at), { ...dataset.steps[from], ...(hasSeenResults() && { late: true }) }, ...rest.slice(at)];
+  const trial = derive({ dataset: { ...dataset, steps }, codes: state.project.codes });
+  if (trial.failed) {
+    throw new Error(t(`The steps do not work in this order: step ${trial.failed.index + 1} would fail. ${trial.failed.message}`, `Langkahnya tidak dapat dijalankan dengan urutan ini: langkah ${trial.failed.index + 1} akan gagal. ${trial.failed.message}`));
+  }
+  changeDataset({ ...dataset, steps }, { message: t(`Step ${from + 1} is now step ${at + 1}.`, `Langkah ${from + 1} menjadi langkah ${at + 1}.`) });
+}
 export const removeStep = (id) => changeDataset({ ...state.project.dataset, steps: state.project.dataset.steps.filter((s) => s.id !== id) }, { message: t('Step removed.', 'Langkah dihapus.') });
 
 /** Banyak responden yang berbeda antara dua tabel, sebagai kalimat. */

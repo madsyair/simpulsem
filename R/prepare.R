@@ -27,6 +27,7 @@
 #' @param other `data.frame` dari file kedua. Untuk `append_rows()`, kolom
 #'   bernama sama diisi dan kolom lain ditambahkan; untuk `join_columns()`,
 #'   kolomnya ditambahkan pada responden dengan isi `by` yang sama.
+#' @param before Kolom yang akan berada tepat sesudahnya; `NULL` berarti paling belakang.
 #' @param by Nama kolom kunci, ada di kedua data dan tidak ganda di `other`.
 #' @param separator,choices Pemisah dan daftar pilihan pada jawaban ganda.
 #' @return `data.frame` yang sudah diubah.
@@ -282,4 +283,12 @@ join_columns <- function(data, other, by) {
   place <- match(key(data[[by]]), key(other[[by]]), incomparables = NA)
   data[added] <- lapply(other[added], function(x) x[place])
   data
+}
+
+#' @rdname prepare
+#' @export
+move_column <- function(data, column, before = NULL) {
+  check_columns(data, c(column, before))
+  rest <- setdiff(names(data), column)
+  data[append(rest, column, after = if (is.null(before)) length(rest) else match(before, rest) - 1)]
 }

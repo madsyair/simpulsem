@@ -48,7 +48,7 @@ const targetOf = (node) => {
 export class Canvas {
   /**
    * @param {SVGElement} board
-   * @param {object} actions select, move, connect, open, remove, dropIndicators, reason
+   * @param {object} actions select, move, connect, open, remove, carry, reason
    */
   constructor(board, actions) {
     this.board = board;
@@ -300,24 +300,7 @@ export class Canvas {
 
   dragIndicator(event, name) {
     this.actions.select({ type: 'indicator', name });
-    this.carry(event, [name]);
-  }
-
-  /** Menyeret butir, dari kanvas atau dari daftar, lalu melepasnya di kanvas. */
-  carry(event, names) {
-    const ghost = document.createElement('div');
-    ghost.className = 'ghost';
-    ghost.textContent = names.length === 1 ? this.current.label(names[0]) : t(plural(names.length, 'indicator'), `${names.length} indikator`);
-    this.track(event, (next) => {
-      if (!ghost.isConnected) document.body.append(ghost);
-      ghost.style.left = `${next.clientX + 12}px`;
-      ghost.style.top = `${next.clientY + 8}px`;
-    }, (last, dragged) => {
-      ghost.remove();
-      if (!dragged) return;
-      const inside = document.elementFromPoint(last.clientX, last.clientY)?.closest('#board');
-      if (inside) this.actions.dropIndicators(names, this.constructAt(last), this.toScene(last));
-    });
+    this.actions.carry(event, [name]);
   }
 
   dragBoard(event) {

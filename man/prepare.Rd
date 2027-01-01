@@ -21,6 +21,7 @@
 \alias{split_choices}
 \alias{append_rows}
 \alias{join_columns}
+\alias{move_column}
 \title{Menyiapkan data di R seperti di aplikasi}
 \usage{
 code_text(data, columns, codes)
@@ -66,6 +67,8 @@ split_choices(
 append_rows(data, other, rows)
 
 join_columns(data, other, by)
+
+move_column(data, column, before = NULL)
 }
 \arguments{
 \item{data}{\code{data.frame} dengan satu baris per responden.}
@@ -105,6 +108,8 @@ bernama sama diisi dan kolom lain ditambahkan; untuk \code{join_columns()},
 kolomnya ditambahkan pada responden dengan isi \code{by} yang sama.}
 
 \item{by}{Nama kolom kunci, ada di kedua data dan tidak ganda di \code{other}.}
+
+\item{before}{Kolom yang akan berada tepat sesudahnya; \code{NULL} berarti paling belakang.}
 }
 \value{
 \code{data.frame} yang sudah diubah.

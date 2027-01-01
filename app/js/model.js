@@ -156,6 +156,9 @@ export function interactionProblem(model, predictor, moderator, target) {
   return pathProblem(model, moderator, target);
 }
 
+/** Konstruk yang dapat menjadi moderator jalur ini; konstruk asalnya sendiri berarti quadratic effect. */
+export const moderators = (model, from, to) => mainConstructs(model).map((c) => c.name).filter((name) => name !== to && !interactionProblem(model, from, name, to));
+
 /** Moderator harus punya main effect juga, jadi jalurnya dibuat bila belum ada. */
 export function addInteraction(model, predictor, moderator, target) {
   const reason = interactionProblem(model, predictor, moderator, target);

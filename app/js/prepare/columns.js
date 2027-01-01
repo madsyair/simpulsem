@@ -49,6 +49,40 @@ export const properties = {
   },
 };
 
+/** Mengubah urutan kolom. `before` adalah kolom-kolom yang seharusnya sesudahnya, sehingga tetap berlaku bila salah satunya hilang. */
+export const move = {
+  key: 'move', group: 'columns', effect: 'columns',
+  title: () => t('Move a column', 'Pindahkan kolom'),
+  hint: () => t('The order changes in the table and in downloads. In the data table you can also drag the column heading.', 'Urutannya berubah di tabel dan unduhan. Di Isi data, judul kolom juga dapat di-drag.'),
+  fields: (table) => [
+    { key: 'column', type: 'column', label: t('Column', 'Kolom'), columns: table.columns },
+    { key: 'place', type: 'choice', label: t('Place it', 'Letakkan'), options: { first: t('at the beginning', 'di paling depan'), ...Object.fromEntries(table.columns.map((c) => [c.id, t(`after ${c.name}`, `setelah ${c.name}`)])) } },
+  ],
+  build({ column, place }, table) {
+    if (column === place) throw new Error(t('Choose another place.', 'Pilih tempat lain.'));
+    const rest = table.columns.filter((c) => c.id !== column).map((c) => c.id);
+    return { column, before: rest.slice(rest.indexOf(place) + 1) };
+  },
+  uses: ({ column }) => (column === null ? [] : [column]),
+  only: (options, keep) => ({ ...options, before: options.before.filter(keep), ...(!keep(options.column) && { column: null }) }),
+  valid: ({ column, before }) => typeof column === 'string' && Array.isArray(before) && before.every((id) => typeof id === 'string'),
+  apply(table, { column, before }) {
+    requireColumns(table, [column]);
+    const rest = table.columns.filter((c) => c.id !== column);
+    const next = before.find((id) => rest.some((c) => c.id === id));
+    const at = next === undefined ? rest.length : rest.findIndex((c) => c.id === next);
+    return { ...table, columns: [...rest.slice(0, at), columnOf(table, column), ...rest.slice(at)] };
+  },
+  sentence({ column, before }, table) {
+    const next = before.find((id) => id !== column && columnOf(table, id));
+    return next ? t(`${names(table, [column])} moved before ${names(table, [next])}`, `${names(table, [column])} dipindahkan ke depan ${names(table, [next])}`) : t(`${names(table, [column])} moved to the end`, `${names(table, [column])} dipindahkan ke paling belakang`);
+  },
+  rcode({ column, before }, table) {
+    const next = before.find((id) => columnOf(table, id));
+    return call('move_column', quote(columnOf(table, column).name), ...(next ? [quote(columnOf(table, next).name)] : []));
+  },
+};
+
 export const reverse = {
   key: 'reverse', group: 'columns', effect: 'columns',
   title: () => t('Reverse scores', 'Balik skor (reverse-code)'),

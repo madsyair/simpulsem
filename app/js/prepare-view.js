@@ -5,6 +5,7 @@ import { addDataStep, rowsChanged } from './data-edit.js';
 import { addStep, codebook, tableRows } from './dataset.js';
 import { goToCell } from './data-view.js';
 import { byId, download, element, guarded } from './dom.js';
+import { addZone } from './drag.js';
 import { workbook } from './readers/excel.js';
 import { dataFiles } from './files.js';
 import { decimal, plural, t } from './language.js';
@@ -31,12 +32,12 @@ const lacksColumns = (tool, table) => tool.fields(table).some((f) => f.columns &
 export function renderMenu() {
   if (!state.project.dataset) return;
   const { table } = prepared();
-  const item = (text, run, isOff) => element('button', { type: 'button', disabled: Boolean(isOff), title: isOff ? t('This data has no column for this tool.', 'Data ini tidak punya kolom untuk alat ini.') : '', onclick: guarded(() => { byId('prepare-menu').open = false; return run(); }) }, text);
+  const item = (text, run, isOff, key = '') => element('button', { type: 'button', 'data-tool': key, disabled: Boolean(isOff), title: isOff ? t('This data has no column for this tool.', 'Data ini tidak punya kolom untuk alat ini.') : '', onclick: guarded(() => { byId('prepare-menu').open = false; return run(); }) }, text);
   const section = (title, ...items) => element('div', {}, element('h3', {}, title), ...items);
   const identity = identityColumns(state.project.dataset, parseCodes(state.project.codes)).size > 0;
   byId('prepare-list').replaceChildren(
     section(t('Check', 'Periksa'), item(t('Check everything', 'Periksa semuanya'), showChecks)),
-    ...['columns', 'rows'].map((group) => section(groupText(group), ...menuTools.filter((tool) => tool.group === group).map((tool) => item(tool.title(), () => openTool(tool.key), lacksColumns(tool, table))))),
+    ...['columns', 'rows'].map((group) => section(groupText(group), ...menuTools.filter((tool) => tool.group === group).map((tool) => item(tool.title(), () => openTool(tool.key), lacksColumns(tool, table), tool.key)))),
     section(t('Merge files', 'Gabung file'), item(t('Add respondents from a file', 'Tambah responden dari file'), () => chooseMerge('rows')), item(t('Add columns from a file', 'Tambah kolom dari file'), () => chooseMerge('columns'))),
     section(t('Save', 'Simpan'),
       item(t('Data for SimpulSEM (.simpuldata)', 'Data untuk SimpulSEM (.simpuldata)'), () => saveData(false)),
@@ -44,6 +45,24 @@ export function renderMenu() {
       item(t('Excel with codebook', 'Excel beserta codebook'), saveExcel), item('CSV', saveCsv), item(t('R script of the preparation', 'R script persiapan data'), saveScript)),
   );
 }
+
+// ---- Kolom dari Isi data dapat dilepas di atas sebuah alat ----
+const fieldFor = (key, id) => toolOf(key).fields(prepared().table).find((f) => ['column', 'columns'].includes(f.type) && f.columns.some((c) => c.id === id));
+addZone({ // menunjuk menunya membuka daftar alat
+  nodes: ({ kind }) => (kind === 'column' ? [byId('prepare-menu').firstElementChild] : []),
+  accepts: () => t('Choose a tool in the list', 'Pilih alat di daftar'),
+  over: () => { if (!byId('prepare-menu').open) { byId('prepare-menu').open = true; renderMenu(); } },
+  drop: () => {},
+});
+addZone({
+  nodes: ({ kind }) => (kind === 'column' && byId('prepare-menu').open ? [...byId('prepare-list').querySelectorAll('[data-tool]:not([data-tool=""])')] : []),
+  accepts: ({ id }, node) => (fieldFor(node.dataset.tool, id) ? true : t('This tool cannot use this column.', 'Alat ini tidak dapat memakai kolom ini.')),
+  drop: guarded(({ id }, node) => {
+    const field = fieldFor(node.dataset.tool, id);
+    byId('prepare-menu').open = false;
+    openTool(node.dataset.tool, { [field.key]: field.type === 'column' ? id : [id] });
+  }),
+});
 
 // ---- Unduhan: selalu tanpa kolom identitas ----
 const sharedTable = () => replay(sharedDataset(false), parseCodes(state.project.codes)).table;

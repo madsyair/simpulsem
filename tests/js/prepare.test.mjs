@@ -65,6 +65,8 @@ function everything() {
   d = use(d, 'filter', { column: at('Umur'), operator: '<=', values: '48,5' });
   d = use(d, 'filter', { column: at('Kota'), operator: 'in', values: 'Solo; Bali' });
   d = set.addStep(d, 'dropRows', { rows: [1] });
+  d = use(d, 'move', { column: at('Umur'), place: 'first' });
+  d = use(d, 'move', { column: at('KP2'), place: at('Kelompok umur') });
   d = set.addStep(d, 'dropColumns', { columns: [at('Jumlah')] });
   return d;
 }

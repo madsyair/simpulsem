@@ -77,7 +77,7 @@ function toolbarContent(selection, construct) {
 
 /** Pilihan moderator untuk jalur terpilih, termasuk quadratic effect. */
 function interactionChoices({ from, to }) {
-  const options = edit.mainConstructs(model()).map((c) => c.name).filter((name) => name !== to && !edit.interactionProblem(model(), from, name, to));
+  const options = edit.moderators(model(), from, to);
   const text = (name) => (name === from ? t(`Quadratic effect of ${from}`, `Quadratic effect ${from}`) : t(`Moderated by ${name}`, `Dimoderasi oleh ${name}`));
   const add = (name) => {
     const isNew = name !== from && !model().paths.some((p) => p[0] === name && p[1] === to);
