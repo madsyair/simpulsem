@@ -18,5 +18,6 @@ tulis <- function(moderasi, berkas) {
               settings = list(scheme = "path", consistent = FALSE, missing = "mean", bootstrap = 5000, level = 0.95, seed = 123, ipma = if (moderasi) "none" else "1-7"))
   writeLines(jsonlite::toJSON(isi, auto_unbox = TRUE, null = "null"), berkas)
 }
-tulis(FALSE, "/tmp/rep.json"); tulis(TRUE, "/tmp/mod.json")
-write.csv(data, "/tmp/rep.csv", row.names = FALSE)
+folder <- Sys.getenv("SIMPULSEM_TMP", "/tmp") # sama dengan laporan/potret.mjs
+tulis(FALSE, file.path(folder, "rep.json")); tulis(TRUE, file.path(folder, "mod.json"))
+write.csv(data, file.path(folder, "rep.csv"), row.names = FALSE)

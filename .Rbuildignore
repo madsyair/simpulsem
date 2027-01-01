@@ -16,3 +16,5 @@
 ^\.gitattributes$
 ^tests/reference$
 ^laporan$
+^CLAUDE\.md$
+^\.claude$

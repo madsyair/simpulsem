@@ -19,8 +19,9 @@
 | INC-03 | Perbandingan kelompok dan IPMA | FR-021, FR-022 | F-11 sampai F-14 | digabung (PR #5), rilis 0.3.0 |
 | INC-04 | Editor data, metadata, dan menu Siapkan data (`rancangan/0.4-data.md`) | FR-023 sampai FR-031 | F-15 sampai F-20 | lolos putaran 6, digabung (PR #6) |
 | INC-05 | 0.5.0: kontrak metode, drag and drop, SPSS, gabung file, skala IPMA per kolom | FR-032 sampai FR-036 | tanpa rumus baru | lolos putaran 5, digabung (PR #7) |
-| INC-06 | 0.5.1: NCA, cIPMA, Gaussian copula, redundancy analysis, CVPAT (ADR-014) | FR-037 sampai FR-041 | F-21 sampai F-24 | lolos: antarmuka putaran 2, kode putaran 3 |
-| INC-07 dst. | Lihat ADR-013: 0.5.2 sampai 1.0 | menyusul | menyusul | rancangan |
+| INC-06 | 0.5.1: NCA, cIPMA, Gaussian copula, redundancy analysis, CVPAT (ADR-014) | FR-037 sampai FR-041 | F-21 sampai F-24 | lolos: antarmuka putaran 2, kode putaran 3; digabung (PR #8) |
+| INC-07 | 0.5.2: index of moderated mediation, BIC, tiga kelompok, interaksi tiga arah, PLSc lanjutan (`RENCANA.md`) | FR-042 sampai FR-046 | F-25 sampai F-29 | rancangan |
+| INC-08 dst. | Lihat RENCANA.md: 0.6.0 sampai 1.0 | menyusul | menyusul | rancangan |
 
 ## Log putaran
 | Waktu | Increment | Agen | Gerbang | Hasil | Putaran | Langkah berikutnya |
@@ -40,5 +41,5 @@
 ## Bahan untuk versi berikutnya (file pengguna, 2027-01-02)
 
 - FIMIX-PLS (0.8.0): data reputasi 336 responden beserta keanggotaan dua kelompok hasil SmartPLS, dapat dipakai sebagai pembanding. Filenya tidak disertakan di repo karena lisensinya tidak disebut.
-- Usulan, belum disetujui: index of moderated mediation (F-08 dan F-09; contoh SmartPLS 0,029, p = 0,318) dan BIC beserta Akaike weights untuk membandingkan model (contoh SmartPLS −261,602; −261,603; −245,038).
+- Disetujui masuk 0.5.2 (2027-01-02): index of moderated mediation (F-08 dan F-09; contoh SmartPLS 0,029, p = 0,318) dan BIC beserta Akaike weights untuk membandingkan model (contoh SmartPLS −261,602; −261,603; −245,038).
 

@@ -53,8 +53,8 @@ atau, dengan pak, `pak::pak("madsyair/simpulsem")`. Untuk memeriksa silang hasil
 | Sudah | Belum (rencana versinya) |
 |---|---|
 | PLS dan PLSc; weighting scheme path, factor, centroid | PLSc dengan interaksi atau higher-order construct (0.5.2) |
-| Moderasi dengan simple slopes, quadratic effect | Interaksi tiga arah (0.5.2) |
-| Konstruk reflektif, formatif, dan higher-order | Membandingkan tiga kelompok atau lebih sekaligus (0.5.2) |
+| Moderasi dengan simple slopes, quadratic effect | Interaksi tiga arah, index of moderated mediation (0.5.2) |
+| Konstruk reflektif, formatif, dan higher-order | Membandingkan tiga kelompok atau lebih sekaligus, membandingkan model dengan BIC (0.5.2) |
 | Perbandingan dua kelompok: MICOM, permutation test, bootstrap MGA | FIMIX, POS (0.8.0) |
 | Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF, redundancy analysis untuk konstruk formatif | CTA-PLS (0.6.1) |
 | R², f², SRMR (saturated dan estimated model), mediasi, importance-performance map (IPMA) dengan skala jawaban per kolom | GSCA (0.6.0), CB-SEM (0.7.0) |

@@ -55,8 +55,8 @@ or, with pak, `pak::pak("madsyair/simpulsem")`. To cross-check results against c
 | Included | Not yet (planned version) |
 |---|---|
 | PLS and PLSc; path, factor, centroid schemes | PLSc with interactions or higher-order constructs (0.5.2) |
-| Moderation with simple slopes, quadratic effects | Three-way interactions (0.5.2) |
-| Reflective, formative, and higher-order constructs | Comparing three or more groups at once (0.5.2) |
+| Moderation with simple slopes, quadratic effects | Three-way interactions, index of moderated mediation (0.5.2) |
+| Reflective, formative, and higher-order constructs | Comparing three or more groups at once, comparing models with BIC (0.5.2) |
 | Two-group comparison: MICOM, permutation test, bootstrap MGA | FIMIX, POS (0.8.0) |
 | Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF, redundancy analysis for formative constructs | CTA-PLS (0.6.1) |
 | R², f², SRMR (saturated and estimated), mediation, importance-performance map (IPMA) with one answer scale per column | GSCA (0.6.0), CB-SEM (0.7.0) |

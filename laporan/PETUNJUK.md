@@ -21,7 +21,7 @@ Pembaca: dosen dan mahasiswa statistika/komputasi yang ingin memahami, memeriksa
 Untuk setiap F-xx: (a) untuk apa dan kapan dipakai; (b) rumus dan lambangnya; (c) algoritma; (d) potongan kode dan penjelasannya, termasuk keputusan yang berbeda dari buku; (e) output pada data reputasi perusahaan (seminr `corp_rep_data`, n = `h$n`) dan cara membacanya; (f) bukti kebenaran: uji dan pembandingnya; (g) batas.
 
 ## Cara memeriksa sendiri
-Render bab Anda saja: buat `laporan/uji-<bab>.qmd` berisi YAML ringkas (`format: {pdf: {pdf-engine: xelatex, latex-auto-install: false, include-in-header: gaya-laporan.tex}, docx: default}`, `lang: id`, `filters: [algoritma.lua]`, `bibliography: pustaka.bib` bila sudah ada isinya), chunk `source("siapkan.R")`, lalu include babnya; `quarto render`. Lihat halaman PDF-nya (pdftoppm) lalu hapus file ujinya. Jalankan pemeriksa EYD: `python3 /root/.claude/skills/synced/6fc7330b-18f7-4abc-91a7-2e04124b2de1_c449fae5-350c-4456-bf50-b15f1d74795b/eyd/scripts/periksa.py <file>`. Jangan mengubah file selain bab Anda.
+Render bab Anda saja: buat `laporan/uji-<bab>.qmd` berisi YAML ringkas (`format: {pdf: {pdf-engine: xelatex, latex-auto-install: false, include-in-header: gaya-laporan.tex}, docx: default}`, `lang: id`, `filters: [algoritma.lua]`, `bibliography: pustaka.bib` bila sudah ada isinya), chunk `source("siapkan.R")`, lalu include babnya; `quarto render`. Lihat halaman PDF-nya (pdftoppm) lalu hapus file ujinya. Jalankan pemeriksa EYD: `python3 ~/.claude/skills/eyd/scripts/periksa.py <file>`. Jangan mengubah file selain bab Anda.
 
 ## Gaya (permintaan pemilik proyek, 2027-01-01)
 

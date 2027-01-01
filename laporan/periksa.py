@@ -1,8 +1,9 @@
 """Gerbang mutu laporan. Jalankan: python3 laporan/periksa.py [--render]. Kode keluar 1 bila ada yang gagal."""
-import re, subprocess, sys
+import os, re, subprocess, sys
 from pathlib import Path
 akar = Path(__file__).resolve().parent
-EYD = next(Path('/root/.claude/skills').glob('**/eyd/scripts/periksa.py'), None)
+# Skill eyd dicari di ~/.claude/skills; lokasi lain lewat variabel EYD_PERIKSA.
+EYD = Path(os.environ['EYD_PERIKSA']) if 'EYD_PERIKSA' in os.environ else next((Path.home() / '.claude/skills').glob('**/eyd/scripts/periksa.py'), None)
 gagal = []
 def cek(nama, temuan):
     print(('GAGAL ' if temuan else 'lolos ') + nama)

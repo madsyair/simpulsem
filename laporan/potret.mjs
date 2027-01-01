@@ -5,6 +5,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { chromium } from 'playwright';
 
+// Folder kerja yang sama dengan laporan/potret.R.
+const TMP = process.env.SIMPULSEM_TMP ?? '/tmp';
 const PORT = '8131';
 const waktu = {}; // lama menghitung di browser, dalam detik
 const server = spawn(process.execPath, ['scripts/serve.mjs'], { env: { ...process.env, PORT }, stdio: 'ignore' });
@@ -21,10 +23,10 @@ const shot = async (name, selector) => {
 const guide = (pattern) => page.waitForFunction((p) => new RegExp(p).test(document.querySelector('#guide-text').textContent), pattern, { timeout: 1500000 });
 const top = (selector) => page.evaluate((q) => document.querySelector(q).scrollIntoView({ block: 'start' }), selector);
 
-await page.setInputFiles('#csv-input', '/tmp/rep.csv');
+await page.setInputFiles('#csv-input', `${TMP}/rep.csv`);
 await page.waitForSelector('#data-check:not([hidden])', { timeout: 90000 });
 await shot('01-data');
-for (const [file, kind] of [['/tmp/rep.json', 'utama'], ['/tmp/mod.json', 'moderasi']]) {
+for (const [file, kind] of [[`${TMP}/rep.json`, 'utama'], [`${TMP}/mod.json`, 'moderasi']]) {
   await page.setInputFiles('#project-input', file);
   await page.waitForSelector('#view-model:not([hidden])');
   await page.click('#arrange');
@@ -58,15 +60,15 @@ for (const [file, kind] of [['/tmp/rep.json', 'utama'], ['/tmp/mod.json', 'moder
   await page.setViewportSize({ width: 1000, height: 620 });
 }
 // Tahap Data: file yang sama dengan satu salah ketik dan kolom nama buatan.
-const [judul, ...isi] = readFileSync('/tmp/rep.csv', 'utf8').trim().split('\n');
+const [judul, ...isi] = readFileSync(`${TMP}/rep.csv`, 'utf8').trim().split('\n');
 const letak = judul.replaceAll('"', '').split(',').indexOf('comp_2');
 const kotor = isi.map((baris, k) => { const sel = baris.split(','); if (k === 4) sel[letak] = '55'; return [`Responden ${k + 1}`, ...sel].join(','); });
-writeFileSync('/tmp/kotor.csv', [`Nama,${judul}`, ...kotor].join('\n'));
+writeFileSync(`${TMP}/kotor.csv`, [`Nama,${judul}`, ...kotor].join('\n'));
 await page.setViewportSize({ width: 1100, height: 760 });
 await page.setViewportSize({ width: 1100, height: 760 });
 await page.click('nav [data-view=data]');
 await page.click('#new-project');
-await page.setInputFiles('#csv-input', '/tmp/kotor.csv');
+await page.setInputFiles('#csv-input', `${TMP}/kotor.csv`);
 await page.waitForSelector('#data-check:not([hidden])');
 const ya = page.locator('#data-notices .notice.warn button').first();
 if (await ya.count()) await ya.click();
@@ -129,7 +131,7 @@ await shot('18-seret');
 await page.keyboard.press('Escape');
 await page.mouse.up();
 // Analisis tambahan: pertanyaan global, NCA, dan peta gabungannya dengan IPMA.
-await page.setInputFiles('#project-input', '/tmp/rep.json');
+await page.setInputFiles('#project-input', `${TMP}/rep.json`);
 await page.waitForSelector('#board .construct[data-name=CUSL]');
 await page.selectOption('#group-column', '');
 await page.selectOption('#nca', 'ce_fdh');
