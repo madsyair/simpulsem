@@ -22,7 +22,10 @@ export function renderSettings(settings, language, onChange) {
   // Bila hanya nilainya yang berubah, kontrolnya tidak diganti supaya urutan Tab tidak terputus.
   const key = JSON.stringify([language, settings.method, shown.map(({ id }) => id)]);
   if (key === drawn) {
-    for (const { id } of shown) if (!Object.is(Number(byId(id).value), settings[id]) && byId(id).value !== String(settings[id])) byId(id).value = Number.isNaN(settings[id]) ? '' : String(settings[id]);
+    for (const { id } of shown) {
+      const value = Number.isNaN(settings[id]) ? '' : String(settings[id]);
+      if (byId(id).value !== value) byId(id).value = value;
+    }
     return;
   }
   drawn = key;

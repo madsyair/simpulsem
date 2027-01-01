@@ -68,6 +68,7 @@ function replaceData(dataset, extras = {}) {
   const had = edit.usedColumns(model()).size;
   const kept = edit.keepIndicators(model(), new Set(Object.keys(data.raw)));
   const matches = edit.usedIndicators(kept).size && edit.usedColumns(kept).size;
+  const gone = [...edit.usedColumns(model())].filter((name) => !edit.usedColumns(kept).has(name));
   const nextModel = matches ? kept : edit.emptyModel();
   const { comparison, manual } = state.project;
   const keptComparison = validComparison(comparison, { data: data.raw, categories: data.categories, model: nextModel });
@@ -76,7 +77,7 @@ function replaceData(dataset, extras = {}) {
   commit({ ...blankProject(), dataset, codes, ...extras, comparison: keptComparison, model: nextModel, manual: matches ? manual : false });
   if (had) {
     toast((matches === had ? t('Data replaced; your model is kept.', 'Data diganti dan model dipertahankan.')
-      : matches ? t(`Data replaced. Removed from the model because they are not in the new file: ${plural(had - matches, 'indicator')}.`, `Data diganti. ${had - matches} indikator tidak ada di file baru dan dilepas dari model.`)
+      : matches ? t(`Data replaced. Removed from the model because they are not in the new file: ${gone.join(', ')}.`, `Data diganti. Tidak ada di file baru, jadi dilepas dari model: ${gone.join(', ')}.`)
         : t('Data replaced. No indicators match, so the model was cleared.', 'Data diganti. Tidak ada indikator yang cocok, jadi model dikosongkan.')) + lostGroups, { action: undoAction });
   }
   showPanel('overview');

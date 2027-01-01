@@ -19,7 +19,7 @@
 | INC-03 | Perbandingan kelompok dan IPMA | FR-021, FR-022 | F-11 sampai F-14 | digabung (PR #5), rilis 0.3.0 |
 | INC-04 | Editor data, metadata, dan menu Siapkan data (`rancangan/0.4-data.md`) | FR-023 sampai FR-031 | F-15 sampai F-20 | lolos putaran 6, digabung (PR #6) |
 | INC-05 | 0.5.0: kontrak metode, drag and drop, SPSS, gabung file, skala IPMA per kolom | FR-032 sampai FR-036 | tanpa rumus baru | lolos putaran 5, digabung (PR #7) |
-| INC-06 | 0.5.1: NCA, cIPMA, Gaussian copula, redundancy analysis, CVPAT (ADR-014) | FR-037 sampai FR-041 | F-21 sampai F-24 | ditinjau |
+| INC-06 | 0.5.1: NCA, cIPMA, Gaussian copula, redundancy analysis, CVPAT (ADR-014) | FR-037 sampai FR-041 | F-21 sampai F-24 | lolos: antarmuka putaran 2, kode putaran 3 |
 | INC-07 dst. | Lihat ADR-013: 0.5.2 sampai 1.0 | menyusul | menyusul | rancangan |
 
 ## Log putaran

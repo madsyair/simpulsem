@@ -44,11 +44,13 @@ nca_tables <- function() {
       note = say(
         paste(
           "IPMA and NCA together. Needed level: the lowest score of a necessary condition, on the 0 to 100 scale, with which the target can reach the level",
-          "you chose. A dash means the condition is not necessary, no minimum is needed, or no respondent reached that target level."
+          "you chose. A dash means the condition is not necessary, no minimum is needed, no respondent reached that target level, or the measurement model",
+          "must be fixed first."
         ),
         paste(
           "IPMA dan NCA digabung. Tingkat yang diperlukan: skor terendah suatu syarat, pada skala 0 sampai 100, yang masih memungkinkan tujuan mencapai",
-          "sasaran yang Anda pilih. Tanda strip berarti konstruk itu tidak harus ada, tidak ada batas minimum, atau tidak ada responden yang mencapai sasaran itu."
+          "sasaran yang Anda pilih. Tanda strip berarti konstruk itu tidak harus ada, tidak ada batas minimum, tidak ada responden yang mencapai sasaran itu,",
+          "atau model pengukurannya harus diperbaiki dahulu."
         )
       ),
       columns = c(pair, list(
@@ -69,7 +71,7 @@ nca_data <- function(result) {
     map$needed[!map$necessary] <- map$below[!map$necessary] <- NA
     map$necessary <- ifelse(map$necessary, say("Yes", "Ya"), say("No", "Tidak"))
     # Model pengukuran yang bermasalah belum boleh ditafsirkan.
-    if (!result$sound) map$necessary <- NA_character_
+    if (!result$sound) map[c("necessary", "needed", "below")] <- list(NA_character_, NA_real_, NA_real_)
   }
   # Di kolom tingkat, NA berarti tanpa batas minimum.
   list(nca = nca$table, nca_levels = nca$levels, nca_below = nca$below, cipma = map)

@@ -196,6 +196,8 @@ Uji otomatis menjawab pertanyaan yang sudah terpikirkan. Agen pemeriksa dipakai 
 | 0.5 | 2 | 1 *blocker*, 6 *major* | Satu HTMT tak hingga menghentikan seluruh perhitungan, cacat sejak 0.1 |
 | 0.5 | 3 | 2 *major* | Nomor pertanyaan di diagram dan di tabel berbeda |
 | 0.5 | 4 | 1 *major* | Label kelompok yang diperbaiki tidak membuat hasil usang |
+| 0.5.1 | 1 | 1 *blocker*, 4 *major* | *Gaussian copula* tanpa jalur yang layak menggagalkan seluruh hasil; skor yang memuat kesalahan pengukuran sering keliru ditandai |
+| 0.5.1 | 2 | 1 *major* | Jawaban yang menumpuk di ujung skala saja sudah menimbulkan tanda palsu |
 
 : Temuan berat pada setiap putaran tinjauan. {#tbl-ev-tinjauan}
 

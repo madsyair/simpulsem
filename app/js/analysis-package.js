@@ -31,9 +31,10 @@ const figures = (result) => result.tables.flatMap((table) => {
   const [pictures, note] = picturesFor(table, result);
   return pictures.map((svg, k) => ({ stage: table.stage, title: table.title, file: `${table.key}-${k + 1}.png`, svg, note: k === pictures.length - 1 ? note : '' }));
 });
+const nameOf = (svg) => new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement.getAttribute('aria-label') ?? '';
 /** Gambar sebuah tahap di laporan, sesudah tabel-tabelnya. */
-const figureLines = (result, stage) => figures(result).filter((figure) => figure.stage === stage).flatMap(({ title, file, note }, k, all) => [
-  ...(k === 0 || all[k - 1].title !== title ? [`### ${t('Plots', 'Grafik')}: ${plain(title)}`] : []), `![](${file}){width=70%}`, plain(note)]);
+const figureLines = (result, stage) => figures(result).filter((figure) => figure.stage === stage).flatMap(({ title, file, svg, note }, k, all) => [
+  ...(k === 0 || all[k - 1].title !== title ? [`### ${t('Plots', 'Grafik')}: ${plain(title)}`] : []), `![${plain(nameOf(svg))}](${file}){width=70%}`, plain(note)]);
 
 /** Isi laporan sama untuk .qmd dan .Rmd; hanya kepala dokumennya berbeda. */
 function body(result) {
