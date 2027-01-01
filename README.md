@@ -106,7 +106,7 @@ To add a results table, add a `module()` in one `R/module-*.R` file: the screen,
 
 ## Hosting it on campus
 
-Copy the contents of `dist/` to any HTTPS web server. The server only hands out static files (about 27 MB per new user, 19 MB when compressed). It computes nothing and stores nothing. Autosaved projects stay in the browser, shared by every page on the same address, so for confidential data give the app its own address or use the desktop version.
+Copy the contents of `dist/` to any HTTPS web server. The server only hands out static files (about 29 MB per new user, 18 MB when compressed). It computes nothing and stores nothing. Autosaved projects stay in the browser, shared by every page on the same address, so for confidential data give the app its own address or use the desktop version.
 
 ## License
 

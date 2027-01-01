@@ -175,6 +175,7 @@ summarise_groups <- function(pair, jobs, draws, settings) {
   usable <- if (tested) permuted[permuted[, 1] == DRAW_OK, -1, drop = FALSE]
   if (tested && nrow(usable) < nrow(permuted) / 2) usable <- NULL
   # p value dua ekor terkecil adalah 2/(P + 1); di bawah itu uji tidak pernah menolak.
+  dropped <- if (tested) nrow(permuted) - NROW(usable) else 0
   too_few <- !is.null(usable) && 2 / (nrow(usable) + 1) > risk(level)
   if (too_few) usable <- NULL
   member <- seq_len(nrow(pair$scores)) <= pair$size[1]
@@ -185,7 +186,7 @@ summarise_groups <- function(pair, jobs, draws, settings) {
   structure(c(
     pair[c("name", "labels", "fits", "size", "others", "usable", "pooled_usable")],
     list(
-      level = level, samples = settings$bootstrap, dropped = if (tested) nrow(permuted) - NROW(usable) else 0,
+      level = level, samples = settings$bootstrap, dropped = dropped,
       tested = !is.null(usable), too_few = too_few, bootstraps = unname(bootstraps),
       micom = micom_table(pair, part(seq_len(k)), part(k + seq_len(k)), part(2 * k + seq_len(k)), level),
       paths = difference_table(pair, part(seq_along(observed)[-seq_len(3 * k)]), overlap, level)

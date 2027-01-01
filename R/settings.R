@@ -11,8 +11,13 @@ IPMA_SCALES <- c("none", "data", "1-4", "1-5", "1-6", "1-7", "1-10", "0-10")
 complete_settings <- function(settings) {
   unknown <- setdiff(names(settings), names(DEFAULT_SETTINGS))
   if (length(unknown)) stop_user(say("Unknown settings: ", "Setting tidak dikenal: "), quote_list(unknown))
+  if (length(settings) && (is.null(names(settings)) || !all(nzchar(names(settings))))) {
+    stop_user(say("Every setting needs a name, for example bootstrap = 500.", "Setiap setting perlu nama, misalnya bootstrap = 500."))
+  }
   settings <- utils::modifyList(DEFAULT_SETTINGS, settings)
-  settings$consistent <- isTRUE(settings$consistent)
+  if (!isTRUE(settings$consistent) && !isFALSE(settings$consistent)) {
+    stop_user(say("The setting \"consistent\" must be TRUE or FALSE.", "Setting \"consistent\" harus TRUE atau FALSE."))
+  }
   check_choice(settings$scheme, say("The weighting scheme", "Weighting scheme"), SCHEMES)
   check_choice(settings$missing, say("Missing value treatment", "Penanganan missing value"), MISSING_METHODS)
   check_choice(settings$ipma, say("The IPMA scale", "Skala IPMA"), IPMA_SCALES)

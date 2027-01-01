@@ -20,7 +20,8 @@ model <- pls_model(dasar, jalur)
 h$n <- nrow(data)
 h$waktu_estimasi <- system.time(fit <- estimate_pls(data, model))[["elapsed"]]
 h$iterasi <- fit$iterations
-h$waktu_bootstrap <- system.time(bootstrap_pls(fit, 5000, seed = 123))[["elapsed"]]
+h$waktu_bootstrap <- system.time(boot <- bootstrap_pls(fit, 5000, seed = 123))[["elapsed"]]
+h$gagal <- boot[c("failed", "inadmissible", "improper")]
 kelompok <- list(name = "servicetype", values = data$servicetype, first = "1", second = "2")
 h$waktu_kelompok <- system.time(h$utama <- run_analysis(data, model, list(bootstrap = 5000, seed = 123, ipma = "1-7"), group = kelompok))[["elapsed"]]
 moderasi <- pls_model(c(dasar, list(konstruk("SC", butir("switch", 4)))), c(jalur, list(c("SC", "CUSL"))), list(c("CUSA", "SC", "CUSL")))
@@ -32,6 +33,11 @@ reputasi <- pls_model(
 h$higher <- run_analysis(data, reputasi, list(bootstrap = 5000, seed = 123))
 reflektif <- pls_model(dasar[5:8], list(c("COMP", "CUSA"), c("LIKE", "CUSA"), c("COMP", "CUSL"), c("LIKE", "CUSL"), c("CUSA", "CUSL")))
 h$plsc <- list(biasa = estimate_pls(data, reflektif), konsisten = estimate_pls(data, reflektif, consistent = TRUE))
+plsc_boot <- bootstrap_pls(h$plsc$konsisten, 5000, seed = 123)$tables$paths
+h$plsc_rinci <- list(
+  paths = data.frame(parameter = plsc_boot$parameter, biasa = unname(parameter_groups(h$plsc$biasa)$paths), konsisten = plsc_boot$estimate, bawah = plsc_boot$lower, atas = plsc_boot$upper),
+  reliabilitas = data.frame(konstruk = rownames(h$plsc$konsisten$reliability), h$plsc$konsisten$reliability, row.names = NULL)
+)
 h$plsc <- lapply(h$plsc, function(f) parameter_groups(f)$paths)
 
 # Angka terbit sebagai pembanding (sumbernya di tests/testthat/test-published.R).
@@ -62,6 +68,30 @@ h$banding$interval <- data.frame(
 q <- h$utama$tables$prediction
 q <- q[q$construct == "CUSL", ]
 h$banding$prediksi <- data.frame(indikator = q$indicator, pls = q$rmse_pls, pls_terbit = c(1.300, 1.523, 1.531), lm = q$rmse_lm, lm_terbit = c(1.310, 1.542, 1.569))
+# Mengapa interval dan RMSE hanya berdekatan dengan angka terbit? Dua dugaan diuji.
+tarikan <- do.call(rbind, lapply(1:50, function(k) bootstrap_chunk(fit, k, 100, 123)))[, 1 + seq_along(p$paths)]
+koreksi <- t(vapply(seq_along(p$paths), function(j) { # interval bias-corrected (Efron, 1987, tanpa acceleration)
+  z0 <- qnorm(mean(tarikan[, j] < p$paths[j]))
+  quantile(tarikan[, j], pnorm(2 * z0 + qnorm(c(.025, .975))), names = FALSE)
+}, c(0, 0)))
+i <- h$banding$interval
+jauh <- function(bawah, atas) c(rerata = mean(abs(c(bawah - i$bawah_terbit, atas - i$atas_terbit))), terbesar = max(abs(c(bawah - i$bawah_terbit, atas - i$atas_terbit))))
+benih_lain <- bootstrap_pls(fit, 5000, seed = 456)$tables$paths
+h$uji_benih <- max(abs(c(benih_lain$lower - i$bawah, benih_lain$upper - i$atas)))
+h$uji_interval <- rbind(percentile = jauh(i$bawah, i$atas), bias_corrected = jauh(koreksi[, 1], koreksi[, 2]))
+terisi <- fit
+terisi$raw <- impute_mean(fit$raw)
+semua <- predict_pls(terisi, seed = 123)
+semua <- semua[semua$construct == "CUSL", ]
+h$uji_rmse <- cbind(h$banding$prediksi, pls_semua_sel = semua$rmse_pls, lm_semua_sel = semua$rmse_lm)
+# Selisih terbesar terhadap cSEM untuk setiap skema dan metode.
+h$banding$csem <- do.call(rbind, lapply(list(c("path", FALSE), c("factor", FALSE), c("centroid", FALSE), c("path", TRUE)), function(s) {
+  cek <- crosscheck_csem(estimate_pls(data, if (s[2]) reflektif else model, s[1], as.logical(s[2])))
+  data.frame(skema = s[1], metode = if (s[2]) "PLSc" else "PLS", selisih_maks = cek$max_difference)
+}))
+h$ukuran_kelompok <- c("1" = sum(data$servicetype == 1), "2" = sum(data$servicetype == 2))
+source("laporan/modular.R")
+h$modular <- ukur_modular()
 h$versi <- ENGINE_VERSION
 h$r <- R.version.string
 h$inti <- parallel::detectCores()

@@ -46,7 +46,7 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 </section>
 <section id="step-6">
 <h2><span>6</span>Tarik jalur</h2>
-<p>Setiap jalur adalah satu hipotesis: "Kualitas memengaruhi Kepuasan". Pada file latihan, tarik Kualitas → Kepuasan, Citra → Kepuasan, dan Kepuasan → Loyalitas. Diagram tertata otomatis. Salah langkah? Tekan <b>Undo</b>.</p>
+<p>Setiap jalur adalah satu hipotesis: "Kualitas berhubungan positif dengan Kepuasan". Pada file latihan, tarik Kualitas → Kepuasan, Citra → Kepuasan, dan Kepuasan → Loyalitas. Diagram tertata otomatis. Salah langkah? Tekan <b>Undo</b>.</p>
 <figure><img src="id/05.jpg" width="1280" height="720" loading="lazy" alt="Menarik jalur">
 <ol class="marks"><li><b>1</b><span>Drag titik oranye konstruk asal …</span></li><li><b>2</b><span>… lalu lepaskan di konstruk tujuan.</span></li><li><b>3</b><span>Atau pilih Dari dan Ke, lalu tekan Tambah jalur.</span></li></ol></figure>
 </section>
@@ -58,7 +58,7 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 </section>
 <section id="step-8">
 <h2><span>8</span>Lihat angka di diagram</h2>
-<p>Angka di panah adalah koefisien jalur, angka di samping indikator adalah loading (weight untuk konstruk formatif), dan R² ada di dalam konstruk. Garis putus-putus adalah jalur yang tidak signifikan.</p>
+<p>Angka di panah adalah path coefficient, angka di samping indikator adalah loading (weight untuk konstruk formatif), dan R² ada di dalam konstruk. Garis putus-putus adalah jalur yang tidak signifikan.</p>
 <figure><img src="id/07.jpg" width="1280" height="720" loading="lazy" alt="Diagram dengan hasil">
 <ol class="marks"><li><b>1</b><span>Buka hasil lengkap.</span></li><li><b>2</b><span>Pilih angka yang ditampilkan.</span></li><li><b>3</b><span>Simpan diagram sebagai gambar (PNG atau SVG).</span></li></ol></figure>
 </section>
@@ -78,9 +78,9 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 </section>
 <section id="step-11">
 <h2><span>11</span>Lalu baca model struktural</h2>
-<p>Pada file latihan, Kualitas → Kepuasan punya koefisien 0,428 dengan confidence interval 95% dari 0,309 sampai 0,542. Interval itu tidak memuat nol, jadi jalurnya signifikan dan positif. f² sebesar 0,242 termasuk efek sedang.</p>
+<p>Pada file latihan, Kualitas → Kepuasan punya koefisien 0,428 dengan confidence interval 95% dari 0,309 sampai 0,542. Interval itu tidak memuat nol, jadi jalurnya signifikan dan positif. f² sebesar 0,242 termasuk effect size sedang.</p>
        <p>Di bawahnya ada R², indirect effect (mediasi), PLSpredict, dan SRMR.</p>
-<figure><img src="id/10.jpg" width="1280" height="720" loading="lazy" alt="Koefisien jalur">
+<figure><img src="id/10.jpg" width="1280" height="720" loading="lazy" alt="Path coefficients">
 <ol class="marks"><li><b>1</b><span>Koefisien, standard error, p value, interval, f², dan VIF.</span></li><li><b>2</b><span>Copy tabel, lalu paste di Excel atau Word.</span></li></ol></figure>
 </section>
 <section id="step-12">
@@ -124,8 +124,8 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 </section>
 <section id="step-18">
 <h2><span>18</span>Opsional: baca perbandingannya</h2>
-<p>Baca dengan urutan ini. Pertama, <b>measurement invariance (MICOM)</b>: apakah konstruk terbentuk dengan cara yang sama di kedua kelompok? Bila tidak, jangan membandingkan jalur konstruk itu. Kemudian <b>Selisih jalur</b>: selisihnya signifikan bila p value (permutation) paling besar 0,05.</p>
-       <p>Jangan menyimpulkan dari satu jalur yang signifikan di kelompok A tetapi tidak di kelompok B. Hanya uji selisihnya yang menjawab pertanyaan itu. Di file latihan, jalur Kualitas ke Kepuasan berbeda dengan jelas.</p>
+<p>Baca dengan urutan ini. Pertama, pastikan kedua kelompok menjawab pertanyaan yang sama. Lalu <b>measurement invariance (MICOM)</b>: apakah konstruk terbentuk dengan cara yang sama di kedua kelompok? Bila tidak, jangan membandingkan jalur konstruk itu. Kemudian <b>Selisih jalur</b>: selisihnya signifikan bila p value (permutation) paling besar 0,05 (untuk confidence level 95%).</p>
+       <p>Jangan menyimpulkan dari satu jalur yang signifikan di kelompok A tetapi tidak di kelompok B. Hanya uji selisihnya yang menjawab pertanyaan itu. Di file latihan, selisih jalur Kualitas ke Kepuasan signifikan.</p>
 <figure><img src="id/18.jpg" width="1280" height="720" loading="lazy" alt="Tabel MICOM dan selisih jalur">
 <ol class="marks"><li><b>1</b><span>Mulai dari sini: invariance setiap konstruk.</span></li><li><b>2</b><span>Lalu selisih jalur dan p value-nya.</span></li></ol></figure>
 </section>
@@ -138,5 +138,5 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 <h2>Bila ada masalah</h2>
 <dl><dt>"Ini file Excel lama (.xls)"</dt><dd>Di Excel pilih Save As, lalu Excel Workbook (.xlsx).</dd><dt>Ada pertanyaan yang tidak muncul di daftar</dt><dd>Kolom itu berisi teks. Tahap Data menunjukkan baris dan isinya. Perbaiki sel itu, lalu pilih Ganti data; model Anda dipertahankan.</dd><dt>Loading negatif</dt><dd>Pernyataannya mungkin bernada negatif. Balik skornya di file (pada skala 1 sampai 5: skor baru = 6 − skor lama).</dd><dt>"Solusi tidak layak (inadmissible)"</dt><dd>Biasanya terjadi pada PLSc bila dua konstruk hampir sama atau sampelnya kecil. Periksa indikatornya, atau pakai PLS-SEM standar dengan alasannya.</dd><dt>Jalur tidak signifikan</dt><dd>Itu hasil yang sah. Laporkan apa adanya. Jangan menghapus jalur atau responden hanya supaya signifikan.</dd><dt>Perhitungan lambat</dt><dd>Pakai 500 sampel saat mencoba-coba, dan 5000 untuk hasil akhir.</dd></dl>
 <h2>Yang belum tersedia</h2>
-<p>PLSc dengan moderasi atau higher-order construct, MGA dan MICOM, IPMA, NCA, FIMIX dan POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, dan CB-SEM.</p>
+<p>PLSc dengan moderasi atau higher-order construct, membandingkan tiga kelompok atau lebih sekaligus, NCA, FIMIX dan POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, dan CB-SEM.</p>
 </main></body></html>

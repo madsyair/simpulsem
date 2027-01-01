@@ -326,8 +326,9 @@ judge_groups <- function(result) {
   }
   if (!groups$tested) {
     text <- if (groups$too_few) {
-      say("There are too few samples for this confidence level. Use at least %d.",
-          "Jumlah sampelnya terlalu sedikit untuk confidence level ini. Pakai paling sedikit %d.", as.integer(ceiling(2 / risk(groups$level))))
+      say("There are too few usable samples for this confidence level. At least %d are needed, not counting %d dropped permutations.",
+          "Sampel yang dapat dipakai terlalu sedikit untuk confidence level ini. Diperlukan paling sedikit %d, di luar %d permutasi yang dibuang.",
+          as.integer(ceiling(2 / risk(groups$level))), as.integer(groups$dropped))
     } else if (groups$samples > 0) {
       say("More than half of the permutations gave no usable solution, so the groups are too small for this model.",
           "Lebih dari separuh permutasi tidak punya solusi yang layak, jadi kelompoknya terlalu kecil untuk model ini.")

@@ -1,0 +1,30 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{fontspec}\setmainfont{TeX Gyre Heros}\hyphenpenalty=10000\exhyphenpenalty=10000
+\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,fit,calc,backgrounds}
+\definecolor{biru}{HTML}{14506B}\definecolor{jingga}{HTML}{B04A00}\definecolor{abu}{HTML}{52636E}\definecolor{langit}{HTML}{E1EDF5}\definecolor{krem}{HTML}{FBF1DE}
+\tikzset{every node/.style={font=\small,align=center},
+ kotak/.style={draw=biru,fill=langit,rounded corners=3pt,minimum height=9mm,inner sep=5pt,text width=#1},kotak/.default=34mm,
+ putus/.style={draw=jingga,fill=krem,diamond,aspect=2.2,inner sep=1pt,text width=#1},putus/.default=26mm,
+ ujung/.style={draw=biru,fill=biru,text=white,rounded rectangle,minimum height=8mm,inner xsep=9pt},
+ data/.style={draw=abu,fill=white,trapezium,trapezium left angle=75,trapezium right angle=105,inner sep=4pt,text width=#1},data/.default=28mm,
+ garis/.style={-{Stealth[length=2.4mm]},draw=abu,line width=.8pt},balik/.style={garis,draw=jingga,dashed},ket/.style={font=\footnotesize,text=abu},
+ bingkai/.style={draw=abu,dashed,rounded corners=4pt,inner sep=7pt}}
+\begin{document}\begin{tikzpicture}[node distance=7mm and 9mm]
+\node[ujung](m){Mulai};
+\node[data=32mm,below=of m](a){File CSV atau Excel};
+\node[kotak=42mm,below=of a](b){Kenali pemisah, desimal, jawaban teks, kode missing\\\texttt{parse\_survey()}};
+\node[kotak=42mm,below=of b](c){Susun model di kanvas\\\texttt{pls\_model()} memeriksa kesahihan};
+\node[kotak=42mm,below=of c](d){Estimasi bertahap\\\texttt{estimate\_pls()}};
+\node[putus=24mm,below=of d](e){Konvergen dan layak?};
+\node[kotak=42mm,below=of e](f){Bootstrap dan permutasi (paralel)\\\texttt{run\_job()};\\PLSpredict (pekerja utama)};
+\node[kotak=42mm,right=20mm of f](g){Modul analisis: tabel, status, temuan\\\texttt{analysis\_modules()}};
+\node[putus=26mm,above=of g](h){Pengukuran dan prediktor layak?};
+\node[kotak=36mm,above=12mm of h](i){Tafsirkan jalur, moderasi, mediasi, kelompok};
+\node[kotak=36mm,right=12mm of h](j){Tahan tafsir; sebutkan yang harus diperbaiki};
+\node[data=36mm,above=12mm of i](k){Layar, laporan HTML, CSV, R script};
+\node[ujung,above=of k](n){Selesai};
+\draw[garis](m)--(a);\draw[garis](a)--(b);\draw[garis](b)--(c);\draw[garis](c)--(d);\draw[garis](d)--(e);
+\draw[garis](e)--node[ket,left]{ya}(f);\draw[garis](f)--(g);\draw[garis](g)--(h);\draw[garis](h)--node[ket,right]{ya}(i);\draw[garis](h)--node[ket,above]{tidak}(j);
+\draw[garis](i)--(k);\draw[garis](j)|-(k);\draw[garis](k)--(n);
+\draw[balik](e.west)--++(-17mm,0)node[ket,above,xshift=4mm]{tidak}|-(c.west);
+\end{tikzpicture}\end{document}

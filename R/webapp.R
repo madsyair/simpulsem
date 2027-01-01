@@ -22,7 +22,7 @@ web_import <- function(file, texts = NULL, numbers = NULL) {
   })
 }
 
-rows_of <- function(table) lapply(seq_len(nrow(table)), function(k) as.list(table[k, ]))
+rows_of <- function(table) lapply(seq_len(NROW(table)), function(k) as.list(table[k, ]))
 
 # WebR mengirim null dari JavaScript sebagai NA.
 answer_codes <- function(texts, numbers) {

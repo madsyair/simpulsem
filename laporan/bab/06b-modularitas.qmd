@@ -1,0 +1,221 @@
+# Arsitektur Keseluruhan dan Modularitas {#sec-modularitas}
+
+```{r}
+#| include: false
+m <- h$modular
+# Potongan uji diambil dari file ujinya, dari baris yang memuat `awal` sampai `akhir`.
+potongan <- function(file, keterangan, awal, akhir) {
+  baris <- readLines(file.path("..", file), encoding = "UTF-8")
+  a <- grep(awal, baris, fixed = TRUE)[1]
+  b <- a - 1 + grep(akhir, baris[a:length(baris)], fixed = TRUE)[1]
+  if (is.na(a) || is.na(b)) stop("Potongan tidak ditemukan di ", file)
+  cat("\n**`", file, "`, ", keterangan, "**\n\n```r\n", paste(baris[a:b], collapse = "\n"), "\n```\n\n", sep = "")
+}
+ambil <- function(tb, file, kolom) tb[tb$file == file, kolom]
+```
+
+@sec-perancangan menjelaskan apa yang terjadi ketika pengguna menekan Hitung. Bab ini membahas soal lain: apa yang terjadi ketika pengembang ingin menambah sesuatu. Aplikasi yang dipakai bertahun-tahun akan terus berubah, dan biayanya ditentukan oleh banyaknya bagian lain yang ikut berubah. Bagian pertama bab ini melaporkan arsitektur yang **sudah ada** di versi `r h$versi` dan mengukurnya dari kode. Mulai @sec-rencana-arsitektur, isinya adalah **rencana** yang belum dikodekan.
+
+## Apa gunanya modul {#sec-gagasan-modul}
+
+Misalkan ada 8 analisis, dan hasil setiap analisis harus muncul di 3 tempat: layar, laporan HTML, dan CSV. Bila setiap tempat ditulis khusus untuk setiap analisis, ada 8 × 3 = 24 sambungan. Analisis kesembilan menambah tiga sambungan baru, dan masing-masing dapat terlupa. Sekarang misalkan semua analisis menyerahkan hasil dalam bentuk yang sama. Setiap analisis cukup disambungkan sekali ke bentuk itu, begitu juga setiap tempat, sehingga sambungannya 8 + 3 = 11. Analisis kesembilan hanya menambah satu.
+
+Bentuk yang sama itu disebut *kontrak*, dan bagian yang mematuhinya disebut modul. Cara kerjanya mirip stopkontak: lampu dan kipas tidak perlu saling mengenal karena keduanya hanya mengenal colokan. Ada satu hal yang tidak tercakup oleh perumpamaan itu. Stopkontak tidak peduli alat apa yang dipasang, sedangkan kontrak perangkat lunak sering kurang lengkap, lalu orang tergoda membuat jalan pintas. Karena itu, membagi kode menjadi banyak file belum berarti modular. Tiga puluh file yang semuanya saling memanggil sama sulitnya diubah dengan satu file besar.
+
+## Tujuh lapisan, satu arah {#sec-lapisan}
+
+Engine R terdiri atas `r nrow(m$r)` file yang disusun dalam tujuh lapisan (@fig-lapisan). Aturannya satu: sebuah file boleh memakai lapisannya sendiri atau lapisan di bawahnya, tidak pernah yang di atasnya.
+
+![Tujuh lapisan engine R. Panah menunjukkan arah pemakaian yang diperbolehkan.](gambar/lapisan){#fig-lapisan width=82%}
+
+Alasannya terlihat dari satu contoh. File `estimate.R` menghitung koefisien, sedangkan `module-moderation.R` menilai moderasi. Bila modul memakai estimasi, perubahan kalimat penilaian tidak dapat merusak hitungan. Bila estimasi juga memakai modul, keduanya terikat: file yang satu tidak dapat diuji, dipahami, atau diganti tanpa yang lain. Ikatan dua arah seperti itu disebut putaran. Larangan memakai ke atas mencegah sebagian besar putaran, karena pemakaian yang selalu turun tidak dapat kembali ke tempat asalnya. Putaran di dalam satu lapisan masih mungkin, jadi diperiksa terpisah.
+
+Isi dan ukuran setiap lapisan ada pada @tbl-lapisan-ukur.
+
+```{r}
+#| label: tbl-lapisan-ukur
+#| tbl-cap: "Isi setiap lapisan engine, dari bawah ke atas."
+arti <- c("Pesan galat, dua bahasa, dan ambang", "Membaca data, memeriksa model dan pengaturan", "Algoritma dan statistik, tanpa kalimat penilaian",
+          "Bentuk baku sebuah modul", "Tabel, status, dan temuan setiap analisis", "Mendaftarkan modul dan merangkai hasil", "Pertukaran data dengan browser")
+isi <- strsplit(m$lapisan$file, ", ")
+tabel(data.frame(m$lapisan$lapisan, arti, m$lapisan$n, vapply(isi, function(f) sum(m$r$baris[m$r$file %in% f]), 0L)),
+      kolom = c("Lapisan", "Tugas", "File", "Baris"))
+```
+
+Antarmuka JavaScript terdiri atas `r nrow(m$js)` file. Susunannya lebih longgar dan belum diberi lapisan resmi, tetapi polanya serupa. Di dasar ada `language.js` dan `dom.js`. Di atasnya ada fungsi murni seperti `model.js` dan `layout.js`, yang dapat diuji tanpa browser. Di puncak ada `main.js`, yang menyambungkan semuanya dan tidak dipakai oleh file mana pun.
+
+## Kontrak, daftar, dan satu sumber {#sec-kontrak-modul}
+
+Kontrak modul analisis ditulis dalam satu fungsi pendek:
+
+```{r}
+#| results: asis
+kode("R/modules.R", "module")
+```
+
+Fungsi ini tidak menghitung apa pun. Gunanya memastikan setiap modul mempunyai enam unsur dengan nama yang sama. Unsur yang tidak diisi memakai `none`, fungsi yang mengembalikan daftar kosong, sehingga pemanggil tidak perlu bertanya apakah unsur itu ada. Arti setiap unsur ada pada @tbl-kontrak. Argumen `result` memuat hasil estimasi, bootstrap, prediksi, serta hasil kelompok dan IPMA bila diminta.
+
+| Unsur | Isi | Dipakai oleh |
+|:------|:-----------|:---------|
+| `key` | Nama modul | Pengembang |
+| `stage` | Tahap hasil: `solution`, `measurement`, `structural`, atau `groups` | Urutan di layar dan laporan |
+| `tables()` | Judul, catatan, dan jenis kolom setiap tabel | `display_tables()` |
+| `data(result)` | Isi tabel dengan nama yang sama | `result_tables()` |
+| `statuses(result)` | Tanda "tinjau" atau "perbaiki" per sel | `cell_statuses()` |
+| `findings(result)` | Daftar temuan: status, judul, kalimat, tabel terkait | `interpret_pls()` |
+
+: Kontrak modul analisis. {#tbl-kontrak}
+
+Modul yang sudah dibuat didaftarkan di satu tempat, `registry.R`. Bagian lain meminta hasil kepada daftar ini dan tidak perlu tahu modul apa saja yang ada di dalamnya.
+
+```{r}
+#| results: asis
+kode("R/registry.R", "analysis_modules")
+kode("R/registry.R", "from_modules")
+```
+
+Baris `from_modules()` adalah inti seluruh gagasan. Misalnya, `from_modules("data", ...)` meminta unsur `data` dari setiap modul, lalu menggabungkan jawabannya menjadi satu daftar tabel. Modul kesembilan ikut terpanggil begitu namanya masuk ke `analysis_modules()`.
+
+Berikutnya, `display_tables()` melengkapi setiap tabel dengan judul, catatan, dan jenis kolomnya, lalu mengirimnya ke browser sebagai data biasa. JavaScript menggambar tabel apa pun yang datang. Karena itu, tabel baru muncul di layar, laporan, dan CSV tanpa satu baris JavaScript pun.
+
+Kontrak saja tidak mencegah dua bagian saling bertentangan. Misalkan tabel menandai VIF mulai 5, tetapi kalimat temuannya memakai batas 3,3. Pembaca akan menerima dua putusan untuk angka yang sama. Pencegahannya adalah satu sumber: ambang mutu model ada di `thresholds.R`, dan status dihitung oleh fungsi yang dipakai bersama.
+
+```{r}
+#| results: asis
+kode("R/thresholds.R", "vif_status")
+```
+
+Tanda di sel tabel dan kalimat temuan sama-sama memanggil `vif_status()`, sehingga mengubah ambang cukup di satu tempat. Prinsip yang sama berlaku untuk bahasa: kedua teks ditulis berdampingan di tempat dipakai (@sec-antarmuka).
+
+## Jejak satu analisis: IPMA {#sec-jejak-ipma}
+
+Janji "cukup satu modul" perlu diperiksa pada kasus nyata. IPMA ditambahkan pada versi 0.3, jadi jejaknya dapat ditelusuri dari hitungan sampai layar, seperti pada @tbl-jejak-ipma.
+
+| Urutan | File | Yang dikerjakan | Status |
+|:--|:-----|:-------------|:-----|
+| 1 | `R/ipma.R` | `ipma_analysis()` menghitung importance dan performance | Baru |
+| 2 | `R/module-ipma.R` | Judul tabel, isi, catatan, dan temuan | Baru |
+| 3 | `R/registry.R` | Satu nama di `analysis_modules()` | Diubah |
+| 4 | `R/settings.R` | Pilihan skala jawaban dan nilai bawaannya | Diubah |
+| 5 | `R/analysis.R` | Memanggil `ipma_analysis()` dan meneruskan rata-ratanya | Diubah |
+| 6 | `R/webapp.R` | Mengubah rata-rata menjadi bentuk yang dapat dikirim | Diubah |
+| 7 | `app/js/settings.js`, `app/index.html` | Menampilkan pilihan skala | Diubah |
+| 8 | `app/js/ipma.js` | Menggambar peta | Baru |
+| 9 | `app/js/report.js` | Menempatkan peta di bawah tabelnya | Diubah |
+
+: File yang terlibat untuk menampilkan IPMA. {#tbl-jejak-ipma}
+
+Modulnya sendiri ditutup oleh fungsi ini:
+
+```{r}
+#| results: asis
+kode("R/module-ipma.R", "ipma_module")
+```
+
+Hasil pemeriksaannya campuran. Untuk tabel dan temuan, janji itu ditepati: tidak ada yang berubah di layar hasil, laporan, atau CSV. Untuk bagian lainnya tidak. Tiga file baru dibuat, dan tujuh file lama ikut menyebut IPMA. Penyebabnya dapat ditunjuk: IPMA mempunyai pengaturan sendiri, memerlukan perhitungan tambahan, dan mempunyai grafik sendiri. Ketiganya belum tercakup oleh kontrak. Perhitungan ini didasarkan pada kode sekarang, bukan pada riwayat perubahannya.
+
+## Modularitas yang diukur {#sec-ukur-modular}
+
+Arah ketergantungan dapat dihitung, sehingga tidak perlu dipercaya begitu saja. Caranya: daftar semua fungsi yang dibuat setiap file, cari nama-nama itu di file lain, lalu catat siapa memakai siapa. Untuk JavaScript, baris `import` sudah memuat keterangan itu.
+
+Pengukuran pertama dilakukan pada 1 Januari 2027, setelah kontrak modul dipakai sejak versi 0.2. Hasilnya tidak sesuai dengan anggapan pengembang. ADR-008 mencatat tujuh pemakaian ke arah atas dan satu putaran yang melibatkan 18 file. Salah satunya, `groups.R` di lapisan hitung memakai `complete_settings()` yang saat itu berada di `analysis.R`, jauh di atasnya. Kontraknya ada, tetapi batas antarlapisan hanya berupa kebiasaan, dan kebiasaan tidak memberi tahu ketika dilanggar.
+
+Perbaikannya hanya memindahkan fungsi ke tempat yang benar. Empat file baru dibuat: `settings.R`, `parameters.R`, `ipma.R`, dan `registry.R`. Rumusnya tidak berubah. Keadaan setelah penataan ada pada @tbl-sebelum-sesudah.
+
+```{r}
+#| label: tbl-sebelum-sesudah
+#| tbl-cap: "Ketergantungan antarfile engine sebelum dan sesudah penataan."
+tabel(data.frame(
+  ukuran = c("Pemakaian ke lapisan atas", "Putaran antarfile R", "File dalam putaran terbesar", "Putaran antarfile JavaScript"),
+  sebelum = c("7", "1", "18", "tidak dicatat"),
+  sesudah = as.character(c(nrow(m$naik), length(m$putaran_r), max(0, lengths(m$putaran_r)), length(m$putaran_js)))
+), kolom = c("Ukuran", "Sebelum (ADR-008)", "Sekarang"))
+```
+
+Setiap file juga punya dua angka: berapa file yang dipakainya dan berapa file yang memakainya. Keduanya dibaca bersama. File yang dipakai banyak pihak sebaiknya hampir tidak memakai siapa pun, sebab perubahan padanya terasa di mana-mana. @tbl-kait menunjukkan enam file R yang paling banyak dipakai dan empat yang paling banyak memakai.
+
+```{r}
+#| label: tbl-kait
+#| tbl-cap: "File engine yang paling banyak dipakai dan paling banyak memakai."
+atas <- head(m$r[order(-m$r$dipakai), ], 6)
+bawah <- head(m$r[order(-m$r$memakai), ], 4)
+kait <- rbind(cbind(kelompok = "Paling banyak dipakai", atas), cbind(kelompok = "Paling banyak memakai", bawah))
+tabel(kait[c("kelompok", "file", "baris", "memakai", "dipakai")], kolom = c("Kelompok", "File", "Baris", "Memakai", "Dipakai"))
+```
+
+Polanya sehat. `language.R` dipakai oleh `r ambil(m$r, "language", "dipakai")` file dan memakai `r ambil(m$r, "language", "memakai")`. Sebaliknya, `analysis.R` memakai `r ambil(m$r, "analysis", "memakai")` file dan hanya dipakai oleh `r ambil(m$r, "analysis", "dipakai")`; tugasnya memang merangkai. Di JavaScript, `main.js` memakai `r ambil(m$js, "main", "memakai")` file dan dipakai oleh `r ambil(m$js, "main", "dipakai")`. File terbesar adalah `canvas.js` dengan `r ambil(m$js, "canvas", "baris")` baris. Ukurannya patut diawasi, walaupun hanya `r ambil(m$js, "canvas", "dipakai")` file yang memakainya.
+
+Agar keadaan ini bertahan, pengukuran yang sama dijalankan sebagai uji otomatis pada setiap perubahan:
+
+```{r}
+#| results: asis
+potongan("tests/testthat/test-architecture.R", "pemeriksaan arah dan putaran (potongan)", "links <- links[links$from != links$to, ]", "expect_identical(left, character(0))")
+```
+
+Bagian pertama mencari pemakaian yang naik lapisan dan menyebut nama fungsinya bila ada. Bagian berikutnya melarang modul memakai modul lain dan pemanggilan lewat `simpulsem::`. Bagian terakhir mencari putaran dengan cara yang sama seperti [Algoritma](#alg-dag): buang berulang-ulang file yang tidak memakai file sisa lainnya; bila ada yang tidak dapat dibuang, di situ ada putaran. Aturan yang melarang model berputar ternyata berguna juga untuk kode yang memeriksanya.
+
+## Yang belum modular {#sec-belum-modular}
+
+Uji tadi memeriksa empat hal: pemakaian ke lapisan atas, kaitan antarmodul, pemanggilan lewat `simpulsem::`, dan putaran. Masih ada kaitan yang lolos karena tidak melanggar aturan itu. `interpret.R`, `answers.R`, dan `analysis.R` memanggil beberapa modul dengan namanya, misalnya `measurement_module()` untuk memutuskan apakah pengukuran sudah layak. Jadi, kalimat "hanya `registry.R` yang mengenal modul" belum sepenuhnya benar. Kaitan ini mencerminkan kebutuhan nyata, yaitu urutan penilaian, dan belum punya tempat di kontrak.
+
+Kekurangan lain yang sudah dikenali sebelumnya ada pada @tbl-belum-modular.
+
+| Hal | Keadaan sekarang | Akibat saat menambah analisis |
+|:----|:-----------|:---------|
+| Pengaturan | Daftarnya ada di `settings.js`, `index.html`, dan `settings.R` | Tiga tempat diubah |
+| Pekerjaan paralel | `JOB_KINDS`, `run_job()`, dan `web_result()` mengenal setiap jenis | Tiga bagian diubah |
+| Grafik | `report.js` mengenal grafik setiap analisis | Satu file baru dan satu pendaftaran |
+| Penyiapan data | Membaca, mengodekan, dan memeriksa tercampur di `data.R` dan `data-view.js` | Alat baru menyentuh keduanya |
+
+: Bagian yang belum modular pada versi 0.3. {#tbl-belum-modular}
+
+## Rencana sampai versi 1.0 {#sec-rencana-arsitektur}
+
+Mulai bagian ini, semua yang diuraikan adalah **rencana**. Rencananya memperluas gagasan yang sudah terbukti berguna untuk tabel ke tiga tempat lain, sehingga ada empat jenis modul dengan satu kontrak dan satu daftar masing-masing. Pada @fig-rencana, kotak bergaris penuh sudah ada dan kotak bergaris putus-putus belum.
+
+![Arsitektur sekarang (garis penuh) dan rencana (garis putus-putus) dengan versi sasarannya.](gambar/arsitektur-rencana){#fig-rencana width=88%}
+
+Jenis pertama adalah pembaca data, yang mengubah file menjadi dataset. CSV dan Excel sudah dapat dibaca, tetapi belum lewat kontrak; SPSS menyusul. Jenis kedua adalah alat penyiapan data, misalnya membalik skor. Jenis ketiga adalah modul analisis yang sekarang, dengan kontrak yang diperluas: modul menyatakan sendiri pengaturan, pekerjaan paralel, dan grafiknya. Jenis keempat adalah keluaran, seperti laporan HTML dan kelak Word. Inti hitung, pembagi pekerjaan, dan keadaan aplikasi tidak berubah.
+
+| Versi | Perubahan arsitektur | Fitur yang langsung memakainya |
+|:--|:-------------|:-----------|
+| 0.4 | Lapisan dataset dan riwayat; kontrak alat; uji arsitektur JavaScript | Editor data, metadata, menu Siapkan data |
+| 0.5 | Kontrak pembaca; kontrak analisis 2 (pengaturan dan pekerjaan) | Membaca SPSS, menggabung file |
+| 0.6 | Grafik umum; kontrak keluaran | Analisis baru, misalnya CVPAT dan NCA |
+| 1.0 | Semua kontrak dibekukan; panduan menulis modul | Perbaikan dari uji pakai di kampus |
+
+: Tahapan rencana arsitektur. Semua baris belum dikerjakan. {#tbl-tahapan-arsitektur}
+
+Urutan pada @tbl-tahapan-arsitektur mengikuti satu aturan: kontrak baru hanya dibuat bersama fitur yang langsung memakainya. Kontrak tanpa pemakai hanyalah tebakan. Modul juga tidak akan dimuat dari internet, karena kode asing yang berjalan di halaman yang sama dapat membaca data responden. Modul dari pihak lain masuk lewat *pull request* yang ditinjau.
+
+Rencana ini dapat salah, dan ukuran kegagalannya ditetapkan sekarang. IPMA menjadi pembandingnya: tujuh file lama ikut berubah. Bila analisis baru pada versi 0.5 masih mengubah lebih dari satu file di luar modulnya selain daftar modul, kontrak 2 dinyatakan gagal dan ditinjau lagi. Ada juga bahaya dari arah sebaliknya. Kontrak yang terlalu umum lebih sulit dibaca daripada beberapa baris kode khusus. Karena itu, grafik umum ditunda sampai ada cukup banyak grafik untuk menunjukkan kesamaannya.
+
+## Langkah pertama: editor data 0.4 {#sec-rancangan-data}
+
+Di versi 0.3, satu salah ketik harus diperbaiki di Excel, lalu filenya dibuka ulang. Perbaikan itu tidak meninggalkan jejak. Versi 0.4 dirancang untuk memindahkan pekerjaan tersebut ke dalam aplikasi sekaligus mencatatnya. Rancangannya sudah ditinjau satu putaran, yang menemukan 5 *blocker* dan 12 temuan *major*, lalu diperbaiki. Kodenya belum ada.
+
+Tahap Data akan mempunyai tiga tampilan: Isi data untuk melihat dan mengubah sel, Variabel untuk keterangan kolom, serta Struktur dan riwayat. Sketsa pertama ada pada @fig-sketsa-data.
+
+![Sketsa rancangan: tampilan Isi data dengan menu Siapkan data. Belum ada di aplikasi.](layar/12-sketsa-data.png){#fig-sketsa-data width=100%}
+
+Angka 55 pada kolom berskala 1 sampai 5 langsung terlihat janggal bagi manusia, tetapi program memerlukan keterangan bahwa skalanya memang 1 sampai 5. Keterangan tentang data semacam ini disebut *metadata*. Rancangan menyimpan nama, label pertanyaan, tipe data, skala pengukuran, peran, rentang, label nilai, kode missing value, dan asal setiap kolom. Tipe data dan skala pengukuran dipisahkan karena menjawab hal yang berbeda. Kode 1 dan 2 untuk jenis kelamin bertipe angka, tetapi skalanya nominal, sehingga rata-ratanya tidak bermakna.
+
+![Sketsa rancangan: metadata variabel dan riwayat persiapan. Belum ada di aplikasi.](layar/13-sketsa-variabel.png){#fig-sketsa-variabel width=100%}
+
+Gagasan terpentingnya ada di bagian bawah @fig-sketsa-variabel. Data asli tidak pernah diubah. Setiap tindakan disimpan sebagai langkah, seperti resep, dan data yang dipakai model adalah data asli setelah semua langkah aktif dijalankan berurutan. Misalnya, data asli memuat 55. Langkah 1 menggantinya menjadi 5, dan langkah 2 membalik skor pada skala 1 sampai 5 dengan rumus 1 + 5 − 5, sehingga hasilnya 1. Bila langkah 1 dimatikan, langkah 2 menolak dijalankan karena 55 berada di luar skala, dan penolakan itu ditampilkan. Resep yang sama dapat diulang di R.
+
+Menu Siapkan data mengelompokkan alatnya menurut pekerjaan, seperti pada @tbl-siapkan-data. Setiap alat mengikuti urutan yang sama: pilih kolom, atur, lihat keadaan sebelum dan sesudah, lalu terapkan.
+
+| Kelompok | Alat | Versi |
+|:---|:---------------|:--|
+| Periksa | Nilai di luar skala, missing value, responden ganda, jawaban seragam, sebaran jawaban | 0.4.1 |
+| Baris | Saring responden, hapus responden terlalu kosong atau ganda | 0.4.1 |
+| Kolom | Nama dan tipe, angka untuk jawaban teks, balik skor, ubah kode, buat kelompok, hitung kolom baru, pisahkan kolom | 0.4.2 |
+| Simpan | CSV, Excel, *codebook*, dan skrip R persiapan | 0.4.2 |
+| Gabung | Tambah responden atau kolom dari file lain | 0.5 |
+
+: Rancangan menu Siapkan data. {#tbl-siapkan-data}
+
+Memudahkan pengubahan data juga membuka jalan bagi kecurangan, misalnya menghapus responden sedikit demi sedikit sampai hasilnya signifikan. Rancangan tidak dapat mencegah niat itu, tetapi dapat membuatnya terlihat. Penghapusan wajib disertai alasan, langkah yang dibuat setelah hasil dilihat diberi tanda, dan laporan memuat jumlah responden asal beserta yang dihapus. Dua alat sengaja tidak disediakan: pengisian missing value di editor, karena akan membocorkan data uji pada PLSpredict, dan penghapusan *outlier* otomatis. Penyuntingan di luar aplikasi tetap tidak dapat diketahui.
+
+Beberapa hal belum terjawab. Waktu untuk mengulang riwayat yang panjang belum diukur, komponen tabelnya belum dipilih, dan sketsa untuk layar sempit belum dibuat. Jawabannya menunggu percobaan, bukan rancangan yang lebih rinci.

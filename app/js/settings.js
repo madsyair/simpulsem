@@ -1,6 +1,6 @@
 // Pengaturan analisis. Pengaturan baru cukup ditambahkan di sini, di
 // index.html (kontrol dengan id yang sama), dan di DEFAULT_SETTINGS pada
-// R/analysis.R.
+// R/settings.R.
 import { byId } from './dom.js';
 
 const text = (value) => value;

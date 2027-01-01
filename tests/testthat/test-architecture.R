@@ -17,7 +17,8 @@ engine_links <- function(files) {
     texts <- unlist(rapply(list(utils::getParseData(parse(text = deparse(e), keep.source = TRUE))), function(x) x, how = "list"))
     texts <- gsub("^[\"']|[\"']$", "", grep("^[\"']", texts, value = TRUE))
     called <- if (is.call(e) && identical(e[[1]], as.name("function"))) codetools::findGlobals(eval(e)) else all.names(e)
-    c(called, intersect(texts, grep("_", texts, value = TRUE)))
+    indirect <- any(c("do.call", "get", "match.fun", "getFromNamespace") %in% called)
+    c(called, if (indirect) texts else grep("_", texts, value = TRUE))
   }
   code <- lapply(files, function(file) as.list(parse(file, keep.source = FALSE)))
   names(code) <- sub("\\.R$", "", basename(files))

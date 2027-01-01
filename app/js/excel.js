@@ -100,6 +100,7 @@ export async function workbookToCsv(bytes) {
   const width = filled.reduce((most, row) => Math.max(most, row.length), 0);
   const quote = (value) => `"${value.replaceAll('"', '""').replace(/\s*[\r\n]+\s*/g, ' ')}"`;
   // Tanda kutip hanya untuk teks, supaya angka tetap dibaca sebagai angka.
-  const csv = filled.map((row) => Array.from({ length: width }, (_, k) => row[k] ?? '').map((value) => (/^-?[\d.]*(E[-+]?\d+)?$/i.test(value) ? value : quote(value))).join(',')).join('\n');
+  // Baris kosong dipertahankan supaya nomor baris di pesan sama dengan di Excel.
+  const csv = rows.map((row) => Array.from({ length: width }, (_, k) => row[k] ?? '').map((value) => (/^-?[\d.]*(E[-+]?\d+)?$/i.test(value) ? value : quote(value))).join(',')).join('\n');
   return { csv: new TextEncoder().encode(csv), ...info };
 }

@@ -39,7 +39,7 @@ async function shoot(browser, language) {
   await page.addInitScript((value) => localStorage.setItem('simpulsem.language', value), language);
   await page.goto(`http://127.0.0.1:${PORT}`);
   const take = async (name, marks) => { await hideToast(page); await capture(page, language, name, marks); };
-  const finished = () => page.waitForFunction(() => /finished|selesai/.test(document.querySelector('#guide-text').textContent), null, { timeout: 120000 });
+  const finished = () => page.waitForFunction(() => /finished|selesai/.test(document.querySelector('#guide-text').textContent), null, { timeout: 400000 });
 
   await take('01', ['.choose-csv', '#load-example', '#language']);
   await page.setInputFiles('#csv-input', path.join(target, 'survey.csv'));

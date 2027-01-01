@@ -105,7 +105,7 @@ Menambah tabel hasil cukup dengan satu `module()` di `R/module-*.R`; layar, lapo
 
 ## Memasang di server kampus
 
-Copy isi `dist/` ke web server apa pun yang memakai HTTPS. Server hanya membagikan file statis (sekitar 27 MB per pengguna baru, 19 MB bila dikompresi), tidak menghitung dan tidak menyimpan data. Project yang tersimpan otomatis berada di browser dan dapat dibaca halaman lain pada alamat yang sama, jadi untuk data rahasia beri aplikasi ini alamat sendiri atau pakai versi desktop.
+Copy isi `dist/` ke web server apa pun yang memakai HTTPS. Server hanya membagikan file statis (sekitar 29 MB per pengguna baru, 18 MB bila dikompresi), tidak menghitung dan tidak menyimpan data. Project yang tersimpan otomatis berada di browser dan dapat dibaca halaman lain pada alamat yang sama, jadi untuk data rahasia beri aplikasi ini alamat sendiri atau pakai versi desktop.
 
 ## Lisensi
 

@@ -85,3 +85,32 @@ test_that("T1: skrip R unduhan selalu dapat dibaca R", {
     expect_type(parse(text = report_script(model, settings, "", answers)), "expression")
   }
 })
+
+test_that("K1: IPMA yang ditahan tidak menggagalkan hasil di browser", {
+  skip_if_not_installed("jsonlite")
+  on.exit(set_language("id"))
+  present <- function(values = NULL, model = NULL) {
+    example <- example_survey(80)
+    if (!is.null(values)) example$data[1, 1] <- values
+    if (!is.null(model)) example$data <- model(example$data)
+    started <- run_web(example, list(bootstrap = 0, ipma = "1-7"))
+    expect_null(started$error)
+    web_result()
+    reply(web_present("-99"))$value
+  }
+  stray <- present(values = 55)
+  expect_length(stray$ipma$averages, 0)
+  expect_true(any(grepl("IPMA", vapply(stray$findings, function(f) f$title, ""))))
+  # Indikator terbalik membuat weight negatif di semua konstruk.
+  negative <- present(model = function(data) {
+    first <- grep("1$", names(data))
+    data[first] <- 8 - data[first]
+    data
+  })
+  expect_type(negative$tables, "list")
+})
+
+test_that("K3: setting tanpa nama atau bukan TRUE/FALSE ditolak", {
+  expect_user_error(complete_settings(list(500)), "perlu nama")
+  expect_user_error(complete_settings(list(consistent = 1)), "harus TRUE atau FALSE")
+})

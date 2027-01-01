@@ -25,3 +25,20 @@ Pemeriksa independen membandingkan engine sebelum dan sesudah penataan lapisan p
 | P2-3 batas c disebut untuk konstruk yang salah | minor | batas ditulis per konstruk |
 | P2-4 interval kelompok yang berhasil ikut hilang | minor | dikosongkan hanya pada kelompok yang gagal |
 | P2-5, P2-6 uji arsitektur dapat ditipu dan tidak berjalan di CI | minor | nama fungsi dalam teks dan `simpulsem::` ikut diperiksa; langkah CI ditambahkan |
+
+# Putaran 3
+
+Putusan: **LOLOS**. P2-1 sampai P2-6 tertutup dan hasil hitung tidak berubah. Dua temuan minor baru diperbaiki: saran jumlah sampel kini menyebut permutasi yang dibuang (P3-1), dan uji arsitektur memeriksa semua teks di dalam `do.call()` dan sejenisnya (P3-2).
+
+# Laporan pengembangan, putaran 1
+
+Empat pemeriksa memeriksa naskah terhadap kode (sekaligus meninjau kode), hasil, teori, dan bahasa serta tata letak.
+
+| Temuan | Tingkat | Tindakan |
+|---|---|---|
+| K1 IPMA yang ditahan membuat seluruh hasil gagal tampil di browser (`rows_of(NULL)`) | blocker | diperbaiki, uji jembatan ditambahkan |
+| K2 nomor baris di pesan CSV dan Excel meleset bila ada baris kosong; K3 setting tanpa nama diterima diam-diam; K4 komentar usang | minor | diperbaiki, uji ditambahkan |
+| Kode: T1, T2 uraian uji arsitektur dan `interpret_pls()` usang | major | ditulis ulang |
+| Teori: alasan pencerminan pada bootstrap MGA keliru | major | ditulis ulang: mencerminkan kemencengan, tidak mengoreksi bias |
+| Hasil: status putaran 3, klaim sisa selisih interval, jumlah temuan berat | major | diperbaiki |
+| Bahasa: kolom tabel Word pecah, tanpa nomor halaman dan daftar isi, screenshot kecil, istilah bercampur, sumber ambang f² | major | diperbaiki; lebar kolom, daftar, dan nomor halaman dibuat `rapikan_docx.py` |
