@@ -429,8 +429,7 @@ test('NCA, cIPMA, Gaussian copula, dan redundancy analysis: dipilih, dihitung, d
   const practice = path.join(import.meta.dirname, '../app/manual/survey.csv');
   await page.setInputFiles('#csv-input', practice);
   await page.waitForFunction(() => /200 respondents/.test(document.querySelector('#data-summary').textContent));
-  const answer = page.locator('#data-notices button:has-text("Yes, treat as missing")');
-  if (await answer.count()) await answer.click();
+  await page.click('#data-notices button:has-text("Yes, treat as missing")');
   const raw = await savedOld();
   const block = (name, x, size = 3) => ({ name, mode: 'reflective', indicators: Object.keys(raw.raw).filter((column) => column.startsWith(name)).slice(0, size), x, y: 0 });
   await openProject({ ...raw, model: { constructs: [block('QUA', 0, 2), block('SAT', 300), block('LOY', 600)], paths: [['QUA', 'SAT'], ['SAT', 'LOY'], ['QUA', 'LOY']], interactions: [] }, settings: { ...raw.settings, bootstrap: 500 } });

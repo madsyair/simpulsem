@@ -188,7 +188,7 @@ $$
 L_i=\frac{1}{J}\sum_{j=1}^{J}\frac{e_{ij}^2}{s_j^2},\qquad D_i=L_i^{\text{model}}-L_i^{\text{pembanding}},\qquad t=\frac{\bar D}{s_D/\sqrt n}.
 $$ {#eq-tb-cvpat}
 
-Nilai $\bar D$ negatif berarti model kalah galat, jadi lebih baik. Statistik $t$-nya uji *t* berpasangan yang biasa. Pembandingnya dua: rata-rata jawaban, yang mudah dikalahkan, dan regresi linear langsung dari indikator, yang berat.
+Nilai $\bar D$ negatif berarti model kalah galat, jadi lebih baik. Statistik $t$-nya uji *t* berpasangan yang biasa. Pembandingnya dua: rata-rata jawaban, yang mudah dikalahkan, dan regresi linear langsung dari indikator, yang sulit dikalahkan. Hasilnya ada pada @tbl-tb-cvpat.
 
 ```{r}
 #| label: tbl-tb-cvpat
