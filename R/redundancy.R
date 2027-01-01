@@ -28,10 +28,13 @@ multiple_correlation <- function(x, y) {
 redundancy_chunk <- function(fit, stream, size, seed) {
   blocks <- redundancy_blocks(fit)
   draws <- matrix(NA_real_, size, length(blocks))
-  with_stream(seed, stream, for (b in seq_len(size)) for (k in seq_along(blocks)) {
-    rows <- sample.int(length(blocks[[k]]$y), replace = TRUE)
-    draws[b, k] <- suppressWarnings(multiple_correlation(blocks[[k]]$x[rows, , drop = FALSE], blocks[[k]]$y[rows]))
-  })
+  # Setiap konstruk memulai aliran acaknya sendiri, jadi urutan konstruk tidak mengubah intervalnya.
+  for (k in seq_along(blocks)) {
+    with_stream(seed, stream, for (b in seq_len(size)) {
+      rows <- sample.int(length(blocks[[k]]$y), replace = TRUE)
+      draws[b, k] <- suppressWarnings(multiple_correlation(blocks[[k]]$x[rows, , drop = FALSE], blocks[[k]]$y[rows]))
+    })
+  }
   draws
 }
 

@@ -126,6 +126,32 @@ sama <- function(konstruk, geser, ulang = 500) {
   c(muncul = mean(n > 0), rata = mean(n))
 }
 h$ganda <- list(empat = sama(4, 0), empat_timpang = sama(4, 1.5), dua = sama(2, 0), dua_timpang = sama(2, 1.5))
+# Analisis tambahan (F-21 sampai F-24), dengan pertanyaan global keempat konstruk formatif.
+global <- lapply(dasar, function(k) if (k$mode == "formative") c(k, list(global = paste0(tolower(k$name), "_global"))) else k)
+h$tambahan <- run_analysis(data, pls_model(global, jalur), list(bootstrap = 5000, seed = 123, ipma = "1-7", nca = "ce_fdh", copula = TRUE))[c("tables", "settings")]
+# Gaussian copula pada data buatan: w prediktor kedua, e galat yang berkorelasi rho dengan prediktor.
+simulasi_copula <- function(sebaran, ulang = 300, n = 1000, sampel = 100, ukur = identity) {
+  satu <- function(rho) {
+    z <- matrix(rnorm(3 * n), n)
+    asli <- as.numeric(scale(sebaran(z[, 1])))
+    p <- ukur(asli) # yang teramati; Y dibuat dari nilai aslinya
+    w <- .4 * z[, 1] + sqrt(.84) * z[, 3]
+    s <- cbind(P = (p - mean(p)) / sd(p), W = w)
+    s <- cbind(s, Y = .5 * asli + .3 * w + .7 * (rho * z[, 1] + sqrt(1 - rho^2) * z[, 2]))
+    b <- copula_regression(s, c("P", "W"), "P", "Y")
+    if (rho) return(c(lm.fit(cbind(1, s[, 1:2]), s[, 3])$coefficients[[2]], b[["path"]]))
+    suku <- replicate(sampel, copula_regression(s[sample.int(n, replace = TRUE), ], c("P", "W"), "P", "Y")[["term"]])
+    abs(b[["term"]] / sd(suku)) > 1.96
+  }
+  c(rowMeans(replicate(ulang, satu(.5))), 100 * mean(replicate(ulang, satu(0))))
+}
+set.seed(2)
+bentuk <- list("Gamma (sangat menceng)" = function(z) qgamma(pnorm(z), .5), "Eksponensial" = function(z) qexp(pnorm(z)),
+               "Satu pertanyaan Likert" = function(z) as.numeric(cut(z, c(-Inf, -1.5, -.8, 0, .5, Inf))), "Normal" = identity)
+hasil <- t(vapply(bentuk, simulasi_copula, numeric(3)))
+tiga_butir <- function(x) rowMeans(replicate(3, as.numeric(cut(x + .5 * rnorm(length(x)), c(-Inf, -.8, -.4, .2, 1, Inf)))))
+hasil <- rbind(hasil, "Rata-rata tiga butir Likert" = simulasi_copula(function(z) qexp(pnorm(z)), ukur = tiga_butir))
+h$copula_simulasi <- data.frame(sebaran = rownames(hasil), biasa = hasil[, 1], terkoreksi = hasil[, 2], salah = hasil[, 3], row.names = NULL)
 h$ukuran_kelompok <- c("1" = sum(data$servicetype == 1), "2" = sum(data$servicetype == 2))
 source("laporan/modular.R")
 h$modular <- ukur_modular()

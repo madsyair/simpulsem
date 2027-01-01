@@ -49,7 +49,7 @@ Cakupan versi `r h$versi` dibatasi sebagai berikut.
 - Metode yang dibahas adalah PLS-SEM dan *consistent PLS* (PLSc). GSCA dan SEM berbasis kovarians baru berupa rancangan (@sec-kontrak-metode).
 - PLSc belum tersedia untuk model dengan interaksi atau *higher-order construct*.
 - Perbandingan kelompok dilakukan untuk dua kelompok sekali hitung.
-- Interaksi tiga arah, NCA, FIMIX, POS, CTA, CVPAT, dan analisis redundansi berada di luar cakupan.
+- Interaksi tiga arah, FIMIX, POS, dan CTA berada di luar cakupan.
 - Data dibuka dari file CSV, Excel, atau SPSS, atau diketik langsung. File kedua dapat menambah responden atau kolom.
 
 Ada pula batasan pada buktinya. SmartPLS tidak pernah dijalankan langsung dalam proyek ini; pembandingnya adalah angka yang sudah diterbitkan. Persoalan di @sec-latar disusun dari permintaan pemilik proyek dan penelaahan perangkat yang ada, bukan dari survei pengguna. Peninjauan kemudahan pakai dilakukan oleh agen yang berperan sebagai pemula dan perancang antarmuka, bukan oleh mahasiswa sungguhan. Jadi, kemudahan pakainya bagi mahasiswa belum dapat disimpulkan.
@@ -60,4 +60,4 @@ Mahasiswa dapat mengerjakan analisis PLS-SEM tanpa biaya lisensi dan tanpa menul
 
 ## Sistematika {#sec-sistematika}
 
-Susunan laporan mengikuti alur *Design Science Research Methodology* [@peffers2007]. @sec-metode menjelaskan metode pengembangan, dan @sec-kebutuhan menetapkan kebutuhan. Teori, algoritma, dan kode dibahas di @sec-teori-dasar untuk metode dasar dan di @sec-teori-lanjut untuk metode lanjut. @sec-perancangan menguraikan rancangan aplikasi, lalu @sec-modularitas menjelaskan arsitektur keseluruhan, rencana perluasannya, dan pembagian modulnya. @sec-data-editor membahas editor dan penyiapan data. @sec-pembahasan mendemonstrasikan aplikasi, @sec-evaluasi menyajikan evaluasi, dan @sec-penutup menjawab kembali keempat pertanyaan. Bahan pendukung ada di @sec-lampiran.
+Susunan laporan mengikuti alur *Design Science Research Methodology* [@peffers2007]. @sec-metode menjelaskan metode pengembangan, dan @sec-kebutuhan menetapkan kebutuhan. Teori, algoritma, dan kode dibahas di @sec-teori-dasar untuk metode dasar di @sec-teori-lanjut untuk metode lanjut, dan di @sec-teori-tambahan untuk analisis pelengkap. @sec-perancangan menguraikan rancangan aplikasi, lalu @sec-modularitas menjelaskan arsitektur keseluruhan, rencana perluasannya, dan pembagian modulnya. @sec-data-editor membahas editor dan penyiapan data. @sec-pembahasan mendemonstrasikan aplikasi, @sec-evaluasi menyajikan evaluasi, dan @sec-penutup menjawab kembali keempat pertanyaan. Bahan pendukung ada di @sec-lampiran.

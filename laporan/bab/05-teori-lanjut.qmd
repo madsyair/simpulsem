@@ -685,7 +685,7 @@ Ada dua pelajaran. RESET bekerja pada taraf sekitar 5% untuk data biasa, tetapi 
 
 ### Yang tidak diuji
 
-Normalitas ditampilkan dengan keterangan "bukan syarat", karena interval *bootstrap* tidak menganggap data normal. Kebebasan antarresponden dan prediktor yang terlewat ditulis "tidak dapat diuji di sini". Responden dari kelas yang sama, misalnya, mungkin saling memengaruhi, tetapi tidak ada angka di file yang dapat mengungkapkannya bila kolom kelasnya tidak ada. *Endogeneity* dan kelompok tersembunyi dapat diperiksa dengan metode yang belum tersedia di versi ini [@sarstedt2020].
+Normalitas ditampilkan dengan keterangan "bukan syarat", karena interval *bootstrap* tidak menganggap data normal. Kebebasan antarresponden dan prediktor yang terlewat ditulis "tidak dapat diuji di sini". Responden dari kelas yang sama, misalnya, mungkin saling memengaruhi, tetapi tidak ada angka di file yang dapat mengungkapkannya bila kolom kelasnya tidak ada. Endogenitas diperiksa terpisah (@sec-tb-copula), sedangkan kelompok tersembunyi memerlukan metode yang belum tersedia di versi ini [@sarstedt2020].
 
 ## Ringkasan
 

@@ -3,10 +3,10 @@
 lapisan_r <- list(
   "Dasar" = c("utils", "language", "thresholds"),
   "Data dan model" = c("data", "prepare", "model", "parameters", "settings", "example"),
-  "Hitung" = c("algorithm", "estimate", "quality", "bootstrap", "groups", "predict", "ipma", "assumptions", "method", "method-pls", "methods"),
+  "Hitung" = c("algorithm", "estimate", "quality", "bootstrap", "groups", "predict", "ipma", "assumptions", "method", "method-pls", "methods", "nca", "copula", "redundancy", "extras"),
   "Kontrak modul" = "modules",
   "Modul analisis" = c("module-solution", "module-assumptions", "module-measurement", "module-structural", "module-moderation",
-              "module-mediation", "module-prediction", "module-ipma", "module-groups"),
+              "module-mediation", "module-prediction", "module-ipma", "module-groups", "module-nca", "module-copula", "module-redundancy"),
   "Penyusun hasil" = c("registry", "interpret", "answers", "analysis", "report", "crosscheck"),
   "Jembatan web" = "webapp"
 )

@@ -21,7 +21,7 @@ check_pls_settings <- function(settings) {
   check_choice(settings$missing, say("Missing value treatment", "Penanganan missing value"), MISSING_METHODS)
   check_ipma_scale(settings$ipma, settings$scales)
   check_choice(settings$nca, say("The NCA ceiling line", "Garis batas NCA"), NCA_CEILINGS)
-  check_number(settings$nca_target, say("The target level", "Tingkat sasaran"), 1, 100)
+  if (settings$nca != "none" && settings$ipma != "none") check_number(settings$nca_target, say("The target level", "Tingkat sasaran"), 1, 100)
   if (!isTRUE(settings$copula) && !isFALSE(settings$copula)) {
     stop_user(say("The setting \"copula\" must be TRUE or FALSE.", "Setting \"copula\" harus TRUE atau FALSE."))
   }

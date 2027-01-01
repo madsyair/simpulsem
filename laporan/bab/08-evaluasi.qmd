@@ -241,12 +241,16 @@ Dalam @tbl-ev-fr, status "terpenuhi" berarti kriteria penerimaannya punya bukti 
 | FR-034 SPSS | `spss.test.mjs`; 15 file dari IBM SPSS (`harness/reviews/putaran-v0.5.md`) | terpenuhi |
 | FR-035 Gabung file | `prepare.test.mjs`, `test-prepare.R`, uji browser | terpenuhi |
 | FR-036 *Drag and drop* | Uji browser dengan tetikus, papan ketik, dan sentuhan | terpenuhi |
+| FR-037, FR-038 NCA dan cIPMA | `test-extras.R`; paket NCA (@sec-tb-nca) | terpenuhi |
+| FR-039 *Gaussian copula* | `test-extras.R`, @tbl-tb-simulasi; skor dari beberapa butir Likert belum disimulasikan | sebagian |
+| FR-040 *Redundancy analysis* | `test-published.R`, @tbl-tb-redundansi | terpenuhi |
+| FR-041 CVPAT | `test-extras.R`, kode penulisnya (@sec-tb-cvpat) | terpenuhi |
 | NFR-004 Identitas | `prepare.test.mjs`, uji browser; pengenalannya tebakan | sebagian |
 | NFR-005 Papan ketik | Uji browser dan pemeriksa GUI | terpenuhi |
 | NFR-002 Data tetap di perangkat | CSP (@sec-perancangan), uji tanpa internet | terpenuhi |
 | NFR-003 Beban server | Server hanya membagikan file statis | terpenuhi |
 
-: Pemenuhan kebutuhan versi 0.5. {#tbl-ev-fr}
+: Pemenuhan kebutuhan sampai versi 0.5.1. {#tbl-ev-fr}
 
 NFR-001 dinilai terpisah karena bergantung pada pengukuran waktu: `r if (ev_nfr1 && h$waktu_bootstrap < 60) "terpenuhi pada mesin yang diukur, baik di R maupun di browser" else if (h$waktu_bootstrap < 60) "baru terpenuhi di R" else "belum terpenuhi"`. FR-010 berstatus sebagian karena kriterianya meminta ambang bersumber. Beberapa ambang ditetapkan pengembang, belum dari literatur: batas 0,8 untuk uji MICOM yang kurang peka (`WEAK_COMPOSITION`), jalur terkuat 0,25 untuk ukuran sampel kelompok (`GROUP_PATH_LIMIT`), rasio ukuran kelompok 2 (`GROUP_RATIO`), dan 5% jawaban di luar skala untuk IPMA (`STRAY_SHARE`).
 

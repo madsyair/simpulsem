@@ -55,6 +55,8 @@ source("siapkan.R")
 
 {{< include bab/05-teori-lanjut.qmd >}}
 
+{{< include bab/05b-analisis-tambahan.qmd >}}
+
 {{< include bab/06-perancangan.qmd >}}
 
 {{< include bab/06b-modularitas.qmd >}}

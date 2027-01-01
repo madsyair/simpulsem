@@ -62,7 +62,7 @@ Kelompok terakhir (@tbl-fr-luaran) menyangkut keluaran dan cara aplikasi dijalan
 
 : Kebutuhan keluaran dan cara aplikasi dijalankan {#tbl-fr-luaran}
 
-Versi 0.4 dan 0.5 menambahkan kebutuhan pada @tbl-fr-data. Sebagian besar berasal dari permintaan pemilik proyek setelah versi 0.3 selesai.
+Versi 0.4, 0.5, dan 0.5.1 menambahkan kebutuhan pada @tbl-fr-data. Sebagian besar berasal dari permintaan pemilik proyek setelah versi 0.3 selesai.
 
 | ID | Kebutuhan | Kriteria penerimaan |
 |------|--------------------|---------------------|
@@ -78,8 +78,12 @@ Versi 0.4 dan 0.5 menambahkan kebutuhan pada @tbl-fr-data. Sebagian besar berasa
 | FR-034 | Membaca file SPSS | Isinya sama dengan bacaan pyreadstat pada file contoh |
 | FR-035 | Menggabung file | Hasil di aplikasi dan di R sama; responden tanpa pasangan disebutkan sebelum diterapkan |
 | FR-036 | *Drag and drop* | Model dari tetikus, papan ketik, dan sentuhan sama persis |
+| FR-037, FR-038 | NCA dan peta gabungannya dengan IPMA | Sama dengan paket NCA; tidak bergantung pada banyaknya inti |
+| FR-039 | *Gaussian copula* | Koefisien asli tidak berubah; jalur yang dilewati disebut sebabnya |
+| FR-040 | *Redundancy analysis* | Sama dengan angka terbit SmartPLS 4 |
+| FR-041 | CVPAT | Sama dengan uji *t* berpasangan; dibandingkan dengan kode penulisnya |
 
-: Kebutuhan penyiapan data dan pelaporan {#tbl-fr-data}
+: Kebutuhan sejak versi 0.4 {#tbl-fr-data}
 
 ## Kebutuhan nonfungsional {#sec-nfr}
 

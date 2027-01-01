@@ -63,8 +63,13 @@ judge_cvpat <- function(prediction) {
                   "Model memprediksi secara signifikan lebih buruk daripada sekadar memakai rata-rata jawaban.")
     ),
     switch(lm,
-      better = say("It also predicts significantly better than linear regression on the indicators, which is a demanding benchmark.",
-                   "Model juga memprediksi secara signifikan lebih baik daripada regresi linear atas indikatornya, pembanding yang berat."),
+      better = if (mean == "better") {
+        say("It also predicts significantly better than linear regression on the indicators, which is a demanding benchmark.",
+            "Model juga memprediksi secara signifikan lebih baik daripada regresi linear atas indikatornya, pembanding yang berat.")
+      } else {
+        say("Linear regression on the indicators does even worse, which often happens when the sample is small for the number of indicators.",
+            "Regresi linear atas indikatornya lebih buruk lagi, yang sering terjadi bila sampelnya kecil untuk banyaknya indikator.")
+      },
       same = say("Compared with linear regression on the indicators, the difference is not significant.",
                  "Dibandingkan dengan regresi linear atas indikatornya, perbedaannya tidak signifikan."),
       worse = say("Linear regression on the indicators predicts significantly better, so the paths leave out part of the information.",

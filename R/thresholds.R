@@ -14,6 +14,7 @@ HTMT_LOOSE <- 0.9
 HTMT_WIDE <- 1.5 # buatan sendiri: korelasi sejati tidak melebihi 1, jadi batas setinggi ini tanda indikator lemah
 # Redundancy analysis: menjelaskan paling sedikit separuh varians pertanyaan global.
 REDUNDANCY_GOOD <- 0.708
+REDUNDANCY_ADJUSTED <- 0.5
 VIF_IDEAL <- 3
 VIF_LIMIT <- 5
 # Pedoman Kock (2015) untuk full collinearity VIF pada skor komposit.

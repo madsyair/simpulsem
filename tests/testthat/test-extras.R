@@ -164,3 +164,30 @@ test_that("F-24: CVPAT adalah uji t berpasangan atas loss setiap responden", {
   same <- compare_predictions(fit, fit, folds = 5, repetitions = 1)
   expect_true(all(same$difference == 0) && all(is.na(same$t)))
 })
+
+test_that("F-22: tanpa jalur yang layak diperiksa, hasil lain tetap tampil", {
+  skip_if_not_installed("jsonlite")
+  example <- example_survey(60)
+  fit <- with_copula(estimate_pls(example$data, example$model))
+  expect_true(all(fit$model$copula$reason != ""))
+  for (bootstrap in c(0, 100)) {
+    result <- run_analysis(example$data, example$model, list(bootstrap = bootstrap, copula = TRUE))
+    expect_null(result$tables$copula)
+    expect_length(grep("Tidak diperiksa", vapply(result$findings, function(f) f$text, "")), 1)
+    expect_identical(result$tables$paths, run_analysis(example$data, example$model, list(bootstrap = bootstrap))$tables$paths)
+  }
+})
+
+test_that("F-23: interval tidak bergantung pada urutan konstruk, dan jawaban yang terlalu sedikit disebut", {
+  data <- cbind(formative_case(), stats::setNames(formative_case(seed = 12), c("a1", "a2", "a3", "b1", "b2", "b3", "umum")))
+  blocks <- list(list(name = "X", mode = "formative", indicators = c("x1", "x2", "x3"), global = "seluruh"),
+                 list(name = "A", mode = "formative", indicators = c("a1", "a2", "a3"), global = "umum"), construct("Y", c("y1", "y2", "y3")))
+  table <- function(order) {
+    found <- run_analysis(data, pls_model(blocks[order], list(c("X", "Y"), c("A", "Y"))), list(bootstrap = 100))$tables$redundancy
+    found[order(found$construct), c("construct", "estimate", "lower", "upper")]
+  }
+  expect_equal(table(1:3), table(c(2, 1, 3)), ignore_attr = TRUE, tolerance = 1e-10)
+  data$seluruh[-(1:3)] <- NA
+  texts <- vapply(run_analysis(data, formative_model(), list(bootstrap = 0))$findings, function(f) f$text, "")
+  expect_length(grep("terlalu sedikit responden", texts), 1)
+})

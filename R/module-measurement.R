@@ -159,8 +159,8 @@ judge_formative <- function(fit, bootstrap) {
       quote_list(unsure), number_text(LOADING_KEEP, 2)
     ), "indicators")),
     list(finding("info", say("Formative constructs", "Konstruk formatif"), say(
-      "Do not judge formative constructs by alpha, AVE, or HTMT. Check convergent validity with a redundancy analysis: click the construct and choose an overall question.",
-      "Jangan menilai konstruk formatif dengan alpha, AVE, atau HTMT. Periksa validitas konvergennya dengan redundancy analysis: klik konstruknya, lalu pilih pertanyaan global."
+      "Do not judge formative constructs by alpha, AVE, or HTMT. Check convergent validity with a redundancy analysis: choose an overall question for the construct.",
+      "Jangan menilai konstruk formatif dengan alpha, AVE, atau HTMT. Periksa validitas konvergennya dengan redundancy analysis: pilih pertanyaan globalnya."
     )))
   )
 }

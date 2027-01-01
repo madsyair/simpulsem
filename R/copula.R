@@ -1,12 +1,14 @@
 # Gaussian copula (F-22): memeriksa apakah sebuah prediktor berkaitan dengan
 # galat persamaannya (endogenitas), tanpa variabel instrumen.
 
-# Nilai kritis 5% uji Anderson-Darling bila mean dan SD ditaksir (Stephens, 1974).
+# Nilai kritis 5% uji Anderson-Darling bila mean dan SD ditaksir (Stephens, 1986).
 ANDERSON_CRITICAL <- 0.752
 # Kekuatan uji paling sedikit 80% menurut simulasi Becker dkk. (2022).
 ANDERSON_POWER <- 18.964
 ANDERSON_POWER_LARGE <- 15.159
 COPULA_LARGE_SAMPLE <- 1000
+# Pada sampel yang lebih kecil, simulasi itu tidak menemukan kekuatan yang cukup.
+COPULA_SMALL_SAMPLE <- 200
 # Ambang sendiri (lihat F-22): dengan nilai yang lebih sedikit, skor tidak cukup
 # rapat untuk dianggap variabel kontinu.
 COPULA_MIN_VALUES <- 10
@@ -54,7 +56,8 @@ copula_plan <- function(fit) {
   reason <- ifelse(to %in% model$interactions$target, "interaction",
                    ifelse(values < COPULA_MIN_VALUES, "discrete", ifelse(adjusted <= ANDERSON_CRITICAL, "normal", "")))
   data.frame(from = from, to = to, statistic = statistic, reason = reason,
-             strong = statistic > ANDERSON_POWER | (fit$n > COPULA_LARGE_SAMPLE & statistic > ANDERSON_POWER_LARGE))
+             strong = fit$n > COPULA_SMALL_SAMPLE &
+               (statistic > ANDERSON_POWER | (fit$n > COPULA_LARGE_SAMPLE & statistic > ANDERSON_POWER_LARGE)))
 }
 
 # Menambahkan parameter copula ke model sehingga ikut dihitung di setiap sampel.
@@ -62,6 +65,8 @@ with_copula <- function(fit) {
   plan <- copula_plan(fit)
   fit$model$copula <- plan
   tested <- plan[plan$reason == "", ]
+  # Tanpa jalur yang layak tidak ada parameter tambahan; path_label() atas vektor kosong memberi satu label.
+  if (!nrow(tested)) return(fit)
   label <- path_label(tested$from, tested$to)
   fit$model$index$labels$corrected <- label
   fit$model$index$labels$copula <- label
@@ -70,6 +75,7 @@ with_copula <- function(fit) {
 
 copula_parameters <- function(model, scores) {
   tested <- model$copula[model$copula$reason == "", ]
+  if (!nrow(tested)) return(NULL)
   values <- vapply(seq_len(nrow(tested)), function(k) {
     predictors <- model$constructs[model$inner[, tested$to[k]] > 0]
     copula_regression(scores, predictors, tested$from[k], tested$to[k])

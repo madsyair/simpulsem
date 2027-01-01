@@ -20,13 +20,14 @@ copula_tables <- function() {
     title = "Gaussian copula (endogeneity)",
     note = say(
       paste(
-        "Each predictor is tested on its own. If the copula term differs from zero, the predictor may be related to causes that are not in the model,",
-        "and the corrected coefficient is the better guide. Power tells whether your data are non-normal and large enough to notice this."
+        "Each predictor is tested on its own. A copula term that differs from zero is a warning, not proof: a cause outside the model can produce it,",
+        "but so can measurement error in the indicators. Compare the two coefficients and report both. Power tells whether your data are non-normal and",
+        "large enough to notice endogeneity."
       ),
       paste(
-        "Setiap prediktor diperiksa sendiri-sendiri. Bila suku copula berbeda dari nol, prediktor itu mungkin terkait dengan penyebab yang tidak ada di",
-        "model, dan koefisien terkoreksi lebih layak dijadikan pegangan. Power menunjukkan apakah data Anda cukup tidak normal dan cukup banyak untuk",
-        "menangkapnya."
+        "Setiap prediktor diperiksa sendiri-sendiri. Suku copula yang berbeda dari nol adalah peringatan, bukan bukti: penyebab di luar model dapat",
+        "menimbulkannya, tetapi kesalahan pengukuran pada indikator juga bisa. Bandingkan kedua koefisien dan laporkan keduanya. Power menunjukkan",
+        "apakah data Anda cukup tidak normal dan cukup banyak untuk menangkap endogenitas."
       )
     ),
     columns = list(
@@ -74,12 +75,12 @@ judge_copula <- function(result) {
     if (any(found)) {
       say(
         paste(
-          "Possible endogeneity in %s. Something outside the model may drive both constructs. Report the corrected coefficient next to the original one,",
-          "and look for a missing control variable."
+          "Possible endogeneity in %s. A cause outside the model may drive both constructs, but measurement error gives the same signal. Report both",
+          "coefficients, and look for a missing control variable."
         ),
         paste(
-          "Ada kemungkinan endogenitas pada %s. Mungkin ada penyebab di luar model yang memengaruhi kedua konstruk. Laporkan koefisien terkoreksi di",
-          "samping koefisien aslinya, dan cari variabel kontrol yang belum masuk."
+          "Ada kemungkinan endogenitas pada %s. Mungkin ada penyebab di luar model yang memengaruhi kedua konstruk, tetapi kesalahan pengukuran memberi",
+          "tanda yang sama. Laporkan kedua koefisiennya, dan cari variabel kontrol yang belum masuk."
         ),
         paste0(rows$parameter[found], " (", number_text(rows$original[found]), say(" becomes ", " menjadi "), number_text(rows$corrected[found]), ")", collapse = ", ")
       )
@@ -109,5 +110,5 @@ copula_statuses <- function(result) {
 
 copula_module <- function() {
   module("copula", "structural", tables = copula_tables, statuses = copula_statuses, findings = judge_copula, needs = c("scores", "refit"),
-         data = function(result) list(copula = if (!is.null(result$fit$model$copula)) copula_rows(result)))
+         data = function(result) list(copula = if (any(result$fit$model$copula$reason == "")) copula_rows(result)))
 }
