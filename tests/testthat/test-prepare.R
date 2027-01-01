@@ -50,3 +50,10 @@ test_that("FR-023: semua kolom file dibawa ke editor apa adanya", {
   expect_identical(survey$line, c(2L, 4L))
   expect_identical(survey$coded, "puas")
 })
+
+test_that("F-17 dan F-18: balik skor dan persentase kosong sama dengan hitungan tangan", {
+  data <- data.frame(a = c(5, 1, NA), b = c(7, NA, NA))
+  expect_equal(reverse_score(data, c("a", "b"), 1, 7)[c("a_r", "b_r")], data.frame(a_r = c(3, 7, NA), b_r = c(1, NA, NA)))
+  # Kosong 0%, 50%, dan 100%; tepat di batas tidak dihapus.
+  expect_equal(drop_sparse(data, c("a", "b"), 50), data[1:2, ])
+})

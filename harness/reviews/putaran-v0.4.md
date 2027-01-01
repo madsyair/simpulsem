@@ -72,3 +72,7 @@ Temuan putaran 3 tertutup. Uji acak: 2.000 urutan, 0 beda.
 ## Putaran 6 (2027-01-01): LOLOS
 
 Tidak ada blocker atau major. 3.000 tempelan acak (tabel terurut, identitas tersamar, tanggal, benar/salah) dan 2.000 urutan langkah acak JavaScript lawan R: satu beda, yaitu tabel tanpa responden yang memang ditolak aplikasi. Saran yang tidak relevan untuk nomor panjang dihapus. Belum diuji pemeriksa: desktop dan dua tab bersamaan.
+
+## Laporan 0.4 (2027-01-01)
+
+Putaran 1: BELUM, 8 major (kutipan kode melewati akhir fungsi, jumlah kebutuhan dan rumus lama, tahap penyiapan data tidak ada di pipeline, angka tanpa sumber, modul yang memerlukan skor konstruk). Putaran 2: BELUM, 2 major (simulasi responden ganda tidak memakai aturan aplikasi; F-18 disebut hanya ada di JavaScript). Semuanya diperbaiki; angka yang tidak dapat dilacak diganti simulasi yang tersimpan di `laporan/hitung.R`.

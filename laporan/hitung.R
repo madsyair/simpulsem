@@ -114,13 +114,14 @@ h$asumsi_simulasi <- list(
 h$asumsi <- list(vif = full_collinearity(fit), p = linearity_tests(fit))
 fit_sc <- estimate_pls(data, moderasi)
 h$asumsi_sc <- list(vif = full_collinearity(fit_sc), r = stats::cor(construct_scores(fit_sc))["QUAL", "SC"])
-# Responden yang jawabannya kebetulan sama pada kuesioner pendek (F-16, periksa data).
+# Responden yang jawabannya kebetulan sama pada kuesioner pendek (Periksa semuanya).
 sama <- function(konstruk, geser, ulang = 500) {
   n <- replicate(ulang, {
     skor <- matrix(rnorm(300 * konstruk), 300) %*% chol(0.5 + diag(0.5, konstruk))
     isi <- 0.8 * skor[, rep(seq_len(konstruk), each = 3)] + 0.6 * rnorm(300 * 3 * konstruk) + geser
     isi <- matrix(cut(isi, c(-Inf, -1.5, -.5, .5, 1.5, Inf), labels = FALSE), 300)
-    sum(duplicated(isi) | duplicated(isi, fromLast = TRUE))
+    seragam <- apply(isi, 1, function(x) length(unique(x)) == 1)
+    sum(duplicated(isi) & !seragam) # aturan app/js/checks.js
   })
   c(muncul = mean(n > 0), rata = mean(n))
 }
