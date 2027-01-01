@@ -19,7 +19,7 @@ ipma_ranges <- function(x, scale) {
   share <- colMeans(x < chosen[1] | x > chosen[2], na.rm = TRUE)
   limits <- matrix(chosen, 2, ncol(x), dimnames = list(NULL, colnames(x)))
   limits[, outside] <- observed[, outside]
-  list(limits = limits, own = colnames(x)[outside], strays = colnames(x)[share > 0 & share < STRAY_SHARE])
+  list(limits = limits, own = colnames(x)[outside], strays = colnames(x)[share > 0 & share <= STRAY_SHARE])
 }
 
 ipma_reason <- function(fit) {

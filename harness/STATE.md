@@ -4,7 +4,7 @@
 - **Mode**: full
 - **Dibuat**: 2026-12-31
 - **Metode**: V-Model berlapis iteratif (ubah bila pengguna meminta metode lain)
-- **Anggaran loop**: 3 putaran per loop
+- **Anggaran loop**: 6 putaran per loop sejak 0.3 (permintaan pengguna 2027-01-01; sebelumnya 3), lalu PERINGATAN berisi temuan yang belum lolos
 
 ## Tafsiran dan keputusan pengguna
 - Mengembangkan dari aplikasi yang ada, untuk pemakaian jangka panjang di kampus.
@@ -17,6 +17,7 @@
 | INC-01 | Mesin, aplikasi, desktop | semua | F-01 sampai F-08 | rilis 0.1.0 |
 | INC-02 | Moderasi, quadratic effect, higher-order construct, Excel, PNG, modularisasi | FR-017 sampai FR-020 | F-09, F-10 | digabung (PR #4) |
 | INC-03 | Perbandingan kelompok dan IPMA | FR-021, FR-022 | F-11 sampai F-14 | tinjauan |
+| INC-04 | Editor data, metadata, dan menu Siapkan data (`rancangan/0.4-data.md`) | FR-023 sampai FR-028 | F-15 sampai F-18 | rancangan |
 
 ## Log putaran
 | Waktu | Increment | Agen | Gerbang | Hasil | Putaran | Langkah berikutnya |

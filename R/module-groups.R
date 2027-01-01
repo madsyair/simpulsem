@@ -183,8 +183,27 @@ judge_dropped <- function(groups) {
     if (length(lost)) list(finding("warn", say("Intervals for a group are not available", "Interval untuk satu kelompok tidak tersedia"), say(
       "More than half of the bootstrap samples failed in %s, so its intervals and the bootstrap MGA are left empty.",
       "Lebih dari separuh bootstrap sample gagal di %s, jadi interval kelompok itu dan bootstrap MGA dikosongkan.", quote_list(lost)
-    )))
+    ))),
+    judge_group_bootstraps(groups)
   )
+}
+
+# Kelompok yang sebagian bootstrap sample-nya gagal atau berbalik arah.
+judge_group_bootstraps <- function(groups) {
+  notes <- unlist(Map(function(bootstrap, label) {
+    if (is.null(bootstrap)) return(NULL)
+    share <- (bootstrap$failed + bootstrap$inadmissible) / bootstrap$samples
+    flips <- names(bootstrap$flips)[bootstrap$flips > FLIP_SHARE]
+    c(
+      if (share > BAD_DRAW_SHARE) say("in \"%s\", %s of the samples were dropped", "di \"%s\", %s sampel dibuang", label, percent_text(round(share, 3))),
+      if (length(flips)) say("in \"%s\", the scores of %s often change direction", "di \"%s\", skor %s sering berbalik arah", label, quote_list(flips))
+    )
+  }, groups$bootstraps, groups$labels))
+  if (!length(notes)) return(list())
+  list(finding("warn", say("Bootstrapping is unstable in a group", "Bootstrapping tidak stabil di satu kelompok atau lebih"), say(
+    "Bootstrapping per group: %s. Be careful with the intervals of that group and with the bootstrap MGA.",
+    "Bootstrapping per kelompok: %s. Berhati-hatilah dengan interval kelompok itu dan dengan bootstrap MGA.", paste(notes, collapse = "; ")
+  ), "group_estimates"))
 }
 
 judge_invariance <- function(groups) {
@@ -218,7 +237,7 @@ judge_differences <- function(groups) {
   table <- groups$paths
   allowed <- comparable_paths(groups)
   if (!any(allowed)) return(list())
-  significant <- table$p <= 1 - groups$level
+  significant <- table$p <= risk(groups$level)
   differs <- table[allowed & significant, ]
   if (!nrow(differs)) {
     return(list(finding("info", say("No significant path differences", "Tidak ada selisih jalur yang signifikan"), say(
@@ -227,7 +246,7 @@ judge_differences <- function(groups) {
     ), "group_paths")))
   }
   lines <- sprintf("%s (%s %s, %s %s)", quote_each(differs$parameter), groups$labels[1], number_text(differs$first), groups$labels[2], number_text(differs$second))
-  disputed <- differs$p_mga > 1 - groups$level
+  disputed <- differs$p_mga > risk(groups$level)
   text <- say("The permutation test finds a difference for: %s.", "Permutation test menemukan perbedaan pada: %s.", paste(lines, collapse = "; "))
   if (any(disputed %in% TRUE)) {
     text <- paste(text, say("Bootstrap MGA does not confirm %s, so be careful with that difference.",

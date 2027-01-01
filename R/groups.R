@@ -195,12 +195,27 @@ summarise_groups <- function(pair, jobs, draws, settings) {
 permutation_p <- function(extreme) (1 + sum(extreme)) / (1 + length(extreme))
 TIE <- 1e-10
 
-two_sided <- function(part, level) {
+# Taraf uji; pembulatan mencegah 1 - 0,9 menjadi sedikit di bawah 0,1.
+risk <- function(level) round(1 - level, 10)
+
+symmetric_p <- function(draws, observed) permutation_p(abs(draws) >= abs(observed) - ITERATION_TIE)
+
+# Dua kali ekor terkecil. Sebaran rasio varians miring bila ukuran kelompok
+# timpang, jadi kedua ekornya dinilai terpisah.
+tail_p <- function(draws, observed) {
+  min(1, 2 * permutation_p(draws <= observed + ITERATION_TIE), 2 * permutation_p(draws >= observed - ITERATION_TIE))
+}
+
+# Iterasi berhenti pada perubahan weight 1e-7, jadi susunan kelompok yang sama
+# dapat memberi selisih yang berbeda sebesar itu.
+ITERATION_TIE <- 1e-6
+
+two_sided <- function(part, level, p_value) {
   if (is.null(part$draws)) return(data.frame(value = part$observed, lower = NA_real_, upper = NA_real_, p = NA_real_))
   tail <- (1 - level) / 2
   limits <- matrix(apply(part$draws, 2, stats::quantile, probs = c(tail, 1 - tail), names = FALSE), nrow = 2)
   data.frame(value = part$observed, lower = limits[1, ], upper = limits[2, ], p = vapply(seq_along(part$observed), function(j) {
-    permutation_p(abs(part$draws[, j]) >= abs(part$observed[j]) - TIE)
+    p_value(part$draws[, j], part$observed[j])
   }, 0))
 }
 
@@ -214,14 +229,14 @@ micom_table <- function(pair, composition, mean, variance, level) {
   # sering terjadi pada permutasi, uji c kehilangan maknanya, jadi dinilai sendiri.
   reversed <- composition$observed < 0
   if (tested) {
-    reversed <- reversed | colMeans(composition$draws < 0) > FLIP_SHARE
+    reversed <- reversed | colMeans(composition$draws < 0) > min(FLIP_SHARE, risk(level))
     limit <- apply(composition$draws, 2, stats::quantile, probs = 1 - level, names = FALSE)
     p <- vapply(seq_along(names), function(j) permutation_p(composition$draws[, j] <= composition$observed[j] + TIE), 0)
     limit[trivial] <- p[trivial] <- NA
   }
-  mean <- two_sided(mean, level)
-  variance <- two_sided(variance, level)
-  alpha <- 1 - level
+  mean <- two_sided(mean, level, tail_p)
+  variance <- two_sided(variance, level, tail_p)
+  alpha <- risk(level)
   data.frame(
     construct = names, c = composition$observed, c_limit = limit, c_p = p,
     mean = mean$value, mean_p = mean$p, variance = variance$value, variance_p = variance$p,
@@ -231,7 +246,7 @@ micom_table <- function(pair, composition, mean, variance, level) {
 
 difference_table <- function(pair, part, overlap, level) {
   labels <- pair$pooled$model$index$labels
-  difference <- two_sided(part, level)
+  difference <- two_sided(part, level, symmetric_p)
   data.frame(
     parameter = c(labels$paths, labels$specific), kind = rep(c("paths", "specific"), c(length(labels$paths), length(labels$specific))),
     first = compared_parameters(pair$fits[[1]]), second = compared_parameters(pair$fits[[2]]),

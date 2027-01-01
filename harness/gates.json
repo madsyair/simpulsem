@@ -2,7 +2,7 @@
  "language": "r",
  "coverage_min_total": 80,
  "coverage_min_core": 90,
- "loop_budget": 3,
+ "loop_budget": 6,
  "command_timeout_sec": 1800,
  "test_dirs": [
   "tests",

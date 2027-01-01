@@ -257,8 +257,36 @@ test_that("F-14: salah ketik menahan IPMA, dan hubungan negatif bukan prioritas"
 })
 
 test_that("F-12: permutasi yang dibuang dan bootstrap kelompok yang gagal dilaporkan", {
-  groups <- list(dropped = 30, samples = 100, labels = c("A", "B"), bootstraps = list(NULL, list(1)))
+  groups <- list(dropped = 30, samples = 100, labels = c("A", "B"), bootstraps = list(NULL, list(failed = 0, inadmissible = 0, samples = 100, flips = c(Q = 0))))
   found <- judge_dropped(groups)
   expect_equal(vapply(found, function(f) f$status, ""), c("warn", "warn"))
   expect_match(found[[1]]$text, "30 dari 100")
+})
+
+test_that("AL-1: bootstrap yang sering gagal atau berbalik arah di satu kelompok diberitahukan", {
+  set_language("en")
+  on.exit(set_language("id"))
+  stable <- list(failed = 0, inadmissible = 0, samples = 300, flips = c(Q = 0))
+  shaky <- list(failed = 40, inadmissible = 2, samples = 300, flips = c(Q = 0.17))
+  judge <- function(...) judge_group_bootstraps(list(labels = c("A", "B"), bootstraps = list(...)))
+  expect_length(judge(stable, stable), 0)
+  expect_length(judge(stable, NULL), 0)
+  text <- judge(stable, shaky)[[1]]$text
+  expect_match(text, "in \"B\", 14% of the samples were dropped", fixed = TRUE)
+  expect_match(text, "scores of \"Q\" often change direction", fixed = TRUE)
+  expect_no_match(text, "\"A\"", fixed = TRUE)
+})
+
+test_that("AL-3, AL-4, AL-5: seri, taraf 0,9, dan dua ekor", {
+  expect_identical(0.1 <= risk(0.9), TRUE)
+  expect_equal(symmetric_p(c(rep(0, 9), 0.5 - 1e-7), 0.5), 2 / 11)
+  skewed <- c(seq(-0.1, 0, length.out = 50), seq(0, 1, length.out = 49))
+  expect_equal(tail_p(skewed, -0.11), 2 / 100)
+  expect_gt(symmetric_p(skewed, -0.11), 0.4)
+  expect_equal(tail_p(rep(0, 9), 0), 1)
+})
+
+test_that("AL-6: tepat 5% jawaban di luar skala tetap dianggap salah ketik", {
+  x <- cbind(a = c(rep(1:5, 4)[-1], 55), b = rep(1:5, 4))
+  expect_identical(ipma_ranges(x, "1-5")$strays, "a")
 })
