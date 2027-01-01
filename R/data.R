@@ -314,6 +314,7 @@ prepare_data <- function(data, model, missing = "mean") {
 
   x <- as.matrix(data[, items, drop = FALSE])
   x[!is.finite(x)] <- NA
+  rownames(x) <- seq_len(nrow(x))
   share <- colMeans(is.na(x))
   empty <- colnames(x)[share == 1]
   if (length(empty)) stop_user(say("Indicators without any value: ", "Indikator tanpa nilai: "), quote_list(empty))
@@ -332,8 +333,23 @@ prepare_data <- function(data, model, missing = "mean") {
   if (length(constant)) {
     stop_user(say("All respondents gave the same answer to: ", "Semua responden memberi jawaban sama pada: "), quote_list(constant))
   }
+  rows <- as.integer(rownames(x))
   rownames(x) <- NULL
-  list(x = x, n_total = nrow(data), n_used = nrow(x), n_missing = n_missing, missing_share = share)
+  list(x = x, rows = rows, n_total = nrow(data), n_used = nrow(x), n_missing = n_missing, missing_share = share)
+}
+
+# Jawaban pertanyaan global untuk redundancy analysis (F-23).
+global_answers <- function(data, model) {
+  items <- unique(unlist(model$globals))
+  absent <- setdiff(items, names(data))
+  if (length(absent)) stop_user(say("Overall questions not found in the data: ", "Pertanyaan global tidak ada di data: "), quote_list(absent))
+  text <- items[!vapply(data[items], is.numeric, NA)]
+  if (length(text)) stop_user(say("Overall questions must be numeric: ", "Pertanyaan global harus berupa angka: "), quote_list(text))
+  x <- as.matrix(data[, items, drop = FALSE])
+  x[!is.finite(x)] <- NA
+  poor <- items[apply(x, 2, function(v) length(unique(v[!is.na(v)])) < 2)]
+  if (length(poor)) stop_user(say("All respondents gave the same answer to: ", "Semua responden memberi jawaban sama pada: "), quote_list(poor))
+  x
 }
 
 impute_mean <- function(x, means = colMeans(x, na.rm = TRUE)) {

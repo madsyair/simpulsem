@@ -45,8 +45,9 @@ web_example <- function() {
 # atau NA per responden, dan `group` nama kolom, kedua kelompoknya, lalu kedua
 # labelnya untuk ditampilkan (misalnya 1, 2, Laki-laki, Perempuan).
 # `low` dan `high` adalah batas jawaban setiap indikator, NA bila tidak diketahui.
+# `globals` berisi kolom pertanyaan global setiap konstruk, atau "".
 # Hasilnya daftar pekerjaan yang dijalankan web_job().
-web_estimate <- function(values, items, links, names, modes, sizes, higher, from, to, terms, settings, member = NA, group = NULL, low = NA, high = NA) {
+web_estimate <- function(values, items, links, names, modes, sizes, higher, from, to, terms, settings, member = NA, group = NULL, low = NA, high = NA, globals = "") {
   web_reply({
     known <- is.finite(low) & is.finite(high)
     if (any(known)) settings$scales <- stats::setNames(Map(c, low[known], high[known]), items[known])
@@ -56,15 +57,18 @@ web_estimate <- function(values, items, links, names, modes, sizes, higher, from
     names(data) <- items
     members <- split(links, rep(factor(seq_along(names)), sizes))
     model <- pls_model(
-      Map(function(name, mode, member, is_higher) {
-        c(list(name = name, mode = mode), stats::setNames(list(member), if (is_higher) "components" else "indicators"))
-      }, names, modes, members, higher),
+      Map(function(name, mode, member, is_higher, global) {
+        c(list(name = name, mode = mode, global = if (nzchar(global)) global), stats::setNames(list(member), if (is_higher) "components" else "indicators"))
+      }, names, modes, members, higher, globals),
       Map(c, from, to), if (!all(is.na(terms))) unname(split(terms, rep(seq_len(length(terms) / 3), each = 3)))
     )
     fit <- estimate_model(data, model, chosen)
     chosen_group <- if (!all(is.na(member))) list(name = group[1], values = group[3 + member], first = group[4], second = group[5])
     pair <- if (!is.null(chosen_group)) try_groups(function() group_pair(data, model, chosen, chosen_group))
-    jobs <- rbind(job_table("bootstrap", if (is_usable(fit)) chosen$bootstrap else 0), if (!is.null(pair) && is.null(pair$failed)) group_jobs(pair, chosen$bootstrap))
+    jobs <- rbind(
+      job_table("bootstrap", if (is_usable(fit)) chosen$bootstrap else 0),
+      if (!is.null(pair) && is.null(pair$failed)) group_jobs(pair, chosen$bootstrap), extra_jobs(fit, chosen)
+    )
     web_state$pending <- list(fit = fit, settings = chosen, pair = pair, codes = group[2:3], jobs = jobs, draws = vector("list", nrow(jobs)))
     list(jobs = as.list(jobs$size))
   })
@@ -73,7 +77,8 @@ web_estimate <- function(values, items, links, names, modes, sizes, higher, from
 # Hasil pekerjaan dikirim sebagai matriks datar agar cepat berpindah antarpekerja.
 web_job <- function(job) {
   pending <- web_state$pending
-  as.vector(t(run_job(pending$jobs[job, ], pending$fit, pending$pair, pending$settings$seed)))
+  row <- pending$jobs[job, ]
+  as.vector(t(if (row$kind %in% EXTRA_KINDS) extra_job(row, pending$fit, pending$settings) else run_job(row, pending$fit, pending$pair, pending$settings$seed)))
 }
 
 # Koefisien jalur calon model menurut urutan jalurnya; dipakai untuk
@@ -99,14 +104,16 @@ web_result <- function() {
     pending <- web_state$pending
     settings <- pending$settings
     own <- pending$jobs$kind == "bootstrap"
+    extra <- pending$jobs$kind %in% EXTRA_KINDS
     bootstrap <- if (any(own)) try_user(bootstrap_summary(pending$fit, do.call(rbind, pending$draws[own]), settings$level, settings$seed))
     groups <- if (!is.null(pending$pair$failed)) {
       pending$pair
     } else if (!is.null(pending$pair)) {
-      summarise_groups(pending$pair, pending$jobs[!own, ], pending$draws[!own], settings)
+      summarise_groups(pending$pair, pending$jobs[!own & !extra, ], pending$draws[!own & !extra], settings)
     }
     web_state$final <- list(fit = pending$fit, settings = settings, bootstrap = bootstrap,
-                            prediction = try_prediction(pending$fit, settings$seed), groups = groups, codes = pending$codes)
+                            prediction = try_prediction(pending$fit, settings$seed), groups = groups, codes = pending$codes,
+                            extras = summarise_extras(pending$fit, settings, pending$jobs[extra, ], pending$draws[extra]))
     TRUE
   })
 }
@@ -117,7 +124,7 @@ web_present <- function(preparation = NULL) {
   web_reply({
     final <- web_state$final
     fit <- final$fit
-    result <- analysis_result(fit, final$settings, final$bootstrap, final$prediction, final$groups)
+    result <- analysis_result(fit, final$settings, final$bootstrap, final$prediction, final$groups, final$extras)
     result$tables <- display_tables(result$tables, result$statuses)
     result$statuses <- NULL
     result$sample$missing_share <- NULL
@@ -133,6 +140,7 @@ web_present <- function(preparation = NULL) {
     }) else list()
     result$higher <- !is.null(fit$model$lower)
     if (!is.null(result$ipma)) result$ipma$averages <- rows_of(result$ipma$averages)
+    result$nca <- nca_drawing(final$extras$nca, final$settings)
     result$groups <- if (is.null(final$groups$failed)) final$groups[c("name", "labels", "size", "samples", "tested")]
     result$sentences <- as.list(result$sentences)
     # Script membandingkan isi datanya, bukan labelnya.
@@ -140,6 +148,20 @@ web_present <- function(preparation = NULL) {
                                    if (!is.null(final$groups) && is.null(final$groups$failed)) list(name = final$groups$name, labels = final$codes))
     result
   })
+}
+
+# Bahan grafik NCA dan cIPMA.
+nca_drawing <- function(nca, settings) {
+  if (is.null(nca$plots)) return(NULL)
+  necessary <- nca_necessary(nca$table)
+  list(
+    plots = Map(function(plot, needed, effect, p) {
+      plot[c("x", "y", "peer_x", "peer_y")] <- lapply(plot[c("x", "y", "peer_x", "peer_y")], as.list)
+      plot$line <- as.list(plot$line)
+      c(plot, list(necessary = needed, effect = effect, p = p))
+    }, nca$plots, necessary, nca$table$effect, nca$table$p),
+    map = if (!is.null(nca$map)) rows_of(nca$map), goal = settings$nca_target, samples = nca$samples
+  )
 }
 
 # Skrip R yang menghitung ulang analisis dan memeriksanya dengan cSEM.
@@ -153,7 +175,8 @@ report_script <- function(model, settings, preparation = NULL, groups = NULL) {
     members <- measured$item[measured$block[[name]]]
     kind <- if (any(members %in% measured$parts)) "components" else "indicators"
     paste0("    list(name = ", text(name), ", mode = ", text(measured$mode[[name]]),
-           ",\n         ", kind, " = c(", paste(text(members), collapse = ", "), "))")
+           ",\n         ", kind, " = c(", paste(text(members), collapse = ", "), ")",
+           if (length(model$globals[[name]])) paste0(", global = ", text(model$globals[[name]])), ")")
   }, "")
   edges <- which(model$inner > 0, arr.ind = TRUE)
   table <- model$interactions

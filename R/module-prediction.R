@@ -37,6 +37,43 @@ judge_prediction <- function(fit, prediction) {
   ), omitted), collapse = " "), "prediction"))
 }
 
+cvpat_data <- function(prediction) {
+  table <- attr(prediction, "cvpat")
+  if (is.null(table)) return(NULL)
+  table$benchmark <- ifelse(table$benchmark == "mean", say("Indicator average (IA)", "Rata-rata indikator (IA)"), say("Linear model (LM)", "Regresi linear (LM)"))
+  table$construct[is.na(table$construct)] <- say("All", "Semua")
+  table
+}
+
+judge_cvpat <- function(prediction) {
+  table <- attr(prediction, "cvpat")
+  if (is.null(table)) return(list())
+  # Baris keseluruhan ada di akhir setiap pembanding.
+  overall <- function(name) utils::tail(table[table$benchmark == name, ], 1)
+  verdict <- function(row) if (is.na(row$p) || row$p >= CVPAT_ALPHA) "same" else if (row$difference < 0) "better" else "worse"
+  mean <- verdict(overall("mean"))
+  lm <- verdict(overall("lm"))
+  text <- c(
+    switch(mean,
+      better = say("The model predicts significantly better than simply using the average answer, so it has predictive value.",
+                   "Model memprediksi secara signifikan lebih baik daripada sekadar memakai rata-rata jawaban, jadi model ini punya nilai prediktif."),
+      same = say("The model does not predict significantly better than simply using the average answer.",
+                 "Model tidak memprediksi secara signifikan lebih baik daripada sekadar memakai rata-rata jawaban."),
+      worse = say("The model predicts significantly worse than simply using the average answer.",
+                  "Model memprediksi secara signifikan lebih buruk daripada sekadar memakai rata-rata jawaban.")
+    ),
+    switch(lm,
+      better = say("It also predicts significantly better than linear regression on the indicators, which is a demanding benchmark.",
+                   "Model juga memprediksi secara signifikan lebih baik daripada regresi linear atas indikatornya, pembanding yang berat."),
+      same = say("Compared with linear regression on the indicators, the difference is not significant.",
+                 "Dibandingkan dengan regresi linear atas indikatornya, perbedaannya tidak signifikan."),
+      worse = say("Linear regression on the indicators predicts significantly better, so the paths leave out part of the information.",
+                  "Regresi linear atas indikatornya memprediksi secara signifikan lebih baik, jadi ada informasi yang tidak tertampung oleh jalur model.")
+    )
+  )
+  list(finding(if (mean == "better") "info" else "warn", "Predictive ability test (CVPAT)", paste(text, collapse = " "), "cvpat"))
+}
+
 prediction_module <- function() {
   module(
     "prediction", stage = "structural",
@@ -52,11 +89,29 @@ prediction_module <- function() {
             indicator = indicator, construct = construct, q2_predict = column("Q\u00b2predict"), rmse_pls = column("RMSE PLS"),
             rmse_lm = column("RMSE LM"), mae_pls = column("MAE PLS"), mae_lm = column("MAE LM")
           )
+        ),
+        cvpat = list(
+          title = "Cross-validated predictive ability test (CVPAT)",
+          note = say(
+            paste(
+              "Average squared prediction error per respondent (loss), tested with a paired t test. A negative difference means your model predicts better",
+              "than the benchmark. Indicators are standardized first, so each counts equally."
+            ),
+            paste(
+              "Rata-rata kuadrat error prediksi per responden (loss), diuji dengan uji t berpasangan. Selisih negatif berarti model Anda",
+              "memprediksi lebih baik daripada pembandingnya. Indikator dibakukan dahulu, jadi bobotnya sama."
+            )
+          ),
+          columns = list(
+            benchmark = column(say("Benchmark", "Pembanding"), "text"), construct = construct, loss = column("Loss PLS"),
+            other = column(say("Benchmark loss", "Loss pembanding")),
+            difference = column(say("Difference", "Selisih")), t = column("t value"), p = column("p value", "p")
+          )
         )
       )
     },
-    data = function(result) list(prediction = result$prediction),
-    findings = function(result) judge_prediction(result$fit, result$prediction),
+    data = function(result) list(prediction = result$prediction, cvpat = cvpat_data(result$prediction)),
+    findings = function(result) c(judge_prediction(result$fit, result$prediction), judge_cvpat(result$prediction)),
     needs = c("scores", "refit")
   )
 }

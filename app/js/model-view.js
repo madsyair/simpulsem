@@ -181,7 +181,7 @@ const offered = () => Object.keys(prepared().raw).filter((name) => !prepared().c
 export function renderModelView() {
   renderCanvas();
   if (!state.project.dataset) return;
-  const used = edit.usedIndicators(model());
+  const used = edit.usedColumns(model());
   const free = offered().filter((name) => !used.has(name));
   state.checked = new Set([...state.checked].filter((name) => free.includes(name)));
   const list = byId('indicator-list');
@@ -306,10 +306,10 @@ export function createFromForm(event) {
 }
 
 function createFromGroups() {
-  const used = edit.usedIndicators(model());
+  const used = edit.usedColumns(model());
   changeModel(arrange(edit.constructsFromPrefixes(model(), offered().filter((i) => !used.has(i)))));
   fitCanvas();
-  const now = edit.usedIndicators(model());
+  const now = edit.usedColumns(model());
   const left = offered().filter((name) => !now.has(name)).map(label);
   if (left.length) toast(t(`Not included because their names fit no group: ${left.join(', ')}. Tick them and add them to a construct if needed.`, `Tidak ikut karena namanya tidak cocok dengan kelompok mana pun: ${left.join(', ')}. Centang dan tambahkan ke konstruk bila diperlukan.`));
 }

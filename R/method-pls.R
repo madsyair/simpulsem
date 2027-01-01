@@ -2,9 +2,13 @@
 pls_method <- function() {
   analysis_method(
     "pls", "PLS-SEM",
-    defaults = list(scheme = "path", consistent = FALSE, missing = "mean", bootstrap = 5000, level = 0.95, seed = 123, ipma = "none"),
+    defaults = list(scheme = "path", consistent = FALSE, missing = "mean", bootstrap = 5000, level = 0.95, seed = 123, ipma = "none",
+                    nca = "none", nca_target = 85, copula = FALSE),
     check = check_pls_settings,
-    estimate = function(data, model, settings) estimate_pls(data, model, settings$scheme, settings$consistent, settings$missing),
+    estimate = function(data, model, settings) {
+      fit <- estimate_pls(data, model, settings$scheme, settings$consistent, settings$missing)
+      if (copula_wanted(settings) && !settings$consistent && fit$converged) with_copula(fit) else fit
+    },
     crosscheck = "crosscheck_csem(estimate_pls(data, model, settings$scheme, settings$consistent, settings$missing))"
   )
 }
@@ -16,6 +20,11 @@ check_pls_settings <- function(settings) {
   check_choice(settings$scheme, say("The weighting scheme", "Weighting scheme"), SCHEMES)
   check_choice(settings$missing, say("Missing value treatment", "Penanganan missing value"), MISSING_METHODS)
   check_ipma_scale(settings$ipma, settings$scales)
+  check_choice(settings$nca, say("The NCA ceiling line", "Garis batas NCA"), NCA_CEILINGS)
+  check_number(settings$nca_target, say("The target level", "Tingkat sasaran"), 1, 100)
+  if (!isTRUE(settings$copula) && !isFALSE(settings$copula)) {
+    stop_user(say("The setting \"copula\" must be TRUE or FALSE.", "Setting \"copula\" harus TRUE atau FALSE."))
+  }
 }
 
 #' @export

@@ -12,6 +12,8 @@ AVE_GOOD <- 0.5
 HTMT_STRICT <- 0.85
 HTMT_LOOSE <- 0.9
 HTMT_WIDE <- 1.5 # buatan sendiri: korelasi sejati tidak melebihi 1, jadi batas setinggi ini tanda indikator lemah
+# Redundancy analysis: menjelaskan paling sedikit separuh varians pertanyaan global.
+REDUNDANCY_GOOD <- 0.708
 VIF_IDEAL <- 3
 VIF_LIMIT <- 5
 # Pedoman Kock (2015) untuk full collinearity VIF pada skor komposit.
@@ -29,6 +31,7 @@ FLIP_SHARE <- 0.05
 # Ambang sendiri, bukan dari literatur: di bawahnya dua komposit berbagi kurang
 # dari dua pertiga varians, tetapi masih lolos uji MICOM.
 WEAK_COMPOSITION <- 0.8
+CVPAT_ALPHA <- 0.05
 RECOMMENDED_SAMPLES <- 5000
 POWER <- 0.8
 # Pedoman effect size khusus interaksi (Kenny, 2018), yang lazimnya jauh lebih kecil.
@@ -58,3 +61,6 @@ includes_zero <- function(table) table$lower <= 0 & table$upper >= 0
 finding <- function(status, title, text, table = NULL) {
   list(status = status, title = title, text = text, table = table)
 }
+
+# Garis batas NCA yang dapat dipilih (F-21).
+NCA_CEILINGS <- c("none", "ce_fdh", "cr_fdh")

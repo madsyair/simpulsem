@@ -5,7 +5,9 @@
 #' atau indikator yang bermasalah.
 #'
 #' @param constructs Daftar konstruk. Setiap unsur adalah `list` berisi `name`,
-#'   `mode` (`"reflective"` atau `"formative"`), dan `indicators`.
+#'   `mode` (`"reflective"` atau `"formative"`), dan `indicators`. Konstruk
+#'   formatif boleh memuat `global`, yaitu kolom pertanyaan keseluruhan untuk
+#'   redundancy analysis.
 #' @param paths Daftar pasangan `c(dari, ke)`.
 #' @param interactions Daftar vektor `c(prediktor, moderator, tujuan)` untuk
 #'   moderasi, atau `c(X, X, tujuan)` untuk quadratic effect. Prediktor dan
@@ -45,6 +47,7 @@ pls_model <- function(constructs, paths, interactions = NULL) {
   model <- add_interactions(model, interactions)
   model$routes <- indirect_routes(model$inner)
   model$measured <- measured_blocks(model)
+  model$globals <- global_items(constructs, names, modes, indicators, parts)
   model$raw_items <- if (is.null(model$lower)) model$item else model$lower$item
   model$index <- parameter_index(model)
   model
@@ -152,6 +155,24 @@ check_part_names <- function(parts, items) {
     stop_user(say("A component cannot have the same name as an indicator. Rename the construct: ",
                   "Nama komponen tidak boleh sama dengan nama indikator. Ganti nama konstruk: "), quote_list(clash))
   }
+}
+
+# Pertanyaan global setiap konstruk formatif; kolomnya tidak boleh ikut menjadi indikator.
+global_items <- function(constructs, names, modes, indicators, parts) {
+  items <- stats::setNames(lapply(constructs, function(k) trimws(as.character(unlist(k$global)))), names)
+  given <- vapply(items, function(x) length(x) > 0 && any(nzchar(x)), NA)
+  if (!any(given)) return(NULL)
+  wrong <- names[given & modes != "formative"]
+  if (length(wrong)) {
+    stop_user(say("Only a formative construct can have an overall question: ", "Hanya konstruk formatif yang dapat punya pertanyaan global: "), quote_list(wrong))
+  }
+  if (any(lengths(items[given]) > 1)) stop_user(say("Choose one overall question per construct.", "Pilih satu pertanyaan global per konstruk."))
+  used <- intersect(unlist(items[given]), setdiff(unlist(indicators), unlist(parts)))
+  if (length(used)) {
+    stop_user(say("This question is already an indicator, so it cannot also be the overall question: ",
+                  "Pertanyaan ini sudah menjadi indikator, jadi tidak dapat sekaligus menjadi pertanyaan global: "), quote_list(used))
+  }
+  items[given]
 }
 
 check_modes <- function(names, modes) {

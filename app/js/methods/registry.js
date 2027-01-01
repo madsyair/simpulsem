@@ -2,6 +2,7 @@
 //   key, title  nama di file project dan di layar
 //   settings    kontrol menu: { id, label, initial, options: [[nilai, teks]] }, atau
 //               { id, label, initial, min, max } untuk bilangan bulat;
+//               when(settings): kontrol hanya tampil bila benar;
 //               place: 'advanced' atau 'extra' (bawaan: terlihat langsung)
 //   features    alat kanvas yang berlaku: formative, interactions, higher, groups
 //   problem()   syarat model tambahan: { message, construct, kind } atau null
@@ -20,7 +21,7 @@ export const defaultSettings = (key = DEFAULT_METHOD) => ({ method: key, ...Obje
 const isValid = (setting, value) => (setting.options ? setting.options.some(([allowed]) => allowed === value) : Number.isInteger(value) && value >= setting.min && value <= setting.max);
 
 /** Pengaturan yang tidak sah, atau undefined. */
-export const wrongSetting = (settings) => methodOf(settings.method).settings.find((setting) => !isValid(setting, settings[setting.id]));
+export const wrongSetting = (settings) => methodOf(settings.method).settings.find((setting) => (setting.when?.(settings) ?? true) && !isValid(setting, settings[setting.id]));
 
 /** Pengaturan dari file project; bila ada yang tidak dikenal, dipakai bawaan. Yang belum ada di versi lama memakai nilai awalnya. */
 export function validSettings(stored, key = DEFAULT_METHOD) {

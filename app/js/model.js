@@ -3,6 +3,7 @@
 import { t } from './language.js';
 
 // Konstruk punya `indicators`, atau `components` bila higher-order construct.
+// Konstruk formatif boleh punya `global`: kolom pertanyaan keseluruhan (F-23).
 // Interaksi ditulis [prediktor, moderator, tujuan]; prediktor = moderator
 // berarti quadratic effect.
 export const emptyModel = () => ({ constructs: [], paths: [], interactions: [] });
@@ -15,6 +16,8 @@ export const mainConstructs = (model) => model.constructs.filter((c) => !isCompo
 export const findConstruct = (model, name) => model.constructs.find((c) => c.name === name);
 
 export const usedIndicators = (model) => new Set(model.constructs.flatMap((c) => c.indicators));
+/** Semua kolom yang dipakai model: indikator dan pertanyaan global. */
+export const usedColumns = (model) => new Set([...usedIndicators(model), ...model.constructs.flatMap((c) => c.global ?? [])]);
 
 export function uniqueName(model, base) {
   let name = base;
@@ -94,9 +97,13 @@ export function assignIndicators(model, name, indicators) {
 
 export const releaseIndicator = (model, indicator) => assignIndicators(model, null, [indicator]);
 
-/** Membuang indikator yang tidak ada di data baru. */
+/** Memilih cara pengukuran; pertanyaan global hanya berlaku untuk konstruk formatif. */
+export const setMode = (model, name, mode) => updateConstruct(model, name, { mode, ...(mode !== 'formative' && { global: undefined }) });
+
+/** Membuang indikator dan pertanyaan global yang tidak ada di data baru. */
 export const keepIndicators = (model, available) => ({
-  ...model, constructs: model.constructs.map((c) => ({ ...c, indicators: c.indicators.filter((i) => available.has(i)) })),
+  ...model,
+  constructs: model.constructs.map((c) => ({ ...c, indicators: c.indicators.filter((i) => available.has(i)), global: available.has(c.global) ? c.global : undefined })),
 });
 
 /** Memeriksa bentuk proyek dari berkas. Mengembalikan model bersih atau null. */
@@ -110,12 +117,13 @@ export function validModel(model, data) {
   if (!sound || new Set(model.constructs.map((c) => c.name)).size !== model.constructs.length) return null;
   const items = model.constructs.flatMap((c) => c.indicators);
   if (new Set(items).size !== items.length) return null;
+  if (model.constructs.some((c) => c.global !== undefined && !(c.mode === 'formative' && text(c.global) && Object.hasOwn(data, c.global) && !items.includes(c.global)))) return null;
   const components = model.constructs.flatMap((c) => c.components ?? []);
   if (new Set(components).size !== components.length || model.constructs.some((c) => c.components && components.includes(c.name))) return null;
   let clean = {
     ...emptyModel(),
-    constructs: model.constructs.map(({ name, mode, indicators, components: parts, x, y }) =>
-      ({ name, mode, indicators, ...(parts && { components: parts }), x: Number.isFinite(x) ? x : 0, y: Number.isFinite(y) ? y : 0 })),
+    constructs: model.constructs.map(({ name, mode, indicators, components: parts, global, x, y }) =>
+      ({ name, mode, indicators, ...(parts && { components: parts }), ...(global && { global }), x: Number.isFinite(x) ? x : 0, y: Number.isFinite(y) ? y : 0 })),
   };
   for (const path of model.paths) {
     const known = Array.isArray(path) && path.length === 2 && path.every((n) => findConstruct(clean, n));
@@ -240,7 +248,7 @@ export function problem(model, method) {
 
 /** Bagian model yang memengaruhi hasil; letak di kanvas tidak termasuk. */
 export const structure = (model) => ({
-  constructs: model.constructs.map(({ name, mode, indicators, components }) => ({ name, mode, indicators, components })),
+  constructs: model.constructs.map(({ name, mode, indicators, components, global }) => ({ name, mode, indicators, components, global })),
   paths: model.paths, interactions: model.interactions,
 });
 

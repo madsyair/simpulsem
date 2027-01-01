@@ -58,7 +58,7 @@ ipma_analysis <- function(fit, scale, limits = NULL) {
     importance = total[reach] * spread[reach[, 2]] / spread[reach[, 1]], performance = colMeans(scores)[reach[, 1]], row.names = NULL
   )
   list(table = table[order(match(table$target, fit$model$order), -table$importance), ], negative = negative,
-       own = ranges$own, blank = ranges$blank, scale = scale, performance = colMeans(scores))
+       own = ranges$own, blank = ranges$blank, scale = scale, performance = colMeans(scores), scores = scores)
 }
 
 # Rata-rata importance dan performance per konstruk tujuan: garis di peta dan

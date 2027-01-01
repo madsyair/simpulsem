@@ -24,7 +24,7 @@ export function renderSettings(settings, language, onChange) {
   const held = document.activeElement?.id;
   const chooser = METHODS.length > 1 ? control({ id: 'method', label: () => t('Analysis', 'Analisis'), options: METHODS.map((m) => [m.key, m.title]) }, settings.method, onChange) : [];
   for (const place of PLACES) {
-    const own = methodOf(settings.method).settings.filter((setting) => (setting.place ?? 'main') === place);
+    const own = methodOf(settings.method).settings.filter((setting) => (setting.place ?? 'main') === place && (setting.when?.(settings) ?? true));
     byId(`settings-${place}`).replaceChildren(...(place === 'main' ? chooser : []), ...own.flatMap((setting) => control(setting, settings[setting.id], onChange)));
   }
   if (held && document.activeElement === document.body) byId(held)?.focus();

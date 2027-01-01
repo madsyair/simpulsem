@@ -32,6 +32,7 @@ number_text <- function(x, digits = 3) {
 # P value yang sangat kecil tidak ditulis 0,000.
 p_text <- function(p) ifelse(!is.na(p) & p < 0.001, paste("<", number_text(0.001)), number_text(p))
 
+p_equation <- function(p) paste0("p ", ifelse(!is.na(p) & p < 0.001, "", "= "), p_text(p))
 percent_text <- function(x) {
   percent <- 100 * x
   paste0(number_text(percent, if (abs(percent - round(percent)) < 1e-9) 0 else 1), "%")

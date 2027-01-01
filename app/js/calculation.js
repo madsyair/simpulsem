@@ -32,21 +32,23 @@ async function pathsWithoutRemoval({ data, dataset }, request) {
   if (!data.trail.some(({ step, before, after }) => removes(step) && after.rows.length < before.rows.length)) return null;
   const all = derive({ dataset: { ...dataset, steps: dataset.steps.map((step) => (removes(step) ? { ...step, on: false } : step)) }, codes: state.project.codes });
   if (all.failed) return { reason: all.failed.message };
-  const items = request.model.constructs.flatMap((c) => c.indicators);
+  const items = [...edit.usedIndicators(request.model)];
   return (items.every((name) => all.raw[name]) && await engine.pathsOnly({ data: all.raw, model: request.model, settings: request.settings })) || { reason: '' };
 }
 
 export async function calculate() {
   if (state.running) return;
   await renameFinished();
-  if (wrongSetting(state.settings)) throw new Error(t('The random seed must be a whole number of 0 or more, e.g. 123.', 'Random seed harus bilangan bulat 0 atau lebih, misalnya 123.'));
+  const wrong = wrongSetting(state.settings);
+  if (wrong?.id === 'nca_target') throw new Error(t('The target level must be a whole number from 1 to 100, e.g. 85.', 'Sasaran harus bilangan bulat dari 1 sampai 100, misalnya 85.'));
+  if (wrong) throw new Error(t('The random seed must be a whole number of 0 or more, e.g. 123.', 'Random seed harus bilangan bulat 0 atau lebih, misalnya 123.'));
   const controller = new AbortController();
   const signed = signature();
   const version = dataVersion(); // data dapat berubah selama menghitung
   const request = { data: currentData(), model: edit.structure(model()), settings: { ...state.settings }, scales: answerScales(), comparison: comparisonRequest() };
   const preparation = preparationNow();
   request.preparation = preparation.code;
-  const resampling = request.comparison ? t('Bootstrapping and permutation test', 'Bootstrapping dan permutation test') : 'Bootstrapping';
+  const resampling = request.comparison || request.settings.nca !== 'none' ? t('Bootstrapping and permutation test', 'Bootstrapping dan permutation test') : 'Bootstrapping';
   state.running = { controller, text: t('Estimating the coefficients…', 'Menghitung koefisien…'), share: 0 };
   app.render();
   try {

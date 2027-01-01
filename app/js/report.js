@@ -4,6 +4,7 @@ import { formatCount, formatNumber, formatP } from './format.js';
 import { ipmaChart, ipmaGroups, ipmaNote } from './ipma.js';
 import { currentLanguage, t } from './language.js';
 import { methodOf } from './methods/registry.js';
+import { cipmaNote, ncaCharts, ncaNote } from './nca.js';
 import { slopeChart, slopeNote } from './slopes.js';
 
 const statusText = (status) => ({ bad: t('Fix', 'Perbaiki'), warn: t('Review', 'Tinjau'), ok: t('Good', 'Memadai'), info: t('Note', 'Catatan') })[status];
@@ -69,6 +70,8 @@ export function chartsFor(table, result) {
   const makers = {
     slopes: () => [result.interactions.map(slopeChart), slopeNote()],
     ipma: () => [ipmaGroups(table).map((group) => ipmaChart(group, result.ipma)), ipmaNote()],
+    nca: () => [ncaCharts(result.nca), ncaNote()],
+    cipma: () => [ipmaGroups(table).map((group) => ipmaChart(group, result.ipma, result.nca.map.filter((row) => row.target === group[0]))), cipmaNote(result.nca.goal)],
   };
   const [pictures, note] = makers[table.key]?.() ?? [[], ''];
   if (!pictures.length) return [];

@@ -5,6 +5,7 @@ import { applyCodes, countCode, isData, parseCodes, shortName, summarise } from 
 import { formatNumber, formatP } from '../../app/js/format.js';
 import { arrange, collisions, indicatorBoxes, obstaclesOf, pointAt, routePaths, SIZE, wrapText } from '../../app/js/layout.js';
 import { ipmaChart, ipmaGroups } from '../../app/js/ipma.js';
+import { ncaCharts } from '../../app/js/nca.js';
 import * as edit from '../../app/js/model.js';
 import { curves, slopeChart } from '../../app/js/slopes.js';
 
@@ -171,4 +172,34 @@ test('IPMA: hanya tujuan dengan dua konstruk atau lebih yang digambar, dan nama 
   const picture = ipmaChart(groups[0], { averages, sound: true });
   assert.ok(picture.includes('<rect') && !ipmaChart(groups[0], { averages, sound: false }).includes('<rect'));
   assert.ok(picture.includes('&lt;A&gt;') && !picture.includes('NaN'));
+});
+
+test('F-21: pada cIPMA, lingkaran putih membesar menurut persentase di bawah tingkat yang diperlukan', () => {
+  const group = ['Y', [{ name: 'A', importance: 0.5, performance: 40 }, { name: 'B', importance: 0.2, performance: 60 }, { name: 'C', importance: 0.3, performance: 50 }]];
+  const picture = ipmaChart(group, { averages: [{ target: 'Y', importance: 0.35, performance: 50 }], sound: true },
+    [{ construct: 'A', necessary: true, below: 25 }, { construct: 'B', necessary: false, below: 0 }, { construct: 'C', necessary: true, below: null }]);
+  const circles = [...picture.matchAll(/ r="([\d.]+)" fill="(#\w+)"/g)].map(([, r, fill]) => [Number(r), fill]);
+  assert.deepEqual(circles, [[14, '#fff'], [6, '#14506b'], [6, '#fff']]);
+});
+
+test('F-21: grafik NCA memotong garis lurus pada batas grafik dan menerima satu titik', () => {
+  const [stairs, line] = ncaCharts({ plots: [
+    { target: 'Y', construct: '<X>', x: 0, y: 100, peer_x: 0, peer_y: 100, line: [], effect: 0, p: 1, necessary: false },
+    { target: 'Y', construct: 'X', x: [0, 100], y: [0, 100], peer_x: [0, 100], peer_y: [0, 100], line: [-50, 150], effect: 0.5, p: 0.0005, necessary: true },
+  ] });
+  assert.ok(stairs.includes('&lt;X&gt;') && !stairs.includes('NaN'));
+  assert.ok(line.includes('p &lt; 0.001') && !line.includes('NaN'));
+  const [x1, , x2] = /M([\d.]+) ([\d.]+)L([\d.]+)/.exec(line).slice(1).map(Number);
+  assert.ok(x1 > 52 && x2 < 316, 'garis mulai di y = 0 dan berhenti di y = 100');
+});
+
+test('F-23: pertanyaan global ikut model, hilang bila konstruknya reflektif, dan diperiksa saat membuka file', () => {
+  const data = { a: [1], b: [1], g: [1] };
+  let model = edit.addConstruct(edit.emptyModel(), ['a', 'b'], { x: 0, y: 0 }, 'F');
+  model = edit.updateConstruct(edit.setMode(model, 'F', 'formative'), 'F', { global: 'g' });
+  assert.deepEqual([...edit.usedColumns(model)], ['a', 'b', 'g']);
+  assert.equal(edit.validModel(model, data).constructs[0].global, 'g');
+  assert.equal(edit.validModel(edit.updateConstruct(model, 'F', { global: 'a' }), data), null);
+  assert.equal(edit.keepIndicators(model, new Set(['a', 'b'])).constructs[0].global, undefined);
+  assert.equal(edit.setMode(model, 'F', 'reflective').constructs[0].global, undefined);
 });

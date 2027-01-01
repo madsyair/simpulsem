@@ -11,7 +11,7 @@
 #   needs     yang harus tersedia di hasil metodenya (provides() di method.R)
 # Tiga fungsi terakhir menerima `result`: fit, bootstrap, prediction, level,
 # sound (pengukuran dan prediktor layak, jadi jalur boleh ditafsirkan), serta
-# hasil analisis tambahan bila diminta: groups, ipma, dan ipma_scale.
+# hasil analisis tambahan bila diminta: groups, dan keluaran extras.R.
 none <- function(...) list()
 module <- function(key, stage = key, tables = none, data = none, statuses = none, findings = none, needs = character(0)) {
   list(key = key, stage = stage, tables = tables, data = data, statuses = statuses, findings = findings, needs = needs)

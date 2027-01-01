@@ -4,7 +4,7 @@ import { byId, element, guarded, toast } from './dom.js';
 import { currentLanguage, plural, t } from './language.js';
 import { can } from './methods/registry.js';
 import * as edit from './model.js';
-import { app, changeModel, label, model, state, undoAction } from './state.js';
+import { app, changeModel, label, model, prepared, state, undoAction } from './state.js';
 
 // Diisi model-view.js, supaya kedua berkas tidak saling mengimpor.
 let canvas;
@@ -24,7 +24,7 @@ export function renderToolbar() {
     : selection.type === 'interaction' ? edit.findInteraction(model(), selection.name) : selection.type === 'construct' ? edit.findConstruct(model(), selection.name) : edit.usedIndicators(model()).has(selection.name));
   bar.hidden = !exists;
   if (!exists) { toolbarFor = null; return; }
-  const key = JSON.stringify([currentLanguage(), selection, selection.type === 'construct' && [exists.mode, exists.indicators, exists.components, edit.isComponent(model(), exists.name)], selection.type === 'path' && [model().constructs.map((c) => c.name), model().interactions]]);
+  const key = JSON.stringify([currentLanguage(), selection, selection.type === 'construct' && [exists.mode, exists.indicators, exists.components, exists.global, exists.mode === 'formative' && freeColumns(), edit.isComponent(model(), exists.name)], selection.type === 'path' && [model().constructs.map((c) => c.name), model().interactions]]);
   if (key !== toolbarFor) { bar.replaceChildren(...toolbarContent(selection, exists)); toolbarFor = key; }
   placeToolbar();
 }
@@ -59,7 +59,7 @@ function toolbarContent(selection, construct) {
     if (event.key === 'Enter') { input.blur(); canvas.focusTarget(state.selection); }
     if (event.key === 'Escape') { input.value = construct.name; input.blur(); }
   });
-  const mode = (value, text) => button(text, () => changeModel(edit.updateConstruct(model(), construct.name, { mode: value })), { 'aria-pressed': String(construct.mode === value) });
+  const mode = (value, text) => button(text, () => changeModel(edit.setMode(model(), construct.name, value)), { 'aria-pressed': String(construct.mode === value) });
   const members = construct.components ?? construct.indicators;
   const release = (name) => {
     if (!edit.isHigher(construct)) return changeModel(edit.releaseIndicator(model(), name));
@@ -68,11 +68,24 @@ function toolbarContent(selection, construct) {
   };
   const count = edit.isHigher(construct) ? t(plural(members.length, 'component'), `${members.length} komponen`) : t(plural(members.length, 'indicator'), `${members.length} indikator`);
   const modes = can(state.settings.method, 'formative') ? [mode('reflective', t('Reflective', 'Reflektif')), mode('formative', t('Formative', 'Formatif'))] : [];
-  return [input, ...modes, 
+  return [input, ...modes,
     ...(edit.isComponent(model(), construct.name) ? [] : [button(t('Draw path', 'Tarik jalur'), async () => { await pendingRename; canvas.connect(state.selection.name); })]), remove,
     element('details', {}, element('summary', {}, count),
       element('ul', { className: 'plain' }, ...members.map((name) => element('li', {}, element('span', { title: name }, label(name)),
-        button(t('Remove', 'Lepas'), () => release(name), { 'aria-label': t(`Remove ${name} from ${construct.name}`, `Lepas ${name} dari ${construct.name}`) })))))];
+        button(t('Remove', 'Lepas'), () => release(name), { 'aria-label': t(`Remove ${name} from ${construct.name}`, `Lepas ${name} dari ${construct.name}`) }))))),
+    ...(construct.mode === 'formative' ? [globalChoice(construct)] : [])];
+}
+
+/** Kolom yang belum dipakai model dan boleh menjadi indikator. */
+const freeColumns = () => { const used = edit.usedColumns(model()); return Object.keys(prepared().raw).filter((name) => !used.has(name) && !prepared().closed.has(name)); };
+
+/** Pertanyaan global konstruk formatif, untuk redundancy analysis. */
+function globalChoice(construct) {
+  const option = (value, text) => element('option', { value, selected: value === (construct.global ?? '') }, text);
+  const columns = [...(construct.global ? [construct.global] : []), ...freeColumns()];
+  const choose = (event) => changeModel(edit.updateConstruct(model(), construct.name, { global: event.target.value || undefined }));
+  return element('label', { title: t('One question that asks about the whole concept. Redundancy analysis uses it to check the formative indicators.', 'Satu pertanyaan tentang konsep itu secara keseluruhan. Redundancy analysis memakainya untuk memeriksa indikator formatif.') },
+    t('Overall question', 'Pertanyaan global'), element('select', { id: 'global-question', onchange: guarded(choose) }, option('', t('None', 'Tidak ada')), ...columns.map((name) => option(name, name))));
 }
 
 /** Pilihan moderator untuk jalur terpilih, termasuk quadratic effect. */
