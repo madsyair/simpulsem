@@ -114,8 +114,8 @@ judge_htmt <- function(fit, bootstrap) {
       quote_list(names(values)[uncertain]), strict, loose
     ), "htmt")),
     if (any(wide)) list(finding("warn", say("The HTMT interval is very wide", "Interval HTMT sangat lebar"), say(
-      "For %s, the upper bound is above %s. This happens when the indicators of a construct are only weakly related, not because the concepts are alike. Check the loadings first.",
-      "Pada %s, batas atasnya di atas %s. Ini terjadi bila indikator sebuah konstruk hanya berkaitan lemah, bukan karena konsepnya mirip. Periksa dahulu loading-nya.",
+      "For %s, the upper bound is above %s. The indicators of a construct are only weakly related; it does not mean the concepts are alike. Check the loadings.",
+      "Pada %s, batas atasnya di atas %s. Indikator sebuah konstruk hanya berkaitan lemah; ini bukan tanda konsepnya mirip. Periksa loading-nya.",
       quote_list(names(values)[wide]), number_text(HTMT_WIDE, 1)
     ), "htmt"))
   )
@@ -212,8 +212,8 @@ measurement_tables <- function() {
     ),
     htmt = list(
       title = "Heterotrait-monotrait ratio (HTMT)",
-      note = say("Whether two constructs are really different. The closer to 1, the harder to tell apart. A dash means it has no finite value because the indicators are hardly correlated.",
-                 "Apakah dua konstruk benar-benar berbeda. Makin mendekati 1, makin sulit dibedakan. Tanda – berarti nilainya tak hingga karena indikatornya hampir tidak berkorelasi."),
+      note = say("Whether two constructs are really different. The closer to 1, the harder to tell apart. A dash means no finite value: indicators hardly correlate.",
+                 "Apakah dua konstruk benar-benar berbeda. Makin mendekati 1, makin sulit dibedakan. Tanda \u2013 berarti tak hingga: indikatornya hampir tidak berkorelasi."),
       columns = list(parameter = column(say("Construct pair", "Pasangan konstruk"), "text"),
                      estimate = column("HTMT"), lower = lower, upper = upper)
     ),

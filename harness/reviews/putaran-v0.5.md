@@ -65,3 +65,5 @@ Hasil akhir (R 4.3.3, Linux): R CMD check tanpa catatan, 53 uji JavaScript, 34 u
 ## Laporan 0.5 (2027-01-01)
 
 Putaran 1: BELUM, 9 major (kalimat lama tentang SPSS dan jumlah kebutuhan, uraian metode tiruan, jumlah file IPMA, unsur `needs`, status ADR, fungsi yang sudah tidak ada, cakupan modul seretan). Semua diperbaiki.
+
+Putaran 2: LOLOS. Skrip dan hasil pembandingan SPSS ada di `harness/reviews/spss`.

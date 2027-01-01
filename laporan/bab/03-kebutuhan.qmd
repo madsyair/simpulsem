@@ -101,7 +101,7 @@ NFR-002 dan NFR-003 dipenuhi oleh satu keputusan, yaitu menghapus server hitung.
 
 ## Kebutuhan data {#sec-data}
 
-Aplikasi menerima file `.csv`, `.txt`, `.tsv`, `.xlsx`, `.sav`, atau `.zsav` berukuran paling besar 30 MB. Baris pertama berisi nama kolom yang tidak boleh kosong atau kembar, dan setiap baris berikutnya mewakili satu responden. Dari sebuah *workbook* Excel, yang dibaca adalah *sheet* terlihat yang pertama.
+Aplikasi menerima file `.csv`, `.txt`, `.tsv`, `.xlsx`, `.sav`, atau `.zsav` berukuran paling besar 30 MB. Pada CSV dan Excel, baris pertama berisi nama kolom yang tidak boleh kosong atau kembar, dan setiap baris berikutnya mewakili satu responden. Dari sebuah *workbook* Excel, yang dibaca adalah *sheet* terlihat yang pertama.
 
 Kolom indikator harus berupa angka. Jawaban Likert yang dikenali diubah menjadi angka secara otomatis, sedangkan jawaban teks lain diberi angka oleh pengguna lewat dialog. Jawaban kosong boleh berupa sel kosong atau kode yang disebutkan pengguna, lalu ditangani dengan *mean replacement* atau *casewise deletion*. Engine menolak data dengan responden terpakai kurang dari 10, indikator tanpa nilai, atau indikator yang jawabannya sama untuk semua responden. Batas itu hanya syarat agar perhitungan dapat dijalankan; kecukupan ukuran sampel dinilai terpisah di hasil analisis.
 

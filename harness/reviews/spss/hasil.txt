@@ -1,0 +1,20 @@
+ReadStat/resources/sav_missing_continuations.sav | @(#) IBM SPSS DATA FILE | baris 2 sel 6 beda 0 [] 
+haven/inst/examples/iris.sav | @(#) SPSS DATA FILE - https://github.com/WizardM | baris 150 sel 750 beda 0 [] 
+haven/tests/testthat/spss/datetime.sav PY date value out of range | JS ok
+haven/tests/testthat/spss/labelled-num-na.sav | @(#) IBM SPSS STATISTICS MS Windows 22.0.0.0 | baris 2 sel 2 beda 0 [] 
+haven/tests/testthat/spss/labelled-num.sav | @(#) IBM SPSS STATISTICS MS Windows 22.0.0.0 | baris 1 sel 1 beda 0 [] 
+haven/tests/testthat/spss/labelled-str.sav | @(#) IBM SPSS STATISTICS 64-bit MS Windows 24.0. | baris 2 sel 2 beda 0 [] 
+haven/tests/testthat/spss/multiple-response-sets.sav | @(#) IBM SPSS STATISTICS 64-bit MS Windows 21.0. | baris 6 sel 72 beda 6 [('quarter', '13631500800.0', '2014-10-01'
+haven/tests/testthat/spss/umlauts.sav | @(#) IBM SPSS STATISTICS MS Windows 22.0.0.0 | baris 4 sel 4 beda 0 [] 
+haven/tests/testthat/spss/variable-label.sav | @(#) IBM SPSS STATISTICS MS Windows 22.0.0.0 | baris 1 sel 1 beda 0 [] 
+pyreadstat/test_data/basic/hebrews.sav | @(#) SPSS DATA FILE - https://github.com/WizardM | baris 99 sel 99 beda 0 [] 
+pyreadstat/test_data/basic/ordered_category.sav | @(#) IBM SPSS STATISTICS 64-bit MS Windows 25.0. | baris 4 sel 4 beda 0 [] 
+pyreadstat/test_data/basic/sample.sav | @(#) IBM SPSS STATISTICS 64-bit MS Windows 25.0. | baris 5 sel 35 beda 0 [] 
+pyreadstat/test_data/basic/sample.zsav | @(#) IBM SPSS STATISTICS 64-bit MS Windows 25.0. | baris 5 sel 35 beda 0 [] 
+pyreadstat/test_data/basic/sample_large.sav | @(#) SPSS DATA FILE - https://github.com/WizardM | baris 485 sel 3395 beda 0 [] 
+pyreadstat/test_data/basic/sample_missing.sav | @(#) IBM SPSS STATISTICS 64-bit MS Windows 25.0. | baris 7 sel 49 beda 0 [] 
+pyreadstat/test_data/basic/tegulu.sav | @(#) IBM SPSS STATISTICS 64-bit MS Windows 27.0. | baris 1 sel 2 beda 0 [] 
+pyreadstat/test_data/basic/test_width.sav | @(#) IBM SPSS STATISTICS 64-bit MS Windows 23.0. | baris 5 sel 20 beda 0 [] 
+pyreadstat/test_data/missing_data/missing_char.sav | @(#) IBM SPSS STATISTICS 64-bit MS Windows 25.0. | baris 2 sel 2 beda 1 [('mychar', 'Z', None)] 
+pyreadstat/test_data/missing_data/missing_test.sav | @(#) IBM SPSS STATISTICS 64-bit MS Windows 25.0. | baris 2 sel 2 beda 0 [] 
+pyreadstat/test_data/multiple_response/simple_alltypes.sav | @(#) IBM SPSS STATISTICS 64-bit MS Windows 21.0. | baris 6 sel 72 beda 6 [('quarter', '13631500800.0', '2014-
