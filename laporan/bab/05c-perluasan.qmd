@@ -1,0 +1,291 @@
+# Landasan Teori dan Implementasi: Moderasi Bertingkat, Koreksi Pengukuran, dan Perbandingan {#sec-teori-perluasan}
+
+Model yang dibahas sampai bab ini menyimpan beberapa penyederhanaan: satu moderator, skor yang dianggap tanpa kesalahan pengukuran, satu susunan jalur, dan paling banyak dua kelompok. Versi 0.5.2 melepas semuanya. Bab ini membahas lima rumusnya. Dua yang pertama melanjutkan moderasi: *index of moderated mediation* (F-25) dan interaksi tiga arah (F-28). Yang ketiga memperluas PLSc ke interaksi dan *higher-order construct* (F-29). Dua yang terakhir membandingkan: antarmodel dengan BIC (F-26) dan antarkelompok bila kelompoknya tiga sampai lima (F-27).
+
+```{r}
+#| include: false
+tp_mod <- h$modmed$moderated
+tp_like <- tp_mod[tp_mod$parameter == "LIKE -> CUSA -> CUSL (SC)", ]
+tp_comp <- tp_mod[tp_mod$parameter == "COMP -> CUSA -> CUSL (SC)", ]
+tp_efek <- h$modmed$conditional
+tp_efek <- tp_efek[startsWith(tp_efek$parameter, "LIKE -> CUSA -> CUSL"), ]
+tp_slope <- h$tiga$tables$slopes
+tp_slope <- tp_slope[grepl("SC .*LIKE ", tp_slope$parameter), ]
+tp_beda <- h$tiga$tables$slope_differences
+tp_bic <- h$pesaing$bic
+tp_cv <- h$pesaing$rivals
+tp_cv <- tp_cv[tp_cv$construct == "Semua", ]
+tp_omni <- h$operator$group_omnibus
+tp_pair <- h$operator$group_paths
+tp_kecil <- tp_omni[which.min(tp_omni$p), ]
+tp_pasang <- tp_pair[tp_pair$parameter == tp_kecil$parameter, ]
+tp_sim <- h$plsc_simulasi
+tp_kel <- h$kelompok_simulasi
+```
+
+## F-25: *Index of moderated mediation* {#sec-tp-modmed}
+
+### Gagasan
+
+Kesukaan pada perusahaan menaikkan kepuasan, lalu kepuasan menaikkan loyalitas. Itu pengaruh tidak langsung. Sekarang misalkan biaya pindah operator membuat kepuasan kurang berperan bagi loyalitas: pelanggan yang sulit pindah tetap setia walaupun tidak puas. Bila demikian, seluruh pengaruh tidak langsung dari kesukaan ikut mengecil. *Index of moderated mediation* mengukur seberapa besar pengaruh tidak langsung itu berubah ketika moderatornya naik satu simpangan baku [@hayes2015; @cheah2021].
+
+Memeriksa interaksinya saja tidak cukup. Misalkan moderator menguatkan ruas pertama, tetapi ruas kedua bernilai nol. Interaksinya ada, tetapi tidak ada yang diteruskan ke tujuan sehingga pengaruh tidak langsungnya tetap nol di semua tingkat moderator.
+
+### Rumus dan contoh
+
+Ruas $X\to M$ berkoefisien $a$, ruas $M\to Y$ berkoefisien $b$, dan moderator baku $W$ mengubah $b$ sebesar $d$. Pengaruh tidak langsung pada tingkat $W=w$ adalah
+
+$$
+\omega(w)=a\,(b+d\,w)=ab+(ad)\,w .
+$$ {#eq-tp-omega}
+
+Ini garis lurus dalam $w$, dan kemiringannya, $ad$, adalah *index*-nya. Misalnya, $a=0{,}5$, $b=0{,}4$, dan $d=-0{,}1$. Pengaruh tidak langsungnya 0,25 pada $w=-1$, 0,20 pada rata-rata, dan 0,15 pada $w=+1$; setiap kenaikan satu simpangan baku menguranginya 0,05. Bila rute melewati lebih banyak ruas dan hanya satu yang dimoderasi, $a$ diganti hasil kali semua ruas lainnya.
+
+Satu angka tidak selalu cukup. Bila kedua ruas dimoderasi oleh $W$ yang sama, perkaliannya memuat $w^2$ dan garisnya melengkung. Misalnya, $(0{,}3-0{,}2w)(0{,}3+0{,}2w)$ bernilai 0,05, 0,09, dan 0,05 pada $w=-1$, 0, dan 1. Kemiringan di tengah tepat nol, padahal pengaruhnya jelas berubah. Karena itu, aplikasi tidak menampilkan *index* untuk rute semacam ini dan hanya menampilkan $\omega$ pada ketiga tingkat. Bila ruas pertama dimoderasi $W$ dan ruas kedua $Z$, *index* terhadap $W$ ada, tetapi besarnya bergantung pada $Z$. Aplikasi menyebut nilainya pada tiga tingkat $Z$ karena nilai di rata-rata dapat mendekati nol justru ketika arahnya berbalik.
+
+### Algoritma dan kode
+
+::: {.algoritma #alg-tp-modmed judul="Index of moderated mediation"}
+**Masukan:** koefisien jalur dan interaksi, $B$ *bootstrap sample*.
+
+**Keluaran:** *index* dan $\omega(-1),\omega(0),\omega(1)$ setiap rute, dengan interval.
+
+1. Kumpulkan rute tidak langsung yang paling sedikit satu ruasnya dimoderasi.
+2. Hitung $\omega$ pada ketiga tingkat (@eq-tp-omega). Moderator lain ditahan pada rata-ratanya.
+3. Bila hanya satu ruas yang dimoderasi, hitung *index*.
+4. Ulangi langkah 2 dan 3 pada setiap *bootstrap sample*, lalu ambil persentilnya.
+:::
+
+```{r}
+#| results: asis
+kode("R/estimate.R", "route_slopes")
+kode("R/estimate.R", "moderated_indexes")
+```
+
+Pada ruas yang tidak dimoderasi dipakai koefisien biasa, dan pada ruas yang dimoderasi dipakai perubahannya. Hasil kali keduanya sama dengan $ad$.
+
+### Hasil dan bukti
+
+```{r}
+#| label: tbl-tp-modmed
+#| tbl-cap: "Pengaruh tidak langsung LIKE → CUSA → CUSL pada tiga tingkat biaya pindah (SC)."
+tabel(data.frame(sub(".*\\(SC (.*)\\)", "\\1", tp_efek$parameter), tp_efek$estimate, tp_efek$lower, tp_efek$upper),
+      c("SC", "Pengaruh tidak langsung", "Batas bawah", "Batas atas"))
+```
+
+Ketiga nilai pada @tbl-tp-modmed turun dengan jarak yang sama, yaitu sebesar *index*-nya: `r ang(tp_like$estimate)` dengan interval 95% [`r ang(tp_like$lower)`; `r ang(tp_like$upper)`]. Interval itu tidak memuat nol, jadi pengaruh tidak langsung kesukaan melemah ketika biaya pindah naik. Studi kasus yang sama pada buku Hair dkk. [-@hair2026r] memberi −0,031 [−0,064; −0,004]. Untuk kompetensi, *index*-nya `r ang(tp_comp$estimate)` [`r ang(tp_comp$lower, 4)`; `r ang(tp_comp$upper, 4)`], sedangkan buku itu memberi −0,010 [−0,0243; −0,0001]. Taksirannya sama, tetapi ujung atas intervalnya begitu dekat dengan nol sehingga kesimpulan "signifikan" dapat berubah hanya karena pengacakan yang lain. Hasil setipis ini lebih jujur dilaporkan beserta intervalnya daripada dengan satu kata.
+
+Batas lain perlu disebut. Membandingkan interval ketiga tingkat dengan nol tidak menguji perubahannya: pengaruh yang "signifikan" pada satu tingkat dan "tidak signifikan" pada tingkat lain belum tentu berbeda. Yang menguji perubahan adalah *index*-nya.
+
+## F-28: Interaksi tiga arah {#sec-tp-tiga}
+
+### Gagasan
+
+Moderasi dua arah berbunyi: pengaruh kepuasan bergantung pada biaya pindah. Interaksi tiga arah bertanya selangkah lagi: apakah *ketergantungan* itu sendiri bergantung pada hal lain, misalnya kesukaan pada perusahaan?
+
+### Rumus dan contoh
+
+Untuk skor baku $X$, $W$, dan $Z$:
+
+$$
+Y=b_1X+b_2W+b_3Z+b_4XW+b_5XZ+b_6WZ+b_7XWZ+e .
+$$ {#eq-tp-tiga}
+
+Ketujuh suku harus ada. Bila salah satu interaksi dua arah dihilangkan, pengaruhnya menumpang di $b_7$ dan terbaca sebagai interaksi tiga arah yang sebenarnya tidak ada. Aplikasi menambahkan suku-suku itu sendiri. Kemiringan garis $X$ terhadap $Y$ pada tingkat $w$ dan $z$ menjadi
+
+$$
+s(w,z)=b_1+b_4w+b_5z+b_7wz .
+$$ {#eq-tp-slope}
+
+Dengan $w$ dan $z$ masing-masing −1 dan +1 diperoleh empat garis. Misalnya, $b_1=0{,}3$, $b_4=b_5=0{,}1$, dan $b_7=0{,}05$. Kemiringannya 0,55 saat keduanya tinggi, 0,25 saat hanya salah satu yang tinggi, dan 0,15 saat keduanya rendah. Selisih garis pertama dan terakhir, $2(b_4+b_5)=0{,}4$, sama sekali tidak memuat $b_7$. Jadi, dua garis yang jauh berbeda belum menunjukkan interaksi tiga arah. Yang diuji $b_7$ adalah selisih dari selisih: $s(1,1)-s(1,-1)-s(-1,1)+s(-1,-1)=4b_7$.
+
+Keenam pasangan garis diuji dengan *bootstrap*, mengikuti daftar pasangan Dawson [-@dawson2014]. Karena enam uji dilakukan sekaligus, *p value*-nya dikoreksi dengan cara Holm [-@holm1979], yang dijelaskan di @sec-tp-kelompok.
+
+### Kode
+
+```{r}
+#| results: asis
+kode("R/estimate.R", "three_way_slopes")
+```
+
+Setiap baris `THREE_WAY_LEVELS` adalah satu pasangan $(w,z)$. Kolom terakhir matriksnya hasil kali keduanya sehingga perkalian matriks itu sama dengan @eq-tp-slope untuk empat garis sekaligus. Hasil kali skor dipusatkan, tetapi tidak dibakukan ulang supaya $b_4$ sampai $b_7$ tetap berarti "perubahan per satu simpangan baku" [@becker2018].
+
+### Hasil dan batas
+
+```{r}
+#| label: tbl-tp-slope
+#| tbl-cap: "Kemiringan CUSA → CUSL pada empat gabungan biaya pindah (SC) dan kesukaan (LIKE)."
+tabel(data.frame(sub(".*\\((.*)\\)", "\\1", tp_slope$parameter), tp_slope$estimate, tp_slope$lower, tp_slope$upper),
+      c("Gabungan", "Kemiringan", "Batas bawah", "Batas atas"))
+```
+
+Model pada @tbl-tp-slope hanya ilustrasi; tidak ada teori yang mendasarinya. Pengaruh kepuasan tampak lebih kecil ketika kesukaan tinggi, tetapi *p value* terkecil dari keenam selisihnya `r ang(min(tp_beda$p_holm))` setelah koreksi. Aplikasi karena itu menulis bahwa buktinya belum cukup, dan menambahkan bahwa ini bukan bukti kesamaan.
+
+Interaksi tiga arah biasanya kecil sehingga memerlukan responden jauh lebih banyak. Untuk kekuatan uji 80% pada taraf 5%, aplikasi memperkirakan $f^2$ terkecil yang dapat ditemukan sebesar `r ang(h$daya_tiga, 2)` dibagi $n-8$; untuk `r h$n` responden nilainya `r ang(h$daya_tiga / (h$n - 8))`. Aplikasi juga memperingatkan bila salah satu dari keempat sudut hampir tidak berpenghuni karena garisnya kemudian hanya perpanjangan dari data lain. Angka terbit PLS-SEM untuk interaksi tiga arah tidak ditemukan sehingga buktinya berasal dari regresi langsung pada skor dan implementasi terpisah.
+
+## F-29: PLSc untuk interaksi dan *higher-order construct* {#sec-tp-plsc}
+
+### Gagasan
+
+Skor konstruk dihitung dari jawaban kuesioner, dan jawaban selalu memuat kesalahan. PLSc membagi korelasi dengan akar reliabilitasnya untuk menghapus akibat kesalahan itu (F-05). Untuk interaksi, cara yang sama tidak dapat disalin begitu saja. Perhatikan skor yang isinya kesalahan murni, misalnya −1 dan +1 bergantian. Rata-ratanya nol, tetapi kuadratnya selalu 1. Kesalahan yang saling meniadakan pada skor justru menumpuk pada kuadratnya, jadi harus dikurangkan, bukan dibagi.
+
+### Rumus
+
+Skor baku $y=\sqrt{\rho}\,\eta+\delta$ terdiri atas konstruk sebenarnya $\eta$ dan kesalahan $\delta$ yang variansnya $1-\rho$, dengan $\rho$ reliabilitas $\rho_A$. Untuk pangkat pertama dan kedua berlaku
+
+$$
+\mathrm E(\eta)=\frac{\mathrm E(y)}{\sqrt\rho},\qquad \mathrm E(\eta^2)=\frac{\mathrm E(y^2)-(1-\rho)}{\rho}.
+$$ {#eq-tp-momen}
+
+Misalnya $\rho=0{,}8$. Varians skor 1 terdiri atas 0,8 dari konstruk dan 0,2 dari kesalahan; $(1-0{,}2)/0{,}8=1$ mengembalikan varians konstruknya. Pangkat ketiga dan keempat mengikuti cara yang sama, dengan anggapan tambahan bahwa kesalahannya berdistribusi seperti normal. Rata-rata hasil kali skor konstruk yang berlainan cukup dikalikan dari bagian masing-masing karena kesalahannya dianggap saling bebas [@schuberth2017]. Dari momen itu tersusun matriks korelasi konstruk beserta hasil kalinya, lalu regresinya berjalan seperti biasa.
+
+```{r}
+#| results: asis
+kode("R/consistent.R", "latent_power")
+```
+
+Interaksi antara dua konstruk yang berbeda hanya memerlukan pangkat sampai dua, jadi tidak bergantung pada bentuk distribusi kesalahannya. *Quadratic effect* memerlukan pangkat empat, dan di situlah koreksinya paling rapuh.
+
+Untuk *higher-order construct* reflektif, komponennya diperlakukan sebagai indikator biasa, lalu dikoreksi dua kali: sekali untuk kesalahan indikator di dalam komponen, sekali untuk komponen sebagai pengukur konstruk di atasnya. Untuk yang formatif, skornya ikut membawa kesalahan komponennya [@vanriel2017]. Prosedur tiga tahap di artikel itu memakai bobot dari skor yang masih bergalat. Hasilnya tepat bila semua komponen sama andalnya, tetapi implementasi terpisah kami menemukan bias bila reliabilitasnya berbeda jauh: jalur yang seharusnya 0,400 dan 0,600 menjadi 0,392 dan 0,588. Karena itu, engine menghitung bobot dari korelasi yang sudah dikoreksi, lalu menyusun ulang skornya dengan bobot tersebut. Pada kedua keadaan hasilnya tepat 0,400 dan 0,600.
+
+::: {.algoritma #alg-tp-plsc judul="PLSc untuk model bertahap"}
+**Masukan:** data, model dengan interaksi atau *higher-order construct*.
+
+**Keluaran:** koefisien yang dikoreksi.
+
+1. Estimasi komponen dengan PLS, lalu hitung $\rho_A$ setiap komponen reflektif.
+2. Bentuk *higher-order construct* dari skor komponen; koreksi bobot, *loading*, dan reliabilitasnya.
+3. Hitung momen konstruk dan hasil kalinya dari skor (@eq-tp-momen).
+4. Susun korelasinya, periksa kelayakannya, lalu lakukan regresi.
+:::
+
+### Hasil dan bukti
+
+```{r}
+#| label: tbl-tp-pulih
+#| tbl-cap: "Koefisien pada 50.000 responden buatan dengan reliabilitas indikator sedang."
+tabel(h$pulih, c("Istilah", "Nilai benar", "PLS biasa", "PLSc"))
+```
+
+Pada @tbl-tp-pulih, PLS biasa meremehkan semua koefisien, dan interaksinya lebih parah karena memuat kesalahan dua konstruk. PLSc kembali ke sekitar nilai benarnya. Hasil interaksi dua dan tiga arah juga sama dengan paket cSEM, dan *quadratic effect* sama dengan implementasi terpisah (`test-consistent.R`, `test-reference-052.R`).
+
+```{r}
+#| label: tbl-tp-orde
+#| tbl-cap: "Model dengan higher-order construct REPU, sebelum dan sesudah koreksi."
+tabel(h$orde, c("Jalur", "Reflektif, PLS", "Reflektif, PLSc", "Formatif, PLS", "Formatif, PLSc"))
+```
+
+Koreksi tidak selalu memperbesar semua jalur. Pada @tbl-tp-orde, REPU → CUSL naik, sedangkan CUSA → CUSL pada bentuk reflektif turun karena sebagian pengaruh yang tadinya tertinggal pada kepuasan kembali ke reputasi.
+
+Syarat rilis fitur ini ditetapkan sebelum hasilnya dilihat: bila pengaruh sebenarnya nol, uji 5% harus menolak antara 3 dan 7% (ADR-013). @tbl-tp-taraf menunjukkan hasilnya, di samping PLS biasa pada data yang sama.
+
+```{r}
+#| label: tbl-tp-taraf
+#| tbl-cap: "Persentase penolakan pada taraf 5% bila istilah nonlinearnya sebenarnya nol."
+tabel(data.frame(tp_sim$istilah, as.integer(tp_sim$n), tp_sim$loading, ang(tp_sim$plsc, 1), ang(tp_sim$pls, 1)),
+      c("Istilah", "n", "*Loading*", "PLSc", "PLS biasa"), digit = 1)
+```
+
+TARAF_TEKS
+
+Dua batas tersisa. Galat konstruk dianggap saling bebas; bila pertanyaan dua konstruk memakai kalimat yang mirip, anggapan itu gagal. Pada sampel kecil atau indikator lemah, korelasi terkoreksi dapat melewati 1. Aplikasi menyebutnya solusi tidak layak dan tidak memotongnya diam-diam.
+
+## F-26 dan perluasan F-24: membandingkan model {#sec-tp-model}
+
+### Gagasan
+
+Apakah kualitas memengaruhi kepuasan secara langsung, atau hanya lewat reputasi? Keduanya masuk akal, dan keduanya dapat digambar. R² tidak dapat memutuskan: menambah prediktor apa pun, bahkan angka acak, tidak pernah menurunkan R². Diperlukan ukuran yang memungut biaya untuk setiap tambahan prediktor.
+
+### Rumus dan contoh
+
+*Bayesian information criterion* (BIC) untuk satu konstruk tujuan adalah
+
+$$
+\mathrm{BIC}=n\ln\!\left(\frac{(1-R^2)(n-1)}{n}\right)+k\ln n ,
+$$ {#eq-tp-bic}
+
+dengan $k$ banyaknya prediktor langsung ditambah satu [@sharma2019]. Suku pertama mengecil bila penjelasannya membaik; suku kedua membesar untuk setiap prediktor. Pada 344 responden, satu prediktor tambahan berbiaya $\ln 344\approx5{,}84$, jadi harus menurunkan suku pertama lebih dari itu supaya sepadan. Nilai BIC sendiri tidak berarti apa-apa. Yang dibaca hanya selisihnya, $\Delta_i$, terhadap model yang terkecil. Selisih itu dapat diubah menjadi bobot dukungan, *Akaike weight* [@sarstedt2024]:
+
+$$
+w_i=\frac{e^{-\Delta_i/2}}{\sum_j e^{-\Delta_j/2}} .
+$$ {#eq-tp-bobot}
+
+Misalnya, dua model berselisih 2. Bobotnya $1/(1+e^{-1})=0{,}73$ dan 0,27. Angka 0,73 berarti dukungan relatif di antara dua model yang diajukan. Bila keduanya buruk, jumlahnya tetap 1, jadi angka itu bukan peluang model tersebut benar.
+
+CVPAT (@sec-tb-cvpat) melengkapi BIC dengan pertanyaan lain: model mana yang meramalkan responden baru dengan lebih baik? Kedua model dihitung pada pembagian responden yang sama, lalu galatnya diuji berpasangan. Bila model punya mediator, ada dua cara meramal, dan aplikasi menampilkan keduanya: dari konstruk paling awal seperti PLSpredict, dan dari prediktor langsung seperti kode penulis CVPAT.
+
+```{r}
+#| results: asis
+kode("R/compare.R", "bic_values")
+```
+
+### Hasil dan bukti
+
+```{r}
+#| label: tbl-tp-bic
+#| tbl-cap: "Model awal dan dua pesaingnya. Model 2 menambah jalur keempat penggerak ke CUSA; Model 3 juga ke CUSL."
+tp_dua <- tp_bic[tp_bic$construct %in% c("CUSA", "CUSL"), ]
+tabel(data.frame(tp_dua$construct, tp_dua$model, as.integer(tp_dua$predictors), tp_dua$r2_adjusted, ang(tp_dua$bic, 1), ang(tp_dua$weight, 1)),
+      c("Tujuan", "Model", "Prediktor", "*Adjusted* R²", "BIC", "Bobot (%)"))
+```
+
+Untuk CUSA pada @tbl-tp-bic, *adjusted* R² memilih Model 3, sedangkan BIC memilih model awal. Tambahan penjelasannya ada, tetapi tidak sepadan dengan empat prediktor baru. Untuk CUSL, model awal dan Model 2 hampir seri. Itu wajar karena kedua model memakai tiga prediktor yang sama untuk CUSL dan hanya berbeda pada persamaan CUSA. Nilai BIC untuk keenam baris sama dengan studi kasus SmartPLS 4 dan buku Hair dkk. [-@hair2026r] sampai tiga desimal (`test-compare.R`).
+
+```{r}
+#| label: tbl-tp-cvpat
+#| tbl-cap: "CVPAT model awal terhadap pesaingnya untuk semua konstruk tujuan. Selisih negatif berarti model awal lebih baik."
+tabel(data.frame(tp_cv$rival, tp_cv$from, tp_cv$loss_first, tp_cv$loss_second, tp_cv$difference, tp_cv$p),
+      c("Pesaing", "Diramalkan dari", "*Loss* awal", "*Loss* pesaing", "Selisih", "*p*"), digit = 4)
+```
+
+Tidak satu pun selisih pada @tbl-tp-cvpat meyakinkan. Perhatikan arahnya: selisihnya positif bila diramalkan dari konstruk eksogen dan negatif bila dari prediktor langsung. Kedua cara menjawab pertanyaan yang berbeda, dan itulah alasan keduanya ditampilkan.
+
+Ada tiga batas. Kedua ukuran hanya sah bila respondennya sama dan konstruk tujuannya diukur dengan indikator yang sama; aplikasi memeriksanya dan menolak dengan alasan bila tidak. BIC tidak dihitung untuk PLSc karena jumlah kuadrat galatnya tidak lagi berasal dari skor. Model yang dicoba satu per satu sampai menang tidak dapat dilaporkan sebagai hipotesis.
+
+## F-27: Membandingkan tiga sampai lima kelompok {#sec-tp-kelompok}
+
+### Gagasan
+
+Pelanggan dalam data reputasi memakai empat operator. Membandingkan setiap pasangan pada taraf 5% tampak wajar, tetapi setiap uji membawa peluang salahnya sendiri. Tiga uji yang bebas sudah memberi peluang $1-0{,}95^3\approx14\%$ untuk paling sedikit satu temuan palsu. Dengan lima kelompok ada sepuluh pasangan, dan peluangnya mencapai sekitar 40%.
+
+### Rumus dan contoh
+
+Ada dua lapis pemeriksaan. **Uji menyeluruh** menanyakan satu hal untuk setiap jalur: apakah semua kelompok sama? Ukurannya sebaran koefisien di sekitar rata-rata tertimbangnya,
+
+$$
+S=\sqrt{\sum_g \frac{n_g}{N}\,(b_g-\bar b)^2},\qquad \bar b=\sum_g\frac{n_g}{N}\,b_g .
+$$ {#eq-tp-sebar}
+
+Misalnya, tiga kelompok sama besar berkoefisien 0,2, 0,3, dan 0,4. Rata-ratanya 0,3 dan $S=\sqrt{(0{,}01+0+0{,}01)/3}\approx0{,}082$. Besar atau kecilnya angka itu dinilai dengan permutasi: label kelompok diacak di antara semua responden, seluruh model dihitung ulang, dan dicatat seberapa sering $S$ sebesar itu muncul karena kebetulan. Gagasan mengacak data mentah untuk banyak kelompok mengikuti Klesel dkk. [-@klesel2019], tetapi ukurannya berbeda. Mereka membandingkan seluruh matriks korelasi sekaligus; @eq-tp-sebar menilai satu jalur sehingga jalur yang berbeda dapat ditunjuk. Untuk dua kelompok, $S$ sebanding dengan selisih mutlaknya, jadi *p value*-nya sama dengan uji F-12.
+
+**Uji pasangan** mencari letak bedanya, dengan permutasi di dalam pasangan itu saja. *P value*-nya dikoreksi menurut Holm [-@holm1979]: yang terkecil dikalikan banyaknya pasangan, yang berikutnya dikalikan satu lebih sedikit, dan seterusnya, tanpa boleh turun. Misalnya, 0,01, 0,03, dan 0,04 menjadi 0,03, 0,06, dan 0,06. Koreksinya berlaku di dalam satu jalur, bukan untuk semua jalur sekaligus. Cara lama yang mengacak nilai *bootstrap* (*omnibus test of group differences*) tidak dipakai: dalam percobaan kami, cara itu menolak hampir selalu, termasuk ketika semua kelompok sama.
+
+```{r}
+#| results: asis
+kode("R/many-groups.R", "group_spread")
+kode("R/many-groups.R", "omnibus_chunk")
+```
+
+### Hasil dan bukti
+
+Tiga operator terbesar beranggotakan `r h$ukuran_operator[[1]]`, `r h$ukuran_operator[[2]]`, dan `r h$ukuran_operator[[3]]` responden. Dari `r nrow(tp_omni)` jalur, `r sum(tp_omni$p < 0.05)` memberi *p value* uji menyeluruh di bawah 0,05, dengan yang terkecil pada `r gsub("->", "→", tp_kecil$parameter)` (*p* = `r ang(tp_kecil$p)`). Pasangannya ada pada @tbl-tp-pasang.
+
+```{r}
+#| label: tbl-tp-pasang
+#| tbl-cap: "Perbandingan pasangan untuk jalur dengan p value uji menyeluruh terkecil."
+tabel(data.frame(tp_pasang$pair, tp_pasang$first, tp_pasang$second, tp_pasang$difference, tp_pasang$p, tp_pasang$p_holm),
+      c("Operator", "Pertama", "Kedua", "Selisih", "*p*", "*p* Holm"))
+```
+
+Tabel itu memperlihatkan gunanya koreksi: satu pasangan yang semula tampak berbeda tidak lagi cukup meyakinkan setelah dikoreksi. MICOM tetap diperiksa untuk setiap pasangan. Jalur yang konstruknya tidak diukur setara diberi tanda karena selisihnya dapat berasal dari cara pengukuran.
+
+Tarafnya diperiksa dengan data buatan yang jalurnya sama di semua kelompok (@tbl-tp-kelompok).
+
+```{r}
+#| label: tbl-tp-kelompok
+#| tbl-cap: "Persentase penolakan bila jalurnya sebenarnya sama di ketiga kelompok, taraf 5%."
+tabel(data.frame(tp_kel$keadaan, tp_kel$ukuran, ang(tp_kel$menyeluruh, 1), ang(tp_kel$tanpa, 1), ang(tp_kel$holm, 1)),
+      c("Keadaan", "Ukuran kelompok", "Uji menyeluruh", "Ada pasangan, tanpa koreksi", "Ada pasangan, Holm"))
+```
+
+KELOMPOK_TEKS

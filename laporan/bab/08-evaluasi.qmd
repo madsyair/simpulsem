@@ -265,12 +265,17 @@ Dalam @tbl-ev-fr, status "terpenuhi" berarti kriteria penerimaannya punya bukti 
 | FR-039 *Gaussian copula* | `test-extras.R`, @tbl-tb-simulasi; sering keliru menandai skor Likert, dan aplikasi memperingatkannya | sebagian |
 | FR-040 *Redundancy analysis* | `test-published.R`, @tbl-tb-redundansi | terpenuhi |
 | FR-041 CVPAT | `test-extras.R`, kode penulisnya (@sec-tb-cvpat) | terpenuhi |
+| FR-042 *Index of moderated mediation* | `test-moderated.R`, `test-published.R` | terpenuhi |
+| FR-043, FR-047 Membandingkan model | `test-compare.R`, @tbl-tp-bic | terpenuhi |
+| FR-044 Tiga sampai lima kelompok | `test-many-groups.R`, @tbl-tp-kelompok | terpenuhi |
+| FR-045 Interaksi tiga arah | `test-three-way.R`, `test-reference-052.R`; tanpa angka terbit | terpenuhi |
+| FR-046 PLSc bertahap | `test-consistent.R`, cSEM, @tbl-tp-taraf | STATUS_046 |
 | NFR-004 Identitas | `prepare.test.mjs`, uji browser; pengenalannya tebakan | sebagian |
 | NFR-005 Papan ketik | Uji browser dan pemeriksa GUI | terpenuhi |
 | NFR-002 Data tetap di perangkat | CSP (@sec-perancangan), uji tanpa internet | terpenuhi |
 | NFR-003 Beban server | Server hanya membagikan file statis | terpenuhi |
 
-: Pemenuhan kebutuhan sampai versi 0.5.1. {#tbl-ev-fr}
+: Pemenuhan kebutuhan sampai versi 0.5.2. {#tbl-ev-fr}
 
 NFR-001 dinilai terpisah karena bergantung pada pengukuran waktu: `r if (ev_nfr1 && h$waktu_bootstrap < 60) "terpenuhi pada mesin yang diukur, baik di R maupun di browser" else if (h$waktu_bootstrap < 60) "baru terpenuhi di R" else "belum terpenuhi"`. FR-010 berstatus sebagian karena kriterianya meminta ambang bersumber. Beberapa ambang ditetapkan pengembang, belum dari literatur: batas 0,8 untuk uji MICOM yang kurang peka (`WEAK_COMPOSITION`), jalur terkuat 0,25 untuk ukuran sampel kelompok (`GROUP_PATH_LIMIT`), rasio ukuran kelompok 2 (`GROUP_RATIO`), dan 5% jawaban di luar skala untuk IPMA (`STRAY_SHARE`).
 

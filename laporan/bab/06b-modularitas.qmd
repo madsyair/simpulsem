@@ -216,7 +216,6 @@ Mulai bagian ini, semua yang diuraikan adalah **rencana**. Pada @fig-rencana, ko
 
 | Versi | Perubahan arsitektur | Fitur yang langsung memakainya |
 |:--|:-------------|:-----------|
-| 0.5.2 | Tidak ada kontrak baru | Tiga kelompok atau lebih, PLSc dengan interaksi atau *higher-order construct*, interaksi tiga arah |
 | 0.6 | Metode kedua menguji kontraknya | *Generalized structured component analysis* (GSCA); CTA-PLS pada 0.6.1 |
 | 0.7 | Keluarga metode berbasis faktor; kontrak keluaran | SEM berbasis kovarians (CB-SEM) |
 | 0.8 | Tidak ada kontrak baru | *Finite mixture* PLS (FIMIX) dan *prediction-oriented segmentation* (POS) |
@@ -263,7 +262,7 @@ NCA, *Gaussian copula*, dan FIMIX sudah punya paket R yang dirakit ke WebAssembl
 
 ### Daftar yang belum tersedia
 
-README aplikasi memuat daftar "Not yet", yaitu kemampuan SmartPLS yang belum ada. Daftar seperti itu mudah menjadi tempat janji, jadi setiap butirnya dinilai dengan tiga pertanyaan: apakah rumusnya sudah terbit, apakah ada paket R untuk membandingkan hasilnya, dan mesin mana yang dapat dipakai ulang (ADR-013). Semua butir dapat dikerjakan, tetapi tidak sama beratnya. *Redundancy analysis*, yang sudah selesai pada 0.5.1, hanya memerlukan satu regresi tambahan. PLSc dengan interaksi memerlukan koreksi momen yang lebih sering menghasilkan solusi tidak layak; bila simulasinya menunjukkan galat tipe I di luar 3 sampai 7%, fiturnya ditahan. Sebuah butir baru dihapus dari daftar setelah hasilnya cocok dengan pembandingnya dan tinjauannya lolos.
+README aplikasi memuat daftar "Not yet", yaitu kemampuan SmartPLS yang belum ada. Daftar seperti itu mudah menjadi tempat janji, jadi setiap butirnya dinilai dengan tiga pertanyaan: apakah rumusnya sudah terbit, apakah ada paket R untuk membandingkan hasilnya, dan mesin mana yang dapat dipakai ulang (ADR-013). Semua butir dapat dikerjakan, tetapi tidak sama beratnya. *Redundancy analysis*, yang sudah selesai pada 0.5.1, hanya memerlukan satu regresi tambahan. PLSc dengan interaksi memerlukan koreksi momen yang lebih sering menghasilkan solusi tidak layak; bila simulasinya menunjukkan galat tipe I di luar 3 sampai 7%, fiturnya ditahan. Hasil simulasi itu, setelah fiturnya selesai pada 0.5.2, ada pada @tbl-tp-taraf. Sebuah butir baru dihapus dari daftar setelah hasilnya cocok dengan pembandingnya dan tinjauannya lolos.
 
 ### Ukuran kegagalan
 

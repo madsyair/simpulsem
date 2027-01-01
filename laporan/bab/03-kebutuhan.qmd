@@ -62,7 +62,7 @@ Kelompok terakhir (@tbl-fr-luaran) menyangkut keluaran dan cara aplikasi dijalan
 
 : Kebutuhan keluaran dan cara aplikasi dijalankan {#tbl-fr-luaran}
 
-Versi 0.4, 0.5, dan 0.5.1 menambahkan kebutuhan pada @tbl-fr-data. Sebagian besar berasal dari permintaan pemilik proyek setelah versi 0.3 selesai.
+Versi 0.4 sampai 0.5.2 menambahkan kebutuhan pada @tbl-fr-data. Sebagian besar berasal dari permintaan pemilik proyek setelah versi 0.3 selesai.
 
 | ID | Kebutuhan | Kriteria penerimaan |
 |------|--------------------|---------------------|
@@ -82,6 +82,11 @@ Versi 0.4, 0.5, dan 0.5.1 menambahkan kebutuhan pada @tbl-fr-data. Sebagian besa
 | FR-039 | *Gaussian copula* | Koefisien asli tidak berubah; jalur yang dilewati disebut sebabnya |
 | FR-040 | *Redundancy analysis* | Sama dengan angka terbit SmartPLS 4 |
 | FR-041 | CVPAT | Sama dengan uji *t* berpasangan; dibandingkan dengan kode penulisnya |
+| FR-042 | *Index of moderated mediation* | Sama dengan contoh terbit; tidak ditampilkan bila satu angka tidak cukup |
+| FR-043, FR-047 | Membandingkan model dengan BIC dan CVPAT | Sama dengan angka terbit; model yang tidak sebanding ditolak dengan alasan |
+| FR-044 | Tiga sampai lima kelompok | Setiap pasangan sama dengan perbandingan dua kelompok; taraf uji menyeluruh diperiksa dengan simulasi |
+| FR-045 | Interaksi tiga arah | Semua suku orde rendah ada; sama dengan implementasi terpisah |
+| FR-046 | PLSc untuk interaksi dan *higher-order construct* | Memulihkan nilai populasi; galat tipe I 3 sampai 7% |
 
 : Kebutuhan sejak versi 0.4 {#tbl-fr-data}
 

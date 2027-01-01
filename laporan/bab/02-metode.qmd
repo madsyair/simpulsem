@@ -21,9 +21,9 @@ DSRM terdiri atas enam aktivitas: identifikasi masalah, penetapan tujuan solusi,
 
 : Aktivitas DSRM dan artefaknya {#tbl-dsrm}
 
-## Enam iterasi {#sec-iterasi}
+## Tujuh iterasi {#sec-iterasi}
 
-Alur DSRM diulang enam kali. Setiap ulangan menghasilkan satu *increment*, yaitu bagian aplikasi yang sudah utuh dan dapat dipakai. Lingkupnya diringkas pada @tbl-iterasi.
+Alur DSRM diulang tujuh kali. Setiap ulangan menghasilkan satu *increment*, yaitu bagian aplikasi yang sudah utuh dan dapat dipakai. Lingkupnya diringkas pada @tbl-iterasi.
 
 | Versi | Cakupan | Rumus | Kebutuhan baru |
 |------|-----------------|-------|---------|
@@ -33,12 +33,13 @@ Alur DSRM diulang enam kali. Setiap ulangan menghasilkan satu *increment*, yaitu
 | 0.4 | Editor dan penyiapan data, riwayat langkah, format file sendiri, laporan Quarto, pemeriksaan asumsi | F-15 sampai F-20 | FR-023 sampai FR-031, NFR-004, NFR-005 |
 | 0.5 | Kontrak metode, *drag and drop* menyeluruh, file SPSS, gabung file, skala IPMA per kolom | Tidak ada | FR-032 sampai FR-036 |
 | 0.5.1 | NCA, cIPMA, *Gaussian copula*, *redundancy analysis*, CVPAT | F-21 sampai F-24 | FR-037 sampai FR-041 |
+| 0.5.2 | *Index of moderated mediation*, perbandingan model, tiga sampai lima kelompok, interaksi tiga arah, PLSc untuk interaksi dan *higher-order construct* | F-25 sampai F-29 | FR-042 sampai FR-047 |
 
 : Cakupan setiap iterasi {#tbl-iterasi}
 
 Iterasi pertama memuat perubahan rancangan terbesar. Tinjauan putaran pertama menemukan enam *blocker* unik, di antaranya kode jawaban kosong yang ikut dihitung sebagai jawaban dan pekerjaan pengguna yang mudah hilang. Atas permintaan pemilik proyek untuk meringankan server, dan karena banyak temuan bersumber pada server hitung, server itu dihapus lalu diganti R versi WebAssembly (ADR-003). Pada iterasi ini, evaluasi sampai mengubah arsitektur.
 
-Iterasi kedua menambah analisis yang mengubah cara model dihitung, sehingga estimasi disusun bertahap dan setiap analisis dipindahkan ke modulnya sendiri (ADR-006). Iterasi ketiga memerlukan pengambilan sampel ulang jenis baru. Karena itu, pekerjaan paralel dibuat umum, tidak lagi khusus untuk *bootstrapping* (ADR-007), dan file engine disusun berlapis (@sec-modularitas). Iterasi keempat memindahkan penyiapan data ke dalam aplikasi. Di sini persoalannya bukan lagi rumus, melainkan jejak: setiap perubahan harus dapat diulang di R, terlihat di laporan, dan tidak membawa identitas responden (@sec-data-editor). Iterasi kelima tidak menambah rumus. Isinya persiapan: perhitungan PLS dipindahkan ke belakang satu kontrak agar GSCA dan CB-SEM kelak dapat dipasang (@sec-kontrak-metode), sedangkan pengguna memperoleh cara baru untuk memasukkan data dan menyusun model. Iterasi keenam kembali ke rumus: empat analisis pelengkap ditambahkan tanpa mengubah satu pun angka yang sudah ada (@sec-teori-tambahan).
+Iterasi kedua menambah analisis yang mengubah cara model dihitung, sehingga estimasi disusun bertahap dan setiap analisis dipindahkan ke modulnya sendiri (ADR-006). Iterasi ketiga memerlukan pengambilan sampel ulang jenis baru. Karena itu, pekerjaan paralel dibuat umum, tidak lagi khusus untuk *bootstrapping* (ADR-007), dan file engine disusun berlapis (@sec-modularitas). Iterasi keempat memindahkan penyiapan data ke dalam aplikasi. Di sini persoalannya bukan lagi rumus, melainkan jejak: setiap perubahan harus dapat diulang di R, terlihat di laporan, dan tidak membawa identitas responden (@sec-data-editor). Iterasi kelima tidak menambah rumus. Isinya persiapan: perhitungan PLS dipindahkan ke belakang satu kontrak agar GSCA dan CB-SEM kelak dapat dipasang (@sec-kontrak-metode), sedangkan pengguna memperoleh cara baru untuk memasukkan data dan menyusun model. Iterasi keenam kembali ke rumus: empat analisis pelengkap ditambahkan tanpa mengubah satu pun angka yang sudah ada (@sec-teori-tambahan). Iterasi ketujuh memperluas rumus yang sudah ada ke model yang lebih rumit (@sec-teori-perluasan). Implementasi pembandingnya ditulis terpisah dari teori yang sama, dan cara itu menemukan bias pada prosedur terbit yang semula diikuti engine (@sec-tp-plsc).
 
 ## V-Model di dalam setiap *increment* {#sec-vmodel}
 

@@ -31,7 +31,12 @@ lamp <- list(
   "F-21" = list("NCA, cIPMA", c("nca_effect", "nca_map")),
   "F-22" = list("Gaussian copula", "copula_regression"),
   "F-23" = list("Redundancy analysis", "redundancy_summary"),
-  "F-24" = list("CVPAT", "loss_test")
+  "F-24" = list("CVPAT", c("loss_test", "rival_cvpat")),
+  "F-25" = list("Index of moderated mediation", c("moderated_indexes", "conditional_effects")),
+  "F-26" = list("BIC, Akaike weight", c("bic_values", "akaike_weights")),
+  "F-27" = list("Tiga sampai lima kelompok", c("group_spread", "omnibus_chunk")),
+  "F-28" = list("Interaksi tiga arah", c("three_way_slopes", "slope_differences")),
+  "F-29" = list("PLSc bertahap", c("latent_power", "latent_products", "consistent_composite"))
 )
 lamp_r <- list.files("../R", "\\.R$", full.names = TRUE)
 lamp_isi <- lapply(lamp_r, readLines, encoding = "UTF-8")
@@ -58,7 +63,7 @@ tabel(do.call(rbind, lapply(names(lamp), function(f) {
 })), c("Rumus", "Fungsi", "File di R/", "File uji (banyak uji)"))
 ```
 
-Nama file uji ditulis tanpa awalan `test-` dan akhiran `.R`. Spesifikasi dan sumber setiap rumus ada di `harness/02-math/F-xx.md`. Landasan teori dan algoritma yang ditulis agen secara terpisah (`harness/theory/T-xx.md` dan `A-xx.md`) hanya tersedia untuk F-11 sampai F-14, karena cara kerja itu baru dimulai pada versi 0.3. Teori F-01 sampai F-10 dijelaskan di @sec-teori-dasar dan @sec-teori-lanjut, F-15 sampai F-18 di @sec-data-editor, F-19 dan F-20 di @sec-tl-asumsi, serta F-21 sampai F-24 di @sec-teori-tambahan.
+Nama file uji ditulis tanpa awalan `test-` dan akhiran `.R`. Spesifikasi dan sumber setiap rumus ada di `harness/02-math/F-xx.md`. Landasan teori dan algoritma yang ditulis agen secara terpisah (`harness/theory/T-xx.md` dan `A-xx.md`) hanya tersedia untuk F-11 sampai F-14, karena cara kerja itu baru dimulai pada versi 0.3. Teori F-01 sampai F-10 dijelaskan di @sec-teori-dasar dan @sec-teori-lanjut, F-15 sampai F-18 di @sec-data-editor, F-19 dan F-20 di @sec-tl-asumsi, F-21 sampai F-24 di @sec-teori-tambahan, serta F-25 sampai F-29 di @sec-teori-perluasan.
 
 F-16, jawaban seragam, tidak ada di tabel karena hanya dihitung di JavaScript (`straightLiners()` di `app/js/checks.js`). Hasilnya hanya catatan dan tidak mengubah data. Ujinya ada di `tests/js/prepare.test.mjs`.
 

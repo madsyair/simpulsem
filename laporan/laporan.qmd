@@ -2,7 +2,7 @@
 title: "Pembuatan SimpulSEM"
 subtitle: "Aplikasi PLS-SEM open source dengan alur Design Science Research Methodology"
 author: "madsyair"
-date: 2027-01-01
+date: 2027-01-02
 date-format: "D MMMM YYYY"
 lang: id
 number-sections: true
@@ -56,6 +56,8 @@ source("siapkan.R")
 {{< include bab/05-teori-lanjut.qmd >}}
 
 {{< include bab/05b-analisis-tambahan.qmd >}}
+
+{{< include bab/05c-perluasan.qmd >}}
 
 {{< include bab/06-perancangan.qmd >}}
 

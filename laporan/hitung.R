@@ -152,6 +152,51 @@ hasil <- t(vapply(bentuk, simulasi_copula, numeric(3)))
 tiga_butir <- function(x) rowMeans(replicate(3, as.numeric(cut(x + .5 * rnorm(length(x)), c(-Inf, -.8, -.4, .2, 1, Inf)))))
 hasil <- rbind(hasil, "Rata-rata tiga butir Likert" = simulasi_copula(function(z) qexp(pnorm(z)), ukur = tiga_butir))
 h$copula_simulasi <- data.frame(sebaran = rownames(hasil), biasa = hasil[, 1], terkoreksi = hasil[, 2], salah = hasil[, 3], row.names = NULL)
+# Perluasan 0.5.2 (F-25 sampai F-29).
+lengkap <- list(bootstrap = 5000, seed = 123)
+h$modmed <- h$moderasi$tables[c("moderated", "conditional")]
+sc_awal <- pls_model(c(dasar, list(konstruk("SC", butir("switch", 4)))), c(jalur, list(c("SC", "CUSA"))), list(c("COMP", "SC", "CUSA")))
+h$modmed_awal <- run_analysis(data, sc_awal, lengkap)$tables[c("moderated", "conditional")]
+# Tiga model yang dibandingkan di studi kasus SmartPLS 4.
+pesaing <- list(
+  "Model 2" = pls_model(dasar, c(jalur, lapply(penggerak, c, "CUSA"))),
+  "Model 3" = pls_model(dasar, c(jalur, lapply(penggerak, c, "CUSA"), lapply(penggerak, c, "CUSL")))
+)
+h$pesaing <- run_analysis(data, model, lengkap, rivals = pesaing)$tables[c("bic", "rivals")]
+operator <- list(name = "serviceprovider", values = data$serviceprovider, groups = c("1", "2", "3"))
+h$operator <- run_analysis(data, model, lengkap, group = operator)$tables[c("group_omnibus", "group_paths", "group_micom")]
+h$ukuran_operator <- table(factor(data$serviceprovider, 1:3))
+# Ilustrasi interaksi tiga arah: tidak ada hipotesis di baliknya.
+tiga <- pls_model(c(dasar, list(konstruk("SC", butir("switch", 4)))), c(jalur, list(c("SC", "CUSL"))),
+                  list(c("CUSA", "SC", "CUSL"), c("CUSA", "LIKE", "CUSL"), c("SC", "LIKE", "CUSL"), c("CUSA", "SC", "CUSL", "LIKE")))
+h$tiga <- run_analysis(data, tiga, lengkap)[c("tables", "findings")]
+# PLSc dengan interaksi dan higher-order construct, terhadap nilai populasi dan PLS biasa.
+pulih <- function(n = 50000) {
+  laten <- matrix(rnorm(2 * n), n) %*% chol(matrix(c(1, .3, .3, 1), 2))
+  y <- .4 * laten[, 1] + .3 * laten[, 2] + .2 * (laten[, 1] * laten[, 2] - .3) + .1 * (laten[, 1]^2 - 1)
+  laten <- cbind(laten, y + rnorm(n, sd = sqrt(1 - var(y))))
+  isi <- as.data.frame(.8 * laten[, rep(1:3, each = 3)] + .6 * rnorm(9 * n))
+  names(isi) <- c(paste0("x", 1:3), paste0("w", 1:3), paste0("y", 1:3))
+  m <- pls_model(list(konstruk("X", paste0("x", 1:3)), konstruk("W", paste0("w", 1:3)), konstruk("Y", paste0("y", 1:3))), list(c("X", "Y"), c("W", "Y")),
+                 list(c("X", "W", "Y"), c("X", "X", "Y")))
+  f <- lapply(c(FALSE, TRUE), function(k) estimate_pls(isi, m, consistent = k)$paths[1:5, "Y"])
+  istilah <- c("X", "W", "X \u00d7 W", "X\u00b2")
+  data.frame(istilah, benar = c(.4, .3, .2, .1), pls = f[[1]][istilah], plsc = f[[2]][istilah], row.names = NULL)
+}
+set.seed(3)
+h$pulih <- pulih()
+orde <- function(mode, konsisten) {
+  m <- pls_model(c(dasar, list(list(name = "REPU", mode = mode, components = c("COMP", "LIKE")))),
+                 c(lapply(penggerak, c, "REPU"), list(c("REPU", "CUSA"), c("REPU", "CUSL"), c("CUSA", "CUSL"))))
+  f <- estimate_pls(data, m, consistent = konsisten)
+  c(f$paths[cbind(c(penggerak, "REPU", "REPU", "CUSA"), c(rep("REPU", 4), "CUSA", "CUSL", "CUSL"))], f$r2[["REPU"]])
+}
+h$orde <- data.frame(jalur = c(paste(penggerak, "\u2192 REPU"), "REPU \u2192 CUSA", "REPU \u2192 CUSL", "CUSA \u2192 CUSL", "R\u00b2 REPU"),
+                     reflektif = orde("reflective", FALSE), reflektif_plsc = orde("reflective", TRUE),
+                     formatif = orde("formative", FALSE), formatif_plsc = orde("formative", TRUE))
+h$daya_tiga <- THREE_WAY_POWER
+h$plsc_simulasi <- utils::read.csv("laporan/data/plsc_simulasi.csv") # dibuat laporan/simulasi-plsc.R
+h$kelompok_simulasi <- utils::read.csv("laporan/data/kelompok_simulasi.csv") # dibuat laporan/simulasi-kelompok.R
 h$ukuran_kelompok <- c("1" = sum(data$servicetype == 1), "2" = sum(data$servicetype == 2))
 source("laporan/modular.R")
 h$modular <- ukur_modular()

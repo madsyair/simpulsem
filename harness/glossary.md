@@ -81,3 +81,16 @@ Kolom kedua mencatat teks yang sekarang tampil di aplikasi. Usulan dan ketidakse
 | redundancy analysis | redundancy analysis | Kaitan indikator formatif dengan satu pertanyaan global | |
 | overall question | pertanyaan global | Satu pertanyaan tentang konsep secara keseluruhan | |
 | loss | loss | Rata-rata kuadrat error prediksi setiap responden | |
+
+## Tambahan 0.5.2
+
+| Istilah Inggris | Istilah Indonesia yang dipakai aplikasi | Arti singkat | Catatan |
+|---|---|---|---|
+| index of moderated mediation | index of moderated mediation | Perubahan indirect effect per 1 SD moderator | |
+| conditional indirect effect | conditional indirect effect | Indirect effect pada satu tingkat moderator | |
+| three-way interaction | interaksi tiga arah | Moderasi yang besarnya bergantung pada konstruk lain | |
+| slope difference | selisih slope | Selisih dua dari empat slope | |
+| Holm correction | koreksi Holm | Koreksi p value untuk beberapa uji | |
+| test across all groups | uji semua kelompok sekaligus | Satu uji per jalur untuk semua kelompok | |
+| comparison model | model pembanding | Model lain yang dibandingkan dengan model sekarang | |
+| Akaike weight | Akaike weight | Dukungan relatif di antara model yang dibandingkan | |

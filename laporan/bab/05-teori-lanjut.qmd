@@ -136,7 +136,7 @@ tabel(h$banding$moderasi, c("Besaran", "SimpulSEM", "Terbit", "Selisih"))
 
 Uji F-09 juga menunjukkan bahwa koefisien, R², dan f² sama dengan `lm()` pada skor, dan *weight* sama dengan cSEM [@csem]. Jalur persamaan berinteraksi diberi tambahan toleransi $2/n$ karena cSEM memakai pembagi momen yang berbeda. Pada simulasi 40 ulangan, interaksi 0,25 harus ditemukan pada lebih dari 80% sampel, dan interaksi nol paling banyak dinyatakan ada pada 15%.
 
-*Consistent* PLS (F-05) ditolak untuk model ini karena koreksi istilah nonlinear belum tersedia. Akibatnya, interaksi cenderung terbaca terlalu kecil bila reliabilitasnya rendah. Interaksi tiga arah tidak didukung. *Indirect effect* dan *total effect* yang melewati interaksi hanya berlaku pada rata-rata moderator, dan aplikasi menyatakannya di temuan.
+Dengan PLS biasa, interaksi cenderung terbaca terlalu kecil bila reliabilitasnya rendah. *Consistent* PLS mengoreksinya sejak versi 0.5.2 (@sec-tp-plsc), dan interaksi tiga arah dibahas di @sec-tp-tiga. *Indirect effect* dan *total effect* yang melewati interaksi hanya berlaku pada rata-rata moderator, dan aplikasi menyatakannya di temuan.
 
 ## F-10: *Higher-order construct*
 
@@ -220,9 +220,9 @@ Komponen dinilai seperti indikator. *Loading*-nya pada REPU `r ang(tl_komp$loadi
 
 ### Bukti dan batas
 
-Jalur dan *weight* komponen sama dengan *two-stage* seminr sampai $10^{-5}$, untuk HOC reflektif dan formatif. Data contoh memberi pemeriksaan tambahan. Menurut @eq-tl-waris, model tahap 1 untuk REPU sama persis dengan model dasar, jadi *weight* indikator COMP dan LIKE harus identik pada kedua analisis. Selisih terbesarnya `r if (tl_beda_w < 1e-6) "di bawah satu per sejuta" else ang(tl_beda_w, 6)`.
+Jalur dan *weight* komponen sama dengan *two-stage* seminr sampai $10^{-5}$, untuk HOC reflektif dan formatif. Contoh Sarstedt dkk. [-@sarstedt2019], dengan 347 responden, juga dihitung ulang: 29 angka terbitnya (jalur, R², *loading*, *weight*, reliabilitas, AVE, dan VIF) sama sampai tiga desimal. Datanya milik penulis artikel itu dan tidak disalin ke repositori sehingga pencocokan ini tidak termasuk uji otomatis. Data contoh memberi pemeriksaan tambahan. Menurut @eq-tl-waris, model tahap 1 untuk REPU sama persis dengan model dasar, jadi *weight* indikator COMP dan LIKE harus identik pada kedua analisis. Selisih terbesarnya `r if (tl_beda_w < 1e-6) "di bawah satu per sejuta" else ang(tl_beda_w, 6)`.
 
-Hanya satu tingkat yang didukung, dan komponen tidak boleh punya jalur sendiri. *Consistent* PLS ditolak. Prosedur dua tahap cSEM berbeda, sehingga pemeriksaan silang dengannya tidak tersedia. PLSpredict tidak menilai HOC endogen karena tidak ada indikator teramatinya.
+Hanya satu tingkat yang didukung, dan komponen tidak boleh punya jalur sendiri. *Consistent* PLS tersedia sejak versi 0.5.2 (@sec-tp-plsc). Prosedur dua tahap cSEM berbeda, sehingga pemeriksaan silang dengannya tidak tersedia. PLSpredict tidak menilai HOC endogen karena tidak ada indikator teramatinya.
 
 ## F-11: *Measurement invariance* (MICOM)
 

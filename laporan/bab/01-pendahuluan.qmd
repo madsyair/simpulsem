@@ -47,9 +47,8 @@ Setiap tujuan berpasangan dengan pertanyaan bernomor sama.
 Cakupan versi `r h$versi` dibatasi sebagai berikut.
 
 - Metode yang dibahas adalah PLS-SEM dan *consistent PLS* (PLSc). GSCA dan SEM berbasis kovarians baru berupa rancangan (@sec-kontrak-metode).
-- PLSc belum tersedia untuk model dengan interaksi atau *higher-order construct*.
-- Perbandingan kelompok dilakukan untuk dua kelompok sekali hitung.
-- Interaksi tiga arah, FIMIX, POS, dan CTA berada di luar cakupan.
+- Perbandingan kelompok dilakukan untuk dua sampai lima kelompok sekali hitung.
+- FIMIX, POS, dan CTA berada di luar cakupan.
 - Data dibuka dari file CSV, Excel, atau SPSS, atau diketik langsung. File kedua dapat menambah responden atau kolom.
 
 Ada pula batasan pada buktinya. SmartPLS tidak pernah dijalankan langsung dalam proyek ini; pembandingnya adalah angka yang sudah diterbitkan. Persoalan di @sec-latar disusun dari permintaan pemilik proyek dan penelaahan perangkat yang ada, bukan dari survei pengguna. Peninjauan kemudahan pakai dilakukan oleh agen yang berperan sebagai pemula dan perancang antarmuka, bukan oleh mahasiswa sungguhan. Jadi, kemudahan pakainya bagi mahasiswa belum dapat disimpulkan.
