@@ -36,3 +36,9 @@
 | 2027-01-01 | INC-03 | empat pemeriksa laporan, putaran 1 | G6, G7 | CHANGES-REQUESTED: 1 blocker kode (K1), 13 major naskah | 1/6 | semua diperbaiki, tinjauan ulang |
 | 2027-01-01 | INC-03 | pemeriksa laporan, putaran 2 | G6, G7 | kode APPROVED; naskah CHANGES-REQUESTED: 1 blocker tata letak, 2 major | 2/6 | diperbaiki |
 | 2027-01-01 | INC-03 | pemeriksa laporan, putaran 3 | G6, G7 | APPROVED; 2 catatan kosmetik | 3/6 | menunggu digabung |
+
+## Bahan untuk versi berikutnya (file pengguna, 2027-01-02)
+
+- FIMIX-PLS (0.8.0): data reputasi 336 responden beserta keanggotaan dua kelompok hasil SmartPLS, dapat dipakai sebagai pembanding. Filenya tidak disertakan di repo karena lisensinya tidak disebut.
+- Usulan, belum disetujui: index of moderated mediation (F-08 dan F-09; contoh SmartPLS 0,029, p = 0,318) dan BIC beserta Akaike weights untuk membandingkan model (contoh SmartPLS −261,602; −261,603; −245,038).
+

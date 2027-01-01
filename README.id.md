@@ -74,7 +74,7 @@ atau, dengan pak, `pak::pak("madsyair/simpulsem")`. Untuk memeriksa silang hasil
 - Gaussian copula diperiksa dengan simulasi. Hasilnya buruk bila skor mendekati normal atau konstruknya hanya punya satu pertanyaan, jadi SimpulSEM melewati jalur seperti itu dan menyebutkan sebabnya.
 - Higher-order construct cocok dengan two-stage approach di seminr. Interaksi sama dengan regresi pada skor konstruk; hasil kalinya tidak distandardisasi ulang, jadi koefisiennya adalah perubahan slope per satu simpangan baku moderator.
 - Hasil di browser sama dengan hasil di R untuk random seed yang sama, berapa pun banyaknya core CPU.
-- Belum dibandingkan langsung dengan SmartPLS.
+- File hasil yang diterbitkan pembuat SmartPLS juga cocok: skor konstruk 336 responden (sampai sembilan desimal), moderasi beserta simple slopes, moderated mediation, dan template Excel cIPMA. SmartPLS sendiri belum pernah kami jalankan.
 
 Sebelum melaporkan hasil penting, download R script dari halaman Hasil. Script itu mengulang analisis dan memeriksanya dengan cSEM.
 

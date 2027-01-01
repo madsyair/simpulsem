@@ -89,6 +89,24 @@ PLSpredict membagi responden menjadi kelompok secara acak, sehingga RMSE-nya jug
 
 Ada satu dugaan yang tidak bertahan utuh. RMSE PLS aplikasi sedikit lebih besar daripada angka terbit, dan pengembang menduga bahwa SmartPLS ikut menilai sel kosong yang sudah diisi rata-rata. Percobaan dengan cara itu memang mendekatkan RMSE PLS cusl_1 ke angka terbit (dari `r ang(h$uji_rmse$pls[1])` menjadi `r ang(h$uji_rmse$pls_semua_sel[1])`, angka terbit `r ang(h$uji_rmse$pls_terbit[1])`), tetapi justru menjauhkan RMSE LM (dari `r ang(h$uji_rmse$lm[1])` menjadi `r ang(h$uji_rmse$lm_semua_sel[1])`, angka terbit `r ang(h$uji_rmse$lm_terbit[1])`). Penyebab selisihnya dengan demikian belum diketahui pasti. SimpulSEM tetap hanya menilai jawaban yang teramati.
 
+### File hasil SmartPLS
+
+Angka di buku dibulatkan, jadi selisih kecil dapat tersembunyi. Situs pls-sem.net menyediakan beberapa file hasil dengan desimal yang lebih lengkap. Pengguna mengunduhnya, lalu model yang sama dihitung ulang (@tbl-ev-berkas).
+
+| File | Yang dibandingkan | Selisih |
+|---|---|---|
+| Skor konstruk tanpa *missing value* | 336 responden, 4 konstruk | paling banyak 6 × 10⁻¹⁰ |
+| *Simple slopes*, *factor scheme*, 5.000 *bootstrap* | 6 koefisien jalur | di bawah 10⁻⁶, tanda satu konstruk terbalik |
+| | koefisien interaksi | 0,0001 |
+| | 7 *standard error* | paling banyak 2% |
+| *Moderated mediation* | 4 koefisien dan hasil kalinya, 0,029 | di dalam pembulatan |
+| Template cIPMA | 3 *importance*, 3 *performance*, 2 persentase | di dalam pembulatan |
+
+: Perbandingan dengan file hasil SmartPLS. {#tbl-ev-berkas}
+
+Dua perbedaan dapat dijelaskan. Arah skor sebuah konstruk memang sembarang: bila semua *weight*-nya dikalikan −1, modelnya tetap sama. Selisih pada interaksi berasal dari cara membakukan skor sebelum dikalikan. Versi lama SmartPLS membagi dengan $n-1$, sedangkan SimpulSEM dengan $n$. Perbandingan kedua koefisien itu tepat $\sqrt{343/344}$ untuk 344 responden.
+
+
 ## Kesesuaian dengan program lain {#sec-ev-paket}
 
 Angka terbit hanya ada untuk satu kumpulan data. Untuk model lain, hasil SimpulSEM disandingkan dengan program yang ditulis orang lain dan dengan implementasi yang ditulis terpisah.
@@ -260,7 +278,7 @@ NFR-001 dinilai terpisah karena bergantung pada pengukuran waktu: `r if (ev_nfr1
 
 Kesimpulan bab ini dapat keliru lewat beberapa jalan.
 
-**Pembandingnya tidak langsung.** SmartPLS tidak pernah dijalankan dalam proyek ini. Pembandingnya angka terbit untuk satu kumpulan data. Pilihan pengaturan lain di SmartPLS, misalnya penanganan *missing value* yang berbeda, belum diperiksa.
+**Pembandingnya tidak langsung.** SmartPLS tidak pernah dijalankan dalam proyek ini. Pembandingnya angka terbit dan file hasil untuk satu kumpulan data. Pilihan pengaturan lain di SmartPLS, misalnya penanganan *missing value* yang berbeda, belum diperiksa.
 
 **Ada gabungan fitur tanpa pembanding luar.** PLSc dan *higher-order construct* dalam perbandingan kelompok dapat dijalankan, tetapi angkanya belum dibandingkan dengan program lain. Implementasi pembanding hanya mencakup model biasa. Hasil gabungan seperti itu sebaiknya diperiksa ulang sebelum dipublikasikan.
 

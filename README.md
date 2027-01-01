@@ -76,7 +76,7 @@ or, with pak, `pak::pak("madsyair/simpulsem")`. To cross-check results against c
 - CVPAT leads to the same conclusion as the authors' own code on their corporate reputation example. The losses differ slightly, because SimpulSEM predicts from the first constructs in the model and their code from the direct predictors.
 - The Gaussian copula was checked by simulation. It works poorly when scores are close to normal or a construct has one question, so SimpulSEM skips those paths and says why.
 - The browser gives the same numbers as R for the same random seed, whatever the number of CPU cores.
-- It has not been compared directly with SmartPLS.
+- Output files published by the SmartPLS authors match too: construct scores of 336 respondents (to nine decimals), moderation with simple slopes, moderated mediation, and the cIPMA Excel template. We have not run SmartPLS ourselves.
 
 Before you report important results, choose Download R and Quarto on the Results page. The R script repeats the analysis and cross-checks it with cSEM.
 
