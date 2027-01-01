@@ -68,3 +68,7 @@ Temuan putaran 3 tertutup. Uji acak: 2.000 urutan, 0 beda.
 | Paste mengubah angka tanpa pemberitahuan: 1.500 menjadi 1,5; 04071 menjadi 4071; nomor 16 digit dibulatkan | major | Nomor seperti itu menjadi Teks di kolom kosong dan ditolak di kolom berisi; 1.500 diberi peringatan dengan kedua artinya. Berlaku juga saat mengetik satu sel |
 | Data ketikan tampak seperti ratusan suntingan di bagian metode | minor | Disebut sebagai pengisian pertama |
 | Baris kosong di akhir blok tempelan dibuang | minor | Dibiarkan: kolom yang disalin utuh dari Excel membawa ribuan baris kosong |
+
+## Putaran 6 (2027-01-01): LOLOS
+
+Tidak ada blocker atau major. 3.000 tempelan acak (tabel terurut, identitas tersamar, tanggal, benar/salah) dan 2.000 urutan langkah acak JavaScript lawan R: satu beda, yaitu tabel tanpa responden yang memang ditolak aplikasi. Saran yang tidak relevan untuk nomor panjang dihapus. Belum diuji pemeriksa: desktop dan dua tab bersamaan.

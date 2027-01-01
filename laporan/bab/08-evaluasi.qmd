@@ -189,6 +189,9 @@ Uji otomatis menjawab pertanyaan yang sudah terpikirkan. Agen pemeriksa dipakai 
 | 0.4 | 1 | 4 *blocker*, 20 *major* | Identitas responden ikut ke file yang dibagikan; percobaan memilih responden tidak terlihat di laporan |
 | 0.4 | 2 | 2 *blocker*, 4 *major* | Nomor 16 angka berubah ketika menjadi teks; identitas terbuka lagi setelah isinya diubah |
 | 0.4 | 3 | 4 *major* | Salah ketik pada *paste* dianggap judul, sehingga jawaban bergeser ke responden lain |
+| 0.4 | 4 | 1 *major* | Pergeseran yang sama masih terjadi pada kolom kosong di samping data terisi |
+| 0.4 | 5 | 1 *major* | *Paste* mengubah 1.500 menjadi 1,5 dan 04071 menjadi 4071 tanpa pemberitahuan |
+| 0.4 | 6 | Tidak ada (2 *minor*) | Saran pada pesan kesalahan dan baris kosong di akhir *paste* |
 
 
 : Temuan berat pada setiap putaran tinjauan. {#tbl-ev-tinjauan}

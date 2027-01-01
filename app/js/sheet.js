@@ -172,8 +172,8 @@ const typeNote = (ids) => (ids.size ? t(`Now a text column: ${[...ids].map((id) 
 /** Isi yang sesuai tipe kolomnya, atau null. Nomor seperti 04071 ditolak di kolom angka, bukan diubah diam-diam menjadi 4071. */
 function fitting(text, column, type = column.type) {
   if (type === 'number' && isCode(text)) {
-    throw new Error(t(`"${text.trim()}" would change if stored as a number in ${column.name}. Change the type of ${column.name} to Text under Variables first, or type it without the leading sign or zero.`,
-      `"${text.trim()}" akan berubah bila disimpan sebagai angka di ${column.name}. Ubah dahulu tipe ${column.name} menjadi Teks di Variabel, atau ketik tanpa nol atau tanda di depannya.`));
+    throw new Error(t(`"${text.trim()}" would change if stored as a number in ${column.name}. Change the type of ${column.name} to Text under Variables first.`,
+      `"${text.trim()}" akan berubah bila disimpan sebagai angka di ${column.name}. Ubah dahulu tipe ${column.name} menjadi Teks di Variabel.`));
   }
   return parseCell(text, type);
 }

@@ -141,9 +141,9 @@ const steps = [
     title: ['Then read the structural model', 'Lalu baca model struktural'],
     body: [
       `<p>In the practice file, Quality → Satisfaction has a coefficient of 0.428 with a 95% confidence interval from 0.309 to 0.542. The interval does not contain zero, so the path is significant and positive. Its f² of 0.242 is a medium effect.</p>
-       <p>Further down you will find R², indirect effects (mediation), PLSpredict, and SRMR.</p>`,
+       <p>Further down you will find R², indirect effects (mediation), PLSpredict, and SRMR. The <strong>Assumption checks</strong> table separates what the data can show, what PLS-SEM does not require, and what only your study design can answer.</p>`,
       `<p>Pada file latihan, Kualitas → Kepuasan punya koefisien 0,428 dengan confidence interval 95% dari 0,309 sampai 0,542. Interval itu tidak memuat nol, jadi jalurnya signifikan dan positif. f² sebesar 0,242 termasuk effect size sedang.</p>
-       <p>Di bawahnya ada R², indirect effect (mediasi), PLSpredict, dan SRMR.</p>`,
+       <p>Di bawahnya ada R², indirect effect (mediasi), PLSpredict, dan SRMR. Tabel <strong>Pemeriksaan asumsi</strong> memisahkan yang dapat ditunjukkan data, yang bukan syarat PLS-SEM, dan yang hanya dapat dijawab desain penelitian Anda.</p>`,
     ],
     image: '10', alt: ['Path coefficients', 'Path coefficients'],
     marks: [

@@ -656,7 +656,7 @@ $\mathrm{RSS}_0$ jumlah kuadrat sisaan persamaan semula, $\mathrm{RSS}_1$ setela
 
 ```{r}
 #| results: asis
-kode("R/assumptions.R", "linearity_tests", 8:33)
+kode("R/assumptions.R", "linearity_tests", 8:21)
 ```
 
 Dua keadaan dilewati dengan sengaja. Prediktor yang hanya bernilai dua, misalnya 0 dan 1, tidak mungkin melengkung, karena dua titik selalu dapat dihubungkan garis lurus. Kuadrat yang sudah dimasukkan pengguna sebagai *quadratic effect* juga tidak diuji ulang.
