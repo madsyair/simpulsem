@@ -2,6 +2,7 @@
 // yang keluar dari peramban.
 import { ChannelType, WebR } from '../webr/webr.js';
 import { currentLanguage } from './language.js';
+import { usedColumns } from './model.js';
 
 // Setiap pekerja memuat R sendiri (sekitar 100 MB memori), jadi dibatasi.
 const MAX_WORKERS = 6;
@@ -65,7 +66,7 @@ export async function loadExample() {
 }
 
 function estimateArguments(data, model, settings, comparison, scales = {}) {
-  const items = model.constructs.flatMap((c) => c.indicators);
+  const items = [...usedColumns(model)];
   return {
     values: items.flatMap((item) => data[item].map((v) => v ?? NaN)),
     items, links: model.constructs.flatMap((c) => c.components ?? c.indicators), higher: model.constructs.map((c) => Boolean(c.components)),
@@ -79,12 +80,13 @@ function estimateArguments(data, model, settings, comparison, scales = {}) {
     group: comparison ? [comparison.column, comparison.first, comparison.second, ...(comparison.titles ?? [comparison.first, comparison.second])] : null,
     low: items.map((item) => scales[item]?.[0] ?? NaN),
     high: items.map((item) => scales[item]?.[1] ?? NaN),
+    globals: model.constructs.map((c) => c.global ?? ''),
     ...settings,
   };
 }
 
 const estimateCall = (settings) => `web_estimate(values, items, links, names, modes, sizes, higher, from, to, terms,
-  list(${Object.keys(settings).map((name) => `${name} = ${name}`).join(', ')}), member, group, low, high)`;
+  list(${Object.keys(settings).map((name) => `${name} = ${name}`).join(', ')}), member, group, low, high, globals)`;
 
 // Sampel yang dibuang berisi NA, yang tiba di sini sebagai null.
 async function runJob(webR, job) {
@@ -105,10 +107,11 @@ export async function present(preparation) {
 
 /** Koefisien jalur tanpa bootstrap untuk data lain; null bila modelnya tidak dapat dihitung. */
 export async function pathsOnly({ data, model, settings }) {
-  const quick = { ...settings, bootstrap: 0, ipma: 'none' };
+  const quick = { ...settings, bootstrap: 0, ipma: 'none', nca: 'none', copula: false };
+  const plain = { ...model, constructs: model.constructs.map((c) => ({ ...c, global: undefined })) };
   const main = await worker(0);
   try {
-    await call(main, estimateCall(quick), estimateArguments(data, model, quick, null));
+    await call(main, estimateCall(quick), estimateArguments(data, plain, quick, null));
     return await call(main, 'web_paths()');
   } catch (error) {
     console.warn(error);

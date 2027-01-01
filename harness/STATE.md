@@ -18,8 +18,9 @@
 | INC-02 | Moderasi, quadratic effect, higher-order construct, Excel, PNG, modularisasi | FR-017 sampai FR-020 | F-09, F-10 | digabung (PR #4) |
 | INC-03 | Perbandingan kelompok dan IPMA | FR-021, FR-022 | F-11 sampai F-14 | digabung (PR #5), rilis 0.3.0 |
 | INC-04 | Editor data, metadata, dan menu Siapkan data (`rancangan/0.4-data.md`) | FR-023 sampai FR-031 | F-15 sampai F-20 | lolos putaran 6, digabung (PR #6) |
-| INC-05 | 0.5.0: kontrak metode, drag and drop, SPSS, gabung file, skala IPMA per kolom | FR-032 sampai FR-036 | tanpa rumus baru | lolos putaran 5, PR #7 |
-| INC-06 dst. | Lihat ADR-013: 0.5.1 sampai 1.0 | menyusul | menyusul | rancangan |
+| INC-05 | 0.5.0: kontrak metode, drag and drop, SPSS, gabung file, skala IPMA per kolom | FR-032 sampai FR-036 | tanpa rumus baru | lolos putaran 5, digabung (PR #7) |
+| INC-06 | 0.5.1: NCA, cIPMA, Gaussian copula, redundancy analysis, CVPAT (ADR-014) | FR-037 sampai FR-041 | F-21 sampai F-24 | lolos: antarmuka putaran 2, kode putaran 3 |
+| INC-07 dst. | Lihat ADR-013: 0.5.2 sampai 1.0 | menyusul | menyusul | rancangan |
 
 ## Log putaran
 | Waktu | Increment | Agen | Gerbang | Hasil | Putaran | Langkah berikutnya |
@@ -35,3 +36,9 @@
 | 2027-01-01 | INC-03 | empat pemeriksa laporan, putaran 1 | G6, G7 | CHANGES-REQUESTED: 1 blocker kode (K1), 13 major naskah | 1/6 | semua diperbaiki, tinjauan ulang |
 | 2027-01-01 | INC-03 | pemeriksa laporan, putaran 2 | G6, G7 | kode APPROVED; naskah CHANGES-REQUESTED: 1 blocker tata letak, 2 major | 2/6 | diperbaiki |
 | 2027-01-01 | INC-03 | pemeriksa laporan, putaran 3 | G6, G7 | APPROVED; 2 catatan kosmetik | 3/6 | menunggu digabung |
+
+## Bahan untuk versi berikutnya (file pengguna, 2027-01-02)
+
+- FIMIX-PLS (0.8.0): data reputasi 336 responden beserta keanggotaan dua kelompok hasil SmartPLS, dapat dipakai sebagai pembanding. Filenya tidak disertakan di repo karena lisensinya tidak disebut.
+- Usulan, belum disetujui: index of moderated mediation (F-08 dan F-09; contoh SmartPLS 0,029, p = 0,318) dan BIC beserta Akaike weights untuk membandingkan model (contoh SmartPLS −261,602; −261,603; −245,038).
+

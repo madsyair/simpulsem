@@ -216,7 +216,6 @@ Mulai bagian ini, semua yang diuraikan adalah **rencana**. Pada @fig-rencana, ko
 
 | Versi | Perubahan arsitektur | Fitur yang langsung memakainya |
 |:--|:-------------|:-----------|
-| 0.5.1 | Tidak ada kontrak baru | *Necessary condition analysis* (NCA), *Gaussian copula*, *redundancy analysis*, CVPAT |
 | 0.5.2 | Tidak ada kontrak baru | Tiga kelompok atau lebih, PLSc dengan interaksi atau *higher-order construct*, interaksi tiga arah |
 | 0.6 | Metode kedua menguji kontraknya | *Generalized structured component analysis* (GSCA); CTA-PLS pada 0.6.1 |
 | 0.7 | Keluarga metode berbasis faktor; kontrak keluaran | SEM berbasis kovarians (CB-SEM) |
@@ -258,13 +257,13 @@ Pengguna CB-SEM akan membandingkan hasilnya dengan LISREL atau AMOS. Perbedaan k
 
 LISREL dan AMOS berbayar dan tidak dapat dijalankan dalam proyek ini, sehingga pembandingnya keluaran yang sudah diterbitkan. Karena itu, klaim yang kelak boleh dibuat terbatas pada contoh di @tbl-uji-cbsem.
 
-### NCA, *Gaussian copula*, dan FIMIX
+### FIMIX dan pelajaran dari NCA
 
-Ketiganya sudah punya paket R yang dirakit ke WebAssembly: `NCA`, `REndo`, dan `seminrExtras`. Memuatnya langsung tampak paling mudah, tetapi setiap paket membawa 75 sampai 95 paket pendukung, sebagian besar untuk grafik dan halaman web. Rencananya sama dengan perlakuan terhadap cSEM: intinya ditulis dengan R dasar, dan paket tersebut menjadi pembanding pada uji rilis (ADR-012). NCA dapat memakai mesin permutasi yang sudah ada, dan *Gaussian copula* memakai *bootstrap* yang sama. FIMIX dikerjakan belakangan karena algoritmanya harus diulang dari banyak titik awal dan hasilnya mudah ditafsirkan berlebihan.
+NCA, *Gaussian copula*, dan FIMIX sudah punya paket R yang dirakit ke WebAssembly: `NCA`, `REndo`, dan `seminrExtras`. Memuatnya langsung tampak paling mudah, tetapi setiap paket membawa 75 sampai 95 paket pendukung, sebagian besar untuk grafik dan halaman web. Karena itu, intinya ditulis dengan R dasar, dan paket tersebut hanya menjadi pembanding (ADR-012). Cara ini sudah berhasil untuk NCA dan *Gaussian copula* pada versi 0.5.1: keduanya menumpang daftar pekerjaan paralel dan *bootstrap* yang ada, dan hasil NCA sama dengan paketnya (@sec-teori-tambahan). FIMIX dikerjakan belakangan karena algoritmanya harus diulang dari banyak titik awal dan hasilnya mudah ditafsirkan berlebihan.
 
 ### Daftar yang belum tersedia
 
-README aplikasi memuat daftar "Not yet", yaitu kemampuan SmartPLS yang belum ada. Daftar seperti itu mudah menjadi tempat janji, jadi setiap butirnya dinilai dengan tiga pertanyaan: apakah rumusnya sudah terbit, apakah ada paket R untuk membandingkan hasilnya, dan mesin mana yang dapat dipakai ulang (ADR-013). Semua butir dapat dikerjakan, tetapi tidak sama beratnya. Redundancy analysis hanya memerlukan satu regresi tambahan asalkan kuesionernya memuat pertanyaan global. PLSc dengan interaksi memerlukan koreksi momen yang lebih sering menghasilkan solusi tidak layak; bila simulasinya menunjukkan galat tipe I di luar 3 sampai 7%, fiturnya ditahan. Sebuah butir baru dihapus dari daftar setelah hasilnya cocok dengan pembandingnya dan tinjauannya lolos.
+README aplikasi memuat daftar "Not yet", yaitu kemampuan SmartPLS yang belum ada. Daftar seperti itu mudah menjadi tempat janji, jadi setiap butirnya dinilai dengan tiga pertanyaan: apakah rumusnya sudah terbit, apakah ada paket R untuk membandingkan hasilnya, dan mesin mana yang dapat dipakai ulang (ADR-013). Semua butir dapat dikerjakan, tetapi tidak sama beratnya. *Redundancy analysis*, yang sudah selesai pada 0.5.1, hanya memerlukan satu regresi tambahan. PLSc dengan interaksi memerlukan koreksi momen yang lebih sering menghasilkan solusi tidak layak; bila simulasinya menunjukkan galat tipe I di luar 3 sampai 7%, fiturnya ditahan. Sebuah butir baru dihapus dari daftar setelah hasilnya cocok dengan pembandingnya dan tinjauannya lolos.
 
 ### Ukuran kegagalan
 

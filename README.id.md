@@ -55,11 +55,12 @@ atau, dengan pak, `pak::pak("madsyair/simpulsem")`. Untuk memeriksa silang hasil
 | PLS dan PLSc; weighting scheme path, factor, centroid | PLSc dengan interaksi atau higher-order construct (0.5.2) |
 | Moderasi dengan simple slopes, quadratic effect | Interaksi tiga arah (0.5.2) |
 | Konstruk reflektif, formatif, dan higher-order | Membandingkan tiga kelompok atau lebih sekaligus (0.5.2) |
-| Perbandingan dua kelompok: MICOM, permutation test, bootstrap MGA | NCA (0.5.1) |
-| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF | FIMIX, POS (0.8.0) |
-| R², f², SRMR (saturated dan estimated model), mediasi, importance-performance map (IPMA) dengan skala jawaban per kolom | CTA-PLS (0.6.1) |
-| PLSpredict; percentile bootstrap paralel | CVPAT, redundancy analysis, Gaussian copula (0.5.1) |
-| Tabel data, keterangan variabel, dan penyiapan data dengan riwayat yang dapat dibatalkan dan diulang di R; menambah responden atau kolom dari file kedua | GSCA (0.6.0), CB-SEM (0.7.0) |
+| Perbandingan dua kelompok: MICOM, permutation test, bootstrap MGA | FIMIX, POS (0.8.0) |
+| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF, redundancy analysis untuk konstruk formatif | CTA-PLS (0.6.1) |
+| R², f², SRMR (saturated dan estimated model), mediasi, importance-performance map (IPMA) dengan skala jawaban per kolom | GSCA (0.6.0), CB-SEM (0.7.0) |
+| Necessary condition analysis (NCA), juga digabung dengan IPMA (cIPMA) | Membandingkan dua model dengan CVPAT di aplikasi; di R pakai `compare_predictions()` |
+| PLSpredict dan CVPAT terhadap dua pembanding; Gaussian copula untuk memeriksa endogenitas; percentile bootstrap paralel | |
+| Tabel data, keterangan variabel, dan penyiapan data dengan riwayat yang dapat dibatalkan dan diulang di R; menambah responden atau kolom dari file kedua | |
 | Membuka Excel, CSV, dan SPSS (.sav, .zsav) beserta label dan kode missing value; laporan HTML, Quarto dan R Markdown, CSV, PNG, SVG, R script; dwibahasa | |
 | Model dibuat dengan drag and drop, papan ketik, atau sentuhan | |
 
@@ -68,9 +69,12 @@ atau, dengan pak, `pak::pak("madsyair/simpulsem")`. Untuk memeriksa silang hasil
 - Path coefficient dan R² model reputasi perusahaan sama dengan yang diterbitkan Hair dkk. (2022) sampai tiga desimal.
 - Weight, loading, path, R², f², dan SRMR dibandingkan otomatis dengan package R [cSEM](https://github.com/FloSchuberth/cSEM); reliabilitas dan HTMT dengan [seminr](https://github.com/sem-in-r/seminr).
 - MICOM dan IPMA cocok dengan `testMICOM()` dan `doIPMA()` di cSEM.
+- Effect size dan bottleneck table NCA sama dengan package R [NCA](https://cran.r-project.org/package=NCA). Redundancy analysis sama dengan hasil SmartPLS yang diterbitkan untuk model reputasi perusahaan sampai tiga desimal.
+- CVPAT memberi kesimpulan yang sama dengan kode penulisnya pada contoh reputasi perusahaan. Nilai loss-nya sedikit berbeda karena SimpulSEM memprediksi dari konstruk paling awal di model, sedangkan kode itu dari prediktor langsungnya.
+- Gaussian copula diperiksa dengan simulasi. Hasilnya buruk bila skor mendekati normal atau konstruknya hanya punya satu pertanyaan, jadi SimpulSEM melewati jalur seperti itu dan menyebutkan sebabnya.
 - Higher-order construct cocok dengan two-stage approach di seminr. Interaksi sama dengan regresi pada skor konstruk; hasil kalinya tidak distandardisasi ulang, jadi koefisiennya adalah perubahan slope per satu simpangan baku moderator.
 - Hasil di browser sama dengan hasil di R untuk random seed yang sama, berapa pun banyaknya core CPU.
-- Belum dibandingkan langsung dengan SmartPLS.
+- File hasil yang diterbitkan pembuat SmartPLS juga cocok: skor konstruk 336 responden (sampai sembilan desimal), moderasi beserta simple slopes, moderated mediation, dan template Excel cIPMA. SmartPLS sendiri belum pernah kami jalankan.
 
 Sebelum melaporkan hasil penting, download R script dari halaman Hasil. Script itu mengulang analisis dan memeriksanya dengan cSEM.
 

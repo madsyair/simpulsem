@@ -141,6 +141,23 @@ async function shoot(browser, language) {
   await scrollTo('#table-ipma .slopes');
   await take('19', ['#table-ipma svg']);
   await model();
+  await page.selectOption('#group-column', '');
+  await page.selectOption('#nca', 'ce_fdh');
+  await page.click('#guide-action');
+  await finished();
+  await page.click('#guide-action');
+  await scrollTo('#table-nca .slopes');
+  await take('27', ['#table-nca svg']);
+  await model();
+  await page.click('#fit');
+  await page.locator(`.construct[data-name="${names.QUA}"] ellipse.outer`).click();
+  await page.click(`#toolbar button:has-text("${t('Formative', 'Formatif')}")`);
+  await page.click('#toolbar summary');
+  await page.click('#toolbar li:last-child button');
+  await page.click('#toolbar summary');
+  await page.selectOption('#global-question', 'QUA3');
+  await take('28', ['#toolbar button[aria-pressed=true]', '#global-question']);
+  await page.keyboard.press('Escape');
 
   const rows = Array.from({ length: 40 }, (_, i) => [0, 1, 2, 3].map((k) => ['STS', 'TS', 'S', 'SS'][(i * (k + 1) + (i % 3) * k) % 4]).join(','));
   rows[3] = 'STS,TS,Setju,S';

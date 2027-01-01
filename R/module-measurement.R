@@ -151,6 +151,7 @@ judge_formative <- function(fit, bootstrap) {
     ), "indicators")
   }
   unsure <- if (is.null(bootstrap)) character(0) else items[includes_zero(bootstrap$tables$weights[position, ])]
+  unasked <- setdiff(names(formative), names(fit$model$globals))
   c(
     list(collinearity),
     if (length(unsure)) list(finding("warn", say("Some formative weights are uncertain", "Sebagian weight formatif belum meyakinkan"), say(
@@ -158,10 +159,13 @@ judge_formative <- function(fit, bootstrap) {
       "Interval weight %s memuat nol. Jangan langsung dihapus: pertahankan bila loading-nya %s atau lebih, atau bila isinya penting.",
       quote_list(unsure), number_text(LOADING_KEEP, 2)
     ), "indicators")),
-    list(finding("info", say("Formative constructs", "Konstruk formatif"), say(
-      "Do not judge formative constructs by alpha, AVE, or HTMT. Convergent validity needs a redundancy analysis, which this app does not offer yet.",
-      "Jangan menilai konstruk formatif dengan alpha, AVE, atau HTMT. Validitas konvergennya perlu redundancy analysis, yang belum tersedia di aplikasi ini."
-    )))
+    list(finding("info", say("Formative constructs", "Konstruk formatif"), paste(c(
+      say("Do not judge formative constructs by alpha, AVE, or HTMT.", "Jangan menilai konstruk formatif dengan alpha, AVE, atau HTMT."),
+      if (length(unasked)) {
+        say("To check their convergent validity, choose an overall question for %s (redundancy analysis).",
+            "Untuk memeriksa validitas konvergennya, pilih pertanyaan global untuk %s (redundancy analysis).", quote_list(unasked))
+      }
+    ), collapse = " ")))
   )
 }
 

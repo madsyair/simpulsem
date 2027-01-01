@@ -24,8 +24,17 @@ function range(values, pad) {
 // Gaya ditulis inline karena stylesheet kanvas juga mengatur elemen text.
 const text = (x, y, content, style = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" style="text-anchor:middle;dominant-baseline:central;fill:#52636e;${style}">${content}</text>`;
 
-/** `averages` dan `sound` (pengukuran layak ditafsirkan) berasal dari R, sama dengan yang dipakai temuannya. */
-export function ipmaChart([target, points], { averages, sound }) {
+/** Pada cIPMA, konstruk yang harus ada digambar sebagai lingkaran putih; luasnya mengikuti persentase responden di bawah tingkat yang diperlukan. */
+function look(row) {
+  if (!row?.necessary) return { r: 6, paint: 'fill="#14506b" stroke="#fff" stroke-width="1.5"' };
+  return { r: 6 + 16 * Math.sqrt((row.below ?? 0) / 100), paint: 'fill="#fff" stroke="#14506b" stroke-width="2"' };
+}
+
+/**
+ * `averages` dan `sound` (pengukuran layak ditafsirkan) berasal dari R, sama dengan yang dipakai temuannya.
+ * `needs` berisi baris cIPMA untuk tujuan ini, atau null untuk IPMA biasa.
+ */
+export function ipmaChart([target, points], { averages, sound }, needs = null) {
   const average = averages.find((row) => row.target === target);
   const [x0, x1] = range(points.map((p) => p.importance), 0.05);
   const [low, high] = range(points.map((p) => p.performance), 5);
@@ -36,9 +45,9 @@ export function ipmaChart([target, points], { averages, sound }) {
   const py = (y) => bottom - ((y - y0) / (y1 - y0)) * (bottom - FRAME.top);
   const [mx, my] = [px(average.importance), py(average.performance)];
   const shade = Math.max(mx, px(0)); // hanya hubungan positif yang bisa menjadi prioritas
-  const title = escape(t(`Importance and performance for ${target}`, `Importance dan performance untuk ${target}`));
+  const title = escape(needs ? t(`IPMA and NCA for ${target}`, `IPMA dan NCA untuk ${target}`) : t(`Importance and performance for ${target}`, `Importance dan performance untuk ${target}`));
   // Label ditaruh di kanan titik, atau di kiri bila terpotong, lalu digeser agar tidak bertumpuk.
-  const labels = points.map((p) => ({ name: p.name.length > 20 ? `${p.name.slice(0, 19)}…` : p.name, x: px(p.importance), y: py(p.performance) })).sort((a, b) => a.y - b.y);
+  const labels = points.map((p) => ({ name: p.name.length > 20 ? `${p.name.slice(0, 19)}…` : p.name, x: px(p.importance), y: py(p.performance), gap: look(needs?.find((row) => row.construct === p.name)).r + 5 })).sort((a, b) => a.y - b.y);
   labels.forEach((label, k) => {
     const near = labels.slice(0, k).filter((other) => Math.abs(other.x - label.x) < LABEL_SPACE);
     label.y = Math.max(label.y, ...near.map((other) => (label.y - other.y < LABEL_GAP ? other.y + LABEL_GAP : 0)));
@@ -55,8 +64,9 @@ export function ipmaChart([target, points], { averages, sound }) {
     + [y0, (y0 + y1) / 2, y1].map((y) => text(FRAME.left - 8, py(y), formatNumber(y, 0), 'text-anchor:end')).join('')
     + text((FRAME.left + right) / 2, bottom + 36, 'Importance (unstandardized total effect)', dark)
     + `<g transform="rotate(-90 16 ${middle})">${text(16, middle, 'Performance (0–100)', dark)}</g>`
-    + points.map((p) => `<circle cx="${px(p.importance).toFixed(1)}" cy="${py(p.performance).toFixed(1)}" r="6" fill="#14506b" stroke="#fff" stroke-width="1.5"/>`).join('')
-    + labels.map(({ name, x, y }) => (x > right - LABEL_SPACE ? text(x - 11, y, escape(name), 'fill:#17242d;text-anchor:end') : text(x + 11, y, escape(name), 'fill:#17242d;text-anchor:start'))).join('')
+    + points.map((p) => ({ p, ...look(needs?.find((row) => row.construct === p.name)) })).sort((a, b) => b.r - a.r)
+      .map(({ p, r, paint }) => `<circle cx="${px(p.importance).toFixed(1)}" cy="${py(p.performance).toFixed(1)}" r="${r.toFixed(1)}" ${paint}/>`).join('')
+    + labels.map(({ name, x, y, gap }) => (x > right - LABEL_SPACE ? text(x - gap, y, escape(name), 'fill:#17242d;text-anchor:end') : text(x + gap, y, escape(name), 'fill:#17242d;text-anchor:start'))).join('')
     + '</svg>';
 }
 

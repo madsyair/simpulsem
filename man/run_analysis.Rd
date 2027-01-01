@@ -14,7 +14,10 @@ run_analysis(data, model, settings = list(), cores = 1, group = NULL)
 \item{settings}{Daftar pengaturan: \code{method} (\code{"pls"}), \code{scheme}, \code{consistent}, \code{missing},
 \code{bootstrap} (0 bila tidak dijalankan), \code{level}, \code{seed}, dan \code{ipma}
 (skala jawaban untuk importance-performance map, atau \code{"none"}; \code{"columns"}
-memakai batas setiap indikator dari \code{scales}, misalnya \code{list(q1 = c(1, 7))}).}
+memakai batas setiap indikator dari \code{scales}, misalnya \code{list(q1 = c(1, 7))}),
+\code{nca} (garis batas \code{"ce_fdh"} atau \code{"cr_fdh"}, atau \code{"none"}), \code{nca_target}
+(sasaran 0 sampai 100 untuk combined importance-performance map), dan
+\code{copula} (\code{TRUE} untuk memeriksa endogenitas dengan Gaussian copula).}
 
 \item{cores}{Banyaknya inti prosesor untuk bootstrap.}
 

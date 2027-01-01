@@ -73,3 +73,11 @@ Kolom kedua mencatat teks yang sekarang tampil di aplikasi. Usulan dan ketidakse
 | performance | performance | Rata-rata skor konstruk, skala 0 sampai 100 | |
 | target construct | konstruk tujuan, Tujuan | Konstruk yang dijelaskan | Judul kolom sebaiknya "Konstruk tujuan" |
 | inadmissible solution | solusi tidak layak (inadmissible) | Estimasi di luar rentang yang mungkin | |
+| necessary condition | syarat, harus ada | Tanpa tingkat tertentu, tujuan yang tinggi tidak muncul | "Harus ada" bukan "cukup" |
+| ceiling line | garis batas (ceiling line) | Garis di atas semua titik pada grafik NCA | |
+| bottleneck table | bottleneck table | Tingkat syarat yang diperlukan untuk setiap tingkat tujuan | |
+| combined importance-performance map (cIPMA) | cIPMA | IPMA ditambah hasil NCA | |
+| endogeneity | endogenitas | Prediktor berkaitan dengan penyebab di luar model | |
+| redundancy analysis | redundancy analysis | Kaitan indikator formatif dengan satu pertanyaan global | |
+| overall question | pertanyaan global | Satu pertanyaan tentang konsep secara keseluruhan | |
+| loss | loss | Rata-rata kuadrat error prediksi setiap responden | |

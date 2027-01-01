@@ -18,13 +18,18 @@ export const pls = {
       ['none', () => t('Do not show', 'Tidak ditampilkan')], ['columns', () => t('Own scale per column', 'Skala setiap kolom')],
       scale(1, 5), scale(1, 7), scale(1, 4), scale(1, 6), scale(1, 10), scale(0, 10),
       ['data', () => t('Lowest and highest value in the data', 'Nilai terkecil dan terbesar di data')]] },
+    { id: 'nca', place: 'extra', label: 'Necessary condition analysis (NCA)', initial: 'none', options: [
+      ['none', () => t('Do not show', 'Tidak ditampilkan')], ['ce_fdh', () => t('CE-FDH line (answer scales)', 'Garis CE-FDH (skala jawaban)')], ['cr_fdh', () => t('CR-FDH line (straight)', 'Garis CR-FDH (lurus)')]] },
+    { id: 'nca_target', place: 'extra', label: () => t('Target level for IPMA and NCA together (1 to 100)', 'Sasaran untuk gabungan IPMA dan NCA (1 sampai 100)'), initial: 85, min: 1, max: 100, when: ({ nca, ipma }) => nca !== 'none' && ipma !== 'none' },
+    { id: 'copula', place: 'extra', label: 'Gaussian copula', initial: false, options: [[false, () => t('Do not check', 'Tidak diperiksa')], [true, () => t('Check for endogeneity', 'Periksa endogenitas')]] },
   ],
   features: ['formative', 'interactions', 'higher', 'groups'],
   problem: () => null,
   /** Kalimat metode yang khas; kalimat data, kelompok, dan versi ditulis report.js. */
-  lines({ settings, sample, interactions, higher }) {
+  lines({ settings, sample, interactions, higher, nca, tables }) {
     const method = settings.consistent ? 'Consistent PLS (PLSc)' : 'PLS-SEM';
     const treatment = settings.missing === 'mean' ? 'mean replacement' : 'casewise deletion';
+    const redundancy = tables.some((table) => table.key === 'redundancy');
     const lines = [
       t(`${method}, ${settings.scheme} weighting scheme, standardized indicators.`, `${method}, weighting scheme ${settings.scheme}, indikator distandardisasi.`),
       t(`${sample.n_used} of ${sample.n_total} respondents used; ${sample.n_missing} missing value${sample.n_missing === 1 ? '' : 's'}, handled by ${treatment}.`,
@@ -37,6 +42,16 @@ export const pls = {
       const [samples, level] = [formatCount(settings.bootstrap), formatNumber(settings.level * 100, 0)];
       lines.push(t(`Bootstrapping with ${samples} samples, ${level}% percentile intervals, construct signs set by the sum of their indicators in every sample, random seed ${settings.seed}.`,
         `Bootstrapping ${samples} sampel, percentile interval ${level}%, tanda konstruk ditentukan oleh jumlah indikatornya di setiap sampel, random seed ${settings.seed}.`));
+    }
+    if (redundancy) lines.push(t('Convergent validity of formative constructs checked with a redundancy analysis against one overall question.', 'Validitas konvergen konstruk formatif diperiksa dengan redundancy analysis terhadap satu pertanyaan global.'));
+    if (nca) {
+      lines.push(t(`NCA on construct scores with the ${settings.nca === 'ce_fdh' ? 'CE-FDH' : 'CR-FDH'} ceiling line and ${formatCount(nca.samples)} permutations.`,
+        `NCA atas skor konstruk dengan garis batas ${settings.nca === 'ce_fdh' ? 'CE-FDH' : 'CR-FDH'} dan ${formatCount(nca.samples)} permutasi.`));
+      if (nca.map) lines.push(t(`cIPMA follows Hauff et al. (2024), with a target level of ${nca.goal} out of 100.`, `cIPMA mengikuti Hauff dkk. (2024), dengan sasaran ${nca.goal} dari 100.`));
+    }
+    if (settings.copula && !settings.consistent) {
+      lines.push(t('Endogeneity checked with one Gaussian copula term at a time, with the adjusted empirical distribution of Liengaard et al. (2025).',
+        'Endogenitas diperiksa dengan satu suku Gaussian copula setiap kali, memakai distribusi empiris terkoreksi dari Liengaard dkk. (2025).'));
     }
     return lines;
   },

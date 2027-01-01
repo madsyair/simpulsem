@@ -27,6 +27,7 @@ predict_pls <- function(fit, folds = 10, repetitions = 10, seed = 123) {
   target <- unlist(model$indicators[intersect(model$order, model$endogenous[observed[model$endogenous]])], use.names = FALSE)
   if (!length(target)) stop_user(say("There is no observed indicator to predict.", "Tidak ada indikator teramati yang dapat diprediksi."))
   squared <- absolute <- list(pls = 0, lm = 0, mean = 0)
+  losses <- lapply(squared, function(x) matrix(0, fit$n, length(target), dimnames = list(NULL, target)))
   with_seed(seed, for (repetition in seq_len(repetitions)) {
     fold <- sample(rep_len(seq_len(folds), fit$n))
     for (k in seq_len(folds)) {
@@ -37,17 +38,81 @@ predict_pls <- function(fit, folds = 10, repetitions = 10, seed = 123) {
         error[is.na(error)] <- 0
         squared[[method]] <- squared[[method]] + colSums(error^2)
         absolute[[method]] <- absolute[[method]] + colSums(abs(error))
+        losses[[method]][fold == k, ] <- losses[[method]][fold == k, , drop = FALSE] + error^2
       }
     }
   })
   size <- colSums(!is.na(x[, target, drop = FALSE])) * repetitions
-  data.frame(
-    indicator = target,
-    construct = rep(names(model$indicators), lengths(model$indicators))[match(target, model$item)],
+  owner <- rep(names(model$indicators), lengths(model$indicators))[match(target, model$item)]
+  result <- data.frame(
+    indicator = target, construct = owner,
     q2_predict = unname(1 - squared$pls / squared$mean),
     rmse_pls = unname(sqrt(squared$pls / size)), rmse_lm = unname(sqrt(squared$lm / size)),
     mae_pls = unname(absolute$pls / size), mae_lm = unname(absolute$lm / size)
   )
+  # Dibakukan seperti di kode penulis CVPAT, supaya indikator berskala lebar tidak mendominasi.
+  variance <- apply(x[, target, drop = FALSE], 2, stats::var, na.rm = TRUE)
+  losses <- lapply(losses, function(loss) {
+    loss[is.na(x[, target])] <- NA
+    scale_columns(loss, 1 / (variance * repetitions))
+  })
+  structure(result, losses = losses, cvpat = cvpat_benchmarks(losses, owner))
+}
+
+# Cross-validated predictive ability test (CVPAT, F-24): uji t berpasangan atas
+# rata-rata kuadrat galat setiap responden.
+loss_test <- function(own, other) {
+  difference <- own - other
+  difference <- difference[!is.na(difference)]
+  n <- length(difference)
+  spread <- stats::sd(difference)
+  t <- if (n > 1 && spread > 1e-12) mean(difference) / (spread / sqrt(n)) else NA_real_
+  data.frame(loss = mean(own, na.rm = TRUE), other = mean(other, na.rm = TRUE), difference = mean(difference), t = t, p = 2 * stats::pt(-abs(t), n - 1))
+}
+
+respondent_loss <- function(loss, columns) rowMeans(loss[, columns, drop = FALSE], na.rm = TRUE)
+
+# Baris terakhir setiap pembanding (`construct` NA) memakai semua indikator.
+cvpat_rows <- function(own, other, owner) {
+  sets <- c(lapply(unique(owner), function(name) owner == name), if (length(unique(owner)) > 1) list(rep(TRUE, length(owner))))
+  rows <- do.call(rbind, lapply(sets, function(columns) loss_test(respondent_loss(own, columns), respondent_loss(other, columns))))
+  cbind(construct = c(unique(owner), if (length(unique(owner)) > 1) NA), rows)
+}
+
+cvpat_benchmarks <- function(losses, owner) {
+  rbind(cbind(benchmark = "mean", cvpat_rows(losses$pls, losses$mean, owner)), cbind(benchmark = "lm", cvpat_rows(losses$pls, losses$lm, owner)))
+}
+
+#' Membandingkan daya prediksi dua model (CVPAT)
+#'
+#' Kedua model memprediksi responden yang sama dengan pembagian fold yang sama,
+#' lalu rata-rata kuadrat galatnya diuji. Selisih negatif berarti model pertama
+#' memprediksi lebih baik.
+#'
+#' @param first,second Hasil [estimate_pls()] dari data yang sama, dengan
+#'   indikator endogen yang sama.
+#' @param folds,repetitions,seed Seperti pada [predict_pls()].
+#' @return `data.frame`: galat kedua model, selisihnya, nilai t, dan nilai p per
+#'   konstruk. Baris dengan `construct` kosong memakai semua indikator.
+#' @references Liengaard, B. D., dkk. (2021). Prediction: coveted, yet
+#'   forsaken? *Decision Sciences*, 52(2), 362-392.
+#' @examples
+#' contoh <- example_survey(100)
+#' penuh <- estimate_pls(contoh$data, contoh$model)
+#' compare_predictions(penuh, penuh, folds = 5, repetitions = 1)
+#' @export
+compare_predictions <- function(first, second, folds = 10, repetitions = 10, seed = 123) {
+  one <- predict_pls(first, folds, repetitions, seed)
+  two <- predict_pls(second, folds, repetitions, seed)
+  same <- first$n == second$n && setequal(one$indicator, two$indicator) &&
+    identical(first$raw[, one$indicator, drop = FALSE], second$raw[, one$indicator, drop = FALSE])
+  if (!same) {
+    stop_user(say("Both models must predict the same indicators for the same respondents.",
+                  "Kedua model harus memprediksi indikator yang sama untuk responden yang sama."))
+  }
+  result <- cvpat_rows(attr(one, "losses")$pls, attr(two, "losses")$pls[, one$indicator, drop = FALSE], one$construct)
+  names(result)[2:3] <- c("loss_first", "loss_second")
+  result
 }
 
 predict_fold <- function(train, test, original, source, target) {

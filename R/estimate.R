@@ -34,6 +34,7 @@ estimate_pls <- function(data, model, scheme = "path", consistent = FALSE, missi
   fit$raw <- prepared$x
   fit$sample <- prepared[c("n_total", "n_used", "n_missing", "missing_share")]
   fit$settings$missing <- missing
+  if (length(model$globals)) fit$globals <- global_answers(data, model)[prepared$rows, , drop = FALSE]
   fit
 }
 
@@ -190,7 +191,7 @@ adjusted_r2 <- function(fit) {
 # Nilai parameter per kelompok, urutannya mengikuti parameter_index()$labels.
 parameter_values <- function(fit) {
   index <- fit$model$index
-  list(
+  values <- list(
     paths = fit$paths[index$edges],
     specific = vapply(index$routes, function(route) prod(fit$paths[route]), 0),
     total = fit$total[index$reach],
@@ -199,6 +200,7 @@ parameter_values <- function(fit) {
     htmt = c(pair_values(fit, index$pairs), pair_values(fit$lower, index$lower_pairs)),
     slopes = simple_slopes(fit)
   )
+  if (is.null(fit$model$copula)) values else c(values, copula_parameters(fit$model, construct_scores(fit)))
 }
 
 pair_values <- function(fit, pairs) if (nrow(pairs)) htmt_matrix(fit$r, fit$model)[pairs] else numeric(0)

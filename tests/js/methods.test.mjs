@@ -8,7 +8,7 @@ test('FR-032: setiap metode lengkap, dan pengaturannya sama dengan engine R', ()
   for (const method of METHODS) {
     for (const part of ['key', 'title', 'settings', 'features', 'problem', 'lines']) assert.ok(part in method, `${method.key}: ${part}`);
     const engine = readFileSync(new URL(`../../R/method-${method.key}.R`, import.meta.url), 'utf8');
-    const defaults = /defaults = list\(([^)]*)\)/.exec(engine)[1].split(', ').map((part) => part.split(' = '));
+    const defaults = /defaults = list\(([^)]*)\)/.exec(engine)[1].split(/,\s+/).map((part) => part.split(' = '));
     const read = (text) => (text === 'TRUE' ? true : text === 'FALSE' ? false : text.startsWith('"') ? text.slice(1, -1) : Number(text));
     assert.deepEqual(Object.fromEntries(method.settings.map(({ id, initial }) => [id, initial])), Object.fromEntries(defaults.map(([id, value]) => [id, read(value)])));
   }

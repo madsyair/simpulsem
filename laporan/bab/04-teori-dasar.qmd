@@ -465,7 +465,7 @@ Aplikasi menilai reliabilitas dari nilai terkecil di antara $\rho_A$ dan $\rho_C
 
 Uji F-03 membandingkan keempat ukuran dengan seminr [@seminr] pada data simulasi, dengan toleransi relatif $10^{-5}$ atau lebih ketat. Alpha dan $\rho_C$ juga diperiksa dengan hitungan tangan di atas. Uji pada model moderasi mencocokkan $\rho_A$ dan AVE konstruk SC dengan angka SmartPLS 4.
 
-**Batas.** Pada PLS biasa, *loading* dihitung terhadap komposit yang memuat indikator itu sendiri. Karena itu, nilainya cenderung lebih besar daripada *loading* model faktor, dan $\rho_C$ serta AVE ikut membesar. Validitas konvergen konstruk formatif memerlukan *redundancy analysis*, yang belum tersedia.
+**Batas.** Pada PLS biasa, *loading* dihitung terhadap komposit yang memuat indikator itu sendiri. Karena itu, nilainya cenderung lebih besar daripada *loading* model faktor, dan $\rho_C$ serta AVE ikut membesar. Validitas konvergen konstruk formatif diperiksa dengan *redundancy analysis* (@sec-tb-redundansi).
 
 ## F-04: Validitas diskriminan
 

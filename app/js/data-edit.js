@@ -25,7 +25,12 @@ function follow(current, names) {
     if (next === null || taken.has(next)) return [];
     taken.add(next);
     return [next];
-  }) }));
+  }) })).map((c) => {
+    if (!c.global) return c;
+    const next = names[c.global];
+    if (!next) lost.push(c.global);
+    return { ...c, global: next && !taken.has(next) ? next : undefined };
+  });
   return { next: { ...current, constructs }, lost };
 }
 

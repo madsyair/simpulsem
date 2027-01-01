@@ -115,7 +115,7 @@ export function signature() {
   const { raw, categories } = prepared();
   const { comparison } = state.project;
   return {
-    data: [...edit.usedIndicators(model())].map((name) => mark(raw[name])).join(' '),
+    data: [...edit.usedColumns(model())].map((name) => mark(raw[name])).join(' '),
     model: JSON.stringify(edit.structure(model())),
     settings: JSON.stringify([state.settings, answerScales()]),
     groups: comparison ? JSON.stringify([comparison, prepared().table.columns.find((c) => c.name === comparison.column)?.values ?? []]) + mark(raw[comparison.column] ?? categories[comparison.column]) : '',

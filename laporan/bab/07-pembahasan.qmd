@@ -179,7 +179,7 @@ tabel(lemah[c("indicator", "weight", "weight_lower", "weight_upper", "loading", 
 
 Ada `r nrow(lemah)` indikator seperti itu dari `r nrow(formatif)` indikator formatif. Aplikasi memberi status "tinjau", bukan "perbaiki", dan menyarankan agar indikator itu tidak langsung dihapus. Loading semuanya di atas 0,50, jadi indikator tersebut tetap berkaitan dengan konstruknya walaupun sumbangannya tidak terpisah jelas dari indikator lain. Menghapus satu aspek dari konstruk formatif juga mengubah arti konstruknya. VIF tertinggi di antara indikator formatif adalah `r ang(max(formatif$vif), 2)`, sehingga multikolinearitas bukan penjelasan utamanya.
 
-Validitas konvergen konstruk formatif belum dapat dinilai, karena redundancy analysis belum tersedia. Data ini sebenarnya menyediakan indikator global untuk keperluan itu, misalnya `qual_global`. Aplikasi menyatakan kekurangan ini di layar.
+Validitas konvergen konstruk formatif dinilai dengan *redundancy analysis*. Data ini menyediakan pertanyaan global untuk keperluan itu, misalnya `qual_global`. Setelah pertanyaan itu dipilih, keempat konstruk memperoleh koefisien antara `r ang(min(h$tambahan$tables$redundancy$estimate))` dan `r ang(max(h$tambahan$tables$redundancy$estimate))`, semuanya di atas 0,708 (@sec-tb-redundansi).
 
 ## Langkah 6: model struktural {#sec-langkah-struktural}
 

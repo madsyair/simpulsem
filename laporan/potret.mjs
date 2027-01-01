@@ -128,6 +128,18 @@ await page.mouse.move(papan[0] + 30, papan[1] + 20, { steps: 6 });
 await shot('18-seret');
 await page.keyboard.press('Escape');
 await page.mouse.up();
+// Analisis tambahan: pertanyaan global, NCA, dan peta gabungannya dengan IPMA.
+await page.setInputFiles('#project-input', '/tmp/rep.json');
+await page.waitForSelector('#board .construct[data-name=CUSL]');
+await page.selectOption('#group-column', '');
+await page.selectOption('#nca', 'ce_fdh');
+await page.click('#guide-action');
+await guide('selesai');
+await page.click('#guide-action');
+await page.setViewportSize({ width: 1000, height: 2600 });
+await page.evaluate(() => { const akhir = [...document.querySelectorAll('#table-nca svg')].filter((svg) => svg.getAttribute('aria-label').endsWith('CUSL')); document.querySelector('#table-nca .slopes').replaceChildren(...akhir); });
+await page.locator('#table-nca .slopes').screenshot({ path: 'laporan/layar/20-nca.png' });
+await page.locator('#table-cipma svg').last().screenshot({ path: 'laporan/layar/21-cipma.png' });
 writeFileSync('laporan/data/waktu.json', JSON.stringify({ ...waktu, inti: cpus().length }));
 await browser.close();
 server.kill();

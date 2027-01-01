@@ -46,6 +46,9 @@ compare_groups <- function(data, model, group, settings = list(), cores = 1) {
 
 # Estimasi per kelompok dan gabungannya. Baris kelompok pertama selalu di atas.
 group_pair <- function(data, model, settings, group) {
+  # Pemeriksaan tambahan hanya untuk analisis utama.
+  settings$copula <- NULL
+  model$globals <- NULL
   labels <- group_labels(c(group$first, group$second))
   values <- group_labels(group$values)
   if (length(values) != nrow(data)) stop_user(say("The group column must have one value per respondent.", "Kolom kelompok harus punya satu nilai per responden."))

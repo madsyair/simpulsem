@@ -59,8 +59,9 @@ Keputusan yang mahal diubah dicatat sebagai *architecture decision record* (ADR)
 | 009 | Data adalah isi asli ditambah langkah yang dapat diulang | Setiap alat ditulis dua kali, dalam JavaScript dan R |
 | 010 | Setiap metode analisis membawa pengaturan, syarat, dan kalimatnya sendiri | Setiap metode harus menyatakan apa yang disediakannya |
 | 011 | Satu modul seretan untuk indikator, palet, kolom, dan langkah | Setiap seretan wajib punya padanan tanpa menyeret |
-| 012 | NCA, *copula*, dan FIMIX dengan R dasar (rencana) | Paket R menjadi pembanding, bukan engine |
+| 012 | NCA, *copula*, dan FIMIX dengan R dasar (FIMIX masih rencana) | Paket R menjadi pembanding, bukan engine |
 | 013 | Kemampuan yang belum ada mendapat versi sasaran | Sebuah butir dihapus dari daftar hanya setelah cocok dengan pembandingnya |
+| 014 | NCA dan *redundancy analysis* punya sampel ulang sendiri dalam daftar pekerjaan yang sama | Setiap analisis baru mendapat aliran acak sendiri |
 
 : Keputusan rancangan dan akibat yang diterima. {#tbl-adr}
 

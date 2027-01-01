@@ -1,3 +1,13 @@
+# SimpulSEM 0.5.1 (2027-01-01)
+
+- Necessary condition analysis (NCA): which constructs must reach a certain level before the target can be high. CE-FDH or CR-FDH ceiling line, effect size d with a permutation test, bottleneck tables, and a plot for every pair.
+- Combined importance-performance map (cIPMA): switch on both IPMA and NCA. White circles are necessary constructs; larger circles mean more respondents are below the level needed.
+- Redundancy analysis: click a formative construct and choose its overall question.
+- Gaussian copula: checks each path for endogeneity. Paths for which the method is unreliable are skipped with the reason.
+- CVPAT in every result: tests whether the model predicts better than the indicator averages and a linear model. In R, `compare_predictions()` compares two models.
+- An old error message now disappears when you press Calculate again.
+- All results that were already in 0.5.0 are identical for the same settings and random seed.
+
 # SimpulSEM 0.5.0 (2027-01-01)
 
 - Drag and drop: drag Reflective, Formative, Higher-order, or Moderation from the palette onto the canvas, and indicators onto a construct, the canvas, or back to the list. Column headers, history steps, and columns onto a preparation tool can be dragged too. It works by mouse and by touch (press and hold first, except on the palette and the canvas), and every drag has a keyboard or button equivalent.

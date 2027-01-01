@@ -75,3 +75,71 @@ test_that("F-11: MICOM sama dengan Henseler, Ringle & Sarstedt (2016)", {
   expect_published(micom$mean, c(-0.0641, 0.0595, 0.0720, -0.0967, -0.0597, -0.0542, -0.0227, -0.0098), 4)
   expect_published(micom$variance, c(0.1938, 0.1386, -0.1025, 0.2331, -0.0662, 0.0155, 0.0418, 0.1580), 4)
 })
+
+test_that("F-23: redundancy analysis sama dengan SmartPLS 4", {
+  case <- reputation()
+  drivers <- c(ATTR = 0.874, CSOR = 0.857, PERF = 0.811, QUAL = 0.805)
+  model <- case$model
+  constructs <- lapply(model$constructs, function(name) {
+    c(construct(name, model$indicators[[name]], model$mode[[name]]), if (name %in% names(drivers)) list(global = paste0(tolower(name), "_global")))
+  })
+  paths <- lapply(seq_len(nrow(model$index$edges)), function(k) model$constructs[model$index$edges[k, ]])
+  table <- redundancy_summary(estimate_pls(case$data, pls_model(constructs, paths)), list(level = 0.95))
+  expect_published(table$estimate[match(names(drivers), table$construct)], drivers)
+})
+
+# Model reputasi sederhana: tanpa keempat konstruk formatif.
+simple_reputation <- function(moderated = FALSE) {
+  items <- function(prefix, n) paste0(prefix, "_", seq_len(n))
+  constructs <- list(construct("COMP", items("comp", 3)), construct("LIKE", items("like", 3)), construct("CUSA", "cusa"), construct("CUSL", items("cusl", 3)))
+  paths <- list(c("COMP", "CUSA"), c("LIKE", "CUSA"), c("COMP", "CUSL"), c("LIKE", "CUSL"), c("CUSA", "CUSL"))
+  if (!moderated) return(pls_model(constructs, paths))
+  pls_model(c(constructs, list(construct("SC", items("switch", 4)))), c(paths, list(c("SC", "CUSL"))), list(c("CUSA", "SC", "CUSL")))
+}
+
+test_that("F-01: skor konstruk sama dengan CRP_dataset_std.csv dari pls-sem.net", {
+  # Semua 336 baris sudah dicocokkan (selisih terbesar 6e-10); di sini tiga baris pertama. File itu membakukan dengan pembagi n.
+  scores <- construct_scores(estimate_pls(reputation()$data, simple_reputation(), missing = "casewise"))
+  expect_identical(nrow(scores), 336L)
+  published <- rbind(c(-0.400551731, -1.570770026, -0.375374408, -1.164809961), c(1.068070125, 1.034623136, 1.317589366, 1.166567857),
+                     c(-1.066587296, 0.36641764, 0.471107479, 0.724694324))
+  expect_equal(unname(scores[1:3, c("COMP", "LIKE", "CUSA", "CUSL")] * sqrt(336 / 335)), published, tolerance = 1e-8)
+})
+
+test_that("F-09: koefisien, standard error, dan simple slopes sama dengan contoh SmartPLS 3", {
+  result <- run_analysis(reputation()$data, simple_reputation(TRUE), list(scheme = "factor", bootstrap = 1000))
+  paths <- result$tables$paths
+  # Tanda SC terbalik di contoh itu: arah skor konstruk memang sembarang.
+  expect_equal(paths$estimate[1:6], c(0.161973459525514, 0.423951302833396, -0.0167603454143465, 0.319514155880456, 0.462712356881953, 0.0724151860301351),
+               tolerance = 1e-6)
+  # SmartPLS 3 membakukan skor dengan pembagi n - 1 sebelum mengalikannya.
+  expect_equal(paths$estimate[7] * sqrt(343 / 344), -0.0718544900101258, tolerance = 1e-5)
+  expect_lt(max(abs(paths$se / c(0.0654, 0.0594, 0.0595, 0.0573, 0.0464, 0.0576, 0.0315) - 1)), 0.1)
+  expect_lt(max(abs(result$tables$slopes$se / c(0.0398, 0.0464, 0.0686) - 1)), 0.1)
+})
+
+test_that("F-14 dan F-21: cIPMA sama dengan template Excel Hauff dkk. (2024)", {
+  fit <- estimate_pls(reputation()$data, reputation()$model)
+  result <- ipma_analysis(fit, "1-7")
+  table <- result$table[result$table$target == "CUSL", ]
+  table <- table[match(c("COMP", "CUSA", "LIKE"), table$construct), ]
+  expect_published(table$importance, c(0.095, 0.608, 0.531))
+  expect_published(table$performance, c(67.725, 74.004, 57.541))
+  below <- vapply(c("COMP", "CUSA"), function(name) {
+    score <- result$scores[, name]
+    nca_below(score, nca_required(nca_layout(score), result$scores[, "CUSL"], "cr_fdh", 80))
+  }, 0)
+  expect_published(below, c(1.163, 6.105))
+})
+
+test_that("F-08: moderated mediation sama dengan contoh SmartPLS 4", {
+  base <- with_switching_costs()
+  constructs <- lapply(reputation()$model$constructs, function(name) construct(name, base$indicators[[name]], base$mode[[name]]))
+  edges <- reputation()$model$index$edges
+  paths <- lapply(seq_len(nrow(edges)), function(k) reputation()$model$constructs[edges[k, ]])
+  switching <- list(construct("SC", paste0("switch_", 1:4)))
+  found <- estimate_pls(reputation()$data, pls_model(c(constructs, switching), c(paths, list(c("SC", "CUSA"))), list(c("COMP", "SC", "CUSA"))))$paths
+  interaction <- found[grep("COMP . SC", rownames(found)), "CUSA"]
+  expect_published(c(found["COMP", "CUSA"], found["LIKE", "CUSA"], interaction, found["CUSA", "CUSL"]), c(0.095, 0.376, 0.057, 0.505))
+  expect_published(interaction * found["CUSA", "CUSL"], 0.029)
+})

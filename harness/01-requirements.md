@@ -40,10 +40,15 @@ Pengguna: mahasiswa dan dosen yang belum tentu bisa R. Tujuan: pengganti SmartPL
 | FR-034 | Membaca file SPSS (.sav, .zsav) beserta label, kode missing, dan tingkat pengukuran | AC-FR-034.1 sama dengan pyreadstat pada file contoh |
 | FR-035 | Menggabung file: menambah responden atau menambah kolom menurut ID | AC-FR-035.1 R = JavaScript; ID ganda dan ID tanpa pasangan disebutkan sebelum diterapkan |
 | FR-036 | Drag and drop untuk model, kolom, dan langkah (ADR-011) | AC-FR-036.1 model dari tetikus, papan ketik, dan sentuhan sama persis |
+| FR-037 | NCA: effect size, uji permutasi, bottleneck table, dan grafik (F-21) | AC-FR-037.1 sama dengan package NCA; AC-FR-037.2 hasil tidak bergantung pada banyaknya inti |
+| FR-038 | cIPMA: IPMA dan NCA dalam satu peta, sasaran dapat diubah | AC-FR-038.1 persentase di bawah tingkat yang diperlukan sama dengan hitungan langsung |
+| FR-039 | Gaussian copula untuk setiap jalur yang memenuhi syarat (F-22) | AC-FR-039.1 koefisien asli tidak berubah; AC-FR-039.2 jalur yang dilewati disebut beserta sebabnya |
+| FR-040 | Redundancy analysis dari pertanyaan global (F-23) | AC-FR-040.1 sama dengan `lm()` dan cSEM |
+| FR-041 | CVPAT terhadap dua pembanding, dan antara dua model di R (F-24) | AC-FR-041.1 sama dengan `t.test()` berpasangan |
 | NFR-004 | Kolom identitas tidak ikut ke laporan, skrip, dan data yang dibagikan | AC-NFR-004.1 diuji pada paket unduhan |
 | NFR-005 | Tabel dapat dipakai dengan papan ketik | AC-NFR-005.1 diuji di browser |
 | NFR-001 | Bootstrap 5.000 model 8 konstruk < 60 detik | AC-NFR-001.1 diukur |
 | NFR-002 | Data tidak keluar dari perangkat pengguna | AC-NFR-002.1 kebijakan CSP dan uji luring |
 | NFR-003 | Beban server tidak bertambah dengan banyaknya analisis | AC-NFR-003.1 server hanya membagikan berkas statis |
 
-Di luar cakupan v0.4: PLSc untuk interaksi dan higher-order construct, interaksi tiga arah, membandingkan tiga kelompok atau lebih sekaligus, NCA, FIMIX/POS, CTA, CVPAT, analisis redundansi, login pengguna.
+Di luar cakupan v0.5: PLSc untuk interaksi dan higher-order construct, interaksi tiga arah, membandingkan tiga kelompok atau lebih sekaligus, membandingkan dua model dengan CVPAT di aplikasi, FIMIX/POS, CTA, GSCA, CB-SEM, login pengguna.
