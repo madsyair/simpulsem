@@ -1,7 +1,7 @@
 // Memotret aplikasi sungguhan dalam bahasa Indonesia untuk laporan.
 // Jalankan dari akar repo setelah npm run build dan Rscript laporan/potret.R.
 import { spawn } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { chromium } from 'playwright';
 
@@ -57,6 +57,49 @@ for (const [file, kind] of [['/tmp/rep.json', 'utama'], ['/tmp/mod.json', 'moder
   }
   await page.setViewportSize({ width: 1000, height: 620 });
 }
+// Tahap Data: file yang sama dengan satu salah ketik dan kolom nama buatan.
+const [judul, ...isi] = readFileSync('/tmp/rep.csv', 'utf8').trim().split('\n');
+const letak = judul.replaceAll('"', '').split(',').indexOf('comp_2');
+const kotor = isi.map((baris, k) => { const sel = baris.split(','); if (k === 4) sel[letak] = '55'; return [`Responden ${k + 1}`, ...sel].join(','); });
+writeFileSync('/tmp/kotor.csv', [`Nama,${judul}`, ...kotor].join('\n'));
+await page.setViewportSize({ width: 1100, height: 760 });
+await page.click('nav [data-view=results]');
+await page.setViewportSize({ width: 1100, height: 2600 });
+await top('#table-assumptions');
+await shot('17-asumsi', '#table-assumptions');
+await page.setViewportSize({ width: 1100, height: 760 });
+await page.click('nav [data-view=data]');
+await page.click('#new-project');
+await page.setInputFiles('#csv-input', '/tmp/kotor.csv');
+await page.waitForSelector('#data-check:not([hidden])');
+const ya = page.locator('#data-notices .notice.warn button').first();
+if (await ya.count()) await ya.click();
+const alat = async (nama) => { await page.click('#prepare-menu summary'); await page.click(`#prepare-list button:has-text("${nama}")`); };
+await alat('Beri keterangan beberapa kolom');
+await page.click('#tool-fields button:has-text("Kosongkan")');
+for (const nama of ['comp_1', 'comp_2', 'comp_3']) await page.locator('#tool-columns label').filter({ hasText: new RegExp(`^${nama}$`) }).locator('input').check();
+await page.fill('#tool-low', '1');
+await page.fill('#tool-high', '7');
+await page.click('#tool-apply');
+await alat('Periksa semuanya');
+await shot('15-periksa');
+await page.click('#checks-list button:has-text("Buka selnya")');
+await shot('12-isi-data');
+await page.keyboard.type('5');
+await page.keyboard.press('Enter');
+await page.click('#tab-variables');
+await shot('13-variabel');
+await alat('Balik skor');
+await page.locator('#tool-columns label').filter({ hasText: /^comp_2$/ }).locator('input').check();
+await shot('14-balik-skor', '#tool-dialog');
+await page.click('#tool-apply');
+await alat('Saring responden');
+await page.selectOption('#tool-column', { label: 'servicetype' });
+await page.fill('#tool-values', '1');
+await page.fill('#tool-reason', 'penelitian hanya mencakup pelanggan prabayar');
+await page.click('#tool-apply');
+await page.click('#tab-history');
+await shot('16-riwayat');
 writeFileSync('laporan/data/waktu.json', JSON.stringify({ ...waktu, inti: cpus().length }));
 await browser.close();
 server.kill();

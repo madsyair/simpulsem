@@ -27,14 +27,16 @@ export function tableRows(table) {
 }
 
 export function tableElement(table) {
-  const head = asList(table.labels).map((label, k) => element('th', { scope: 'col', className: table.types[k] === 'text' ? '' : 'number' }, label));
-  const body = tableRows(table).map((row) => element('tr', {}, ...row.map(({ value, flag, type }) => {
-    const cell = element('td', { className: [type === 'text' ? '' : 'number', flag].filter(Boolean).join(' ') }, cellText(value, type));
+  const titles = asList(table.labels);
+  const wordy = table.types.length > 3 && table.types.every((type) => type === 'text');
+  const head = titles.map((label, k) => element('th', { scope: 'col', className: table.types[k] === 'text' ? '' : 'number' }, label));
+  const body = tableRows(table).map((row) => element('tr', {}, ...row.map(({ value, flag, type }, k) => {
+    const cell = element('td', { className: [type === 'text' ? '' : 'number', flag].filter(Boolean).join(' '), ...(wordy && { 'data-title': titles[k] }) }, cellText(value, type));
     if (flag) cell.append(element('span', { className: 'flag' }, ` (${statusText(flag).toLowerCase()})`));
     return cell;
   })));
   return element('div', { className: 'table-wrap', tabIndex: 0, role: 'region', 'aria-label': table.title },
-    element('table', {}, element('thead', {}, element('tr', {}, ...head)), element('tbody', {}, ...body)));
+    element('table', { className: wordy ? 'wordy' : '' }, element('thead', {}, element('tr', {}, ...head)), element('tbody', {}, ...body)));
 }
 
 /** @param {Array<Array>} rows baris-baris berisi teks, angka, atau null */

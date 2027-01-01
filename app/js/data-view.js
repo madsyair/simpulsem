@@ -118,6 +118,7 @@ export function createBlank(event) {
   byId('blank-dialog').close();
   replaceData(emptyDataset(names, count));
   showPanel('sheet');
+  byId('sheet-grid').focus();
 }
 
 export function applyCodesText(text) {

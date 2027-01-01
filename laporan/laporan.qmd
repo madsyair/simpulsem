@@ -59,6 +59,8 @@ source("siapkan.R")
 
 {{< include bab/06b-modularitas.qmd >}}
 
+{{< include bab/06c-data.qmd >}}
+
 {{< include bab/07-pembahasan.qmd >}}
 
 {{< include bab/08-evaluasi.qmd >}}

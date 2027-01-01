@@ -35,14 +35,14 @@ Isi dan ukuran setiap lapisan ada pada @tbl-lapisan-ukur.
 ```{r}
 #| label: tbl-lapisan-ukur
 #| tbl-cap: "Isi setiap lapisan engine, dari bawah ke atas."
-arti <- c("Pesan galat, dua bahasa, dan ambang", "Membaca data, memeriksa model dan pengaturan", "Algoritma dan statistik, tanpa kalimat penilaian",
+arti <- c("Pesan galat, dua bahasa, dan ambang", "Membaca dan menyiapkan data, memeriksa model dan pengaturan", "Algoritma dan statistik, tanpa kalimat penilaian",
           "Bentuk baku sebuah modul", "Tabel, status, dan temuan setiap analisis", "Mendaftarkan modul dan merangkai hasil", "Pertukaran data dengan browser")
 isi <- strsplit(m$lapisan$file, ", ")
 tabel(data.frame(m$lapisan$lapisan, arti, m$lapisan$n, vapply(isi, function(f) sum(m$r$baris[m$r$file %in% f]), 0L)),
       kolom = c("Lapisan", "Tugas", "File", "Baris"))
 ```
 
-Antarmuka JavaScript terdiri atas `r nrow(m$js)` file. Susunannya lebih longgar dan belum diberi lapisan resmi, tetapi polanya serupa. Di dasar ada `language.js` dan `dom.js`. Di atasnya ada fungsi murni seperti `model.js` dan `layout.js`, yang dapat diuji tanpa browser. Di puncak ada `main.js`, yang menyambungkan semuanya dan tidak dipakai oleh file mana pun.
+Antarmuka JavaScript terdiri atas `r nrow(m$js)` file. Susunannya lebih longgar, tetapi polanya serupa dan kini ikut diuji: tidak ada putaran, dan inti data di `prepare/` serta `dataset.js` tidak boleh mengenal layar. Di dasar ada `language.js` dan `dom.js`. Di atasnya ada fungsi murni seperti `model.js` dan `layout.js`, yang dapat diuji tanpa browser. Di puncak ada `main.js`, yang menyambungkan semuanya dan tidak dipakai oleh file mana pun.
 
 ## Kontrak, daftar, dan satu sumber {#sec-kontrak-modul}
 
@@ -154,6 +154,12 @@ potongan("tests/testthat/test-architecture.R", "pemeriksaan arah dan putaran (po
 
 Bagian pertama mencari pemakaian yang naik lapisan dan menyebut nama fungsinya bila ada. Bagian berikutnya melarang modul memakai modul lain dan pemanggilan lewat `simpulsem::`. Bagian terakhir mencari putaran dengan cara yang sama seperti [Algoritma](#alg-dag): buang berulang-ulang file yang tidak memakai file sisa lainnya; bila ada yang tidak dapat dibuang, di situ ada putaran. Aturan yang melarang model berputar ternyata berguna juga untuk kode yang memeriksanya.
 
+## Jejak kedua: pemeriksaan asumsi {#sec-jejak-asumsi}
+
+IPMA menyentuh tujuh file lama. Apakah itu nasib setiap analisis baru? Pemeriksaan asumsi, yang ditambahkan pada versi 0.4, menjadi pembandingnya. Hitungannya ada di `assumptions.R` dan penilaiannya di `module-assumptions.R`, keduanya baru. File lama yang berubah untuk menyambungkannya hanya `registry.R`, satu nama di satu baris. Dua file lain ikut disentuh karena ambang dan satu rumus yang sudah ada dipindahkan supaya dipakai bersama. Tidak ada baris JavaScript yang ditulis, tetapi tabelnya muncul di layar, laporan, CSV, dan Quarto.
+
+Perbedaannya menunjukkan batas kontrak dengan tepat. Analisis yang hanya menghasilkan tabel dan temuan sudah murah. Yang masih mahal adalah analisis dengan pengaturan, pekerjaan paralel, atau grafik sendiri.
+
 ## Yang belum modular {#sec-belum-modular}
 
 Uji tadi memeriksa empat hal: pemakaian ke lapisan atas, kaitan antarmodul, pemanggilan lewat `simpulsem::`, dan putaran. Masih ada kaitan yang lolos karena tidak melanggar aturan itu. `interpret.R`, `answers.R`, dan `analysis.R` memanggil beberapa modul dengan namanya, misalnya `measurement_module()` untuk memutuskan apakah pengukuran sudah layak. Jadi, kalimat "hanya `registry.R` yang mengenal modul" belum sepenuhnya benar. Kaitan ini mencerminkan kebutuhan nyata, yaitu urutan penilaian, dan belum punya tempat di kontrak.
@@ -165,57 +171,73 @@ Kekurangan lain yang sudah dikenali sebelumnya ada pada @tbl-belum-modular.
 | Pengaturan | Daftarnya ada di `settings.js`, `index.html`, dan `settings.R` | Tiga tempat diubah |
 | Pekerjaan paralel | `JOB_KINDS`, `run_job()`, dan `web_result()` mengenal setiap jenis | Tiga bagian diubah |
 | Grafik | `report.js` mengenal grafik setiap analisis | Satu file baru dan satu pendaftaran |
-| Penyiapan data | Membaca, mengodekan, dan memeriksa tercampur di `data.R` dan `data-view.js` | Alat baru menyentuh keduanya |
+| Metode | `web_estimate()`, `settings.js`, dan kalimat metode memanggil PLS langsung | GSCA dan CB-SEM belum dapat dipasang |
 
-: Bagian yang belum modular pada versi 0.3. {#tbl-belum-modular}
+: Bagian yang belum modular pada versi 0.4. {#tbl-belum-modular}
+
+Penyiapan data sudah keluar dari daftar ini. Alat baru kini satu objek dengan kontrak yang sama, ditambah satu fungsi R (@sec-kontrak-alat).
 
 ## Rencana sampai versi 1.0 {#sec-rencana-arsitektur}
 
-Mulai bagian ini, semua yang diuraikan adalah **rencana**. Rencananya memperluas gagasan yang sudah terbukti berguna untuk tabel ke tiga tempat lain, sehingga ada empat jenis modul dengan satu kontrak dan satu daftar masing-masing. Pada @fig-rencana, kotak bergaris penuh sudah ada dan kotak bergaris putus-putus belum.
+Mulai bagian ini, semua yang diuraikan adalah **rencana**. Pada @fig-rencana, kotak bergaris penuh sudah ada dan kotak bergaris putus-putus belum.
 
 ![Arsitektur sekarang (garis penuh) dan rencana (garis putus-putus) dengan versi sasarannya.](gambar/arsitektur-rencana){#fig-rencana width=88%}
 
-Jenis pertama adalah pembaca data, yang mengubah file menjadi dataset. CSV dan Excel sudah dapat dibaca, tetapi belum lewat kontrak; SPSS menyusul. Jenis kedua adalah alat penyiapan data, misalnya membalik skor. Jenis ketiga adalah modul analisis yang sekarang, dengan kontrak yang diperluas: modul menyatakan sendiri pengaturan, pekerjaan paralel, dan grafiknya. Jenis keempat adalah keluaran, seperti laporan HTML dan kelak Word. Inti hitung, pembagi pekerjaan, dan keadaan aplikasi tidak berubah.
-
 | Versi | Perubahan arsitektur | Fitur yang langsung memakainya |
 |:--|:-------------|:-----------|
-| 0.4 | Lapisan dataset dan riwayat; kontrak alat; uji arsitektur JavaScript | Editor data, metadata, menu Siapkan data |
-| 0.5 | Kontrak pembaca; kontrak analisis 2 (pengaturan dan pekerjaan) | Membaca SPSS, menggabung file |
-| 0.6 | Grafik umum; kontrak keluaran | Analisis baru, misalnya CVPAT dan NCA |
+| 0.5 | Kontrak metode, dengan PLS sebagai metode pertama; kontrak pembaca data | Membaca SPSS, menggabung file, skala per kolom untuk IPMA, *necessary condition analysis* (NCA), *Gaussian copula* |
+| 0.6 | Metode kedua menguji kontraknya | *Generalized structured component analysis* (GSCA), *drag and drop* menyeluruh |
+| 0.7 | Keluarga metode berbasis faktor; kontrak keluaran | SEM berbasis kovarians (CB-SEM) |
+| 0.8 | Tidak ada kontrak baru | *Finite mixture* PLS (FIMIX) |
 | 1.0 | Semua kontrak dibekukan; panduan menulis modul | Perbaikan dari uji pakai di kampus |
 
 : Tahapan rencana arsitektur. Semua baris belum dikerjakan. {#tbl-tahapan-arsitektur}
 
 Urutan pada @tbl-tahapan-arsitektur mengikuti satu aturan: kontrak baru hanya dibuat bersama fitur yang langsung memakainya. Kontrak tanpa pemakai hanyalah tebakan. Modul juga tidak akan dimuat dari internet, karena kode asing yang berjalan di halaman yang sama dapat membaca data responden. Modul dari pihak lain masuk lewat *pull request* yang ditinjau.
 
-Rencana ini dapat salah, dan ukuran kegagalannya ditetapkan sekarang. IPMA menjadi pembandingnya: tujuh file lama ikut berubah. Bila analisis baru pada versi 0.5 masih mengubah lebih dari satu file di luar modulnya selain daftar modul, kontrak 2 dinyatakan gagal dan ditinjau lagi. Ada juga bahaya dari arah sebaliknya. Kontrak yang terlalu umum lebih sulit dibaca daripada beberapa baris kode khusus. Karena itu, grafik umum ditunda sampai ada cukup banyak grafik untuk menunjukkan kesamaannya.
+## Kontrak metode: PLS, GSCA, dan CB-SEM {#sec-kontrak-metode}
 
-## Langkah pertama: editor data 0.4 {#sec-rancangan-data}
+Menambah CB-SEM tidak sama dengan menambah satu tabel. Misalnya, menu *weighting scheme* tidak bermakna di sana, sedangkan pilihan *estimator* belum ada tempatnya. Syarat modelnya pun berbeda. Bila perbedaan itu ditangani dengan `if` yang tersebar, setiap metode baru menambah cabang di puluhan tempat.
 
-Di versi 0.3, satu salah ketik harus diperbaiki di Excel, lalu filenya dibuka ulang. Perbaikan itu tidak meninggalkan jejak. Versi 0.4 dirancang untuk memindahkan pekerjaan tersebut ke dalam aplikasi sekaligus mencatatnya. Rancangannya sudah ditinjau satu putaran, yang menemukan 5 *blocker* dan 12 temuan *major*, lalu diperbaiki. Kodenya belum ada.
+Rencananya, satu metode membawa sendiri semua yang khas darinya: pengaturan (menunya dibuat dari daftar itu), alat kanvas yang berlaku, syarat model, perhitungan, pekerjaan paralel, dan kalimat metodenya. Bagian lain hanya mengenal kontraknya (ADR-010).
 
-Tahap Data akan mempunyai tiga tampilan: Isi data untuk melihat dan mengubah sel, Variabel untuk keterangan kolom, serta Struktur dan riwayat. Sketsa pertama ada pada @fig-sketsa-data.
+Modul hasil dipakai bersama, tetapi tidak semuanya cocok untuk semua metode. Pertanyaan yang diajukan modul karena itu bukan "metode apa ini", melainkan "apakah hasil ini punya *weight*". Jawabannya membagi metode menjadi dua keluarga (@tbl-keluarga).
 
-![Sketsa rancangan: tampilan Isi data dengan menu Siapkan data. Belum ada di aplikasi.](layar/12-sketsa-data.png){#fig-sketsa-data width=100%}
+| Yang tersedia | Berbasis komponen: PLS, GSCA | Berbasis faktor: CB-SEM |
+|:-----|:--------|:--------|
+| *Weight* dan skor konstruk | Ada | Tidak tunggal |
+| *Loading*, jalur, R² | Ada | Ada |
+| Standard error | Dari *bootstrap* | Dari rumus, atau *bootstrap* |
+| Ukuran kecocokan | SRMR; GSCA menambah FIT, AFIT, GFI | Chi-square, CFI, TLI, RMSEA, SRMR |
+| Modul yang dipakai | Semua | Tanpa MICOM, IPMA, dan PLSpredict |
 
-Angka 55 pada kolom berskala 1 sampai 5 langsung terlihat janggal bagi manusia, tetapi program memerlukan keterangan bahwa skalanya memang 1 sampai 5. Keterangan tentang data semacam ini disebut *metadata*. Rancangan menyimpan nama, label pertanyaan, tipe data, skala pengukuran, peran, rentang, label nilai, kode missing value, dan asal setiap kolom. Tipe data dan skala pengukuran dipisahkan karena menjawab hal yang berbeda. Kode 1 dan 2 untuk jenis kelamin bertipe angka, tetapi skalanya nominal, sehingga rata-ratanya tidak bermakna.
+: Kemampuan kedua keluarga metode menurut rancangan. {#tbl-keluarga}
 
-![Sketsa rancangan: metadata variabel dan riwayat persiapan. Belum ada di aplikasi.](layar/13-sketsa-variabel.png){#fig-sketsa-variabel width=100%}
+GSCA [@hwang2004] dikerjakan lebih dahulu karena paling dekat dengan PLS. Keduanya membentuk konstruk sebagai gabungan berbobot dari indikatornya; GSCA mencari bobot dan jalur sekaligus dengan meminimalkan satu kriteria. Sebagian besar modul dapat dipakai kembali, dan hasilnya dapat dicocokkan dengan paket cSEM. CB-SEM menyusul dengan lavaan [@rosseel2012] sebagai engine. Ukuran unduhan dan kecepatannya di WebAssembly belum diukur.
 
-Gagasan terpentingnya ada di bagian bawah @fig-sketsa-variabel. Data asli tidak pernah diubah. Setiap tindakan disimpan sebagai langkah, seperti resep, dan data yang dipakai model adalah data asli setelah semua langkah aktif dijalankan berurutan. Misalnya, data asli memuat 55. Langkah 1 menggantinya menjadi 5, dan langkah 2 membalik skor pada skala 1 sampai 5 dengan rumus 1 + 5 − 5, sehingga hasilnya 1. Bila langkah 1 dimatikan, langkah 2 menolak dijalankan karena 55 berada di luar skala, dan penolakan itu ditampilkan. Resep yang sama dapat diulang di R.
+### Kesesuaian dengan LISREL dan AMOS
 
-Menu Siapkan data mengelompokkan alatnya menurut pekerjaan, seperti pada @tbl-siapkan-data. Setiap alat mengikuti urutan yang sama: pilih kolom, atur, lihat keadaan sebelum dan sesudah, lalu terapkan.
+Pengguna CB-SEM akan membandingkan hasilnya dengan LISREL atau AMOS. Perbedaan kecil hampir pasti muncul, dan sebagian bukan kesalahan. Misalnya, dengan $n=75$, kovarians yang dibagi $n$ dan yang dibagi $n-1$ berbeda sekitar 1,3%. Bawaan lavaan memakai $n$, juga sebagai pengali chi-square; pilihan `likelihood = "wishart"` memakai $n-1$. Rencananya, perbedaan yang diketahui sebabnya ditangani dengan setelan yang tertulis jelas, sedangkan selisih lain ditelusuri sampai sebabnya ditemukan.
 
-| Kelompok | Alat | Versi |
-|:---|:---------------|:--|
-| Periksa | Nilai di luar skala, missing value, responden ganda, jawaban seragam, sebaran jawaban | 0.4.1 |
-| Baris | Saring responden, hapus responden terlalu kosong atau ganda | 0.4.1 |
-| Kolom | Nama dan tipe, angka untuk jawaban teks, balik skor, ubah kode, buat kelompok, hitung kolom baru, pisahkan kolom | 0.4.2 |
-| Simpan | CSV, Excel, *codebook*, dan skrip R persiapan | 0.4.2 |
-| Gabung | Tambah responden atau kolom dari file lain | 0.5 |
+| Contoh terbit | Yang dibandingkan | Batas selisih |
+|:-------|:---------|:-----|
+| Demokrasi politik (Bollen), n = 75 | Chi-square, derajat bebas, RMSEA, SRMR, *loading*, jalur | Chi-square 0,01; lainnya 0,001 |
+| Kemampuan mental (Holzinger dan Swineford) | Sama | Sama |
+| Keterasingan (Wheaton dkk.), dari matriks kovarians | Sama, ditambah *modification indices* | Sama |
+| Hasil lavaan di R biasa | Semua | 0,000001 |
 
-: Rancangan menu Siapkan data. {#tbl-siapkan-data}
+: Uji penerimaan yang direncanakan untuk CB-SEM. {#tbl-uji-cbsem}
 
-Memudahkan pengubahan data juga membuka jalan bagi kecurangan, misalnya menghapus responden sedikit demi sedikit sampai hasilnya signifikan. Rancangan tidak dapat mencegah niat itu, tetapi dapat membuatnya terlihat. Penghapusan wajib disertai alasan, langkah yang dibuat setelah hasil dilihat diberi tanda, dan laporan memuat jumlah responden asal beserta yang dihapus. Dua alat sengaja tidak disediakan: pengisian missing value di editor, karena akan membocorkan data uji pada PLSpredict, dan penghapusan *outlier* otomatis. Penyuntingan di luar aplikasi tetap tidak dapat diketahui.
+LISREL dan AMOS berbayar dan tidak dapat dijalankan dalam proyek ini, sehingga pembandingnya keluaran yang sudah diterbitkan. Karena itu, klaim yang kelak boleh dibuat terbatas pada contoh di @tbl-uji-cbsem.
 
-Beberapa hal belum terjawab. Waktu untuk mengulang riwayat yang panjang belum diukur, komponen tabelnya belum dipilih, dan sketsa untuk layar sempit belum dibuat. Jawabannya menunggu percobaan, bukan rancangan yang lebih rinci.
+### NCA, *Gaussian copula*, dan FIMIX
+
+Ketiganya sudah punya paket R yang dirakit ke WebAssembly: `NCA`, `REndo`, dan `seminrExtras`. Memuatnya langsung tampak paling mudah, tetapi setiap paket membawa 75 sampai 95 paket pendukung, sebagian besar untuk grafik dan halaman web. Rencananya sama dengan perlakuan terhadap cSEM: intinya ditulis dengan R dasar, dan paket tersebut menjadi pembanding pada uji rilis (ADR-012). NCA dapat memakai mesin permutasi yang sudah ada, dan *Gaussian copula* memakai *bootstrap* yang sama. FIMIX dikerjakan belakangan karena algoritmanya harus diulang dari banyak titik awal dan hasilnya mudah ditafsirkan berlebihan.
+
+### *Drag and drop* {#sec-rencana-seret}
+
+Sekarang file, indikator, konstruk, dan jalur sudah dapat diseret, tetapi setiap tempat menangani seretannya sendiri. Rencana versi 0.6 menyatukannya (ADR-011). Sumber seretan menyebut apa yang dibawanya, sasaran menyebut apa yang diterimanya, dan tindakannya memanggil fungsi yang sama dengan formulir. Dengan demikian, palet konstruk, urutan kolom, dan urutan langkah persiapan data dapat diseret tanpa menulis ulang pemeriksaan dan undo.
+
+Setiap seretan tetap mempunyai padanan klik dan papan ketik, sebab tidak semua orang dapat menyeret. Ujinya sederhana: model contoh dibuat sekali hanya dengan menyeret, sekali hanya dengan papan ketik, dan sekali dengan sentuhan di layar 360 piksel. Ketiganya harus menghasilkan model yang sama.
+
+Rencana ini dapat salah, dan ukuran kegagalannya ditetapkan sekarang. Pemindahan PLS ke kontrak metode harus menghasilkan angka yang identik dengan versi 0.4. Bila GSCA masih memerlukan perubahan di luar foldernya sendiri selain satu baris pendaftaran dan grafik baru, kontraknya dinyatakan gagal dan ditinjau lagi. Ada juga bahaya dari arah sebaliknya: kontrak yang terlalu umum lebih sulit dibaca daripada beberapa baris kode khusus.

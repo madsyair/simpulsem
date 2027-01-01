@@ -1,7 +1,7 @@
 # Modul asumsi: yang dapat diperiksa dari data, yang bukan syarat PLS-SEM, dan
 # yang hanya dapat dijawab oleh desain penelitian.
 
-common_method_warning <- function(vif) max(vif) >= VIF_COMMON_METHOD
+common_method_warning <- function(vif) !anyNA(vif) && max(vif) >= VIF_COMMON_METHOD
 bent_targets <- function(p) names(p)[!is.na(p) & p < LINEARITY_ALPHA]
 
 assumption_row <- function(assumption, check, value, verdict, status = "") data.frame(assumption, check, value, verdict, status)
@@ -13,8 +13,12 @@ overlap_row <- function(assumption, check, vif) {
 
 method_row <- function(common) {
   warned <- common_method_warning(common)
+  assumption <- say("Relationships do not come only from measuring everything the same way", "Hubungan tidak muncul hanya karena cara pengukurannya sama")
+  if (anyNA(common)) {
+    return(assumption_row(assumption, "Common method bias: full collinearity VIF", number_text(NA), say("Too few respondents to check", "Responden terlalu sedikit untuk diperiksa")))
+  }
   assumption_row(
-    say("Answers not driven by the questionnaire itself", "Jawaban tidak didorong oleh kuesionernya"),
+    assumption,
     say("Common method bias: highest full collinearity VIF (%s)", "Common method bias: full collinearity VIF tertinggi (%s)", names(which.max(common))),
     number_text(max(common), 2),
     if (warned) say("Review", "Tinjau") else say("Below the guideline of %s", "Di bawah pedoman %s", number_text(VIF_COMMON_METHOD, 1)), if (warned) "warn" else ""
@@ -25,14 +29,14 @@ linearity_row <- function(p, target) {
   verdict <- if (is.na(p[[target]])) {
     say("Cannot be tested", "Tidak dapat diuji")
   } else if (target %in% bent_targets(p)) {
-    say("Review", "Tinjau")
+    say("May be curved", "Mungkin melengkung")
   } else {
-    say("No problem found", "Tidak ada masalah")
+    say("No sign of a curve", "Tidak ada tanda melengkung")
   }
   assumption_row(
     say("Straight-line relationships", "Hubungan berbentuk garis lurus"),
-    say("Ramsey RESET for \"%s\", adjusted p value", "Ramsey RESET untuk \"%s\", p value disesuaikan", target),
-    number_text(p[[target]]), verdict, if (target %in% bent_targets(p)) "warn" else ""
+    say("Adjusted p value of Ramsey RESET for \"%s\"; below %s may mean a curve", "P value Ramsey RESET (disesuaikan) untuk \"%s\"; di bawah %s berarti mungkin melengkung", target, number_text(LINEARITY_ALPHA, 2)),
+    p_text(p[[target]]), verdict, if (target %in% bent_targets(p)) "warn" else ""
   )
 }
 
@@ -46,7 +50,7 @@ assumption_rows <- function(fit, level) {
   rbind(
     assumption_row(say("Enough respondents", "Responden cukup"),
                    say("Smallest coefficient found with %s power", "Koefisien terkecil yang ditemukan dengan power %s", percent_text(POWER)),
-                   number_text(detectable_path(fit$n, level)), say("Compare with the effect you expect", "Bandingkan dengan pengaruh yang Anda perkirakan")),
+                   number_text(detectable_path(fit$n, level)), say("Paths weaker than this are easily missed", "Jalur yang lebih lemah dari ini mudah terlewat")),
     overlap_row(say("Predictors do not overlap", "Prediktor tidak tumpang tindih"),
                 say("Highest VIF between predictors", "VIF tertinggi antarprediktor"), max(fit$vif, na.rm = TRUE)),
     if (length(formative)) overlap_row(say("Formative indicators do not overlap", "Indikator formatif tidak tumpang tindih"),
@@ -64,13 +68,16 @@ assumption_rows <- function(fit, level) {
 
 judge_assumptions <- function(fit) {
   common <- full_collinearity(fit)
-  bent <- bent_targets(linearity_tests(fit))
+  p <- linearity_tests(fit)
+  bent <- bent_targets(p)
   found <- c(
     if (common_method_warning(common)) list(finding("warn", say("Possible common method bias", "Kemungkinan common method bias"), say(
       paste("The highest full collinearity VIF is %s (\"%s\"), at or above the guideline of %s. The constructs may be related partly because they were measured",
-            "in the same way, or because two of them are nearly the same. Check how the data were collected and compare the questions."),
+            "in the same way, or because two of them are nearly the same. Strong real relationships (R-square around 0.70 or more) raise this VIF too.",
+            "Check how the data were collected and compare the questions."),
       paste("Full collinearity VIF tertinggi %s (\"%s\"), mencapai pedoman %s. Hubungan antarkonstruk mungkin sebagian muncul karena diukur",
-            "dengan cara yang sama, atau karena dua konstruk hampir sama. Periksa cara pengumpulan datanya dan bandingkan pertanyaannya."),
+            "dengan cara yang sama, atau karena dua konstruk hampir sama. Hubungan yang memang kuat (R-square sekitar 0,70 atau lebih) juga menaikkan VIF ini.",
+            "Periksa cara pengumpulan datanya dan bandingkan pertanyaannya."),
       number_text(max(common), 2), names(which.max(common)), number_text(VIF_COMMON_METHOD, 1)
     ), "assumptions")),
     if (length(bent)) list(finding("warn", say("Some relationships may be curved", "Sebagian hubungan mungkin melengkung"), say(
@@ -82,12 +89,17 @@ judge_assumptions <- function(fit) {
     ), "assumptions"))
   )
   if (length(found)) return(found)
-  list(finding("info", say("Assumptions checked", "Asumsi sudah diperiksa"), say(
-    paste("No sign of common method bias or curved relationships was found. That is not proof that they are absent: moderate bias often stays below the guideline.",
-          "Whether respondents are independent and no important predictor is missing depends on your study design."),
-    paste("Tidak ditemukan tanda common method bias atau hubungan yang melengkung. Ini bukan bukti keduanya tidak ada: bias yang sedang sering tetap di bawah pedoman.",
-          "Apakah responden saling bebas dan tidak ada prediktor penting yang terlewat bergantung pada desain penelitian Anda.")
-  ), "assumptions"))
+  # Yang tidak dapat diuji tidak boleh ikut dinyatakan bersih.
+  clean <- c(
+    if (!anyNA(common)) say("No sign of common method bias was found; that is not proof that it is absent, because moderate bias often stays below the guideline.",
+                            "Tidak ditemukan tanda common method bias; ini bukan bukti bahwa bias itu tidak ada, karena bias yang sedang sering tetap di bawah pedoman."),
+    if (any(!is.na(p))) say("No sign of curved relationships was found for %s.", "Tidak ditemukan tanda hubungan yang melengkung untuk %s.", quote_list(names(p)[!is.na(p)])),
+    if (anyNA(common)) say("There are too few respondents to check common method bias.", "Responden terlalu sedikit untuk memeriksa common method bias."),
+    if (anyNA(p)) say("Straight-line relationships could not be tested for %s.", "Bentuk garis lurus tidak dapat diuji untuk %s.", quote_list(names(p)[is.na(p)])),
+    say("Whether respondents are independent and no important predictor is missing depends on your study design.",
+        "Apakah responden saling bebas dan tidak ada prediktor penting yang terlewat bergantung pada desain penelitian Anda.")
+  )
+  list(finding("info", say("Assumptions checked", "Asumsi sudah diperiksa"), paste(clean, collapse = " "), "assumptions"))
 }
 
 assumption_tables <- function() {

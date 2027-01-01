@@ -206,8 +206,7 @@
     <h2 id="answers-title" data-id="Beri angka pada jawaban teks">Give the text answers numbers</h2>
     <p data-id="Isi angka untuk setiap jawaban sesuai skala kuesioner Anda, misalnya 1 untuk Sangat tidak setuju. Jawaban yang salah ketik diberi angka yang seharusnya. Yang dikosongkan tidak diubah.">Enter the number for each answer on your scale, e.g. 1 for Strongly disagree. Give misspelled answers the number they should have. Answers left blank are not converted.</p>
     <div id="answers-list"></div>
-    <p class="error dialog-error" role="alert"></p>
-    <div class="row"><button type="submit" class="primary" data-id="Terapkan">Apply</button><button type="button" id="answers-cancel" data-id="Batal">Cancel</button></div>
+    <div class="row"><p class="error dialog-error" role="alert"></p><button type="submit" class="primary" data-id="Terapkan">Apply</button><button type="button" id="answers-cancel" data-id="Batal">Cancel</button></div>
   </form>
 </dialog>
 <dialog id="tool-dialog" aria-labelledby="tool-title">
@@ -219,8 +218,7 @@
     <div id="tool-preview" class="preview" aria-live="polite"></div>
     <div id="tool-reason-field"><label class="field" for="tool-reason" data-id="Alasan (masuk ke laporan)">Reason (will appear in the report)</label><input id="tool-reason" autocomplete="off" maxlength="300"></div>
     <p id="tool-late" class="notice warn" data-id="Anda sudah melihat hasil. Menghapus responden sesudahnya dicatat di laporan.">You have already seen results. Removing respondents now will be noted in the report.</p>
-    <p class="error dialog-error" role="alert"></p>
-    <div class="row"><button type="submit" id="tool-apply" class="primary" data-id="Terapkan">Apply</button><button type="button" id="tool-cancel" data-id="Batal">Cancel</button></div>
+    <div class="row"><p class="error dialog-error" role="alert"></p><button type="submit" id="tool-apply" class="primary" data-id="Terapkan">Apply</button><button type="button" id="tool-cancel" data-id="Batal">Cancel</button></div>
   </form>
 </dialog>
 <dialog id="checks-dialog" aria-labelledby="checks-title">
@@ -237,8 +235,7 @@
     <label class="field" for="blank-rows" data-id="Banyaknya responden">Number of respondents</label>
     <input id="blank-rows" type="number" min="1" max="10000" value="100">
     <p class="muted" data-id="Kolom dan responden dapat ditambah kapan saja, termasuk dengan paste dari Excel.">You can add columns and respondents at any time, also by pasting from Excel.</p>
-    <p class="error dialog-error" role="alert"></p>
-    <div class="row"><button type="submit" class="primary" data-id="Buat tabel">Create table</button><button type="button" id="blank-cancel" data-id="Batal">Cancel</button></div>
+    <div class="row"><p class="error dialog-error" role="alert"></p><button type="submit" class="primary" data-id="Buat tabel">Create table</button><button type="button" id="blank-cancel" data-id="Batal">Cancel</button></div>
   </form>
 </dialog>
 <dialog id="column-dialog" aria-labelledby="column-title">
@@ -247,8 +244,7 @@
     <label class="field" for="column-name" data-id="Nama">Name</label><input id="column-name" autocomplete="off">
     <label class="field" for="column-type" data-id="Tipe">Type</label>
     <select id="column-type"><option value="number" data-id="Angka">Number</option><option value="text" data-id="Teks">Text</option><option value="date" data-id="Tanggal">Date</option><option value="logical" data-id="Benar/salah">True/false</option></select>
-    <p class="error dialog-error" role="alert"></p>
-    <div class="row"><button type="submit" class="primary" data-id="Tambah">Add</button><button type="button" id="column-cancel" data-id="Batal">Cancel</button></div>
+    <div class="row"><p class="error dialog-error" role="alert"></p><button type="submit" class="primary" data-id="Tambah">Add</button><button type="button" id="column-cancel" data-id="Batal">Cancel</button></div>
   </form>
 </dialog>
 <dialog id="reason-dialog" aria-labelledby="reason-text">
@@ -256,8 +252,7 @@
     <h2 id="reason-text"></h2>
     <label class="field" for="reason" data-id="Alasan (masuk ke laporan)">Reason (will appear in the report)</label><input id="reason" autocomplete="off" maxlength="300">
     <p id="reason-late" class="notice warn" data-id="Anda sudah melihat hasil. Menghapus responden sesudahnya dicatat di laporan.">You have already seen results. Removing respondents now will be noted in the report.</p>
-    <p class="error dialog-error" role="alert"></p>
-    <div class="row"><button type="submit" class="primary" data-id="Hapus">Remove</button><button type="button" id="reason-cancel" data-id="Batal">Cancel</button></div>
+    <div class="row"><p class="error dialog-error" role="alert"></p><button type="submit" class="primary" data-id="Hapus">Remove</button><button type="button" id="reason-cancel" data-id="Batal">Cancel</button></div>
   </form>
 </dialog>
 <dialog id="help-dialog" aria-label="Help / Bantuan">

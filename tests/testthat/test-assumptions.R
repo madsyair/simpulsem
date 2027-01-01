@@ -57,3 +57,15 @@ test_that("FR-031: tabel asumsi jujur tentang yang tidak dapat diuji", {
   expect_equal(vapply(judge_assumptions(fit), function(f) f$status, ""), rep("warn", length(judge_assumptions(fit))))
   expect_gte(sum(assumption_rows(fit, 0.95)$status == "warn"), 1)
 })
+
+test_that("FR-031: yang tidak diuji tidak dinyatakan bersih", {
+  example <- example_survey(200)
+  two <- pls_model(list(construct("I", paste0("IMA", 1:3)), construct("L", paste0("LOY", 1:3))), list(c("I", "L")), list(c("I", "I", "L")))
+  found <- judge_assumptions(estimate_pls(example$data, two))[[1]]
+  expect_match(found$text, "tidak dapat diuji")
+  expect_no_match(found$text, "melengkung")
+  fit <- estimate_pls(example$data, example$model)
+  fit$n <- 2 * length(fit$model$constructs) - 1
+  expect_true(all(is.na(full_collinearity(fit))))
+  expect_false(common_method_warning(full_collinearity(fit)))
+})

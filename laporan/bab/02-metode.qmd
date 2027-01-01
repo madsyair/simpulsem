@@ -21,21 +21,22 @@ DSRM terdiri atas enam aktivitas: identifikasi masalah, penetapan tujuan solusi,
 
 : Aktivitas DSRM dan artefaknya {#tbl-dsrm}
 
-## Tiga iterasi {#sec-iterasi}
+## Empat iterasi {#sec-iterasi}
 
-Alur DSRM diulang tiga kali. Setiap ulangan menghasilkan satu *increment*, yaitu bagian aplikasi yang sudah utuh dan dapat dipakai. Lingkup ketiganya diringkas pada @tbl-iterasi.
+Alur DSRM diulang empat kali. Setiap ulangan menghasilkan satu *increment*, yaitu bagian aplikasi yang sudah utuh dan dapat dipakai. Lingkupnya diringkas pada @tbl-iterasi.
 
 | Versi | Cakupan | Rumus | Kebutuhan baru |
 |------|-----------------|-------|---------|
 | 0.1 | Estimasi PLS dan PLSc, penilaian pengukuran dan struktural, *bootstrapping*, PLSpredict, kanvas, dua bahasa, browser dan desktop | F-01 sampai F-08 | FR-001 sampai FR-016, NFR-001 sampai NFR-003 |
 | 0.2 | Moderasi, *quadratic effect*, *higher-order construct*, file Excel, gambar PNG, pemecahan menjadi modul | F-09, F-10 | FR-017 sampai FR-020 |
 | 0.3 | Perbandingan dua kelompok dan *importance-performance map* | F-11 sampai F-14 | FR-021, FR-022 |
+| 0.4 | Editor dan penyiapan data, riwayat langkah, format file sendiri, laporan Quarto, pemeriksaan asumsi | F-15 sampai F-20 | FR-023 sampai FR-031, NFR-004, NFR-005 |
 
 : Cakupan setiap iterasi {#tbl-iterasi}
 
 Iterasi pertama memuat perubahan rancangan terbesar. Tinjauan putaran pertama menemukan enam *blocker* unik, di antaranya kode jawaban kosong yang ikut dihitung sebagai jawaban dan pekerjaan pengguna yang mudah hilang. Atas permintaan pemilik proyek untuk meringankan server, dan karena banyak temuan bersumber pada server hitung, server itu dihapus lalu diganti R versi WebAssembly (ADR-003). Pada iterasi ini, evaluasi sampai mengubah arsitektur.
 
-Iterasi kedua menambah analisis yang mengubah cara model dihitung, sehingga estimasi disusun bertahap dan setiap analisis dipindahkan ke modulnya sendiri (ADR-006). Iterasi ketiga memerlukan pengambilan sampel ulang jenis baru. Karena itu, pekerjaan paralel dibuat umum, tidak lagi khusus untuk *bootstrapping* (ADR-007), dan file engine disusun berlapis (@sec-modularitas). Iterasi keempat, yaitu editor data dan menu penyiapan data, sudah dirancang, tetapi belum dikodekan, sehingga tidak termasuk hasil yang dievaluasi di sini.
+Iterasi kedua menambah analisis yang mengubah cara model dihitung, sehingga estimasi disusun bertahap dan setiap analisis dipindahkan ke modulnya sendiri (ADR-006). Iterasi ketiga memerlukan pengambilan sampel ulang jenis baru. Karena itu, pekerjaan paralel dibuat umum, tidak lagi khusus untuk *bootstrapping* (ADR-007), dan file engine disusun berlapis (@sec-modularitas). Iterasi keempat memindahkan penyiapan data ke dalam aplikasi. Di sini persoalannya bukan lagi rumus, melainkan jejak: setiap perubahan harus dapat diulang di R, terlihat di laporan, dan tidak membawa identitas responden (@sec-data-editor).
 
 ## V-Model di dalam setiap *increment* {#sec-vmodel}
 

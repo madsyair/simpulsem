@@ -1,0 +1,136 @@
+# Editor dan Penyiapan Data {#sec-data-editor}
+
+Sebelum versi 0.4, satu salah ketik harus diperbaiki di Excel, lalu filenya dibuka ulang. Angkanya benar, tetapi tidak ada yang tahu apa yang pernah diubah. Bab ini menjelaskan cara aplikasi memperbaiki data sekaligus menyimpan jejaknya, serta bukti bahwa jejak itu dapat diulang di R.
+
+## Resep, bukan hanya masakan {#sec-riwayat-langkah}
+
+Misalnya, jawaban responden ke-5 tertulis 55 pada skala 1 sampai 7. Peneliti menggantinya menjadi 5, lalu membalik skor pertanyaan itu karena kalimatnya bernada negatif: $1+7-5=3$. Bila yang disimpan hanya angka 3, pembaca tidak dapat membedakan perbaikan yang wajar dari perubahan yang sembarangan.
+
+Karena itu, aplikasi menyimpan resepnya. Isi asli file tidak pernah diubah. Setiap tindakan menjadi satu langkah, dan data untuk model adalah isi asli setelah semua langkah yang aktif dijalankan berurutan (@fig-riwayat). Mematikan satu langkah berarti memasak ulang tanpa bahan itu.
+
+![Isi asli tetap 55. Data untuk model lahir dari langkah yang dijalankan berurutan, dan langkah yang sama ditulis sebagai R script.](gambar/riwayat){#fig-riwayat width=100%}
+
+Mengulang semua langkah setiap kali satu sel disunting terdengar boros. Hasil setiap langkah karena itu diingat selama masukannya sama, sehingga menambah langkah kesepuluh hanya menjalankan langkah kesepuluh. Kolom yang tidak berubah juga dipakai bersama, tidak disalin. Inti pengulangannya ada pada [Algoritma](#alg-replay).
+
+::: {.algoritma #alg-replay judul="Menjalankan riwayat langkah"}
+**Masukan**: isi asli, kode missing value, dan daftar langkah.
+
+**Keluaran**: tabel akhir, atau nomor langkah yang gagal beserta alasannya.
+
+1. Mulai dari isi asli; ganti kode missing value dengan kosong; tandai kolom yang tampak seperti identitas.
+2. Untuk setiap langkah aktif, periksa kolom yang dipakainya: masih ada dan tipenya cocok.
+3. Bila langkah ini sudah pernah dijalankan pada tabel yang sama, pakai hasil yang diingat.
+4. Bila belum, jalankan. Bila gagal, berhenti dan laporkan alasannya; langkah sesudahnya tidak dijalankan.
+5. Terapkan lagi kode missing value pada nilai yang baru dimasukkan.
+:::
+
+Langkah 2 tampak berlebihan sampai dicoba. Pada tinjauan pertama, seorang pemeriksa menyaring responden dengan jawaban paling sedikit 3, lalu mematikan langkah yang mengubah jawaban teks menjadi angka. Teks "Setuju" dibandingkan dengan angka 3, tidak ada yang cocok, dan aplikasi menampilkan nol responden tanpa pesan. Sekarang perubahan seperti itu ditolak dengan menyebut langkah yang memerlukannya.
+
+## Satu alat, satu kontrak {#sec-kontrak-alat}
+
+Menu Siapkan data memuat alat pada @tbl-alat. Semuanya mematuhi kontrak yang sama, seperti modul analisis di @sec-kontrak-modul: menyusun formulirnya, menjalankan perubahan, menulis kalimat untuk riwayat, dan menulis padanannya dalam R.
+
+| Kelompok | Alat |
+|:---|:--------------------|
+| Periksa | Periksa semuanya: nilai di luar skala, missing value, responden ganda, jawaban seragam, ejaan kategori, sebaran jawaban |
+| Kolom | Beri keterangan beberapa kolom, balik skor, ubah kode, buat kelompok dari angka, hitung kolom baru, pisahkan jawaban pilihan ganda |
+| Responden | Saring, hapus yang banyak kosong, hapus yang ganda |
+| Simpan | Data untuk SimpulSEM, Excel beserta *codebook*, CSV, R script |
+
+: Alat di menu Siapkan data. {#tbl-alat}
+
+Balik skor menjadi contohnya. Rumusnya $x'=a+b-x$ (F-17), dengan $a$ dan $b$ batas skala **yang tertulis di kuesioner**, bukan nilai yang kebetulan muncul. Bila tidak seorang pun menjawab 7 pada skala 1 sampai 7, memakai nilai terbesar di data akan mengubah 6 menjadi 1, padahal seharusnya 2. Aplikasi menebak batasnya, tetapi pengguna yang menerapkannya (@fig-balik).
+
+![Dialog balik skor. Setiap alat menampilkan keadaan sebelum dan sesudah dari data yang sebenarnya sebelum diterapkan.](layar/14-balik-skor.png){#fig-balik width=75%}
+
+Di R, alat yang sama adalah fungsi pendek:
+
+```{r}
+#| results: asis
+kode("R/prepare.R", "reverse_score")
+```
+
+Kolom asalnya tidak ditimpa. Hasilnya kolom baru, dan di model kolom asal digantikan hasilnya secara otomatis. Membalik kolom yang sudah hasil pembalikan ditolak, sebab pembalikan kedua hanya mengembalikan skor semula.
+
+Setiap kolom juga punya keterangan atau *metadata*: nama, bunyi pertanyaan, tipe data, peran, skala pengukuran, batas skala, label nilai, dan kode missing value (@fig-variabel). Tipe data dan skala pengukuran dipisahkan karena menjawab hal yang berbeda. Kode 1 dan 2 untuk jenis kelamin bertipe angka, tetapi skalanya nominal, sehingga rata-ratanya tidak bermakna.
+
+![Tabel Variabel. Tanda tanya berarti tebakan aplikasi dari isi kolom, yang menunggu keputusan pengguna.](layar/13-variabel.png){#fig-variabel width=100%}
+
+Tabel Isi data dibuat sendiri, tanpa pustaka luar. Hanya baris dan kolom yang terlihat yang digambar. Pada uji browser, data 10.000 responden kali 200 kolom tergulir dengan median 33 milidetik per dua gambar, dan menyunting satu sel selesai dalam 75 milidetik (ADR-009).
+
+## Dua bahasa, satu jawaban {#sec-js-r}
+
+Aplikasi menjalankan langkah dalam JavaScript, sedangkan pembaca laporan mengulangnya di R. Rumus yang sama belum tentu memberi angka yang sama. Cara mengujinya bukan membaca kodenya, melainkan mengacaknya: susun tabel acak dan urutan langkah acak, jalankan di kedua tempat, lalu bandingkan setiap sel.
+
+Pemeriksa menjalankan 1.499 urutan acak dan menemukan 45 yang berbeda (sumber: `harness/reviews/putaran-v0.4.md` dan laporan pemeriksa). Tiga penyebabnya memberi pelajaran.
+
+1. **Angka menjadi teks.** R menulis 100000 sebagai `1e+05`. Kelompok bernama "100000" lalu tidak ditemukan.
+2. **Koma desimal.** Teks "3,5" dibaca 3,5 oleh aplikasi, tetapi menjadi kosong di R tanpa pesan.
+3. **Pembulatan di batas.** `rowSums()` di R memakai presisi lebih tinggi daripada penjumlahan biasa. Rata-rata yang seharusnya tepat 4 dapat jatuh sedikit di bawahnya di satu tempat dan tepat 4 di tempat lain. Saringan "paling sedikit 4" kemudian menyisakan jumlah responden yang berbeda.
+
+Setelah diperbaiki, 2.499 urutan acak menyisakan dua perbedaan. Satu menyangkut angka di atas 15 digit hasil pengurangan, dan satu lagi berupa tabel tanpa responden, keadaan yang ditolak aplikasi. Selain uji acak, satu skenario yang memakai enam belas fungsi R persiapan disimpan di repositori dan dijalankan pada setiap perubahan kode.
+
+## Memeriksa tanpa memutuskan {#sec-periksa-data}
+
+"Periksa semuanya" mencari masalah, lalu menunjukkan tempatnya (@fig-periksa). Aplikasi tidak pernah menghapus sendiri.
+
+![Hasil pemeriksaan data reputasi yang sengaja diberi satu salah ketik.](layar/15-periksa.png){#fig-periksa width=100%}
+
+Dua pemeriksaan memakai rumus. Yang pertama *skewness* dan *excess kurtosis* dengan koreksi sampel [@joanes1998]. Misalnya, hampir semua orang menjawab 7 dan sedikit yang menjawab 1. Ekornya memanjang ke kiri, dan *skewness*-nya negatif. Dengan momen $m_r=\frac1n\sum_i(x_i-\bar x)^r$, $g_1=m_3/m_2^{3/2}$, dan $g_2=m_4/m_2^2-3$:
+
+$$
+G_1=\frac{\sqrt{n(n-1)}}{n-2}\,g_1,\qquad G_2=\frac{n-1}{(n-2)(n-3)}\{(n+1)g_2+6\}.
+$$ {#eq-bentuk}
+
+Keduanya hanya ditampilkan sebagai informasi. PLS-SEM tidak mensyaratkan data normal, jadi sebaran yang timpang bukan alasan menghapus responden.
+
+Yang kedua jawaban seragam (F-16): responden yang memberi jawaban sama untuk semua pertanyaan yang diisinya. Perhitungannya memakai skor **sebelum** dibalik. Responden yang mencentang 4 di semua baris tanpa membaca akan terlihat beragam setelah sebagian skornya dibalik menjadi 2.
+
+Seberapa sering tanda itu keliru? Pemeriksa membuat data kuesioner tanpa responden ganda dan tanpa jawaban asal. Pada skala 1 sampai 5 dengan tiga pertanyaan per konstruk, responden yang "sama dengan responden lain" muncul di seluruh data buatan itu, rata-rata 13 dari 300 orang. Jawaban yang sama ternyata lazim pada kuesioner pendek. Karena itu, kesamaan jawaban kini hanya menjadi catatan. Peringatan baru muncul bila identitasnya juga sama, misalnya alamat e-mail.
+
+Dua hal sengaja tidak disediakan. Editor tidak mengisi missing value, sebab pengisian sebelum analisis membocorkan data uji ke PLSpredict. Editor juga tidak menghapus pencilan atau jawaban seragam secara otomatis, sebab keputusan itu harus dapat dipertanggungjawabkan peneliti.
+
+## Membuat pilihan terlihat {#sec-pilihan-terlihat}
+
+Memudahkan penghapusan responden juga memudahkan kecurangan: hapus sedikit, hitung, lihat, ulangi sampai signifikan. Aplikasi tidak dapat membaca niat, tetapi dapat mencatat perbuatan. Setiap penghapusan meminta alasan, dan langkah yang dibuat setelah hasil dilihat diberi tanda (@fig-riwayat-layar).
+
+![Struktur dan riwayat. Alasan dan jumlah responden yang dihapus ikut ke laporan.](layar/16-riwayat.png){#fig-riwayat-layar width=100%}
+
+Rancangan pertamanya bocor. Pemeriksa membuat tiga saringan, melihat hasil masing-masing, lalu menghapus dua yang tidak menguntungkan. Laporan hanya menyebut yang tersisa. Undo bahkan lebih rapi lagi menutup jejaknya. Sekarang setiap versi data yang pernah dihitung dicatat terpisah dari undo, dan laporan menyebut banyaknya.
+
+Laporan juga memuat koefisien jalur dengan dan tanpa responden yang dihapus. Selisih yang kecil belum berarti aman. Dalam satu simulasi pemeriksa, koefisien hanya berubah 0,044, tetapi *p value*-nya berpindah dari 0,061 ke 0,006. Karena itu, catatan tabelnya mengatakan bahwa signifikansi tidak ikut dibandingkan dan menunjukkan cara memeriksanya. Penyuntingan di luar aplikasi tetap tidak dapat diketahui, dan laporan mengatakannya.
+
+## Identitas responden {#sec-identitas}
+
+File kuesioner sering memuat nama, e-mail, atau nomor telepon. Kolom yang namanya atau isinya mirip identitas disamarkan di layar dan dibuang dari laporan, R script, serta data yang dibagikan.
+
+Menyembunyikan satu kolom ternyata jauh lebih sulit daripada kedengarannya. Dalam dua putaran tinjauan, pemeriksa menemukan nama responden di tempat-tempat berikut:
+
+- langkah sunting yang mencatat nilai lama dan baru;
+- kolom salinan hasil ubah kode;
+- kolom yang diganti nama dari "Nama" menjadi "Responden", sehingga tidak lagi dikenali;
+- kolom e-mail yang semua selnya dikosongkan, padahal isi aslinya masih ikut tersimpan;
+- paket analisis yang dibuat sebelum kolomnya dinyatakan sebagai identitas.
+
+Perbaikannya mengubah pendekatan. Data yang dibagikan tidak lagi dibuat dengan membuang bagian yang diketahui, tetapi disusun ulang dari langkah yang benar-benar berlaku. Penghapusan berdasarkan nama ditulis ulang menjadi daftar nomor responden. Status identitas dikunci sejak pertama kali dikenali, dan hanya pengguna yang dapat mencabutnya. Pengenalannya tetap tebakan: kolom identitas bernama tidak lazim dan berisi teks bebas dapat lolos, sehingga pengguna tetap perlu memeriksa.
+
+## Format file sendiri {#sec-format-file}
+
+Sejak versi 0.4, aplikasi memakai dua format file. Keduanya arsip ZIP, seperti `.xlsx`, yang isinya CSV dan JSON (@tbl-format).
+
+| Isi arsip | `.simpul` (project) | `.simpuldata` (data) |
+|:-----|:-----------|:-----------|
+| `data.csv` | Isi asli data | Isi asli tanpa kolom identitas, kecuali diminta |
+| `data.json` | Kolom dan langkah | Kolom dan langkah yang berlaku |
+| `project.json` | Metode, model, pengaturan, kelompok | Tidak ada |
+| `simpulsem.json`, `README.txt` | Nomor format dan penjelasan | Sama |
+
+: Isi kedua format file, format nomor 4. {#tbl-format}
+
+Alasannya umur simpan. Bila SimpulSEM kelak tidak ada lagi, data dan modelnya tetap dapat dibaca dengan program pembuka ZIP dan penyunting teks. Setiap file di dalam arsip membawa nilai pemeriksa (CRC-32), jadi file yang rusak ditolak, bukan dibaca sebagian. Isi arsip diperlakukan sebagai masukan yang tidak dapat dipercaya: bentuk setiap langkah diperiksa, dan teks dari file tidak dapat menyisipkan kode ke R script.
+
+Hasil analisis dapat diunduh sebagai paket berisi R script, data, dan laporan dalam bentuk Quarto [@quarto] serta R Markdown. Laporan itu menghitung ulang semuanya ketika dirender, sehingga angka di dalamnya tidak dapat berbeda dari kodenya.
+
+## Batas {#sec-data-batas}
+
+Gabung file dan pembacaan SPSS belum ada. Satu sel tidak dapat berisi rumus. Saringan hanya memakai satu syarat per langkah; syarat "dan" ditulis sebagai dua langkah, sedangkan syarat "atau" antarkolom belum tersedia. Batas skala yang sudah dicatat di tabel Variabel belum dipakai oleh IPMA. Semua uji dijalankan di Chromium.

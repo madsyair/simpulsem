@@ -37,3 +37,15 @@ Semua temuan putaran 1 tertutup, kecuali butir GUI 4 (layar sempit) dan 6. Temua
 | 12 temuan kecil | minor | Diperbaiki |
 
 Sesudah putaran 2 ditambahkan pemeriksaan asumsi (F-15, F-19, F-20), yang ikut ditinjau pada putaran 3.
+
+## Putaran 3 (2027-01-01): CHANGES-REQUESTED
+
+Temuan putaran 2 tertutup, kecuali letak teks galat dan judul campuran pada paste. Uji acak dengan seed baru: 2.997 urutan, 1 beda (pecahan di atas 15 digit). VIF dan RESET sama dengan `lm()` dan `anova()`. Temuan baru:
+
+| Temuan | Tingkat | Tindakan |
+|---|---|---|
+| Paste `4x, 2, 3, 5` menganggap salah ketik sebagai judul dan menggeser jawaban ke responden lain | major | Judul hanya ditebak bila kolom tujuan masih kosong; selain itu ditolak dengan saran |
+| Hubungan yang kuat (R-square sekitar 0,70) disebut kemungkinan common method bias | major | Kalimat temuan dan F-19 menyebut kemungkinan itu |
+| Temuan asumsi menyatakan tidak ada hubungan melengkung padahal tidak diuji | major | Hanya konstruk yang diuji yang disebut; yang tidak diuji dikatakan tidak dapat diuji |
+| Versi data dihitung ganda setelah `.simpuldata` tanpa identitas dibuka | major | Sidik versi dipisah per kolom; kolom yang tidak ikut dibuang dari sidik |
+| Teks galat tertutup bilah tombol; tabel asumsi sulit dibaca pada 360 px; p value 0,000; VIF tak hingga pada sampel sangat kecil; tabel baru tetap tergulir; fokus hilang setelah membuat tabel | minor | Diperbaiki |

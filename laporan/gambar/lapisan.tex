@@ -12,11 +12,11 @@
 \begin{document}\begin{tikzpicture}[node distance=5mm]
 \tikzset{lapis/.style={draw=biru,fill=langit,rounded corners=3pt,text width=128mm,minimum height=11mm,inner sep=4pt}}
 \node[lapis](g){\textbf{Jembatan web}\\\texttt{webapp.R}};
-\node[lapis,below=of g](f){\textbf{Penyusun hasil}\\\texttt{analysis.R, registry.R, interpret.R, answers.R, crosscheck.R}};
-\node[lapis,below=of f,fill=krem,draw=jingga](e){\textbf{Modul analisis}\\\texttt{module-solution, -measurement, -structural, -moderation, -mediation, -prediction, -ipma, -groups}};
+\node[lapis,below=of g](f){\textbf{Penyusun hasil}\\\texttt{analysis.R, registry.R, interpret.R, answers.R, report.R, crosscheck.R}};
+\node[lapis,below=of f,fill=krem,draw=jingga](e){\textbf{Modul analisis}\\\texttt{module-solution, -assumptions, -measurement, -structural, -moderation, -mediation, -prediction, -ipma, -groups}};
 \node[lapis,below=of e](d){\textbf{Kontrak modul}\\\texttt{modules.R}};
-\node[lapis,below=of d](c){\textbf{Hitung}\\\texttt{algorithm.R, estimate.R, quality.R, bootstrap.R, groups.R, predict.R, ipma.R}};
-\node[lapis,below=of c](b){\textbf{Data dan model}\\\texttt{data.R, model.R, parameters.R, settings.R, example.R}};
+\node[lapis,below=of d](c){\textbf{Hitung}\\\texttt{algorithm.R, estimate.R, quality.R, bootstrap.R, groups.R, predict.R, ipma.R, assumptions.R}};
+\node[lapis,below=of c](b){\textbf{Data dan model}\\\texttt{data.R, prepare.R, model.R, parameters.R, settings.R, example.R}};
 \node[lapis,below=of b](a){\textbf{Dasar}\\\texttt{utils.R, language.R, thresholds.R}};
 \foreach \x/\y in {g/f,f/e,e/d,d/c,c/b,b/a}\draw[garis](\x)--(\y);
 \draw[garis]($(g.north east)+(6mm,0)$)--node[ket,right,text width=24mm]{boleh memakai lapisan mana pun di bawahnya, tidak pernah ke atas}($(a.south east)+(6mm,0)$);

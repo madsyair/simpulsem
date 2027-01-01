@@ -29,6 +29,9 @@ number_text <- function(x, digits = 3) {
   ifelse(is.na(x), "\u2013", formatC(x, format = "f", digits = digits, decimal.mark = mark))
 }
 
+# P value yang sangat kecil tidak ditulis 0,000.
+p_text <- function(p) ifelse(!is.na(p) & p < 0.001, paste("<", number_text(0.001)), number_text(p))
+
 percent_text <- function(x) {
   percent <- 100 * x
   paste0(number_text(percent, if (abs(percent - round(percent)) < 1e-9) 0 else 1), "%")

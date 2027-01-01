@@ -8,7 +8,7 @@ import { t } from './language.js';
 import * as edit from './model.js';
 import { withoutIdentities } from './prepare/replay.js';
 import { validSettings, writeSettings } from './settings.js';
-import { app, blankImport, blankProject, commit, restoreVersions, state, versions } from './state.js';
+import { app, blankImport, blankProject, commit, restoreVersions, state, versions, versionsFor } from './state.js';
 import * as store from './store.js';
 import { renameFinished } from './toolbar.js';
 
@@ -134,7 +134,8 @@ export const sharedDataset = (withIdentity) => (withIdentity ? state.project.dat
 
 export async function saveData(withIdentity) {
   const { codes } = state.project;
-  download(fileName('simpuldata'), await pack(sharedDataset(withIdentity), null, { codes, versions: versions() }));
+  const shared = sharedDataset(withIdentity);
+  download(fileName('simpuldata'), await pack(shared, null, { codes, versions: versionsFor(shared) }));
 }
 
 export function openProject(project) {

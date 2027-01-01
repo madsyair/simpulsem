@@ -22,7 +22,7 @@ Pertama, tidak ada pengamatan terhadap pengguna sungguhan. Aplikasi yang hitunga
 
 Kedua, metode yang tersedia belum lengkap. Peneliti yang memerlukan PLSc untuk model berinteraksi, perbandingan tiga kelompok, NCA, atau analisis heterogenitas masih memerlukan perangkat lain.
 
-Ketiga, versi `r h$versi` lolos tinjauan independen pada putaran ketiga, tetapi pemeriksanya agen sejenis, dan pemeriksaan laporan sesudahnya masih menemukan satu *blocker* di jembatan web, yang kemudian diperbaiki dan diberi uji. Kesalahan lain yang belum ditemukan tetap mungkin ada. Laporan gerbang mutu juga belum dibuat ulang untuk versi ini (@sec-harness).
+Ketiga, pemeriksanya agen sejenis. Pada versi `r h$versi`, dua putaran pertama menemukan enam *blocker*, sebagian di antaranya lahir dari perbaikan putaran sebelumnya. Kesalahan lain yang belum ditemukan tetap mungkin ada. Laporan gerbang mutu juga belum dibuat ulang untuk versi ini (@sec-harness).
 
 Di luar itu, aplikasi tidak dapat memperbaiki rancangan penelitian. Koefisien yang dihitung dengan benar dari data yang buruk tetap tidak menjawab pertanyaan penelitian, dan hubungan dalam satu survei tidak menunjukkan sebab-akibat.
 
@@ -34,8 +34,8 @@ Aktivitas terakhir DSRM adalah menyampaikan hasilnya kepada pihak yang dapat mem
 
 Langkah pertama sebaiknya menutup celah bukti, baru kemudian menambah fitur. Uji pakai paling mendesak. Beberapa mahasiswa diminta menyelesaikan satu analisis dari file mentah sampai kalimat kesimpulan tanpa bantuan, lalu dicatat di mana mereka berhenti dan kesimpulan apa yang mereka tulis. Uji itu dinyatakan berhasil bila sebagian besar peserta menyelesaikan analisis tanpa bantuan dan kesimpulannya sesuai dengan hasil; batas pastinya ditetapkan pemilik proyek sebelum uji dimulai. Berikutnya, satu model dihitung langsung di SmartPLS dengan beberapa pengaturan. Uji browser juga perlu diperluas ke Firefox dan Safari.
 
-Versi 0.4 direncanakan menambah editor data. Sekarang, satu sel yang salah harus diperbaiki di Excel, lalu filenya dibuka ulang. Dengan editor itu, pengguna dapat mengetik, memperbaiki, dan melihat seluruh data beserta metadatanya: label, tipe data, skala pengukuran, peran, dan kode *missing value*. Menu Siapkan data menyediakan alat untuk memeriksa, mengubah kode, membalik skor, dan menyaring responden. Setiap perubahan disimpan sebagai langkah yang dapat dimatikan dan diulang di R.
+Dari sisi kemampuan, langkah berikutnya adalah kontrak metode. PLS dipindahkan ke kontrak itu tanpa mengubah satu angka pun, lalu GSCA dan CB-SEM menyusul (@sec-kontrak-metode). Untuk CB-SEM, kesesuaian dengan keluaran terbit LISREL dan AMOS menjadi syarat sebelum dirilis. Pembacaan SPSS dan penggabungan file melengkapi penyiapan data, sedangkan NCA, *Gaussian copula*, dan *drag and drop* menyeluruh sudah punya rancangan dan jadwalnya (@sec-rencana-arsitektur).
 
-Kemampuan itu membawa bahaya baru, sebab menghapus responden sampai hasilnya signifikan menjadi lebih mudah. Rancangannya mewajibkan alasan untuk setiap penghapusan, menandai langkah yang dibuat setelah hasil dilihat, dan memuat jumlah responden yang dihapus di laporan. Penyuntingan di luar aplikasi tetap tidak dapat diketahui. Rancangan lengkapnya beserta tahapan sampai versi 1.0 ada di @sec-modularitas. Semuanya masih rencana dan akan melewati pemeriksaan yang sama dengan rumus-rumus sebelumnya.
+Semuanya masih rencana dan akan melewati pemeriksaan yang sama dengan rumus-rumus sebelumnya.
 
 Bagi dosen dan pengembang yang ingin melanjutkan, titik masuk yang disarankan adalah satu rumus. Rumus itu dapat diikuti dari @sec-lampiran ke sumber, fungsi, dan ujinya, lalu kodenya diubah dengan sengaja untuk melihat uji mana yang gagal. Dari situ terlihat apa yang sudah dijaga dan apa yang belum.

@@ -95,7 +95,9 @@ Pengguna memilih file CSV. Fungsi `openCsv()` mengirim isinya ke `web_import()`,
 
 Data memuat `r h$n` responden. Aplikasi menemukan angka −99 pada kolom yang jawaban lainnya berada di antara 1 dan 7, lalu menanyakan artinya. Pertanyaan ini penting. Misalnya, empat responden menjawab 5, 6, 7, dan −99. Rata-ratanya menjadi −20,25, padahal tiga orang yang menjawab rata-rata memberi 6. Satu kode yang salah baca sudah cukup untuk merusak rata-rata, dan korelasi ikut rusak. Setelah pengguna menekan "Ya, jadikan missing value", `r utama$sample$n_missing` sel pada indikator model dianggap kosong. Tidak ada responden yang dibuang: `r utama$sample$n_used` dari `r utama$sample$n_total` dipakai, dan sel kosong diganti rata-rata indikatornya.
 
-Kolom `serviceprovider` diberi kode P2 karena namanya terlalu panjang untuk gambar. Kolom `servicetype` berisi dua nilai, sehingga nanti dapat dipakai sebagai kelompok.
+Kolom `serviceprovider` diberi kode P2 karena namanya terlalu panjang untuk gambar. Kolom `servicetype` berisi dua nilai, sehingga nanti dapat dipakai sebagai kelompok. Isi setiap sel dapat dilihat dan disunting di tabel yang sama (@fig-isi-data); cara perubahannya dicatat dibahas di @sec-data-editor.
+
+![Tabel Isi data. Ringkasan di bawahnya mengikuti kolom yang dipilih.](layar/12-isi-data.png){#fig-isi-data width=100%}
 
 ## Langkah 2: menyusun model {#sec-langkah-model}
 
@@ -338,7 +340,7 @@ Hasil yang tampak lebih rapi ini tidak otomatis berarti modelnya lebih baik. R²
 
 ## Langkah 13: laporan dan pengulangan di R {#sec-langkah-laporan}
 
-Pengguna dapat mengunduh laporan HTML, semua tabel dalam CSV, dan skrip R. Laporan memakai tabel dan temuan yang sama dengan layar. Bagian metodenya mencatat weighting scheme, cara menangani nilai kosong, banyaknya sampel bootstrap, random seed, kelompok, dan versi engine.
+Pengguna dapat mengunduh laporan HTML, semua tabel dalam CSV, skrip R, dan paket analisis Quarto. Laporan memakai tabel dan temuan yang sama dengan layar. Bagian metodenya mencatat weighting scheme, cara menangani nilai kosong, banyaknya sampel bootstrap, random seed, kelompok, dan versi engine.
 
 Aplikasi juga menyediakan contoh kalimat seperti "`r utama$sentences[10]`" Untuk jalur yang tidak signifikan kalimatnya berbunyi: "`r utama$sentences[11]`" Kata yang dipakai adalah "berhubungan", bukan "berpengaruh", dan kalimat hanya dibuat bila bootstrap sudah dijalankan dan tidak ada masalah berat.
 

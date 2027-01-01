@@ -89,6 +89,29 @@ h$banding$csem <- do.call(rbind, lapply(list(c("path", FALSE), c("factor", FALSE
   cek <- crosscheck_csem(estimate_pls(data, if (s[2]) reflektif else model, s[1], as.logical(s[2])))
   data.frame(skema = s[1], metode = if (s[2]) "PLSc" else "PLS", selisih_maks = cek$max_difference)
 }))
+# Taraf dan daya pemeriksaan asumsi (F-19, F-20) pada data buatan yang hubungannya diketahui.
+ulang_asumsi <- function(n, melengkung = 0, likert = FALSE, geser = 0, metode = 0, ulang = 600) {
+  satu <- function() {
+    a <- rnorm(n); b <- .4 * a + sqrt(1 - .16) * rnorm(n); bersama <- rnorm(n)
+    y <- .4 * a + .3 * b + melengkung * (a^2 - 1) + .75 * rnorm(n); z <- .5 * y / sd(y) + sqrt(.75) * rnorm(n)
+    ukur <- function(x, nama) {
+      isi <- replicate(4, sqrt(1 - metode) * (.8 * as.numeric(scale(x)) + .6 * rnorm(n)) + sqrt(metode) * bersama)
+      if (likert) isi[] <- as.numeric(cut(isi + geser, c(-Inf, -1.5, -.5, .5, 1.5, Inf)))
+      stats::setNames(as.data.frame(isi), paste0(nama, 1:4))
+    }
+    f <- estimate_pls(cbind(ukur(a, "A"), ukur(b, "B"), ukur(y, "Y"), ukur(z, "Z")),
+                      pls_model(lapply(c("A", "B", "Y", "Z"), function(k) konstruk(k, paste0(k, 1:4))), list(c("A", "Y"), c("B", "Y"), c("Y", "Z"))))
+    c(lengkung = min(linearity_tests(f)) < LINEARITY_ALPHA, bias = common_method_warning(full_collinearity(f)))
+  }
+  rowMeans(replicate(ulang, satu()))
+}
+set.seed(1)
+h$asumsi_simulasi <- list(
+  lurus = ulang_asumsi(200), lurus_besar = ulang_asumsi(1000), likert = ulang_asumsi(200, likert = TRUE), timpang = ulang_asumsi(1000, likert = TRUE, geser = 1.5),
+  lengkung = ulang_asumsi(200, melengkung = .2), lengkung_likert = ulang_asumsi(200, melengkung = .2, likert = TRUE),
+  metode30 = ulang_asumsi(200, metode = .3), metode50 = ulang_asumsi(200, metode = .5)
+)
+h$asumsi <- list(vif = full_collinearity(fit), p = linearity_tests(fit))
 h$ukuran_kelompok <- c("1" = sum(data$servicetype == 1), "2" = sum(data$servicetype == 2))
 source("laporan/modular.R")
 h$modular <- ukur_modular()

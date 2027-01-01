@@ -54,6 +54,9 @@ Keputusan yang mahal diubah dicatat sebagai *architecture decision record* (ADR)
 | 006 | Satu analisis adalah satu file `module-*.R` | Modul baru harus mengikuti kontrak yang sama |
 | 007 | Semua sampel ulang menjadi daftar pekerjaan umum | Perbandingan dibatasi pada dua kelompok sekali hitung |
 | 008 | File engine disusun dalam tujuh lapisan satu arah | Setiap file baru harus punya lapisan; dijaga uji otomatis |
+| 009 | Data adalah isi asli ditambah langkah yang dapat diulang | Setiap alat ditulis dua kali, dalam JavaScript dan R |
+| 010 | Setiap metode analisis membawa pengaturan, syarat, dan kalimatnya sendiri (rencana) | PLS harus dipindahkan dahulu tanpa mengubah angka |
+| 011, 012 | Modul seretan bersama; NCA, *copula*, dan FIMIX dengan R dasar (rencana) | Paket R menjadi pembanding, bukan engine |
 
 : Keputusan rancangan dan akibat yang diterima. {#tbl-adr}
 
@@ -249,22 +252,9 @@ Mengganti bahasa tidak menghitung ulang. R menyimpan objek hasil terakhir, dan `
 
 ## Struktur project file {#sec-project}
 
-Project disimpan sebagai satu file JSON berakhiran `.simpulsem.json`. Isinya keadaan kerja, bukan hasil hitungan, seperti pada @tbl-project. Setelah project dibuka, pengguna menekan Hitung lagi; dengan random seed yang ikut tersimpan, versi engine yang sama memberi angka yang sama.
+Project disimpan sebagai file `.simpul`, arsip ZIP berisi CSV dan JSON yang isinya diuraikan di @sec-format-file. Yang disimpan adalah keadaan kerja, bukan hasil hitungan: data asli, langkah persiapan, model, kelompok, dan pengaturan. Setelah project dibuka, pengguna menekan Hitung lagi; dengan random seed yang ikut tersimpan, versi engine yang sama memberi angka yang sama.
 
-| Bagian | Isi |
-|:----|:----------------|
-| `format` | Nomor format, sekarang 3 |
-| `raw`, `categories` | Data angka per kolom dan kolom teks yang dapat menjadi kelompok |
-| `codes`, `keptCodes`, `answers` | Kode kosong, kode yang dinyatakan sebagai jawaban, dan angka untuk jawaban teks |
-| `import` | Catatan pembacaan file, misalnya kolom yang diabaikan |
-| `model` | Konstruk beserta letaknya, jalur, dan interaksi |
-| `comparison` | Kolom kelompok dan kedua kelompok yang dipilih |
-| `settings` | Metode, bootstrap, confidence level, random seed, dan skala IPMA |
-| `manual` | Penanda bahwa pengguna menata letak sendiri |
-
-: Isi project file format 3. {#tbl-project}
-
-Format 2 menambahkan interaksi dan higher-order construct, format 3 menambahkan perbandingan kelompok, dan format lama tetap dapat dibuka. Project dari versi yang lebih baru ditolak dengan anjuran memperbarui aplikasi.
+Format 1 sampai 3, dari versi 0.1 sampai 0.3, berupa satu file JSON dan tetap dapat dibuka. Riwayatnya kosong karena dahulu tidak dicatat. Sejak format 4, file juga mencatat metode analisisnya. Versi sekarang hanya mengenal PLS; project dari versi yang punya metode lain ditolak dengan anjuran memperbarui aplikasi, bukan dihitung sebagai PLS.
 
 File project diperlakukan sebagai masukan yang tidak dapat dipercaya. `validModel()` membangun ulang model dari awal dengan fungsi yang sama seperti tindakan pengguna, sehingga jalur berputar atau interaksi tanpa main effect di dalam file tetap tertolak. Pengaturan yang tidak dikenal diganti nilai bawaan. Bila file ditolak, pekerjaan yang sedang terbuka tidak tersentuh.
 

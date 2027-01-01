@@ -52,6 +52,8 @@ function draw() {
   const current = table();
   const rows = order();
   const grid = byId('sheet-grid');
+  // Tabel baru mulai dari atas; posisi gulir tidak dapat diatur selama tabel tersembunyi.
+  if (view.rewind && grid.offsetParent) { grid.scrollTop = 0; grid.scrollLeft = 0; view.rewind = false; }
   const size = { width: NUMBERS + current.columns.length * COLUMN, height: HEAD + rows.length * ROW };
   const first = clamp(Math.floor(grid.scrollTop / ROW) - 3, rows.length);
   const last = Math.min(rows.length, first + Math.ceil(grid.clientHeight / ROW) + 7);
@@ -149,7 +151,7 @@ export function showCell({ row, column }) {
 
 export function renderSheet() {
   const current = table();
-  if (view.cells !== state.project.dataset.cells) Object.assign(view, { cells: state.project.dataset.cells, at: { row: 0, column: 0 }, from: null, order: null, shown: false });
+  if (view.cells !== state.project.dataset.cells) Object.assign(view, { cells: state.project.dataset.cells, at: { row: 0, column: 0 }, from: null, order: null, shown: false, rewind: true });
   byId('sheet-reveal').checked = view.shown;
   if (view.order && !columnOf(current, view.order.id)) view.order = null;
   view.at = { row: clamp(view.at.row, current.rows.length - 1), column: clamp(view.at.column, current.columns.length - 1) };
@@ -256,10 +258,15 @@ function paste(text) {
   const current = table();
   const { top, left } = block();
   const all = readClipboard(text);
-  // Baris judul dari Excel dilewati: sama dengan nama kolom tujuannya, atau satu-satunya teks di atas angka.
+  // Baris judul dari Excel dilewati bila sama dengan nama kolom tujuannya. Judul lain hanya ditebak
+  // untuk kolom yang masih kosong: pada kolom berisi, salah tebak menggeser jawaban ke responden lain.
   const below = (k) => all.slice(1).map((row) => row[k] ?? '').filter((cell) => cell.trim() !== '');
-  const isTitle = (cell, k) => cell === current.columns[left + k]?.name || (!parseCell(cell, 'number') && below(k).length > 0 && below(k).every((value) => parseCell(value, 'number')));
-  const hasHead = all.length > 1 && all[0].every((cell, k) => cell.trim() !== '' && isTitle(cell.trim(), k));
+  const head = all[0].map((cell) => cell.trim());
+  const overNumbers = (_, k) => below(k).length > 0 && below(k).every((value) => parseCell(value, 'number'));
+  const isNamed = head.every((cell, k) => cell === current.columns[left + k]?.name);
+  const areEmpty = current.columns.slice(left, left + head.length).every(({ id }) => current.cells[id].every((value) => value === null));
+  const looksLikeTitles = areEmpty && head.every((cell) => cell !== '' && !parseCell(cell, 'number')) && head.some(overNumbers);
+  const hasHead = all.length > 1 && (isNamed || looksLikeTitles);
   const pasted = hasHead ? all.slice(1) : all;
   const width = Math.max(...pasted.map((row) => row.length));
   if (left + width > current.columns.length) {
@@ -276,7 +283,10 @@ function paste(text) {
   const cells = pasted.flatMap((row, r) => columns.map((column, c) => {
     const parsed = parseCell(row[c] ?? '', types.has(column.id) ? 'text' : column.type);
     const place = r < places.length ? current.rows[places[r]] : fresh[r - places.length];
-    if (!parsed) throw new Error(t(`Nothing was pasted: "${row[c]}" does not fit ${column.name}, respondent ${place}. Expected ${typeHint(column.type)}.`, `Tidak ada yang ditempel: "${row[c]}" tidak sesuai untuk ${column.name}, responden ${place}. Seharusnya ${typeHint(column.type)}.`));
+    if (!parsed) {
+      const hint = r === 0 && overNumbers(null, c) ? t(' If the first row holds titles, copy the block without it.', ' Bila baris pertama berisi judul, salin bloknya tanpa baris itu.') : '';
+      throw new Error(t(`Nothing was pasted: "${row[c]}" does not fit ${column.name}, respondent ${place}. Expected ${typeHint(column.type)}.${hint}`, `Tidak ada yang ditempel: "${row[c]}" tidak sesuai untuk ${column.name}, responden ${place}. Seharusnya ${typeHint(column.type)}.${hint}`));
+    }
     return [place, column.id, parsed.value];
   }));
   addDataSteps([...typeSteps(types), ...(fresh.length ? [['addRows', { rows: fresh }]] : []), ['edit', { cells }]]);

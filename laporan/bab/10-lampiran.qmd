@@ -22,7 +22,9 @@ lamp <- list(
   "F-11" = list("MICOM", c("compositional_correlation", "micom_table")),
   "F-12" = list("Permutation test", c("permutation_draw", "difference_table")),
   "F-13" = list("Bootstrap MGA", "bootstrap_probability"),
-  "F-14" = list("IPMA", "ipma_analysis")
+  "F-14" = list("IPMA", "ipma_analysis"),
+  "F-19" = list("Full collinearity VIF", "full_collinearity"),
+  "F-20" = list("Ramsey RESET", "linearity_tests")
 )
 lamp_r <- list.files("../R", "\\.R$", full.names = TRUE)
 lamp_isi <- lapply(lamp_r, readLines, encoding = "UTF-8")

@@ -33,6 +33,11 @@ export const model = () => state.project.model;
 // undo, supaya percobaan yang diurungkan tetap tercatat di laporan.
 const calculated = new WeakMap();
 export const versions = () => calculated.get(state.project.dataset?.cells) ?? [];
+/** Versi untuk data yang dibagikan: kolom yang tidak ikut dibuang dari sidiknya, supaya data yang sama tetap dikenali. */
+export const versionsFor = ({ columns }) => {
+  const kept = new Set(columns.map(({ id }) => id));
+  return [...new Set(versions().map((text) => text.split(' ').filter((part, k) => k === 0 || kept.has(part.split('=')[0])).join(' ')))];
+};
 export const restoreVersions = (cells, list) => calculated.set(cells, list);
 /** Hasil pernah dilihat untuk data ini; langkah data sesudahnya ditandai. */
 export const hasSeenResults = () => versions().length > 0;
@@ -40,7 +45,7 @@ export const hasSeenResults = () => versions().length > 0;
 export function dataVersion() {
   const { table } = prepared();
   const { columns, cells } = state.project.dataset;
-  return { cells, mark: [mark(table.rows), ...columns.map(({ id }) => mark(table.cells[id] ?? []))].join(' ') };
+  return { cells, mark: [mark(table.rows), ...columns.map(({ id }) => `${id}=${mark(table.cells[id] ?? [])}`)].join(' ') };
 }
 /** Mencatat versi yang selesai dihitung; mengembalikan banyaknya versi. */
 export function recordVersion({ cells, mark: now }) {
