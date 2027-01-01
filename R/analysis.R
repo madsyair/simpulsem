@@ -60,12 +60,13 @@ analysis_result <- function(fit, settings, bootstrap = NULL, prediction = try_pr
     findings <- append(findings, in_stage("solution", list(failed_bootstrap())), 1)
   }
   answers <- path_answers(fit, bootstrap, findings)
+  sound <- is_usable(fit) && is_sound(fit, bootstrap)
   list(
-    ipma = if (!is.null(extras$ipma)) list(sound = is_sound(fit, bootstrap), averages = ipma_averages(extras$ipma$table)),
+    ipma = if (!is.null(extras$ipma)) list(sound = sound, averages = ipma_averages(extras$ipma$table)),
     settings = settings, sample = fit$sample, version = ENGINE_VERSION, findings = findings,
     answers = answers, sentences = example_sentences(fit, bootstrap, answers),
     early = settings$bootstrap > 0 && settings$bootstrap < RECOMMENDED_SAMPLES,
-    tables = result_tables(fit, bootstrap, prediction, extras), statuses = cell_statuses(fit, bootstrap, extras)
+    tables = result_tables(fit, bootstrap, prediction, c(extras, list(sound = sound))), statuses = cell_statuses(fit, bootstrap, extras)
   )
 }
 

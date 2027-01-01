@@ -65,9 +65,9 @@ function useTable({ notes, ...read }, source) {
 function replaceData(dataset, extras = {}) {
   const codes = extras.codes ?? '';
   const data = derive({ dataset, codes });
-  const had = edit.usedIndicators(model()).size;
+  const had = edit.usedColumns(model()).size;
   const kept = edit.keepIndicators(model(), new Set(Object.keys(data.raw)));
-  const matches = edit.usedIndicators(kept).size;
+  const matches = edit.usedIndicators(kept).size && edit.usedColumns(kept).size;
   const nextModel = matches ? kept : edit.emptyModel();
   const { comparison, manual } = state.project;
   const keptComparison = validComparison(comparison, { data: data.raw, categories: data.categories, model: nextModel });

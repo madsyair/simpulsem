@@ -55,12 +55,10 @@ test_that("F-21: cIPMA memakai sasaran pada skala 0 sampai 100", {
   expect_true(all(result$tables$nca$p >= 1 / 1001 & result$tables$nca$p <= 1))
   scores <- ipma_analysis(estimate_pls(example$data, example$model), "1-5")$scores
   reaching <- scores[scores[, map$target[1]] >= 70, map$construct[1]]
-  if (is.na(map$needed[1])) {
-    expect_equal(min(reaching), min(scores[, map$construct[1]]))
-  } else {
-    expect_equal(map$needed[1], min(reaching))
-    expect_equal(map$below[1], 100 * mean(scores[, map$construct[1]] < map$needed[1] - 1e-9))
-  }
+  expect_identical(map$necessary[1], "Ya")
+  expect_equal(map$needed[1], min(reaching))
+  expect_equal(map$below[1], 100 * mean(scores[, map$construct[1]] < map$needed[1] - 1e-9))
+  expect_true(all(is.na(map$needed[map$necessary == "Tidak"])))
   # Hasil tidak bergantung pada banyaknya inti.
   again <- run_analysis(example$data, example$model, list(bootstrap = 0, ipma = "1-5", nca = "ce_fdh", nca_target = 70), cores = 2)
   expect_identical(again$tables$nca, result$tables$nca)
@@ -190,4 +188,16 @@ test_that("F-23: interval tidak bergantung pada urutan konstruk, dan jawaban yan
   data$seluruh[-(1:3)] <- NA
   texts <- vapply(run_analysis(data, formative_model(), list(bootstrap = 0))$findings, function(f) f$text, "")
   expect_length(grep("terlalu sedikit responden", texts), 1)
+})
+
+test_that("F-21: pengukuran yang belum layak tidak ditafsirkan", {
+  example <- example_survey(120)
+  noise <- withr::with_seed(3, as.data.frame(lapply(example$data, function(x) sample(x))))
+  first <- example$model$indicators[[1]]
+  data <- example$data
+  data[first] <- noise[first]
+  result <- run_analysis(data, example$model, list(bootstrap = 0, ipma = "data", nca = "ce_fdh"))
+  texts <- vapply(result$findings, function(f) f$text, "")
+  expect_length(grep("Belum ditafsirkan", texts), 1)
+  expect_true(all(is.na(result$tables$cipma$necessary)))
 })

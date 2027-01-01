@@ -44,7 +44,10 @@ export function ncaChart(plot) {
 const asList = (value) => [value].flat();
 export const ncaCharts = ({ plots }) => plots.map((plot) => ncaChart({ ...plot, ...Object.fromEntries(['x', 'y', 'peer_x', 'peer_y', 'line'].map((key) => [key, asList(plot[key] ?? [])])) }));
 
-export const ncaNote = () => t('Each dot is a respondent; the axes run from the lowest to the highest score in your data. The orange line is the ceiling. The empty corner above it shows that a high target does not occur when the condition is low; the larger that corner, the larger d.',
-  'Setiap titik adalah responden; sumbunya dari skor terendah sampai tertinggi di data Anda. Garis oranye adalah garis batas (ceiling line). Sudut kosong di atasnya menunjukkan bahwa tujuan yang tinggi tidak muncul bila syaratnya rendah; makin luas sudut itu, makin besar d.');
-export const cipmaNote = (goal) => t(`White circles are necessary constructs. The larger the circle, the more respondents are below the level needed for the target to reach ${goal} out of 100. Start with large circles. Filled dots are not necessary; read them as in the IPMA.`,
-  `Lingkaran putih adalah konstruk yang harus ada. Makin besar lingkarannya, makin banyak responden yang belum mencapai tingkat yang diperlukan supaya tujuan mencapai ${goal} dari 100. Mulailah dari lingkaran besar. Titik penuh tidak harus ada; bacalah seperti pada IPMA.`);
+const unsound = () => t('Fix the measurement model first. Until then, these plots are not interpreted.', 'Perbaiki dahulu model pengukurannya. Sebelum itu, grafik ini belum ditafsirkan.');
+export const ncaNote = ({ sound }) => [t('Each dot is a respondent; the axes run from the lowest to the highest score in your data. The orange line is the ceiling. The empty corner above it shows that a high target does not occur when the condition is low; the larger that corner, the larger d.',
+  'Setiap titik adalah responden; sumbunya dari skor terendah sampai tertinggi di data Anda. Garis oranye adalah garis batas (ceiling line). Sudut kosong di atasnya menunjukkan bahwa tujuan yang tinggi tidak muncul bila syaratnya rendah; makin luas sudut itu, makin besar d.'), ...(sound ? [] : [unsound()])].join(' ');
+export const cipmaNote = ({ goal, sound }) => (sound
+  ? t(`White circles are necessary constructs. The larger the circle, the more respondents are below the level needed for the target to reach ${goal} out of 100. Start with large circles. Filled dots are not necessary; read them as in the IPMA.`,
+    `Lingkaran putih adalah konstruk yang harus ada. Makin besar lingkarannya, makin banyak responden yang belum mencapai tingkat yang diperlukan supaya tujuan mencapai ${goal} dari 100. Mulailah dari lingkaran besar. Titik penuh tidak harus ada; bacalah seperti pada IPMA.`)
+  : unsound());

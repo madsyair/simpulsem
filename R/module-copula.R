@@ -17,17 +17,17 @@ copula_rows <- function(result) {
 
 copula_tables <- function() {
   list(copula = list(
-    title = "Gaussian copula (endogeneity)",
+    title = say("Gaussian copula (endogeneity)", "Gaussian copula (endogenitas)"),
     note = say(
       paste(
         "Each predictor is tested on its own. A copula term that differs from zero is a warning, not proof: a cause outside the model can produce it,",
-        "but so can measurement error in the indicators. Compare the two coefficients and report both. Power tells whether your data are non-normal and",
-        "large enough to notice endogeneity."
+        "but so can measurement error and answers piled up at the end of the scale, both common in surveys. Compare the two coefficients and report both.",
+        "Power tells whether your data are non-normal and large enough to notice endogeneity."
       ),
       paste(
         "Setiap prediktor diperiksa sendiri-sendiri. Suku copula yang berbeda dari nol adalah peringatan, bukan bukti: penyebab di luar model dapat",
-        "menimbulkannya, tetapi kesalahan pengukuran pada indikator juga bisa. Bandingkan kedua koefisien dan laporkan keduanya. Power menunjukkan",
-        "apakah data Anda cukup tidak normal dan cukup banyak untuk menangkap endogenitas."
+        "menimbulkannya, tetapi kesalahan pengukuran dan jawaban yang menumpuk di ujung skala juga bisa, dan keduanya lazim di survei. Bandingkan kedua",
+        "koefisien dan laporkan keduanya. Power menunjukkan apakah data Anda cukup tidak normal dan cukup banyak untuk menangkap endogenitas."
       )
     ),
     columns = list(
@@ -42,7 +42,8 @@ copula_tables <- function() {
 
 copula_skipped <- function(plan) {
   texts <- c(
-    normal = say("the scores of %s are close to normal, so the copula cannot separate the two", "skor %s mendekati normal, sehingga copula tidak dapat membedakannya"),
+    normal = say("the scores of %s are close to normal, so the predictor and a cause outside the model cannot be told apart",
+                 "skor %s mendekati normal, sehingga pengaruh prediktor tidak dapat dipisahkan dari penyebab di luar model"),
     discrete = say("%s has too few different scores, for example because it is measured with one question",
                    "%s terlalu sedikit variasi skornya, misalnya karena diukur dengan satu pertanyaan"),
     interaction = say("the equation contains an interaction (%s)", "persamaannya memuat interaksi (%s)")
@@ -75,12 +76,12 @@ judge_copula <- function(result) {
     if (any(found)) {
       say(
         paste(
-          "Possible endogeneity in %s. A cause outside the model may drive both constructs, but measurement error gives the same signal. Report both",
-          "coefficients, and look for a missing control variable."
+          "Possible endogeneity in %s. A cause outside the model may drive both constructs, but measurement error and answers piled up at the end of the",
+          "scale give the same signal. Report both coefficients, and look for a missing control variable."
         ),
         paste(
-          "Ada kemungkinan endogenitas pada %s. Mungkin ada penyebab di luar model yang memengaruhi kedua konstruk, tetapi kesalahan pengukuran memberi",
-          "tanda yang sama. Laporkan kedua koefisiennya, dan cari variabel kontrol yang belum masuk."
+          "Ada kemungkinan endogenitas pada %s. Mungkin ada penyebab di luar model yang memengaruhi kedua konstruk, tetapi kesalahan pengukuran dan jawaban",
+          "yang menumpuk di ujung skala memberi tanda yang sama. Laporkan kedua koefisiennya, dan cari variabel kontrol yang belum masuk."
         ),
         paste0(rows$parameter[found], " (", number_text(rows$original[found]), say(" becomes ", " menjadi "), number_text(rows$corrected[found]), ")", collapse = ", ")
       )
@@ -89,7 +90,7 @@ judge_copula <- function(result) {
       say("No sign of endogeneity in %s.", "Tidak ada tanda endogenitas pada %s.", paste(rows$parameter[!found & !weak], collapse = ", "))
     },
     if (any(!found & weak)) {
-      say("Not conclusive for %s: the sample is too small or the scores are not non-normal enough to detect it. This is not evidence that endogeneity is absent.",
+      say("Not conclusive for %s: the sample is too small or the scores are too close to normal to detect it. This is not evidence that endogeneity is absent.",
           paste(
             "Belum dapat disimpulkan untuk %s: sampelnya terlalu kecil atau skornya kurang menyimpang dari normal untuk menangkapnya. Ini bukan bukti",
             "bahwa endogenitas tidak ada."

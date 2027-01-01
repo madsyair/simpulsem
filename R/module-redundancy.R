@@ -9,7 +9,7 @@ redundancy_tables <- function() {
         "its variance. Adjusted R\u00b2 corrects for the number of indicators in small samples."
       ),
       paste(
-        "Seberapa kuat indikator formatif bersama-sama terkait dengan satu pertanyaan keseluruhan tentang konsep yang sama. Nilai paling sedikit 0,708",
+        "Seberapa kuat indikator formatif bersama-sama terkait dengan satu pertanyaan global tentang konsep yang sama. Nilai paling sedikit 0,708",
         "berarti indikator itu menjelaskan separuh variansnya. Adjusted R\u00b2 mengoreksi banyaknya indikator pada sampel kecil."
       )
     ),

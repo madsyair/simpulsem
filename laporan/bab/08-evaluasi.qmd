@@ -242,7 +242,7 @@ Dalam @tbl-ev-fr, status "terpenuhi" berarti kriteria penerimaannya punya bukti 
 | FR-035 Gabung file | `prepare.test.mjs`, `test-prepare.R`, uji browser | terpenuhi |
 | FR-036 *Drag and drop* | Uji browser dengan tetikus, papan ketik, dan sentuhan | terpenuhi |
 | FR-037, FR-038 NCA dan cIPMA | `test-extras.R`; paket NCA (@sec-tb-nca) | terpenuhi |
-| FR-039 *Gaussian copula* | `test-extras.R`, @tbl-tb-simulasi; skor dari beberapa butir Likert belum disimulasikan | sebagian |
+| FR-039 *Gaussian copula* | `test-extras.R`, @tbl-tb-simulasi; sering keliru menandai skor Likert, dan aplikasi memperingatkannya | sebagian |
 | FR-040 *Redundancy analysis* | `test-published.R`, @tbl-tb-redundansi | terpenuhi |
 | FR-041 CVPAT | `test-extras.R`, kode penulisnya (@sec-tb-cvpat) | terpenuhi |
 | NFR-004 Identitas | `prepare.test.mjs`, uji browser; pengenalannya tebakan | sebagian |

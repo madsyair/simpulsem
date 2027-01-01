@@ -19,6 +19,7 @@ export function cellText(value, type) {
   if (value === null || value === undefined || value === '') return '–';
   if (type === 'number') return formatNumber(value);
   if (type === 'count') return formatCount(value);
+  if (type === 'percent') return formatNumber(value, 1);
   return type === 'p' ? formatP(value) : String(value);
 }
 
@@ -66,15 +67,20 @@ export function stagesOf({ findings, tables }) {
 export const dashedNote = (result) => (result.answers.some((a) => a.code === 'unsupported')
   ? t('Dashed lines: paths that are not significant.', 'Garis putus-putus: jalur yang tidak signifikan.') : '');
 
-/** Grafik di bawah tabel tertentu, dipakai layar dan laporan. */
-export function chartsFor(table, result) {
+/** Grafik di bawah tabel tertentu: [daftar SVG, keterangannya]. */
+export function picturesFor(table, result) {
   const makers = {
     slopes: () => [result.interactions.map(slopeChart), slopeNote()],
     ipma: () => [ipmaGroups(table).map((group) => ipmaChart(group, result.ipma)), ipmaNote()],
-    nca: () => [ncaCharts(result.nca), ncaNote()],
-    cipma: () => [ipmaGroups(table).map((group) => ipmaChart(group, result.ipma, result.nca.map.filter((row) => row.target === group[0]))), cipmaNote(result.nca.goal)],
+    nca: () => [ncaCharts(result.nca), ncaNote(result.nca)],
+    cipma: () => [ipmaGroups(table).map((group) => ipmaChart(group, result.ipma, result.nca.map.filter((row) => row.target === group[0]))), cipmaNote(result.nca)],
   };
-  const [pictures, note] = makers[table.key]?.() ?? [[], ''];
+  return makers[table.key]?.() ?? [[], ''];
+}
+
+/** Grafik dan keterangannya untuk layar dan laporan HTML. */
+export function chartsFor(table, result) {
+  const [pictures, note] = picturesFor(table, result);
   if (!pictures.length) return [];
   const holder = element('div', { className: 'slopes' });
   holder.innerHTML = pictures.join(''); // SVG buatan sendiri, namanya sudah di-escape

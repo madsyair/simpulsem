@@ -18,13 +18,18 @@ function control(setting, value, onChange) {
 let drawn = null;
 /** @param {(change: object) => void} onChange menerima pengaturan yang berubah; `method` mengganti seluruh menu */
 export function renderSettings(settings, language, onChange) {
-  const key = JSON.stringify([language, settings]);
-  if (key === drawn) return;
+  const shown = methodOf(settings.method).settings.filter((setting) => setting.when?.(settings) ?? true);
+  // Bila hanya nilainya yang berubah, kontrolnya tidak diganti supaya urutan Tab tidak terputus.
+  const key = JSON.stringify([language, settings.method, shown.map(({ id }) => id)]);
+  if (key === drawn) {
+    for (const { id } of shown) if (!Object.is(Number(byId(id).value), settings[id]) && byId(id).value !== String(settings[id])) byId(id).value = Number.isNaN(settings[id]) ? '' : String(settings[id]);
+    return;
+  }
   drawn = key;
   const held = document.activeElement?.id;
   const chooser = METHODS.length > 1 ? control({ id: 'method', label: () => t('Analysis', 'Analisis'), options: METHODS.map((m) => [m.key, m.title]) }, settings.method, onChange) : [];
   for (const place of PLACES) {
-    const own = methodOf(settings.method).settings.filter((setting) => (setting.place ?? 'main') === place && (setting.when?.(settings) ?? true));
+    const own = shown.filter((setting) => (setting.place ?? 'main') === place);
     byId(`settings-${place}`).replaceChildren(...(place === 'main' ? chooser : []), ...own.flatMap((setting) => control(setting, settings[setting.id], onChange)));
   }
   if (held && document.activeElement === document.body) byId(held)?.focus();

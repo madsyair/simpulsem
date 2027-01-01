@@ -473,6 +473,15 @@ test('NCA, cIPMA, Gaussian copula, dan redundancy analysis: dipilih, dihitung, d
   const script = await savedScript();
   assert.match(script, new RegExp(`global = "${extra}"`));
   assert.match(script, /nca = "ce_fdh", nca_target = 80/);
+  const files = await savedZip(() => page.click('text=Download R and Quarto'));
+  for (const name of ['nca-1.png', 'nca-3.png', 'cipma-1.png']) assert.ok(name in files && files['report.qmd'].includes(`](${name})`), name);
+  // Mengubah sasaran tidak memutus urutan Tab.
+  await page.click('nav [data-view=model]');
+  await page.fill('#nca_target', '75');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'copula');
+  await page.fill('#nca_target', '80');
+  await page.keyboard.press('Tab');
   // Bahasa diganti tanpa menghitung ulang; pilihannya tersimpan di project.
   const project = await savedOld();
   await openProject(project);

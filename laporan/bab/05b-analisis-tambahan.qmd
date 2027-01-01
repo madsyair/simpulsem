@@ -150,7 +150,9 @@ tabel(ta_sim, c("Sebaran prediktor", "Regresi biasa", "Terkoreksi", "Salah menud
 
 Untuk prediktor yang menceng, koreksinya membawa koefisien kembali ke sekitar 0,5. Untuk satu pertanyaan Likert, hasilnya tetap jauh. Untuk prediktor normal, koefisien terkoreksi tidak lebih baik daripada yang asli dan jauh kurang stabil. Kedua keadaan itulah sebabnya jalur semacam itu dilewati.
 
-Baris terakhir paling penting bagi pengguna PLS-SEM. Skor konstruk biasanya rata-rata beberapa butir Likert, dan setiap butir memuat kesalahan pengukuran. Pada data tanpa penyebab yang terlewat pun, `r ang(ta_sim$salah[5], 0)`% ulangan ditandai, jauh di atas 5% yang dijanjikan. Tandanya tidak sepenuhnya keliru, karena skor yang memuat kesalahan memang berkaitan dengan sisa persamaannya. Namun, penyebabnya bukan variabel yang terlewat, dan koefisien terkoreksinya belum tentu lebih dekat dengan yang benar. Hal ini ditemukan pemeriksa, bukan kami. Karena itu, aplikasi menyebut hasil ini peringatan, menyebut kedua kemungkinan penyebabnya, dan meminta kedua koefisien dilaporkan.
+Baris terakhir paling penting bagi pengguna PLS-SEM. Skor konstruk biasanya rata-rata beberapa butir Likert. Pada simulasi ini nilai aslinya sangat menceng, jadi banyak jawaban menumpuk di ujung skala. Walaupun tidak ada penyebab yang terlewat, `r ang(ta_sim$salah[5], 0)`% ulangan ditandai, jauh di atas 5% yang dijanjikan, dan koefisien terkoreksinya malah menjauh dari 0,5.
+
+Ada dua sebab. Pertama, setiap butir memuat kesalahan pengukuran, dan skor yang memuat kesalahan berkaitan dengan sisa persamaannya. Kedua, skala lima poin memotong nilai yang tinggi: orang yang sangat puas dan yang luar biasa puas sama-sama menjawab 5. Hubungan skor dengan nilai aslinya menjadi melengkung, dan suku *copula* menangkap lengkungan itu seolah-olah endogenitas. Ketika kedua sebab dipisahkan dalam simulasi lain, masing-masing sudah cukup untuk menimbulkan tanda palsu (F-22). Hal ini ditemukan pemeriksa, bukan kami. Karena itu, aplikasi menyebut hasilnya peringatan, menyebut ketiga kemungkinan penyebabnya, dan meminta kedua koefisien dilaporkan.
 
 ## F-23: *Redundancy analysis* {#sec-tb-redundansi}
 

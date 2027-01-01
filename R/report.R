@@ -33,6 +33,7 @@ markdown_table <- function(table, status) {
   cells <- Map(function(values, type, flags) {
     text <- switch(type,
       number = number_text(as.numeric(values)),
+      percent = ifelse(is.na(values), "\u2013", number_text(as.numeric(values), 1)),
       p = ifelse(!is.na(values) & values < 0.001, paste0("\\< ", number_text(0.001)), number_text(as.numeric(values))),
       markdown(ifelse(is.na(values), "\u2013", as.character(values)))
     )

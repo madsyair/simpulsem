@@ -282,9 +282,9 @@ const steps = [
   {
     title: ['Optional: check a formative construct', 'Opsional: periksa konstruk formatif'],
     body: [
-      `<p>Do your formative indicators cover the whole concept? To find out, your questionnaire needs one question about the concept as a whole, such as "Overall, the service is good". Click the construct, choose <b>Formative</b>, and pick that question under <b>Overall question</b>. The result appears as <b>Redundancy analysis</b>; 0.708 or higher is good.</p>
+      `<p>Do your formative indicators cover the whole concept? To find out, your questionnaire needs one question about the concept as a whole, such as "Overall, the service is good". Click the construct, choose <b>Formative</b>, and pick that question under <b>Overall question</b>. The result appears as <b>Redundancy analysis</b>; 0.708 or higher is good. The practice file has no such question, so the picture uses QUA3 only to show where to click.</p>
        <p>In Extra analyses you can also switch on the <b>Gaussian copula</b>, which checks whether something outside the model may drive both ends of a path.</p>`,
-      `<p>Apakah indikator formatif Anda mencakup seluruh konsepnya? Untuk mengetahuinya, kuesioner perlu satu pertanyaan tentang konsep itu secara keseluruhan, misalnya "Secara keseluruhan, pelayanannya baik". Klik konstruknya, pilih <b>Formatif</b>, lalu pilih pertanyaan itu di <b>Pertanyaan global</b>. Hasilnya muncul sebagai <b>Redundancy analysis</b>; nilai 0,708 atau lebih berarti baik.</p>
+      `<p>Apakah indikator formatif Anda mencakup seluruh konsepnya? Untuk mengetahuinya, kuesioner perlu satu pertanyaan tentang konsep itu secara keseluruhan, misalnya "Secara keseluruhan, pelayanannya baik". Klik konstruknya, pilih <b>Formatif</b>, lalu pilih pertanyaan itu di <b>Pertanyaan global</b>. Hasilnya muncul sebagai <b>Redundancy analysis</b>; nilai 0,708 atau lebih berarti baik. File latihan tidak punya pertanyaan seperti itu, jadi gambar ini memakai QUA3 hanya untuk menunjukkan letaknya.</p>
        <p>Di Analisis tambahan, Anda juga bisa mengaktifkan <b>Gaussian copula</b> untuk memeriksa apakah ada hal di luar model yang mungkin memengaruhi kedua ujung suatu jalur.</p>`,
     ],
     image: '28', alt: ['Choosing the overall question', 'Memilih pertanyaan global'],

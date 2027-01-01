@@ -26,7 +26,7 @@ parameter_table <- function(result, group) {
 
 # Definisi tabel hasil. Layar, laporan, dan CSV memakai daftar ini, jadi
 # tabel baru cukup ditambahkan di modulnya.
-# Jenis kolom: "text", "number", "count" (bilangan bulat), atau "p".
+# Jenis kolom: "text", "number", "count" (bilangan bulat), "percent" (satu desimal), atau "p".
 column <- function(label, type = "number") list(label = label, type = type)
 
 interval_columns <- function() {

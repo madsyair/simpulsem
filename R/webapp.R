@@ -140,7 +140,7 @@ web_present <- function(preparation = NULL) {
     }) else list()
     result$higher <- !is.null(fit$model$lower)
     if (!is.null(result$ipma)) result$ipma$averages <- rows_of(result$ipma$averages)
-    result$nca <- nca_drawing(final$extras$nca, final$settings)
+    result$nca <- nca_drawing(final$extras$nca, final$settings, is_sound(fit, final$bootstrap))
     result$groups <- if (is.null(final$groups$failed)) final$groups[c("name", "labels", "size", "samples", "tested")]
     result$sentences <- as.list(result$sentences)
     # Script membandingkan isi datanya, bukan labelnya.
@@ -151,16 +151,18 @@ web_present <- function(preparation = NULL) {
 }
 
 # Bahan grafik NCA dan cIPMA.
-nca_drawing <- function(nca, settings) {
+# `sound` salah berarti pengukurannya belum layak, jadi tidak ada syarat yang ditandai.
+nca_drawing <- function(nca, settings, sound) {
   if (is.null(nca$plots)) return(NULL)
-  necessary <- nca_necessary(nca$table)
+  necessary <- sound & nca_necessary(nca$table)
+  if (!is.null(nca$map)) nca$map$necessary <- sound & nca$map$necessary
   list(
     plots = Map(function(plot, needed, effect, p) {
       plot[c("x", "y", "peer_x", "peer_y")] <- lapply(plot[c("x", "y", "peer_x", "peer_y")], as.list)
       plot$line <- as.list(plot$line)
       c(plot, list(necessary = needed, effect = effect, p = p))
     }, nca$plots, necessary, nca$table$effect, nca$table$p),
-    map = if (!is.null(nca$map)) rows_of(nca$map), goal = settings$nca_target, samples = nca$samples
+    map = if (!is.null(nca$map)) rows_of(nca$map), goal = settings$nca_target, samples = nca$samples, sound = sound
   )
 }
 
