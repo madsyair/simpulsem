@@ -76,7 +76,7 @@ Setelah diperbaiki, 2.499 urutan acak hanya berbeda pada angka di atas 15 digit.
 
 ![Hasil pemeriksaan data reputasi yang sengaja diberi satu salah ketik.](layar/15-periksa.png){#fig-periksa width=100%}
 
-Dua pemeriksaan memakai rumus. Yang pertama *skewness* dan *excess kurtosis* dengan koreksi sampel [@joanes1998]. Misalnya, hampir semua orang menjawab 7 dan sedikit yang menjawab 1. Ekornya memanjang ke kiri, dan *skewness*-nya negatif. Dengan momen $m_r=\frac1n\sum_i(x_i-\bar x)^r$, $g_1=m_3/m_2^{3/2}$, dan $g_2=m_4/m_2^2-3$:
+Tiga pemeriksaan memakai hitungan. Yang pertama *skewness* dan *excess kurtosis* dengan koreksi sampel [@joanes1998]. Misalnya, hampir semua orang menjawab 7 dan sedikit yang menjawab 1. Ekornya memanjang ke kiri, dan *skewness*-nya negatif. Dengan momen $m_r=\frac1n\sum_i(x_i-\bar x)^r$, $g_1=m_3/m_2^{3/2}$, dan $g_2=m_4/m_2^2-3$:
 
 $$
 G_1=\frac{\sqrt{n(n-1)}}{n-2}\,g_1,\qquad G_2=\frac{n-1}{(n-2)(n-3)}\{(n+1)g_2+6\}.
@@ -86,9 +86,9 @@ Keduanya hanya ditampilkan sebagai informasi. PLS-SEM tidak mensyaratkan data no
 
 Yang kedua jawaban seragam (F-16): responden yang memberi jawaban sama untuk semua pertanyaan yang diisinya. Perhitungannya memakai skor **sebelum** dibalik. Responden yang mencentang 4 di semua baris tanpa membaca akan terlihat beragam setelah sebagian skornya dibalik menjadi 2.
 
-Seberapa sering tanda itu keliru? Kami membuat data kuesioner tanpa responden ganda dan tanpa jawaban asal, 300 orang dengan skala 1 sampai 5, sebanyak 500 kali. Dengan 12 pertanyaan dan jawaban yang menyebar merata di sekitar tengah, responden yang ditandai aplikasi sebagai sama dengan responden sebelumnya hanya muncul di `r persen(h$ganda$empat[["muncul"]], 0)` data itu. Bila jawabannya menumpuk di ujung setuju, seperti lazimnya kuesioner kepuasan, rata-rata `r ang(h$ganda$empat_timpang[["rata"]], 0)` orang ditandai. Dengan 6 pertanyaan saja, angkanya `r ang(h$ganda$dua[["rata"]], 0)` orang bahkan tanpa penumpukan. Karena itu, kesamaan jawaban kini hanya menjadi catatan. Peringatan baru muncul bila identitasnya juga sama, misalnya alamat e-mail.
+Seberapa sering dua responden kebetulan menjawab sama? Kami membuat data kuesioner tanpa responden ganda dan tanpa jawaban asal, 300 orang dengan skala 1 sampai 5, sebanyak 500 kali. Dengan 12 pertanyaan dan jawaban yang menyebar merata di sekitar tengah, responden yang ditandai aplikasi sebagai sama dengan responden sebelumnya hanya muncul di `r persen(h$ganda$empat[["muncul"]], 0)` data itu. Bila jawabannya menumpuk di ujung setuju, seperti lazimnya kuesioner kepuasan, rata-rata `r ang(h$ganda$empat_timpang[["rata"]], 0)` orang ditandai. Dengan 6 pertanyaan saja, angkanya `r ang(h$ganda$dua[["rata"]], 0)` orang bahkan tanpa penumpukan. Karena itu, kesamaan jawaban kini hanya menjadi catatan. Peringatan baru muncul bila identitasnya juga sama, misalnya alamat e-mail.
 
-Hitungan ketiga (F-18) hanya pembagian: sel kosong dibagi banyaknya kolom yang dipilih. Responden yang melampaui batas pilihan pengguna dapat dihapus, dengan alasan.
+Yang ketiga (F-18) hanya pembagian: sel kosong dibagi banyaknya kolom yang dipilih. Responden yang melampaui batas pilihan pengguna dapat dihapus, dengan alasan.
 
 Dua hal sengaja tidak disediakan. Editor tidak mengisi missing value, sebab pengisian sebelum analisis membocorkan data uji ke PLSpredict. Editor juga tidak menghapus pencilan atau jawaban seragam secara otomatis, sebab keputusan itu harus dapat dipertanggungjawabkan peneliti.
 

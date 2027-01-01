@@ -75,4 +75,4 @@ Tidak ada blocker atau major. 3.000 tempelan acak (tabel terurut, identitas ters
 
 ## Laporan 0.4 (2027-01-01)
 
-Putaran 1: BELUM, 8 major (kutipan kode melewati akhir fungsi, jumlah kebutuhan dan rumus lama, tahap penyiapan data tidak ada di pipeline, angka tanpa sumber, modul yang memerlukan skor konstruk). Putaran 2: BELUM, 2 major (simulasi responden ganda tidak memakai aturan aplikasi; F-18 disebut hanya ada di JavaScript). Semuanya diperbaiki; angka yang tidak dapat dilacak diganti simulasi yang tersimpan di `laporan/hitung.R`.
+Putaran 1: BELUM, 8 major (kutipan kode melewati akhir fungsi, jumlah kebutuhan dan rumus lama, tahap penyiapan data tidak ada di pipeline, angka tanpa sumber, modul yang memerlukan skor konstruk). Putaran 2: BELUM, 2 major (simulasi responden ganda tidak memakai aturan aplikasi; F-18 disebut hanya ada di JavaScript). Semuanya diperbaiki; angka yang tidak dapat dilacak diganti simulasi yang tersimpan di `laporan/hitung.R`. Putaran 3: LOLOS, 3 minor diperbaiki.
