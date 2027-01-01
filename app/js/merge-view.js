@@ -4,7 +4,7 @@ import { parseCodes } from './data.js';
 import { addRespondents, addStep, LIKERT, withAnswers } from './dataset.js';
 import { byId, element, guarded, toast } from './dom.js';
 import { plural, t } from './language.js';
-import { buildAppend, buildJoin, matches, nextPart } from './prepare/merge.js';
+import { buildAppend, buildJoin, keyText, matches, nextPart } from './prepare/merge.js';
 import { idMaker, nextRow } from './prepare/replay.js';
 import { roleOf } from './prepare/table.js';
 import { hasSeenResults, prepared, state, undoAction } from './state.js';
@@ -17,7 +17,7 @@ const listed = (names) => (names.length > SHOWN ? t(`${names.slice(0, SHOWN).joi
 function originals() {
   const { columns, steps } = state.project.dataset;
   const first = steps.findIndex((s) => s.tool !== 'append');
-  const added = steps.slice(0, first < 0 ? steps.length : first).filter((s) => s.on !== false).flatMap(({ options }) => options.ids.map((id, k) => ({ id, name: options.names[k], type: options.types[k] })));
+  const added = steps.slice(0, first < 0 ? steps.length : first).filter((s) => s.on !== false).flatMap(({ options }) => options.ids.map((id, k) => ({ id, name: options.names[k], added: options.names[k], type: options.types[k], about: options.about?.[k] })));
   const known = [...columns, ...added];
   const now = prepared().table.columns;
   return [...now.flatMap((c) => known.filter((o) => o.id === c.id).map((o) => ({ ...o, name: c.name }))), ...known];
@@ -35,17 +35,21 @@ function build() {
 
 function preview() {
   if (purpose() === 'replace') return t('The current data and its history are replaced. Undo brings them back.', 'Data sekarang beserta riwayatnya diganti. Undo mengembalikannya.');
-  const { options, matched, shared, unmatched, extra } = build();
-  const added = incoming.read.columns.filter((c) => c.name !== byId('merge-other').value || purpose() === 'rows').map((c) => c.name);
-  const fresh = purpose() === 'rows' ? added.filter((name) => !matches(incoming.read.columns, originals()).some(([c]) => c.name === name)) : added;
-  const renamed = options.names.flatMap((name, k) => (name === fresh[k] ? [] : [[fresh[k], name]]));
-  const renames = renamed.length ? t(`Already in your data, so renamed: ${listed(renamed.map(([old, name]) => `${old} → ${name}`))}.`, `Sudah ada di data Anda, jadi diberi nama lain: ${listed(renamed.map(([old, name]) => `${old} → ${name}`))}.`) : '';
+  const { options, matched, shared: twice, unmatched, extra, differs } = build();
+  const shared = new Set(purpose() === 'rows' ? originals().map((c) => c.id) : []);
+  const names = options.names.filter((_, k) => !shared.has(options.ids[k]));
+  const fresh = incoming.read.columns.map((c) => c.name).filter((name) => (purpose() === 'rows' ? !matches(incoming.read.columns, originals()).some(([c]) => c.name === name) : name !== byId('merge-other').value));
+  const renamed = names.flatMap((name, k) => (name === fresh[k] ? [] : [[fresh[k], name]]));
+  const pairs = listed(renamed.map(([old, name]) => `${old} → ${name}`));
+  const renames = !renamed.length ? '' : purpose() === 'rows'
+    ? t(`Columns added after the first file are kept apart: ${pairs}. To fill the same column, undo that merge, add the respondents first, then merge the columns again.`, `Kolom yang ditambahkan sesudah file pertama dipisahkan: ${pairs}. Supaya masuk ke kolom yang sama, batalkan gabungan itu, tambahkan dahulu respondennya, lalu gabungkan lagi kolomnya.`)
+    : t(`Already in your data, so renamed: ${pairs}.`, `Sudah ada di data Anda, jadi diberi nama lain: ${pairs}.`);
   if (purpose() === 'rows') {
     const same = matches(incoming.read.columns, originals());
     const absent = state.project.dataset.columns.filter((c) => !same.some(([, own]) => own.id === c.id)).map((c) => c.name);
     return [
       t(`${plural(options.rows.length, 'respondent')} will be added. Columns with the same name: ${same.length}.`, `${options.rows.length} responden akan ditambahkan. Kolom bernama sama: ${same.length}.`),
-      options.names.length ? t(`New columns, blank for the current respondents: ${listed(options.names)}.`, `Kolom baru, kosong untuk responden sekarang: ${listed(options.names)}.`) : '',
+      names.length ? t(`New columns, blank for the current respondents: ${listed(names)}.`, `Kolom baru, kosong untuk responden sekarang: ${listed(names)}.`) : '',
       renames,
       absent.length ? t(`Not in the new file, so blank for the new respondents: ${listed(absent)}.`, `Tidak ada di file baru, jadi kosong untuk responden baru: ${listed(absent)}.`) : '',
       t('Steps already in the history, such as reversed scores, also apply to them.', 'Langkah yang sudah ada di riwayat, misalnya balik skor, juga berlaku untuk mereka.'),
@@ -53,10 +57,11 @@ function preview() {
   }
   return [
     t(`${matched} of ${plural(matched + unmatched, 'respondent')} matched.`, `${matched} dari ${matched + unmatched} responden cocok.`),
-    shared ? t(`Careful: ${shared} of them have the same value as another respondent, so they get the same answers. Is this column really an ID?`, `Perhatikan: ${shared} di antaranya isinya sama dengan responden lain, jadi jawabannya ikut sama. Apakah kolom ini benar-benar ID?`) : '',
+    twice ? t(`Careful: ${twice} of them have the same value as another respondent, so they get the same answers. Is this column really an ID?`, `Perhatikan: ${twice} di antaranya isinya sama dengan responden lain, jadi jawabannya ikut sama. Apakah kolom ini benar-benar ID?`) : '',
+    differs?.length ? t(`Careful: after matching, these columns mostly differ between the two files: ${listed(differs)}. The rows may belong to different people; check the matching column.`, `Perhatikan: setelah dicocokkan, isi kolom ini sebagian besar berbeda di kedua file: ${listed(differs)}. Barisnya mungkin milik orang yang berbeda; periksa kolom pencocoknya.`) : '',
     unmatched ? t(`The other ${unmatched} get blanks.`, `${unmatched} lainnya dibiarkan kosong.`) : '',
     extra ? t(`${plural(extra, 'row')} of the new file ${extra === 1 ? 'is' : 'are'} not used because nobody matches.`, `${extra} baris di file baru tidak dipakai karena tidak ada pasangannya.`) : '',
-    t(`Columns added: ${listed(options.names)}.`, `Kolom yang ditambahkan: ${listed(options.names)}.`),
+    t(`Columns added: ${listed(names)}.`, `Kolom yang ditambahkan: ${listed(names)}.`),
     renames,
   ].filter(Boolean).join(' ');
 }
@@ -67,13 +72,18 @@ function refresh() {
   try { byId('merge-preview').textContent = preview(); byId('merge-preview').className = ''; apply.disabled = false; } catch (error) { byId('merge-preview').textContent = error.message; byId('merge-preview').className = 'error'; apply.disabled = true; }
 }
 
+const ID_NAME = /^((id|kode|code|no\.?|nomor|number)[ _.-]*(responden|respondent|mahasiswa|peserta|siswa|student|participant|anggota|member)|(responden|respondent|student|participant)[ _.-]*(id|code|number)|id)$/i;
 /**
  * Kunci yang diusulkan: kolom identitas lebih dahulu, walau isinya ganda, supaya
  * yang ganda disebut. Kolom lain hanya bila setiap orang isinya berbeda.
  */
 function likelyKeys(columns, table) {
   const isUnique = (values) => { const filled = values.filter((v) => v !== null); return filled.length > 0 && new Set(filled).size === filled.length; };
-  const rank = ([c, own]) => (roleOf(table, own) === 'identifier' ? 2 : 0) + (isUnique(c.values) && isUnique(table.cells[own.id]) ? 1 : 0);
+  const isCounter = (values) => values.every((v, k) => Number(v) === k + 1); // nomor baris, bukan orangnya
+  const rank = ([c, own]) => {
+    const unique = isUnique(c.values) && isUnique(table.cells[own.id]);
+    return (roleOf(table, own) === 'identifier' ? 4 : ID_NAME.test(own.name.trim()) ? 3 : 0) + (unique ? (isCounter(c.values) ? 0.25 : 0.5) : 0);
+  };
   return matches(columns, table.columns).map((pair) => ({ c: pair[0], own: pair[1], rank: rank(pair) })).filter((pair) => pair.rank).sort((a, b) => b.rank - a.rank)[0];
 }
 
@@ -88,7 +98,9 @@ export function askMerge(next, suggested) {
   byId('merge-key').replaceChildren(...options(table.columns.map((c) => [c.id, c.name]), likely?.own.id));
   byId('merge-other').replaceChildren(...options(columns.map((c) => [c.name, c.name]), likely?.c.name));
   const same = matches(columns, originals()).length;
-  byId('merge-form').elements.purpose.value = suggested ?? (same > columns.length / 2 ? 'rows' : likely ? 'columns' : 'replace');
+  const mine = likely && new Set(table.cells[likely.own.id].map(keyText));
+  const isSamePeople = likely?.rank >= 3 && likely.c.values.filter((v) => v !== null && mine.has(keyText(v))).length > likely.c.values.length / 2;
+  byId('merge-form').elements.purpose.value = suggested ?? (isSamePeople ? 'columns' : same > columns.length / 2 ? 'rows' : likely ? 'columns' : 'replace');
   byId('merge-dialog').showModal();
   refresh();
 }

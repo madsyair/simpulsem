@@ -123,8 +123,10 @@ bootstrap_tables <- function(fit, draws, level) {
   lapply(stats::setNames(nm = names(groups)), function(group) {
     estimate <- unname(groups[[group]])
     part <- draws[, group_of == group, drop = FALSE]
-    error <- apply(part, 2, stats::sd)
-    limits <- apply(part, 2, stats::quantile, probs = c(tail, 1 - tail), names = FALSE)
+    # HTMT dapat tak hingga pada sebagian sampel. Batas intervalnya tetap berarti
+    # karena hanya memakai urutan; galat bakunya tidak.
+    error <- apply(part, 2, function(x) if (all(is.finite(x))) stats::sd(x) else NA_real_)
+    limits <- apply(part, 2, stats::quantile, probs = c(tail, 1 - tail), names = FALSE, na.rm = TRUE)
     limits <- matrix(limits, nrow = 2)
     # Muatan konstruk satu indikator selalu 1 sehingga tidak punya galat baku.
     t_value <- ifelse(error < 1e-10, NA, estimate / error)

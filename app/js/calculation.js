@@ -87,6 +87,18 @@ function withCodes(output) {
   return { ...output, tables };
 }
 
+/** Nomor P mengikuti kolom yang ada sekarang, supaya tabel hasil dan kanvas menyebut pertanyaan yang sama. */
+export function refreshCodes() {
+  if (!state.snapshot) return;
+  const { tables } = state.snapshot.output;
+  const coded = tables.filter((table) => table.keys[0] === 'code');
+  const known = new Set(Object.keys(currentData() ?? {}));
+  const isCurrent = ({ values: [codes, names] }) => [names].flat().every((name, k) => !known.has(name) || label(name) === [codes].flat()[k]);
+  if (coded.every(isCurrent)) return;
+  const plain = (table) => (coded.includes(table) ? Object.fromEntries(Object.entries(table).map(([key, value]) => [key, ['keys', 'labels', 'types', 'values', 'flags'].includes(key) ? value.slice(1) : value])) : table);
+  state.snapshot = { ...state.snapshot, output: withCodes({ ...state.snapshot.output, tables: tables.map(plain) }) };
+}
+
 /** Menyajikan ulang hasil dalam bahasa baru tanpa menghitung lagi. */
 export async function presentAgain() {
   const { snapshot } = state;

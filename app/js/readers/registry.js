@@ -50,4 +50,9 @@ const READERS = [spss, excel, csv]; // csv terakhir karena menerima apa pun
 export const DATA_EXTENSIONS = READERS.flatMap((reader) => reader.extensions);
 /** File yang akhirannya SPSS tetapi isinya bukan. */
 export const isFalseSpss = (name, bytes) => spss.extensions.some((end) => name.toLowerCase().endsWith(end)) && !isSpss(bytes);
-export const readTable = (bytes, options) => READERS.find((reader) => reader.accepts(bytes)).read(bytes, options);
+/** Penanda awal file yang tersalin ke dalam sel tidak terlihat, dan hilang ketika data dibaca R. */
+const clean = (column) => (column.type === 'number' ? column : { ...column, values: column.values.map((v) => (v === null ? null : v.replaceAll('\ufeff', '') || null)) });
+export async function readTable(bytes, options) {
+  const read = await READERS.find((reader) => reader.accepts(bytes)).read(bytes, options);
+  return { ...read, columns: read.columns.map(clean) };
+}

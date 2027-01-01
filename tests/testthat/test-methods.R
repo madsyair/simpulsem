@@ -11,7 +11,7 @@ as_equal <- function(fit) {
 equal_method <- function() {
   analysis_method(
     "equal", "Equal weights",
-    defaults = list(missing = "mean", bootstrap = 5000, level = 0.95, seed = 123, ipma = "none"),
+    defaults = list(missing = "mean", bootstrap = 5000, level = 0.95, seed = 123),
     check = function(settings) check_choice(settings$missing, "Missing", MISSING_METHODS),
     estimate = function(data, model, settings) as_equal(estimate_pls(data, model, missing = settings$missing))
   )
@@ -27,7 +27,7 @@ with_second_method <- function(env = parent.frame()) {
 test_that("FR-032: metode kedua dipasang tanpa mengubah bagian lain, dan modul mengikuti kemampuannya", {
   with_second_method()
   example <- example_survey(120)
-  result <- run_analysis(example$data, example$model, list(method = "equal", bootstrap = 100, ipma = "1-7"))
+  result <- run_analysis(example$data, example$model, list(method = "equal", bootstrap = 100))
   expect_identical(result$settings$method, "equal")
   expect_true(all(c("indicators", "paths", "htmt") %in% names(Filter(NROW, result$tables))))
   groups <- list(name = "g", values = rep(c("a", "b"), 60), first = "a", second = "b")
@@ -67,4 +67,25 @@ test_that("FR-033: indikator berskala lain memakai batasnya sendiri; yang kosong
   expect_match(script, "scales = list(", fixed = TRUE)
   expect_no_error(parse(text = script))
   expect_user_error(complete_settings(list(ipma = "columns", scales = list(a = c(7, 1)))), "scales")
+})
+
+test_that("indikator yang nyaris tidak berkorelasi tidak menggagalkan bootstrap", {
+  model <- pls_model(list(
+    list(name = "A", mode = "reflective", indicators = c("A1", "A2")),
+    list(name = "B", mode = "reflective", indicators = c("B1", "B2"))
+  ), list(c("A", "B")))
+  data <- with_seed(3, code = {
+    common <- stats::rnorm(60)
+    as.data.frame(lapply(c(A1 = 1, A2 = 2, B1 = 3, B2 = 4), function(k) pmin(5, pmax(1, round(3 + 0.45 * common + stats::rnorm(60))))))
+  })
+  fit <- estimate_pls(data, model)
+  draws <- bootstrap_chunk(fit, 1, 100, 1)
+  htmt <- which(rep(names(fit$model$index$labels), lengths(fit$model$index$labels)) == "htmt")
+  draws[1:3, 1 + htmt] <- Inf
+  tables <- bootstrap_summary(fit, draws, 0.95, 1)$tables
+  expect_true(all(is.finite(tables$paths$lower)))
+  expect_true(is.na(tables$htmt$se) && is.finite(tables$htmt$lower) && !is.nan(tables$htmt$upper))
+  r <- diag(4)
+  r[1, 3] <- r[3, 1] <- 0.3
+  expect_identical(htmt_matrix(r, fit$model)[1, 2], Inf)
 })

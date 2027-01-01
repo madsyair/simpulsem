@@ -361,3 +361,28 @@ test('FR-035: keterangan dan kode missing value kolom gabungan ikut; responden t
   assert.match(preparationCode(safe, [], quote, vector), /add_rows\(data, 4:5\)|add_rows\(data, c\(4, 5\)\)/);
   assert.equal(set.validDataset({ ...d, steps: d.steps.map((s) => ({ ...s, options: { ...s.options, about: [{ label: 1 }] } })) }), null);
 });
+
+test('FR-035: kolom yang dibawa dua file responden tidak bergantung pada urutan atau salah satunya', () => {
+  let d = set.datasetFromColumns({ KP1: [1, 2] });
+  const grow = (known, rows, towns) => buildAppend([column('KP1', 'number', rows), column('Kota', 'text', towns)], { columns: known }, { file: 'x.csv', part: nextPart(d), newId: idMaker(d), firstRow: nextRow(d) });
+  d = set.addRespondents(d, grow(d.columns, [3], ['Solo']));
+  d = set.addRespondents(d, grow([...d.columns, { id: 'c2', name: 'Kota', added: 'Kota', type: 'text' }], [4, 5], ['Bali', 'Aceh']));
+  assert.deepEqual(cells(result(d, []), 'Kota'), [null, null, 'Solo', 'Bali', 'Aceh']);
+  assert.deepEqual(cells(result({ ...d, steps: [...d.steps].reverse() }, []), 'Kota'), [null, null, 'Bali', 'Aceh', 'Solo']);
+  assert.deepEqual(cells(result({ ...d, steps: [{ ...d.steps[0], on: false }, d.steps[1]] }, []), 'Kota'), [null, null, 'Bali', 'Aceh']);
+});
+
+test('FR-034: pertanyaan skala yang hanya ujungnya berlabel tetap indikator', () => {
+  const about = { type: 'number', measure: 'nominal', labels: [[1, 'Tidak'], [5, 'Ya']] };
+  const d = set.datasetFromFile({ coded: [], columns: [{ name: 'KP1', values: [1, 3, 5, 2], ...about }, { name: 'JK', values: [1, 5, 5, 1], ...about }] }, {});
+  const { table } = replay(d);
+  assert.deepEqual(table.columns.map((c) => roleOf(table, c)), ['indicator', 'group']);
+});
+
+test('FR-035: kunci yang keliru dikenali dari kolom lain yang isinya berbeda', () => {
+  const d = set.datasetFromColumns({ No: [1, 2, 3, 4] }, { ID: ['a', 'b', 'c', 'd'] });
+  const other = [column('No', 'number', [1, 2, 3, 4]), column('ID', 'text', ['d', 'c', 'b', 'a'])];
+  const join = (key, otherKey) => buildJoin(other, result(d, []), { key, otherKey, file: 'x', part: 2, newId: idMaker(d) });
+  assert.deepEqual(join('c1', 'No').differs, ['ID']);
+  assert.deepEqual(join('c2', 'ID').differs, ['No']);
+});

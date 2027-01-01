@@ -209,7 +209,9 @@ function indicatorItem(name) {
     if (event.target.checked) state.checked.add(name); else state.checked.delete(name);
     renderCreateButton();
   } });
-  const item = element('label', {}, box, ...(short === name ? [name] : [element('b', {}, short), name]));
+  // Bunyi pertanyaan, misalnya dari file SPSS, membantu mengenali kolom bernama singkat.
+  const wording = prepared().table.columns.find((c) => c.name === name)?.label;
+  const item = element('label', { title: wording ?? '' }, box, ...(short === name ? [name] : [element('b', {}, short), name]), ...(wording ? [element('small', { className: 'muted' }, wording)] : []));
   item.addEventListener('pointerdown', (event) => {
     carryIndicators(event, state.checked.has(name) ? [...state.checked] : [name]);
   });

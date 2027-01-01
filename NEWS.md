@@ -1,9 +1,10 @@
 # SimpulSEM 0.5.0 (2027-01-01)
 
-- Drag and drop: drag Reflective, Formative, Higher-order, or Moderation from the palette onto the canvas, and indicators onto a construct, the canvas, or back to the list. Column headers, history steps, and columns onto a preparation tool can be dragged too. It works by mouse and by touch (press and hold), and every drag has a keyboard or button equivalent.
+- Drag and drop: drag Reflective, Formative, Higher-order, or Moderation from the palette onto the canvas, and indicators onto a construct, the canvas, or back to the list. Column headers, history steps, and columns onto a preparation tool can be dragged too. It works by mouse and by touch (press and hold first, except on the palette and the canvas), and every drag has a keyboard or button equivalent.
 - Opens SPSS files (.sav and .zsav), including variable labels, value labels, missing value codes, and measurement levels.
 - Merge files: add respondents from a file with the same questions, or add columns matched by a respondent ID. You see what will match before you apply it, and the R script repeats it.
 - IPMA can use a different answer scale for each column, for questionnaires that mix 1 to 5 and 1 to 7.
+- Fixed: with weakly related indicators, one bootstrap sample with an unbounded HTMT stopped the whole calculation. The other results now appear, and the interval is reported.
 - New R functions: `append_rows()`, `join_columns()`, and `move_column()`.
 - Internals: one contract for estimation methods, so GSCA and CB-SEM can be added with their own settings and results. PLS results are identical to 0.4.0.
 

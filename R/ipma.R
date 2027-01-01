@@ -36,7 +36,7 @@ ipma_reason <- function(fit) {
 # Hasil: tabel per tujuan, konstruk dengan weight negatif, dan indikator yang
 # memakai batasnya sendiri.
 ipma_analysis <- function(fit, scale, limits = NULL) {
-  if (scale == "none" || !is_usable(fit) || !is.null(ipma_reason(fit))) return(NULL)
+  if (identical(scale %||% "none", "none") || !is_usable(fit) || !is.null(ipma_reason(fit))) return(NULL)
   constructs <- fit$model$constructs
   x <- impute_mean(fit$raw)
   ranges <- ipma_ranges(fit$raw, scale, limits)

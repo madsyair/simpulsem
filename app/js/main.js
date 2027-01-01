@@ -1,5 +1,5 @@
 // Menghubungkan ketiga tahap (Data, Model, Hasil), baris panduan, dan tombol.
-import { calculate, completeDiagram, presentAgain } from './calculation.js';
+import { calculate, completeDiagram, presentAgain, refreshCodes } from './calculation.js';
 import { applyCodesText, createBlank, openExample, openFile, openSuspects, renderDataView, showPanel } from './data-view.js';
 import { byId, download, element, guarded, toast } from './dom.js';
 import * as engine from './engine.js';
@@ -28,6 +28,7 @@ function render() {
   renderSettings(state.settings, currentLanguage(), changeSettings);
   renderScaleNote();
   renderGroups();
+  refreshCodes();
   completeDiagram();
   renderGuide();
   if (state.view === 'results') renderResults();
@@ -86,7 +87,7 @@ function renderGuide() {
   if (!state.project.dataset) return setGuide(t('Choose an Excel, CSV, or SPSS file to start, or try the example data first.', 'Pilih file Excel, CSV, atau SPSS untuk mulai, atau coba dulu dengan data contoh.'));
   const [suspect] = openSuspects();
   if (suspect !== undefined) {
-    return setGuide(t(`Does ${suspect} mean "no answer"? Please decide in the Data step.`, `Apakah ${suspect} berarti "tidak menjawab"? Jawab dulu di tahap Data.`), state.view === 'data' ? null : { label: t('Open Data', 'Buka tahap Data'), run: () => showView('data') });
+    return setGuide(t(`Does ${suspect} mean "no answer"? Please decide in the Data step.`, `Apakah ${suspect} berarti "tidak menjawab"? Jawab dulu di tahap Data.`), { label: state.view === 'data' ? t('Show the question', 'Lihat pertanyaannya') : t('Open Data', 'Buka tahap Data'), run: () => { showView('data'); showPanel('overview'); } });
   }
   const size = { rows: prepared().table.rows.length, columns: Object.keys(prepared().raw).length };
   if (state.view === 'data') return setGuide(t(`Data ready: ${plural(size.rows, 'respondent')} and ${plural(size.columns, 'numeric column')}.`, `Data siap: ${size.rows} responden dan ${size.columns} kolom angka.`), { label: t('Continue to model', 'Lanjut ke model'), run: () => showView('model') });

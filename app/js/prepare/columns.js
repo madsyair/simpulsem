@@ -2,7 +2,7 @@
 // pernah ditimpa; hasilnya selalu kolom baru.
 import { t } from '../language.js';
 import { call, quote, vector } from './rcode.js';
-import { appendColumns, checkName, columnOf, freeName, indicatorsOf, isNumber, MEASURES, measureText, names, parseCell, requireColumns, ROLES, roleOf, roleText, textOf, withColumns } from './table.js';
+import { appendColumns, checkName, columnOf, freeName, indicatorsOf, isNumber, MEASURES, measureText, names, parseCell, requireColumns, ROLES, roleOf, roleText, textOf, withColumns, trimEdges } from './table.js';
 
 const STRAYS = 0.05;
 const numeric = (table) => table.columns.filter((c) => c.type === 'number' && roleOf(table, c) !== 'identifier');
@@ -138,7 +138,7 @@ export const recode = {
   ],
   build({ column, map, name }, table, newId) {
     const source = columnOf(table, column);
-    const pairs = map.filter(([from, to]) => String(textOf(from)) !== to.trim()).map(([from, to]) => [from, parseCell(to, 'text').value]);
+    const pairs = map.filter(([from, to]) => String(textOf(from)) !== to).map(([from, to]) => [from, parseCell(to, 'text').value]);
     if (!pairs.length) throw new Error(t('Change at least one value.', 'Ubah paling sedikit satu nilai.'));
     const changed = new Map(pairs);
     const results = distinct(table.cells[column]).map((v) => (changed.has(v) ? changed.get(v) : v)).filter((v) => v !== null);
@@ -151,6 +151,7 @@ export const recode = {
     const map = new Map(from.map((v, k) => [v, to[k]]));
     const values = table.cells[column].map((v, k) => {
       const next = map.has(v) ? map.get(v) : v;
+      if (type === 'text') return next === null ? null : textOf(next); // apa adanya, seperti di R
       const parsed = parseCell(next, type);
       if (!parsed) throw new Error(t(`Respondent ${table.rows[k]} has "${next}", which has no new value yet.`, `Responden ${table.rows[k]} berisi "${next}", yang belum punya nilai baru.`));
       return parsed.value;
@@ -220,7 +221,7 @@ export const compute = {
 };
 
 const MOST_CHOICES = 30;
-const pieces = (value, separator) => value.split(separator).map((text) => text.trim()).filter(Boolean);
+const pieces = (value, separator) => value.split(separator).map(trimEdges).filter(Boolean);
 
 export const split = {
   key: 'split', group: 'columns', effect: 'columns',

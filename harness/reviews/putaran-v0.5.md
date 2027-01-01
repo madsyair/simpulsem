@@ -20,3 +20,18 @@ Angka PLS sama dengan 0.4.0 pada 80 kombinasi; IPMA per kolom sama dengan hitung
 | Kontrak metode masih memerlukan `settings$consistent` | major | `is_corrected()`; metode tiruan kini tanpa pengaturan PLS |
 | README.id.md masih 0.4 | major | Disamakan |
 | 20 temuan minor (pesan galat SPSS, pengodean huruf, nama kolom yang diganti, fokus, palet di layar sentuh, petunjuk moderasi, label kelompok, skala IPMA yang kosong, istilah) | minor | Diperbaiki; file `cp850` kini diperingatkan |
+
+## Putaran 2 (2027-01-01): CHANGES-REQUESTED
+
+Delapan dari sembilan temuan besar kode dan 13 dari 16 temuan GUI tertutup.
+
+| Temuan | Tingkat | Tindakan |
+|---|---|---|
+| Satu sampel bootstrap dengan HTMT tak hingga menggagalkan seluruh perhitungan (ada sejak 0.1) | blocker | Dihitung sebagai tak hingga; batas interval memakai urutan, galat baku dikosongkan; diuji |
+| Kunci "No" mengalahkan "ID", sehingga data menempel ke orang lain | major | Nama seperti ID Responden didahulukan; nomor urut diturunkan; kolom bernama sama yang isinya berbeda diperingatkan |
+| Menukar atau mematikan file responden menghapus kolom milik file lain | major | Setiap langkah membawa kolomnya sendiri |
+| Nomor P di tabel hasil dan kanvas berbeda setelah kolom dihapus | major | Kode di tabel hasil mengikuti kolom sekarang |
+| Spasi khusus pada pisahkan pilihan ganda berbeda antara JavaScript dan R | major | `trimEdges()` dan `trim_edges()` |
+| Pertanyaan skala yang hanya ujungnya berlabel dijadikan kelompok | major | Hanya bila datanya paling banyak dua nilai |
+| Metode tanpa pengaturan `ipma` gagal | major | Dianggap tidak meminta IPMA |
+| 9 temuan minor | minor | Diperbaiki, kecuali nomor kolom yang dipakai ulang setelah Undo dapat menambah hitungan versi data |

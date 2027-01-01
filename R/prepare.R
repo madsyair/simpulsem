@@ -244,11 +244,15 @@ compute_column <- function(data, kind, columns, name) {
 split_choices <- function(data, column, separator, choices, names = paste0(column, ": ", choices)) {
   check_columns(data, column)
   check_new(data, names)
-  chosen <- lapply(strsplit(data[[column]], separator, fixed = TRUE), trimws)
+  chosen <- lapply(strsplit(data[[column]], separator, fixed = TRUE), trim_edges)
   blank <- is.na(data[[column]])
   data[names] <- lapply(choices, function(choice) ifelse(blank, NA, as.numeric(vapply(chosen, function(x) choice %in% x, NA))))
   data
 }
+
+# Spasi jenis apa pun di tepi dibuang, termasuk spasi tak putus; sama dengan
+# trimEdges() di aplikasi.
+trim_edges <- function(x) trimws(enc2utf8(x), whitespace = "[\\h\\v]")
 
 check_columns <- function(data, columns) {
   absent <- setdiff(columns, names(data))
@@ -279,8 +283,8 @@ join_columns <- function(data, other, by) {
   check_columns(other, by)
   added <- setdiff(names(other), by)
   check_new(data, added)
-  # Spasi jenis apa pun di tepi diabaikan; hanya A sampai Z yang disamakan, sama dengan keyText() di aplikasi.
-  key <- function(x) chartr("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz", trimws(enc2utf8(if (is.numeric(x)) as_words(x) else x), whitespace = "[\\h\\v]"))
+  # Hanya A sampai Z yang disamakan, sama dengan keyText() di aplikasi.
+  key <- function(x) chartr("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz", trim_edges(if (is.numeric(x)) as_words(x) else x))
   place <- match(key(data[[by]]), key(other[[by]]), incomparables = NA)
   data[added] <- lapply(other[added], function(x) x[place])
   data

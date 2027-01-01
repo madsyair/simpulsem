@@ -3,7 +3,7 @@
 // dapat dimatikan dan diulang seperti langkah lain.
 import { plural, t } from '../language.js';
 import { quote, vector } from './rcode.js';
-import { aboutIs, aboutOf, appendColumns, columnOf, freeName, parseCell, requireColumns, textOf, TYPES, typeHint } from './table.js';
+import { aboutIs, aboutOf, appendColumns, columnOf, freeName, parseCell, requireColumns, textOf, trimEdges, TYPES, typeHint } from './table.js';
 
 const isText = (v) => typeof v === 'string';
 const validCells = (cells, size) => Object.values(cells).every((values) => Array.isArray(values) && values.length === size && values.every((v) => v === null || isText(v) || Number.isFinite(v)));
@@ -26,12 +26,17 @@ export const append = {
   valid: (options) => Array.isArray(options.rows) && options.rows.every(Number.isInteger) && validCells(options.cells, options.rows.length) && validColumns(options),
   apply(table, { rows, ids, names: titles, types, about, cells }) {
     // Isinya dibaca menurut tipe asli kolomnya, jadi langkah ini harus mendahului langkah yang mengubah tipe.
-    for (const [id, values] of Object.entries(cells)) if (!ids.includes(id)) requireColumns(table, [id], (type) => values.every((v) => v === null || (typeof v === 'number') === (type === 'number')));
-    const wide = appendColumns(table, ids.map((id, k) => ({ column: { id, name: titles[k], type: types[k], ...about?.[k] }, values: table.rows.map(() => null) })));
+    // Kolom yang juga dibawa file lain hanya dibuat bila belum ada, sehingga langkah itu boleh dimatikan atau ditukar.
+    const fresh = ids.flatMap((id, k) => (columnOf(table, id) ? [] : [{ column: { id, name: titles[k], type: types[k], ...about?.[k] }, values: table.rows.map(() => null) }]));
+    for (const [id, values] of Object.entries(cells)) if (!fresh.some(({ column }) => column.id === id)) requireColumns(table, [id], (type) => values.every((v) => v === null || (typeof v === 'number') === (type === 'number')));
+    const wide = appendColumns(table, fresh);
     return { ...wide, rows: [...table.rows, ...rows], cells: Object.fromEntries(Object.entries(wide.cells).map(([id, values]) => [id, [...values, ...(cells[id] ?? rows.map(() => null))]])) };
   },
-  sentence: ({ rows, file, names: titles }) => t(`${plural(rows.length, 'respondent')} added from ${file}${titles.length ? `, with new columns: ${titles.join(', ')}` : ''}`,
-    `${rows.length} responden ditambahkan dari ${file}${titles.length ? `, dengan kolom baru: ${titles.join(', ')}` : ''}`),
+  sentence({ rows, file, ids, names: all }, table) {
+    const titles = all.filter((_, k) => !columnOf(table, ids[k]));
+    return t(`${plural(rows.length, 'respondent')} added from ${file}${titles.length ? `, with new columns: ${titles.join(', ')}` : ''}`,
+      `${rows.length} responden ditambahkan dari ${file}${titles.length ? `, dengan kolom baru: ${titles.join(', ')}` : ''}`);
+  },
   files(options, table) {
     if (!Object.keys(options.cells).length) return {};
     const wide = append.apply(table, options);
@@ -45,11 +50,9 @@ export const append = {
   },
 };
 
-// Sama dengan join_columns() di R: spasi jenis apa pun di tepi diabaikan, dan hanya
-// huruf A sampai Z yang disamakan, karena huruf lain diubah berbeda-beda oleh setiap sistem.
-const SPACES = '[\\t-\\r \\u0085\\u00a0\\u1680\\u180e\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]+';
-const EDGES = new RegExp(`^${SPACES}|${SPACES}$`, 'g');
-export const keyText = (value) => (value === null ? null : textOf(value).replace(EDGES, '').replace(/[A-Z]/g, (letter) => letter.toLowerCase()));
+// Sama dengan join_columns() di R: hanya huruf A sampai Z yang disamakan, karena
+// huruf lain diubah berbeda-beda oleh setiap sistem.
+export const keyText = (value) => (value === null ? null : trimEdges(textOf(value)).replace(/[A-Z]/g, (letter) => letter.toLowerCase()));
 
 export const join = {
   key: 'join', effect: 'columns', enters: true,
@@ -93,7 +96,8 @@ function freeNames(added, columns) {
 }
 
 /**
- * Pilihan langkah append. `table` berisi kolom asli data, sebelum langkah lain;
+ * Pilihan langkah append. `table` berisi kolom data sebelum langkah lain; yang
+ * bertanda `added` berasal dari file responden sebelumnya dan ikut dicatat.
  * `used` adalah nama kolom yang sudah dipakai sesudah semua langkah.
  */
 export function buildAppend(columns, table, { file, part, newId, firstRow, used = [] }) {
@@ -115,12 +119,17 @@ export function buildAppend(columns, table, { file, part, newId, firstRow, used 
   const added = columns.filter((c) => !pairs.some(([own]) => own === c));
   const ids = added.map(() => newId());
   added.forEach((c, k) => { cells[ids[k]] = c.values; });
-  return { file, part, rows: Array.from({ length: size }, (_, k) => firstRow + k), ids, names: freeNames(added, used.map((name) => ({ name }))), types: added.map((c) => c.type), about: added.map(aboutOf), cells };
+  const others = pairs.map(([, own]) => own).filter((own) => own.added);
+  return {
+    file, part, rows: Array.from({ length: size }, (_, k) => firstRow + k), cells,
+    ids: [...ids, ...others.map((own) => own.id)], names: [...freeNames(added, used.map((name) => ({ name }))), ...others.map((own) => own.added)],
+    types: [...added, ...others].map((c) => c.type), about: [...added.map(aboutOf), ...others.map((own) => own.about ?? {})],
+  };
 }
 
 /**
  * Pilihan langkah join beserta hitungan kecocokannya.
- * @returns {{options, matched: number, shared: number, unmatched: number, extra: number}} shared: responden yang ID-nya sudah dipakai responden lain; unmatched: responden tanpa pasangan; extra: baris file kedua tanpa pasangan
+ * @returns {{options, differs: string[], matched: number, shared: number, unmatched: number, extra: number}} shared: responden yang ID-nya sudah dipakai responden lain; unmatched: responden tanpa pasangan; extra: baris file kedua tanpa pasangan
  */
 export function buildJoin(columns, table, { key, otherKey, file, part, newId }) {
   const mine = columnOf(table, key);
@@ -137,9 +146,15 @@ export function buildJoin(columns, table, { key, otherKey, file, part, newId }) 
   const added = columns.filter((c) => c !== other);
   if (!added.length) throw new Error(t('The new file has no other columns.', 'File baru tidak punya kolom lain.'));
   const ids = added.map(() => newId());
+  // Kolom bernama sama yang isinya kebanyakan berbeda setelah dicocokkan: tanda kuncinya keliru.
+  const place = new Map(keys.map((text, k) => [text, filled[k]]));
+  const differs = matches(added, table.columns.filter((c) => c.id !== key)).filter(([c, own]) => {
+    const both = table.cells[own.id].map((value, k) => [value, c.values[place.get(keyText(table.cells[key][k]))] ?? null]).filter(([a, b]) => a !== null && b !== null);
+    return both.filter(([a, b]) => keyText(a) !== keyText(b)).length > both.length / 2;
+  }).map(([c]) => c.name);
   const shares = table.cells[key].map(keyText).filter((text) => known.has(text));
   return {
     options: { file, part, key, keys, ids, names: freeNames(added, table.columns), types: added.map((c) => c.type), about: added.map(aboutOf), cells: Object.fromEntries(added.map((c, k) => [ids[k], filled.map((row) => c.values[row])])) },
-    matched, shared: matched - new Set(shares).size, unmatched: table.rows.length - matched, extra: keys.filter((text) => !present.has(text)).length,
+    differs, matched, shared: matched - new Set(shares).size, unmatched: table.rows.length - matched, extra: keys.filter((text) => !present.has(text)).length,
   };
 }

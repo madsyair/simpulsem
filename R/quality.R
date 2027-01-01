@@ -21,6 +21,9 @@ htmt_matrix <- function(r, model) {
   k <- lengths(model$block)
   between <- crossprod(model$outer, abs(r) %*% model$outer) / tcrossprod(k)
   within <- ifelse(k > 1, (diag(between) * k^2 - k) / (k * pmax(k - 1, 1)), 1)
+  # Indikator yang sama sekali tidak berkorelasi membuat pembaginya nol. HTMT-nya
+  # tak hingga, bukan kosong: konstruk itu tidak dapat dibedakan dari yang lain.
+  within[within < 1e-12] <- 0
   ratio <- between / sqrt(tcrossprod(within))
   diag(ratio) <- NA
   formative <- model$mode == "formative"

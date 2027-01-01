@@ -46,7 +46,7 @@ export const hasSeenResults = () => versions().length > 0;
 export function dataVersion() {
   const { table } = prepared();
   const { dataset } = state.project;
-  return { cells: dataset.cells, mark: [mark(table.rows), ...[...enteredColumns(dataset)].map((id) => `${id}=${mark(table.cells[id] ?? [])}`)].join(' ') };
+  return { cells: dataset.cells, mark: [mark(table.rows), ...[...enteredColumns(dataset)].filter((id) => table.cells[id]).map((id) => `${id}=${mark(table.cells[id])}`)].join(' ') };
 }
 const partsOf = (text) => { const [rows, ...rest] = text.split(' '); return new Map([['rows', rows], ...rest.map((part) => [part.slice(0, part.indexOf('=')), part])]); };
 /** Dua sidik dari data yang sama: isi semua kolom yang ada di keduanya tidak berbeda, misalnya sebelum dan sesudah kolom ditambahkan. */

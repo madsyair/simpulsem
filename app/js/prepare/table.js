@@ -39,6 +39,11 @@ const ABOUT = {
 /** Bentuk daftar keterangan kolom dari file yang dibuka. */
 export const aboutIs = (list) => Array.isArray(list) && list.every((about) => about && typeof about === 'object' && Object.entries(about).every(([key, v]) => Object.hasOwn(ABOUT, key) && ABOUT[key](v)));
 
+// Spasi jenis apa pun di tepi, sama dengan trim_edges() di R; trim() bawaan kedua bahasa berbeda.
+const SPACES = '[\\t-\\r \\u0085\\u00a0\\u1680\\u180e\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]+';
+const EDGES = new RegExp(`^${SPACES}|${SPACES}$`, 'g');
+export const trimEdges = (text) => text.replace(EDGES, '');
+
 export const withCells = (table, changes) => ({ ...table, cells: { ...table.cells, ...changes } });
 export const withColumns = (table, change) => ({ ...table, columns: table.columns.map(change) });
 
@@ -143,7 +148,7 @@ export function roleOf(table, column) {
   if (source && roleOf(table, source) === 'identifier') return 'identifier';
   const values = table.cells[column.id];
   let guess = guesses.get(values);
-  const isPair = column.measure === 'nominal' && column.values?.length === 2; // misalnya 1 = Laki-laki, 2 = Perempuan dari file SPSS
+  const isPair = column.measure === 'nominal' && column.values?.length === 2 && new Set(values.filter((v) => v !== null)).size <= 2; // misalnya 1 = Laki-laki, 2 = Perempuan dari file SPSS
   if (guess?.name !== column.name || guess.type !== column.type || guess.isPair !== isPair) {
     guess = { name: column.name, type: column.type, isPair, role: looksPersonal(column, values) ? 'identifier' : column.type === 'number' ? (isPair ? 'group' : 'indicator') : 'unused' };
     guesses.set(values, guess);
