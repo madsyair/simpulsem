@@ -185,8 +185,8 @@ Mulai bagian ini, semua yang diuraikan adalah **rencana**. Pada @fig-rencana, ko
 
 | Versi | Perubahan arsitektur | Fitur yang langsung memakainya |
 |:--|:-------------|:-----------|
-| 0.5 | Kontrak metode, dengan PLS sebagai metode pertama; kontrak pembaca data | Membaca SPSS, menggabung file, skala per kolom untuk IPMA, *necessary condition analysis* (NCA), *Gaussian copula* |
-| 0.6 | Metode kedua menguji kontraknya | *Generalized structured component analysis* (GSCA), *drag and drop* menyeluruh |
+| 0.5 | Kontrak metode, dengan PLS sebagai metode pertama; kontrak pembaca data; satu modul seretan | *Drag and drop* menyeluruh, membaca SPSS, menggabung file, skala per kolom untuk IPMA, *necessary condition analysis* (NCA), *Gaussian copula* |
+| 0.6 | Metode kedua menguji kontraknya | *Generalized structured component analysis* (GSCA) |
 | 0.7 | Keluarga metode berbasis faktor; kontrak keluaran | SEM berbasis kovarians (CB-SEM) |
 | 0.8 | Tidak ada kontrak baru | *Finite mixture* PLS (FIMIX) |
 | 1.0 | Semua kontrak dibekukan; panduan menulis modul | Perbaikan dari uji pakai di kampus |
@@ -236,7 +236,7 @@ Ketiganya sudah punya paket R yang dirakit ke WebAssembly: `NCA`, `REndo`, dan `
 
 ### *Drag and drop* {#sec-rencana-seret}
 
-Sekarang file, indikator, konstruk, dan jalur sudah dapat diseret, tetapi setiap tempat menangani seretannya sendiri. Rencana versi 0.6 menyatukannya (ADR-011). Sumber seretan menyebut apa yang dibawanya, sasaran menyebut apa yang diterimanya, dan tindakannya memanggil fungsi yang sama dengan formulir. Dengan demikian, palet konstruk, urutan kolom, dan urutan langkah persiapan data dapat diseret tanpa menulis ulang pemeriksaan dan undo.
+Sekarang file, indikator, konstruk, dan jalur sudah dapat diseret, tetapi setiap tempat menangani seretannya sendiri. Rencana versi 0.5 menyatukannya (ADR-011). Sumber seretan menyebut apa yang dibawanya, sasaran menyebut apa yang diterimanya, dan tindakannya memanggil fungsi yang sama dengan formulir. Dengan demikian, palet konstruk, urutan kolom, dan urutan langkah persiapan data dapat diseret tanpa menulis ulang pemeriksaan dan undo.
 
 Setiap seretan tetap mempunyai padanan klik dan papan ketik, sebab tidak semua orang dapat menyeret. Ujinya sederhana: model contoh dibuat sekali hanya dengan menyeret, sekali hanya dengan papan ketik, dan sekali dengan sentuhan di layar 360 piksel. Ketiganya harus menghasilkan model yang sama.
 
