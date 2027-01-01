@@ -61,7 +61,7 @@ export async function importCsv(bytes, answers = {}) {
   await speak(webR);
   await webR.FS.writeFile(DATA_FILE, bytes);
   const survey = await call(webR, `web_import("${DATA_FILE}", texts, numbers)`, answerArguments(answers));
-  return { ...survey, data: columnsToData(survey) };
+  return { ...survey, data: columnsToData(survey), categories: Object.fromEntries(survey.categories.map(({ name, values }) => [name, [values].flat()])) };
 }
 
 export async function loadExample() {
@@ -69,7 +69,7 @@ export async function loadExample() {
   return { data: columnsToData(example), model: { constructs: example.constructs, paths: example.paths, interactions: [] } };
 }
 
-function estimateArguments(data, model, settings) {
+function estimateArguments(data, model, settings, comparison) {
   const items = model.constructs.flatMap((c) => c.indicators);
   return {
     values: items.flatMap((item) => data[item].map((v) => v ?? NaN)),
@@ -80,16 +80,18 @@ function estimateArguments(data, model, settings) {
     sizes: model.constructs.map((c) => (c.components ?? c.indicators).length),
     from: model.paths.map((p) => p[0]),
     to: model.paths.map((p) => p[1]),
+    member: comparison ? comparison.member.map((v) => v ?? NaN) : null,
+    group: comparison ? [comparison.column, comparison.first, comparison.second] : null,
     ...settings,
   };
 }
 
 const estimateCall = (settings) => `web_estimate(values, items, links, names, modes, sizes, higher, from, to, terms,
-  list(${Object.keys(settings).map((name) => `${name} = ${name}`).join(', ')}))`;
+  list(${Object.keys(settings).map((name) => `${name} = ${name}`).join(', ')}), member, group)`;
 
 // Sampel yang dibuang berisi NA, yang tiba di sini sebagai null.
-async function runChunk(webR, chunk, size) {
-  const draws = await webR.evalR('web_chunk(chunk, size)', { env: { chunk, size } });
+async function runJob(webR, job) {
+  const draws = await webR.evalR('web_job(job)', { env: { job } });
   try {
     return await draws.toArray();
   } finally {
@@ -105,23 +107,24 @@ export async function present({ codes, answers }) {
 }
 
 /**
- * Menghitung model. Potongan bootstrap dibagi ke pekerja yang sedang luang;
- * hasilnya disusun menurut nomor potongan, jadi tidak bergantung pada
- * banyaknya pekerja.
- * @param {{data: object, model: object, settings: object, codes: string, answers: object}} request
+ * Menghitung model. Pekerjaan (potongan bootstrap dan permutasi) dibagi ke
+ * pekerja yang sedang luang; hasilnya disusun menurut nomornya, jadi tidak
+ * bergantung pada banyaknya pekerja.
+ * @param {{data: object, model: object, settings: object, comparison: object|null, codes: string, answers: object}} request
+ *   comparison: { column, first, second, member } dengan member 1, 2, atau null per responden
  * @param {(done: number, total: number, workers: number) => void} onProgress
  * @param {AbortSignal} signal
  * @returns {Promise<object|null>} hasil, atau null bila dibatalkan
  */
-export async function analyse({ data, model, settings, codes, answers }, onProgress, signal) {
-  const env = estimateArguments(data, model, settings);
+export async function analyse({ data, model, settings, comparison, codes, answers }, onProgress, signal) {
+  const env = estimateArguments(data, model, settings, comparison);
   const expression = estimateCall(settings);
   const main = await worker(0);
   await speak(main);
-  const { chunks } = await call(main, expression, env);
-  const draws = new Array(chunks.length);
-  const total = chunks.reduce((sum, size) => sum + size, 0);
-  const count = Math.min(workerLimit(), chunks.length);
+  const { jobs } = await call(main, expression, env);
+  const draws = new Array(jobs.length);
+  const total = jobs.reduce((sum, size) => sum + size, 0);
+  const count = Math.min(workerLimit(), jobs.length);
   let next = 0;
   let done = 0;
   let active = 0;
@@ -130,15 +133,15 @@ export async function analyse({ data, model, settings, codes, answers }, onProgr
     let webR = main;
     if (index > 0) {
       webR = await worker(index);
-      if (next >= chunks.length || signal.aborted) return;
+      if (next >= jobs.length || signal.aborted) return;
       await call(webR, expression, env);
     }
     active += 1;
-    while (next < chunks.length && !signal.aborted) {
-      const chunk = next;
+    while (next < jobs.length && !signal.aborted) {
+      const job = next;
       next += 1;
-      draws[chunk] = await runChunk(webR, chunk + 1, chunks[chunk]);
-      done += chunks[chunk];
+      draws[job] = await runJob(webR, job + 1);
+      done += jobs[job];
       onProgress(done, total, active);
     }
   }
@@ -148,11 +151,11 @@ export async function analyse({ data, model, settings, codes, answers }, onProgr
   await work(0);
   await Promise.all(helpers);
   if (signal.aborted) return null;
-  // Potongan milik pekerja yang gagal di tengah jalan dihitung ulang.
-  for (let chunk = 0; chunk < chunks.length; chunk += 1) {
-    draws[chunk] ??= await runChunk(main, chunk + 1, chunks[chunk]);
+  for (let job = 0; job < jobs.length; job += 1) {
+    // Pekerjaan milik pekerja yang gagal di tengah jalan dihitung ulang.
+    draws[job] ??= await runJob(main, job + 1);
+    await call(main, 'web_store(job, draws)', { job: job + 1, draws: draws[job].map((v) => v ?? NaN) });
   }
-  if (chunks.length) await call(main, 'web_result(draws, rows)', { draws: draws.flat().map((v) => v ?? NaN), rows: total });
-  else await call(main, 'web_result()');
+  await call(main, 'web_result()');
   return present({ codes, answers });
 }

@@ -4,7 +4,7 @@
 \alias{run_analysis}
 \title{Menjalankan seluruh analisis}
 \usage{
-run_analysis(data, model, settings = list(), cores = 1)
+run_analysis(data, model, settings = list(), cores = 1, group = NULL)
 }
 \arguments{
 \item{data}{\code{data.frame} indikator.}
@@ -12,9 +12,13 @@ run_analysis(data, model, settings = list(), cores = 1)
 \item{model}{Hasil \code{\link[=pls_model]{pls_model()}}.}
 
 \item{settings}{Daftar pengaturan: \code{scheme}, \code{consistent}, \code{missing},
-\code{bootstrap} (0 bila tidak dijalankan), \code{level}, dan \code{seed}.}
+\code{bootstrap} (0 bila tidak dijalankan), \code{level}, \code{seed}, dan \code{ipma}
+(skala jawaban untuk importance-performance map, atau \code{"none"}).}
 
 \item{cores}{Banyaknya inti prosesor untuk bootstrap.}
+
+\item{group}{Kelompok yang dibandingkan, seperti pada \code{\link[=compare_groups]{compare_groups()}},
+atau \code{NULL}.}
 }
 \value{
 \code{list} berisi \code{tables}, \code{statuses} (tanda per sel), \code{findings}, \code{answers}, \code{sentences},

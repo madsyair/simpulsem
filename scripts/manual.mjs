@@ -108,6 +108,23 @@ async function shoot(browser, language) {
   await page.click('#higher-form button');
   await take('16', [`.construct[data-name="${whole}"]`, '#toolbar button[aria-pressed]', '#toolbar details']);
 
+  // Kembali ke model tanpa higher-order construct dan interaksi, lalu kelompok dan IPMA.
+  await page.click('#undo');
+  await page.click('#undo');
+  await page.keyboard.press('Escape');
+  await page.selectOption('#group-column', 'Class');
+  await page.selectOption('#ipma', '1-5');
+  await page.locator('#ipma').evaluate((node) => node.scrollIntoView({ block: 'end' }));
+  await take('17', ['#group-column', '#group-pair', '#ipma']);
+  await page.click('#guide-action');
+  await finished();
+  await page.click('#guide-action');
+  await scrollTo('#table-group_micom');
+  await take('18', ['#table-group_micom .table-wrap', '#table-group_paths .table-wrap']);
+  await scrollTo('#table-ipma .slopes');
+  await take('19', ['#table-ipma svg']);
+  await model();
+
   const rows = Array.from({ length: 40 }, (_, i) => [0, 1, 2, 3].map((k) => ['STS', 'TS', 'S', 'SS'][(i * (k + 1) + (i % 3) * k) % 4]).join(','));
   rows[3] = 'STS,TS,Setju,S';
   await page.setInputFiles('#csv-input', { name: 'sts.csv', mimeType: 'text/csv', buffer: Buffer.from(['KUA1,KUA2,PUAS1,PUAS2', ...rows].join('\n')) });

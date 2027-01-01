@@ -2,14 +2,15 @@
 # module-*.R dan mendaftarkannya di analysis_modules(); layar, laporan, CSV, dan
 # penilaian mengikutinya. Setiap modul berisi:
 #   key       nama modul
-#   stage     tahap hasil: "solution", "measurement", atau "structural"
+#   stage     tahap hasil: "solution", "measurement", "structural", atau "groups"
 #   tables()  definisi tabel (judul, catatan, kolom)
 #   data()    isi tabel sebagai data.frame bernama sama dengan definisinya
 #   statuses() tanda "warn"/"bad" per sel; memakai fungsi status yang sama
 #             dengan findings()
 #   findings() daftar finding()
 # Tiga fungsi terakhir menerima `result`: fit, bootstrap, prediction, level,
-# dan sound (pengukuran dan prediktor layak, jadi jalur boleh ditafsirkan).
+# sound (pengukuran dan prediktor layak, jadi jalur boleh ditafsirkan), serta
+# hasil analisis tambahan bila diminta: groups, ipma, dan ipma_scale.
 none <- function(...) list()
 module <- function(key, stage = key, tables = none, data = none, statuses = none, findings = none) {
   list(key = key, stage = stage, tables = tables, data = data, statuses = statuses, findings = findings)
@@ -18,7 +19,7 @@ module <- function(key, stage = key, tables = none, data = none, statuses = none
 # Urutan ini juga urutan di layar.
 analysis_modules <- function() {
   list(solution_module(), measurement_module(), structural_module(), moderation_module(),
-       mediation_module(), prediction_module())
+       mediation_module(), prediction_module(), ipma_module(), groups_module())
 }
 
 from_modules <- function(part, ...) unlist(lapply(analysis_modules(), function(m) m[[part]](...)), recursive = FALSE)
@@ -28,12 +29,12 @@ table_definitions <- function() {
 }
 
 # Semua hasil sebagai data.frame dengan nama kolom tetap.
-result_tables <- function(fit, bootstrap = NULL, prediction = NULL) {
-  from_modules("data", list(fit = fit, bootstrap = bootstrap, prediction = prediction))
+result_tables <- function(fit, bootstrap = NULL, prediction = NULL, extras = list()) {
+  from_modules("data", c(list(fit = fit, bootstrap = bootstrap, prediction = prediction), extras))
 }
 
 # Status setiap sel yang dinilai, per tabel dan kolom.
-cell_statuses <- function(fit, bootstrap = NULL) from_modules("statuses", list(fit = fit, bootstrap = bootstrap))
+cell_statuses <- function(fit, bootstrap = NULL, extras = list()) from_modules("statuses", c(list(fit = fit, bootstrap = bootstrap), extras))
 
 # Nilai satu kelompok parameter, dengan interval bila ada bootstrap.
 parameter_table <- function(result, group) {
@@ -73,10 +74,14 @@ display_tables <- function(tables, statuses = list()) {
       first <- if (key == "cross_loadings") say("Indicator", "Indikator") else say("Construct", "Konstruk")
       columns <- c(list(column(first, "text")), lapply(names(data)[-1], column))
     }
+    # Judul yang bergantung pada data, misalnya nama kelompok.
+    labels <- vapply(columns, function(col) col$label, "", USE.NAMES = FALSE)
+    own <- match(names(data), names(attr(data, "labels")))
+    labels[!is.na(own)] <- attr(data, "labels")[own[!is.na(own)]]
     flags <- lapply(names(data), function(name) unname(statuses[[key]][[name]]) %||% rep("", NROW(data)))
     list(
       key = key, title = definition$title, stage = definition$stage,
-      note = definition$note, keys = names(data), labels = vapply(columns, function(col) col$label, "", USE.NAMES = FALSE),
+      note = definition$note, keys = names(data), labels = labels,
       types = vapply(columns, function(col) col$type, "", USE.NAMES = FALSE),
       values = unname(as.list(data)), flags = flags
     )

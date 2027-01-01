@@ -4,6 +4,7 @@ import { respondents } from './data.js';
 import { applyCodesText, openCsv, openExample, openSuspects, renderDataView } from './data-view.js';
 import { byId, download, element, guarded, toast } from './dom.js';
 import * as engine from './engine.js';
+import { chooseColumn, chooseGroup, renderGroups } from './groups.js';
 import { pngFromSvg } from './image.js';
 import { constructLabels, pathLabels } from './labels.js';
 import { currentLanguage, plural, setLanguage, t, translatePage } from './language.js';
@@ -15,11 +16,12 @@ import { onSettingsChange, readSettings, writeSettings } from './settings.js';
 import { app, changesSince, model, state, undo } from './state.js';
 import { placeToolbar } from './toolbar.js';
 
-const partText = (part) => ({ data: 'data', model: 'model', settings: t('settings', 'pengaturan') })[part];
+const partText = (part) => ({ data: 'data', model: 'model', settings: t('settings', 'pengaturan'), groups: t('groups', 'kelompok') })[part];
 
 function render() {
   renderDataView();
   renderModelView();
+  renderGroups();
   completeDiagram();
   renderGuide();
   if (state.view === 'results') renderResults();
@@ -150,6 +152,8 @@ function install() {
     try { applyCodesText(byId('missing-codes').value); } catch (error) { byId('codes-error').textContent = error.message; }
   });
   byId('higher-form').addEventListener('submit', guarded(createHigher));
+  byId('group-column').addEventListener('change', guarded((event) => chooseColumn(event.target.value)));
+  for (const side of ['first', 'second']) byId(`group-${side}`).addEventListener('change', guarded((event) => chooseGroup(side, event.target.value)));
   onSettingsChange(() => { state.settings = readSettings(); scheduleSave(); render(); });
   fillLabelOptions();
   for (const [id, key] of LABEL_SELECTS) byId(id).addEventListener('change', (event) => { state[key] = event.target.value; renderCanvas(); });

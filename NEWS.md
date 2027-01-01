@@ -1,4 +1,11 @@
-# SimpulSEM 0.2.0 (unreleased)
+# SimpulSEM 0.3.0 (unreleased)
+
+- Compare two groups: measurement invariance (MICOM), a permutation test for every path and specific indirect effect, and bootstrap MGA as a second test. The group column may contain words, such as Female and Male.
+- Importance-performance map (IPMA) for every target construct, with the answer scale you choose.
+- `compare_groups()` and `run_analysis(group = )` do the same in R, and the R script includes them.
+- Projects saved with older versions still open.
+
+# SimpulSEM 0.2.0 (2027-01-01)
 
 - Moderation (two-stage approach) with simple slopes as a table and a chart, and quadratic effects. Click a path to add them.
 - Higher-order constructs, reflective or formative, with the disjoint two-stage approach.

@@ -37,15 +37,15 @@ bootstrap_pls <- function(fit, samples = 5000, level = 0.95, seed = 123, cores =
   force(fit) # proses lain tidak dapat melihat variabel pemanggil
   sizes <- chunk_sizes(samples)
   chunks <- seq_along(sizes)
-  run <- function(chunk) bootstrap_chunk(fit, chunk, sizes[chunk], seed)
-  draws <- if (cores > 1) {
-    cluster <- parallel::makeCluster(min(cores, length(chunks)))
-    on.exit(parallel::stopCluster(cluster))
-    parallel::parLapply(cluster, chunks, run)
-  } else {
-    lapply(chunks, run)
-  }
+  draws <- run_parallel(chunks, function(chunk) bootstrap_chunk(fit, chunk, sizes[chunk], seed), cores)
   bootstrap_summary(fit, do.call(rbind, draws), level, seed)
+}
+
+run_parallel <- function(items, run, cores) {
+  if (cores <= 1 || length(items) < 2) return(lapply(items, run))
+  cluster <- parallel::makeCluster(min(cores, length(items)))
+  on.exit(parallel::stopCluster(cluster))
+  parallel::parLapply(cluster, items, run)
 }
 
 check_bootstrap <- function(samples, level, seed) {
@@ -59,17 +59,23 @@ chunk_sizes <- function(samples) {
   c(rep(CHUNK_SIZE, full), if (samples %% CHUNK_SIZE) samples %% CHUNK_SIZE)
 }
 
-# Satu potongan bootstrap: matriks dengan status di kolom pertama. Aliran acak
-# potongan ke-k adalah aliran L'Ecuyer ke-k, yang dijamin tidak tumpang tindih.
-bootstrap_chunk <- function(fit, chunk, size, seed) {
+# Menjalankan `code` dengan aliran acak L'Ecuyer ke-`stream`. Aliran yang
+# berbeda dijamin tidak tumpang tindih.
+with_stream <- function(seed, stream, code) {
+  with_seed(seed, kind = "L'Ecuyer-CMRG", {
+    current <- get(".Random.seed", globalenv())
+    for (k in seq_len(stream - 1)) current <- parallel::nextRNGStream(current)
+    assign(".Random.seed", current, globalenv()) # nolint: object_name_linter.
+    force(code)
+  })
+}
+
+# Satu potongan bootstrap: matriks dengan status di kolom pertama. Potongan
+# ke-k memakai aliran acak ke-k.
+bootstrap_chunk <- function(fit, stream, size, seed) {
   width <- length(unlist(fit$model$index$labels))
   draws <- matrix(NA_real_, size, width + 1)
-  with_seed(seed, kind = "L'Ecuyer-CMRG", {
-    stream <- get(".Random.seed", globalenv())
-    for (k in seq_len(chunk - 1)) stream <- parallel::nextRNGStream(stream)
-    assign(".Random.seed", stream, globalenv()) # nolint: object_name_linter.
-    for (b in seq_len(size)) draws[b, ] <- bootstrap_draw(fit, sample.int(fit$n, replace = TRUE), width)
-  })
+  with_stream(seed, stream, for (b in seq_len(size)) draws[b, ] <- bootstrap_draw(fit, sample.int(fit$n, replace = TRUE), width))
   draws
 }
 

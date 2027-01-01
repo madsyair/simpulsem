@@ -109,6 +109,29 @@
         <input id="seed" type="number" min="0" max="1000000000" step="1">
       </details>
     </section>
+    <section>
+      <h2 data-id="Analisis tambahan">Extra analyses</h2>
+      <label class="field" for="group-column" data-id="Bandingkan kelompok menurut">Compare groups by</label>
+      <select id="group-column"></select>
+      <p class="muted" id="group-none" data-id="Data ini belum punya kolom kelompok, misalnya jenis kelamin (2 sampai 12 nilai berbeda).">This data has no group column, such as gender (2 to 12 different values).</p>
+      <div id="group-pair" hidden>
+        <label class="field" for="group-first" data-id="Kelompok 1">Group 1</label>
+        <select id="group-first"></select>
+        <label class="field" for="group-second" data-id="Kelompok 2">Group 2</label>
+        <select id="group-second"></select>
+      </div>
+      <label class="field" for="ipma">Importance-performance map (IPMA)</label>
+      <select id="ipma">
+        <option value="none" data-id="Tidak ditampilkan">Do not show</option>
+        <option value="1-5" data-id="Skala jawaban 1 sampai 5">Answer scale 1 to 5</option>
+        <option value="1-7" data-id="Skala jawaban 1 sampai 7">Answer scale 1 to 7</option>
+        <option value="1-4" data-id="Skala jawaban 1 sampai 4">Answer scale 1 to 4</option>
+        <option value="1-6" data-id="Skala jawaban 1 sampai 6">Answer scale 1 to 6</option>
+        <option value="1-10" data-id="Skala jawaban 1 sampai 10">Answer scale 1 to 10</option>
+        <option value="0-10" data-id="Skala jawaban 0 sampai 10">Answer scale 0 to 10</option>
+        <option value="data" data-id="Nilai terkecil dan terbesar di data">Lowest and highest value in the data</option>
+      </select>
+    </section>
   </aside>
   <section class="canvas" aria-label="Model canvas" data-id-aria-label="Kanvas model">
     <div class="canvas-tools">
@@ -157,10 +180,12 @@
     <p><b>Formative:</b> indicators build the concept. Education and income make up socioeconomic status, but need not rise together.</p>
     <h3>Moderation, quadratic effects, and higher-order constructs</h3>
     <p><b>Moderation:</b> click a path, then choose the moderator. <b>Quadratic effect:</b> click a path and choose it from the same list. <b>Higher-order construct:</b> create the components first, then combine them under Paths.</p>
+    <h3>Comparing groups and IPMA</h3>
+    <p><b>Groups:</b> under Extra analyses, choose a column such as gender, then two groups. Read measurement invariance (MICOM) first and compare only the paths marked comparable. <b>IPMA:</b> choose the answer scale of your questionnaire to see which constructs matter most and how they perform.</p>
     <h3>Keyboard on the canvas</h3>
     <p>Arrow keys move between objects, Enter selects, F2 renames, J draws a path, Delete removes, Alt+arrow moves, Ctrl+Z undoes. Ctrl+wheel zooms.</p>
     <h3>Not available yet</h3>
-    <p>PLSc with moderation or higher-order constructs, MGA and MICOM, IPMA, NCA, FIMIX and POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, and CB-SEM.</p>
+    <p>PLSc with moderation or higher-order constructs, comparing three or more groups at once, NCA, FIMIX and POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, and CB-SEM.</p>
   </div>
   <div data-language="id" hidden>
     <h2>Cara memakai SimpulSEM</h2>
@@ -176,17 +201,19 @@
     <p><b>Formatif:</b> indikator adalah penyusun konsep. Pendidikan dan pendapatan menyusun status sosial ekonomi, tetapi tidak harus naik bersama.</p>
     <h3>Moderasi, quadratic effect, dan higher-order construct</h3>
     <p><b>Moderasi:</b> klik jalur, lalu pilih moderatornya. <b>Quadratic effect:</b> klik jalur dan pilih dari daftar yang sama. <b>Higher-order construct:</b> buat dulu komponennya, lalu gabungkan di bagian Jalur.</p>
+    <h3>Membandingkan kelompok dan IPMA</h3>
+    <p><b>Kelompok:</b> di Analisis tambahan, pilih kolom seperti jenis kelamin, lalu dua kelompok. Baca measurement invariance (MICOM) dahulu dan bandingkan hanya jalur yang dapat dibandingkan. <b>IPMA:</b> pilih skala jawaban kuesioner untuk melihat konstruk mana yang paling penting dan bagaimana performance-nya.</p>
     <h3>Keyboard di kanvas</h3>
     <p>Tombol panah berpindah antarobjek, Enter memilih, F2 mengganti nama, J menarik jalur, Delete menghapus, Alt+panah menggeser, Ctrl+Z untuk undo. Ctrl+scroll untuk zoom.</p>
     <h3>Belum tersedia</h3>
-    <p>PLSc dengan moderasi atau higher-order construct, MGA dan MICOM, IPMA, NCA, FIMIX dan POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, dan CB-SEM.</p>
+    <p>PLSc dengan moderasi atau higher-order construct, membandingkan tiga kelompok atau lebih sekaligus, NCA, FIMIX dan POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, dan CB-SEM.</p>
   </div>
   <button type="button" id="help-close" class="primary" data-id="Tutup">Close</button>
 </dialog>
 <dialog id="about-dialog" aria-label="About / Tentang">
   <img src="icon.svg" alt="" width="64" height="64">
   <h2>SimpulSEM</h2>
-  <p class="muted"><span data-id="Versi">Version</span> 0.2.0 · 2026-12-31</p>
+  <p class="muted"><span data-id="Versi">Version</span> 0.3.0 · 2027-01-01</p>
   <div data-language="en">
     <p><b>SIMPUL</b>: Sistem Interaktif Model PLS Untuk variabel Laten, an interactive PLS modeling system for latent variables. <i>Simpul</i> is Indonesian for "node".</p>
     <p>Free, open-source PLS-SEM. All computation happens on your device; your data are never uploaded.</p>
@@ -195,7 +222,7 @@
       <dt>Source code</dt><dd><a href="https://github.com/madsyair/simpulsem" target="_blank" rel="noopener">github.com/madsyair/simpulsem</a></dd>
       <dt>License</dt><dd><a href="LICENSE.md" target="_blank">GNU GPL version 3 or later</a></dd>
       <dt>Built on</dt><dd>PLS Studio by Nicholas Martin (GPL-3) for the core algorithm; R and WebR (<a href="LICENSE-WebR.md" target="_blank">license</a>)</dd>
-      <dt>How to cite</dt><dd>Choir, A. S. (2026). <i>SimpulSEM</i> (Version 0.2.0) [Computer software]. https://github.com/madsyair/simpulsem</dd>
+      <dt>How to cite</dt><dd>Choir, A. S. (2027). <i>SimpulSEM</i> (Version 0.3.0) [Computer software]. https://github.com/madsyair/simpulsem</dd>
     </dl>
     <p class="muted">Not affiliated with SmartPLS GmbH.</p>
   </div>
@@ -207,7 +234,7 @@
       <dt>Source code</dt><dd><a href="https://github.com/madsyair/simpulsem" target="_blank" rel="noopener">github.com/madsyair/simpulsem</a></dd>
       <dt>Lisensi</dt><dd><a href="LICENSE.md" target="_blank">GNU GPL versi 3 atau lebih baru</a></dd>
       <dt>Dibangun dari</dt><dd>PLS Studio karya Nicholas Martin (GPL-3) untuk algoritma intinya; R dan WebR (<a href="LICENSE-WebR.md" target="_blank">lisensi</a>)</dd>
-      <dt>Cara menyitasi</dt><dd>Choir, A. S. (2026). <i>SimpulSEM</i> (Versi 0.2.0) [Perangkat lunak komputer]. https://github.com/madsyair/simpulsem</dd>
+      <dt>Cara menyitasi</dt><dd>Choir, A. S. (2027). <i>SimpulSEM</i> (Versi 0.3.0) [Perangkat lunak komputer]. https://github.com/madsyair/simpulsem</dd>
     </dl>
     <p class="muted">Tidak berafiliasi dengan SmartPLS GmbH.</p>
   </div>

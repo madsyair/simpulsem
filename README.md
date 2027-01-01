@@ -56,9 +56,10 @@ or, with pak, `pak::pak("madsyair/simpulsem")`. To cross-check results against c
 |---|---|
 | PLS and PLSc; path, factor, centroid schemes | PLSc with interactions or higher-order constructs |
 | Moderation with simple slopes, quadratic effects | Three-way interactions |
-| Reflective, formative, and higher-order constructs | MGA and MICOM |
-| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF | IPMA and NCA |
-| R², f², SRMR (saturated and estimated), mediation | FIMIX, POS, CTA-PLS |
+| Reflective, formative, and higher-order constructs | Comparing three or more groups at once |
+| Two-group comparison: MICOM, permutation test, bootstrap MGA | NCA |
+| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF | FIMIX, POS |
+| R², f², SRMR (saturated and estimated), mediation, importance-performance map (IPMA) | CTA-PLS |
 | PLSpredict; parallel percentile bootstrapping | CVPAT, redundancy analysis, Gaussian copula |
 | Opens Excel and CSV; HTML report, CSV, PNG, SVG, R script; bilingual | CB-SEM |
 
@@ -67,6 +68,7 @@ or, with pak, `pak::pak("madsyair/simpulsem")`. To cross-check results against c
 - Path coefficients and R² of the corporate reputation model match Hair et al. (2022) to three decimals.
 - Weights, loadings, paths, R², f², and SRMR are tested against the R package [cSEM](https://github.com/FloSchuberth/cSEM); reliability and HTMT against [seminr](https://github.com/sem-in-r/seminr).
 - Higher-order constructs match seminr's two-stage approach. Interactions equal a regression on the construct scores; the product term is not standardized again, so the coefficient is the change in slope per standard deviation of the moderator.
+- MICOM and IPMA match cSEM's `testMICOM()` and `doIPMA()`.
 - The browser gives the same numbers as R for the same random seed, whatever the number of CPU cores.
 - It has not been compared directly with SmartPLS.
 

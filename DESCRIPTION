@@ -1,6 +1,6 @@
 Package: simpulsem
 Title: Aplikasi PLS-SEM Terbuka Berbasis Antarmuka Grafis
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: c(
     person("Achmad Syahrul", "Choir", role = c("aut", "cre"), email = "madsyair@stis.ac.id"),
     person("Nicholas", "Martin", role = "cph", comment = "algoritma inti dari PLS Studio, GPL-3"))

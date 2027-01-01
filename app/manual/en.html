@@ -10,7 +10,7 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 <body><main>
 <header><img src="../icon.svg" alt=""><h1>SimpulSEM step by step</h1><a href="id.html">Bahasa Indonesia</a></header>
 <p>This manual takes you from a survey file to a PLS-SEM report. The pictures come from the app itself; the pink numbers match the notes under each picture.</p>
-<nav aria-label="Steps"><ol><li><a href="#step-1">Open SimpulSEM</a></li><li><a href="#step-2">Prepare and check the data</a></li><li><a href="#step-3">Turn text answers into numbers (only if needed)</a></li><li><a href="#step-4">Create the constructs</a></li><li><a href="#step-5">Name each construct and choose its type</a></li><li><a href="#step-6">Draw the paths</a></li><li><a href="#step-7">Check the settings and calculate</a></li><li><a href="#step-8">See the numbers on the diagram</a></li><li><a href="#step-9">Read the summary</a></li><li><a href="#step-10">Check the measurement first</a></li><li><a href="#step-11">Then read the structural model</a></li><li><a href="#step-12">Write and save your results</a></li><li><a href="#step-13">Optional: add moderation</a></li><li><a href="#step-14">Optional: read the simple slopes</a></li><li><a href="#step-15">Optional: build a higher-order construct</a></li><li><a href="#step-16">Optional: choose its measurement type</a></li></ol></nav>
+<nav aria-label="Steps"><ol><li><a href="#step-1">Open SimpulSEM</a></li><li><a href="#step-2">Prepare and check the data</a></li><li><a href="#step-3">Turn text answers into numbers (only if needed)</a></li><li><a href="#step-4">Create the constructs</a></li><li><a href="#step-5">Name each construct and choose its type</a></li><li><a href="#step-6">Draw the paths</a></li><li><a href="#step-7">Check the settings and calculate</a></li><li><a href="#step-8">See the numbers on the diagram</a></li><li><a href="#step-9">Read the summary</a></li><li><a href="#step-10">Check the measurement first</a></li><li><a href="#step-11">Then read the structural model</a></li><li><a href="#step-12">Write and save your results</a></li><li><a href="#step-13">Optional: add moderation</a></li><li><a href="#step-14">Optional: read the simple slopes</a></li><li><a href="#step-15">Optional: build a higher-order construct</a></li><li><a href="#step-16">Optional: choose its measurement type</a></li><li><a href="#step-17">Optional: compare two groups</a></li><li><a href="#step-18">Optional: read the comparison</a></li><li><a href="#step-19">Optional: read the IPMA</a></li></ol></nav>
 <section id="step-1">
 <h2><span>1</span>Open SimpulSEM</h2>
 <p>Open <a href="https://madsyair.github.io/simpulsem/">madsyair.github.io/simpulsem</a> in Chrome or Edge. There is nothing to install and no account to create. The first visit downloads about 20 MB. After that the app also works without internet.</p>
@@ -114,6 +114,26 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 <p>Choose <b>Formative</b> if the components together make up the concept, or <b>Reflective</b> if they are manifestations of it. Then press <b>Calculate</b>. SimpulSEM uses the disjoint two-stage approach: the scores of the components become the indicators of the higher-order construct.</p>
 <figure><img src="en/16.jpg" width="1280" height="720" loading="lazy" alt="Higher-order construct on the canvas">
 <ol class="marks"><li><b>1</b><span>The new construct, linked to its components.</span></li><li><b>2</b><span>Choose Reflective or Formative.</span></li><li><b>3</b><span>See the components, or release one.</span></li></ol></figure>
+</section>
+<section id="step-17">
+<h2><span>17</span>Optional: compare two groups</h2>
+<p>Use this to ask whether the paths differ between, for example, two classes. Your file needs a column with the group of each respondent; words such as A and B are fine. Under <b>Extra analyses</b>, choose the column and the two groups.</p>
+       <p>In the same place you can switch on the <b>importance-performance map (IPMA)</b>. Choose the answer scale of your questionnaire; the practice file uses 1 to 5. Then press <b>Calculate</b>. Comparing groups takes about five times as long.</p>
+<figure><img src="en/17.jpg" width="1280" height="720" loading="lazy" alt="Extra analyses settings">
+<ol class="marks"><li><b>1</b><span>Choose the group column.</span></li><li><b>2</b><span>Choose the two groups. The number of respondents is in brackets.</span></li><li><b>3</b><span>Choose the answer scale to show the IPMA.</span></li></ol></figure>
+</section>
+<section id="step-18">
+<h2><span>18</span>Optional: read the comparison</h2>
+<p>Read in this order. First, <b>measurement invariance (MICOM)</b>: are the constructs formed the same way in both groups? If a construct is not, do not compare its paths. Then <b>Path differences</b>: the difference is significant when its p value (permutation) is at most 0.05.</p>
+       <p>Do not decide from one path being significant in group A and not in group B. Only the test of the difference answers the question. In the practice file, the path from Quality to Satisfaction differs clearly.</p>
+<figure><img src="en/18.jpg" width="1280" height="720" loading="lazy" alt="MICOM and path difference tables">
+<ol class="marks"><li><b>1</b><span>Start here: invariance of each construct.</span></li><li><b>2</b><span>Then the path differences and their p values.</span></li></ol></figure>
+</section>
+<section id="step-19">
+<h2><span>19</span>Optional: read the IPMA</h2>
+<p>Each dot is a construct that leads to the target. Further right means more important, higher means better performance. Constructs in the shaded corner matter more than average but perform below average, so discuss them first. The map shows associations in your data; it does not promise what an action will achieve.</p>
+<figure><img src="en/19.jpg" width="1280" height="720" loading="lazy" alt="Importance-performance map">
+<ol class="marks"><li><b>1</b><span>The map for one target construct.</span></li></ol></figure>
 </section>
 <h2>When something goes wrong</h2>
 <dl><dt>"This is an old Excel file (.xls)"</dt><dd>In Excel choose Save As, then Excel Workbook (.xlsx).</dd><dt>A question is missing from the list</dt><dd>It contains text. The Data step shows the row and the text. Fix that cell and choose Replace data; your model is kept.</dd><dt>Negative loading</dt><dd>The question is probably negatively worded. Reverse its scores in the file (on a 1 to 5 scale: new score = 6 − old score).</dd><dt>"The solution is inadmissible"</dt><dd>This mostly happens with PLSc when two constructs are nearly the same or the sample is small. Check the indicators, or use standard PLS-SEM and explain why.</dd><dt>A path is not significant</dt><dd>That is a legitimate result. Report it. Do not remove paths or respondents just to get significance.</dd><dt>Calculation is slow</dt><dd>Use 500 samples while you explore, and 5000 for the final result.</dd></dl>

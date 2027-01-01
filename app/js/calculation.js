@@ -1,6 +1,7 @@
 // Menjalankan perhitungan dan menyimpan hasilnya sebagai potret (state.snapshot).
 import * as engine from './engine.js';
 import { formatCount } from './format.js';
+import { comparisonRequest } from './groups.js';
 import { currentLanguage, plural, t } from './language.js';
 import { resultLabels } from './labels.js';
 import * as edit from './model.js';
@@ -15,7 +16,7 @@ export async function calculate() {
   if (!seedIsValid(state.settings)) throw new Error(t('The random seed must be a whole number of 0 or more, e.g. 123.', 'Random seed harus bilangan bulat 0 atau lebih, misalnya 123.'));
   const controller = new AbortController();
   const signed = signature();
-  const request = { data: currentData(), model: edit.structure(model()), settings: { ...state.settings }, codes: state.project.codes, answers: state.project.answers };
+  const request = { data: currentData(), model: edit.structure(model()), settings: { ...state.settings }, comparison: comparisonRequest(), codes: state.project.codes, answers: state.project.answers };
   state.running = { controller, text: t('Estimating the coefficients…', 'Menghitung koefisien…'), share: 0 };
   app.render();
   try {

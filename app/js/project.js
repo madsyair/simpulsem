@@ -1,7 +1,8 @@
 // Proyek: simpan otomatis, berkas proyek, dan memulihkan pekerjaan.
-import { isData, parseCodes } from './data.js';
+import { isData, parseCodes, respondents } from './data.js';
 import { forgetFile } from './data-view.js';
 import { byId, download, toast } from './dom.js';
+import { validComparison } from './groups.js';
 import { t } from './language.js';
 import * as edit from './model.js';
 import { validSettings, writeSettings } from './settings.js';
@@ -9,11 +10,19 @@ import { app, blankImport, blankProject, commit, state } from './state.js';
 import * as store from './store.js';
 import { renameFinished } from './toolbar.js';
 
-// Format 2 menambah interaksi dan higher-order construct; format 1 tetap terbaca.
-const PROJECT_FORMAT = 2;
+// Format 2 menambah interaksi dan higher-order construct, format 3 menambah
+// perbandingan kelompok; format lama tetap terbaca.
+const PROJECT_FORMAT = 3;
 const AUTOSAVE_DELAY = 1000;
 
 const serialise = () => ({ format: PROJECT_FORMAT, ...state.project, settings: state.settings });
+
+/** Kolom kelompok dari berkas proyek: teks atau null, sepanjang datanya. */
+function validCategories({ categories, raw }) {
+  const size = respondents(raw);
+  const isText = (values) => Array.isArray(values) && values.length === size && values.every((v) => v === null || typeof v === 'string');
+  return Object.fromEntries(Object.entries(categories ?? {}).filter(([, values]) => isText(values)));
+}
 
 export function restore(project) {
   if (project?.format > PROJECT_FORMAT) throw new Error(t('This project was made with a newer version of SimpulSEM. Reload the page to update.', 'Project ini dibuat dengan SimpulSEM versi lebih baru. Reload halaman untuk memperbarui.'));
@@ -28,10 +37,11 @@ export function restore(project) {
   state.settings = validSettings(project.settings);
   writeSettings(state.settings);
   state.project = {
-    raw: project.raw, codes, keptCodes: list(project.keptCodes), model: cleanModel,
+    raw: project.raw, codes, keptCodes: list(project.keptCodes), model: cleanModel, comparison: null, categories: validCategories(project),
     answers: Object.fromEntries(Object.entries(project.answers ?? {}).filter(([, value]) => Number.isFinite(value))), manual: project.manual !== false,
     import: Object.fromEntries(Object.keys(blankImport()).map((key) => [key, list(project.import?.[key])])),
   };
+  state.project.comparison = validComparison(project.comparison);
   forgetFile();
   app.cancel();
   byId('toast').hidden = true; // pesan untuk project sebelumnya

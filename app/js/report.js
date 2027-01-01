@@ -1,12 +1,13 @@
 // Menyajikan hasil: dipakai bersama oleh layar, CSV, dan laporan unduhan.
 import { element } from './dom.js';
 import { formatCount, formatNumber, formatP } from './format.js';
+import { ipmaChart, ipmaGroups, ipmaNote } from './ipma.js';
 import { currentLanguage, plural, t } from './language.js';
 import { slopeChart, slopeNote } from './slopes.js';
 
 const statusText = (status) => ({ bad: t('Fix', 'Perbaiki'), warn: t('Review', 'Tinjau'), ok: t('Good', 'Memadai'), info: t('Note', 'Catatan') })[status];
 const stageText = (stage) => ({
-  solution: t('Solution', 'Solusi'), measurement: t('Measurement model', 'Model pengukuran'), structural: t('Structural model', 'Model struktural'), limits: t('Limits of the conclusions', 'Batas kesimpulan'),
+  solution: t('Solution', 'Solusi'), measurement: t('Measurement model', 'Model pengukuran'), structural: t('Structural model', 'Model struktural'), groups: t('Comparison of groups', 'Perbandingan kelompok'), limits: t('Limits of the conclusions', 'Batas kesimpulan'),
 })[stage];
 export { stageText };
 
@@ -53,17 +54,23 @@ export function toCsv(table, separator = t(',', ';')) {
 /** Tahap yang punya temuan atau tabel, dengan batas kesimpulan di akhir. */
 export function stagesOf({ findings, tables }) {
   const present = new Set([...findings, ...tables].map((part) => part.stage));
-  return ['solution', 'measurement', 'structural', 'limits'].filter((stage) => present.has(stage));
+  return ['solution', 'measurement', 'structural', 'groups', 'limits'].filter((stage) => present.has(stage));
 }
 
 export const dashedNote = (result) => (result.answers.some((a) => a.code === 'unsupported')
   ? t('Dashed lines: paths that are not significant.', 'Garis putus-putus: jalur yang tidak signifikan.') : '');
 
-/** Grafik simple slope, dipakai layar dan laporan. */
-export function slopeCharts({ interactions }) {
+/** Grafik di bawah tabel tertentu, dipakai layar dan laporan. */
+export function chartsFor(table, result) {
+  const makers = {
+    slopes: () => [result.interactions.map(slopeChart), slopeNote()],
+    ipma: () => [ipmaGroups(table).map(ipmaChart), ipmaNote()],
+  };
+  const [pictures, note] = makers[table.key]?.() ?? [[], ''];
+  if (!pictures.length) return [];
   const holder = element('div', { className: 'slopes' });
-  holder.innerHTML = interactions.map(slopeChart).join(''); // SVG buatan sendiri, namanya sudah di-escape
-  return [holder, element('p', { className: 'muted' }, slopeNote())];
+  holder.innerHTML = pictures.join(''); // SVG buatan sendiri, namanya sudah di-escape
+  return [holder, element('p', { className: 'muted' }, note)];
 }
 
 export const allTablesCsv = (result) => result.tables.map((table) => `${table.title}\r\n${toCsv(table)}`).join('\r\n\r\n');
@@ -96,7 +103,7 @@ export function answersElement(result) {
     }))));
 }
 
-export function methodLines({ settings, sample, version, interactions, higher }) {
+export function methodLines({ settings, sample, version, interactions, higher, groups }) {
   const method = settings.consistent ? 'Consistent PLS (PLSc)' : 'PLS-SEM';
   const treatment = settings.missing === 'mean' ? 'mean replacement' : 'casewise deletion';
   const lines = [
@@ -111,6 +118,14 @@ export function methodLines({ settings, sample, version, interactions, higher })
     const [samples, level] = [formatCount(settings.bootstrap), formatNumber(settings.level * 100, 0)];
     lines.push(t(`Bootstrapping with ${samples} samples, ${level}% percentile intervals, construct signs set by the sum of their indicators in every sample, random seed ${settings.seed}.`,
       `Bootstrapping ${samples} sampel, percentile interval ${level}%, tanda konstruk ditentukan oleh jumlah indikatornya di setiap sampel, random seed ${settings.seed}.`));
+  }
+  if (groups?.name) {
+    const [a, b] = groups.labels.map((name, k) => `${name} (n = ${groups.size[k]})`);
+    lines.push(t(`Groups compared by ${groups.name}: ${a} and ${b}. All other results use the whole sample.`, `Kelompok dibandingkan menurut ${groups.name}: ${a} dan ${b}. Hasil lainnya memakai seluruh sampel.`));
+    if (groups.samples) {
+      lines.push(t(`MICOM and path differences tested with ${formatCount(groups.samples)} permutations; bootstrap MGA follows Henseler et al. (2009).`,
+        `MICOM dan selisih jalur diuji dengan ${formatCount(groups.samples)} permutasi; bootstrap MGA mengikuti Henseler dkk. (2009).`));
+    }
   }
   lines.push(t(`Computed with SimpulSEM ${version}. This engine is tested against the R packages cSEM and seminr; the R script you can download repeats that check on your own data.`,
     `Dihitung dengan SimpulSEM ${version}. Engine ini diuji terhadap package R cSEM dan seminr; R script yang dapat di-download mengulang pemeriksaan itu pada data Anda.`));
@@ -139,7 +154,7 @@ export function reportHtml(result, diagram) {
       element('ul', { className: 'findings' }, ...result.findings.filter((f) => f.stage === stage).map((f) => findingElement(f))),
       ...result.tables.filter((table) => table.stage === stage).flatMap((table) => [
         element('h3', {}, table.title), element('p', {}, table.note), tableElement(table),
-        ...(table.key === 'slopes' ? slopeCharts(result) : []),
+        ...chartsFor(table, result),
       ]),
     ]),
   );

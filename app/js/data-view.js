@@ -4,6 +4,7 @@ import { byId, element, guarded, toast } from './dom.js';
 import * as engine from './engine.js';
 import { isWorkbook, workbookToCsv } from './excel.js';
 import { formatNumber } from './format.js';
+import { validComparison } from './groups.js';
 import { plural, t } from './language.js';
 import { arrange } from './layout.js';
 import * as edit from './model.js';
@@ -30,7 +31,7 @@ async function importData(bytes, answers) {
   const again = bytes === csvBytes; // file yang sama, hanya angka jawabannya yang berubah
   app.setGuide(t('Reading the file…', 'Membaca file…'));
   try {
-    const { data, answers: open, ...notes } = await engine.importCsv(bytes, answers);
+    const { data, answers: open, categories, ...notes } = await engine.importCsv(bytes, answers);
     if (!Object.keys(data).length) return askAnswers(open, bytes, answers);
     const had = edit.usedIndicators(model()).size;
     const kept = edit.keepIndicators(model(), new Set(Object.keys(data)));
@@ -38,7 +39,9 @@ async function importData(bytes, answers) {
     state.checked.clear();
     csvBytes = bytes;
     const { codes, keptCodes } = again ? state.project : blankProject();
-    commit({ raw: data, codes, keptCodes, answers, import: { ...notes, open }, ...(matches ? { model: kept } : { model: edit.emptyModel(), manual: false }) });
+    const before = state.project;
+    commit({ raw: data, categories, comparison: null, codes, keptCodes, answers, import: { ...notes, open }, ...(matches ? { model: kept } : { model: edit.emptyModel(), manual: false }) });
+    state.project.comparison = validComparison(before.comparison); // dipertahankan bila kolomnya masih ada
     if (had) {
       toast(matches === had ? t('Data replaced; your model is kept.', 'Data diganti dan model dipertahankan.')
         : matches ? t(`Data replaced. Removed from the model because they are not in the new file: ${plural(had - matches, 'indicator')}.`, `Data diganti. ${had - matches} indikator tidak ada di file baru dan dilepas dari model.`)
@@ -85,7 +88,7 @@ export const openSuspects = () => {
 const answerText = () => Object.entries(state.project.answers).map(([text, value]) => `${text} = ${value}`).join(', ');
 
 export function renderDataView() {
-  const { raw, codes, import: notes } = state.project;
+  const { raw, codes, categories, import: notes } = state.project;
   byId('welcome').hidden = Boolean(raw);
   byId('data-check').hidden = !raw;
   if (!raw || state.view !== 'data') return;
@@ -94,6 +97,8 @@ export function renderDataView() {
   byId('data-summary').textContent = t(`${plural(respondents(raw), 'respondent')}, ${plural(rows.length, 'numeric column')}, ${plural(missing, 'missing value')}.`, `${respondents(raw)} responden, ${rows.length} kolom angka, ${missing} missing value.`);
   if (document.activeElement !== byId('missing-codes')) byId('missing-codes').value = codes;
 
+  const groupNames = Object.keys(categories);
+  const unused = notes.ignored.filter((c) => !groupNames.includes(c.column));
   const notice = (kind, text, ...buttons) => element('div', { className: `notice ${kind}` }, element('p', {}, text), ...(buttons.length ? [element('div', { className: 'row' }, ...buttons)] : []));
   const button = (text, run) => element('button', { type: 'button', onclick: guarded(run) }, text);
   byId('data-notices').replaceChildren(
@@ -110,9 +115,10 @@ export function renderDataView() {
       `Text answers converted to numbers in ${plural(notes.coded.length, 'column')}: Strongly disagree = 1, Disagree = 2, Neutral = 3, Agree = 4, Strongly agree = 5.`,
       `Jawaban teks diubah menjadi angka di ${notes.coded.length} kolom: Sangat tidak setuju = 1, Tidak setuju = 2, Netral atau Ragu-ragu = 3, Setuju = 4, Sangat setuju = 5.`,
     ))] : []),
-    ...(notes.ignored.length ? [element('details', { className: 'notice', open: notes.ignored.length < 12 },
-      element('summary', {}, t(`Not used because of text values: ${plural(notes.ignored.length, 'column')}`, `${notes.ignored.length} kolom tidak dipakai karena berisi teks`)),
-      element('ul', {}, ...notes.ignored.map((c) => element('li', {}, t(`${c.column}: row ${c.row} contains "${c.example}"`, `${c.column}: baris ${c.row} berisi "${c.example}"`)))),
+    ...(groupNames.length ? [notice('', t(`Can be used to compare groups: ${groupNames.join(', ')}. Choose the groups in the Model step.`, `Dapat dipakai untuk membandingkan kelompok: ${groupNames.join(', ')}. Pilih kelompoknya di tahap Model.`))] : []),
+    ...(unused.length ? [element('details', { className: 'notice', open: unused.length < 12 },
+      element('summary', {}, t(`Not used because of text values: ${plural(unused.length, 'column')}`, `${unused.length} kolom tidak dipakai karena berisi teks`)),
+      element('ul', {}, ...unused.map((c) => element('li', {}, t(`${c.column}: row ${c.row} contains "${c.example}"`, `${c.column}: baris ${c.row} berisi "${c.example}"`)))),
       element('p', { className: 'muted' }, t('If a column should be numeric, fix that cell in the original file and choose Replace data.', 'Bila seharusnya angka, perbaiki sel itu di file asal, lalu pilih Ganti data.')))] : []),
   );
   const cell = (value, isNumber) => element('td', { className: isNumber ? 'number' : '' }, value);

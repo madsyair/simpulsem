@@ -217,6 +217,44 @@ const steps = [
       ['See the components, or release one.', 'Lihat komponennya, atau lepas salah satunya.'],
     ],
   },
+  {
+    title: ['Optional: compare two groups', 'Opsional: bandingkan dua kelompok'],
+    body: [
+      `<p>Use this to ask whether the paths differ between, for example, two classes. Your file needs a column with the group of each respondent; words such as A and B are fine. Under <b>Extra analyses</b>, choose the column and the two groups.</p>
+       <p>In the same place you can switch on the <b>importance-performance map (IPMA)</b>. Choose the answer scale of your questionnaire; the practice file uses 1 to 5. Then press <b>Calculate</b>. Comparing groups takes about five times as long.</p>`,
+      `<p>Gunakan ini untuk mengetahui apakah jalurnya berbeda, misalnya antara dua kelas. File Anda memerlukan satu kolom berisi kelompok setiap responden; boleh berupa kata seperti A dan B. Di <b>Analisis tambahan</b>, pilih kolomnya dan dua kelompoknya.</p>
+       <p>Di tempat yang sama Anda bisa menampilkan <b>importance-performance map (IPMA)</b>. Pilih skala jawaban kuesioner; file latihan memakai 1 sampai 5. Lalu tekan <b>Hitung</b>. Membandingkan kelompok memerlukan waktu sekitar lima kali lipat.</p>`,
+    ],
+    image: '17', alt: ['Extra analyses settings', 'Pengaturan analisis tambahan'],
+    marks: [
+      ['Choose the group column.', 'Pilih kolom kelompok.'],
+      ['Choose the two groups. The number of respondents is in brackets.', 'Pilih dua kelompoknya. Banyaknya responden ada di dalam kurung.'],
+      ['Choose the answer scale to show the IPMA.', 'Pilih skala jawaban untuk menampilkan IPMA.'],
+    ],
+  },
+  {
+    title: ['Optional: read the comparison', 'Opsional: baca perbandingannya'],
+    body: [
+      `<p>Read in this order. First, <b>measurement invariance (MICOM)</b>: are the constructs formed the same way in both groups? If a construct is not, do not compare its paths. Then <b>Path differences</b>: the difference is significant when its p value (permutation) is at most 0.05.</p>
+       <p>Do not decide from one path being significant in group A and not in group B. Only the test of the difference answers the question. In the practice file, the path from Quality to Satisfaction differs clearly.</p>`,
+      `<p>Baca dengan urutan ini. Pertama, <b>measurement invariance (MICOM)</b>: apakah konstruk terbentuk dengan cara yang sama di kedua kelompok? Bila tidak, jangan membandingkan jalur konstruk itu. Kemudian <b>Selisih jalur</b>: selisihnya signifikan bila p value (permutation) paling besar 0,05.</p>
+       <p>Jangan menyimpulkan dari satu jalur yang signifikan di kelompok A tetapi tidak di kelompok B. Hanya uji selisihnya yang menjawab pertanyaan itu. Di file latihan, jalur Kualitas ke Kepuasan berbeda dengan jelas.</p>`,
+    ],
+    image: '18', alt: ['MICOM and path difference tables', 'Tabel MICOM dan selisih jalur'],
+    marks: [
+      ['Start here: invariance of each construct.', 'Mulai dari sini: invariance setiap konstruk.'],
+      ['Then the path differences and their p values.', 'Lalu selisih jalur dan p value-nya.'],
+    ],
+  },
+  {
+    title: ['Optional: read the IPMA', 'Opsional: baca IPMA'],
+    body: [
+      `<p>Each dot is a construct that leads to the target. Further right means more important, higher means better performance. Constructs in the shaded corner matter more than average but perform below average, so discuss them first. The map shows associations in your data; it does not promise what an action will achieve.</p>`,
+      `<p>Setiap titik adalah konstruk yang menuju konstruk tujuan. Makin ke kanan makin penting, makin ke atas makin baik performance-nya. Konstruk di sudut berwarna lebih penting dari rata-rata tetapi performance-nya di bawah rata-rata, jadi bahaslah lebih dulu. Peta ini menunjukkan hubungan di data Anda, bukan jaminan hasil suatu tindakan.</p>`,
+    ],
+    image: '19', alt: ['Importance-performance map', 'Importance-performance map'],
+    marks: [['The map for one target construct.', 'Peta untuk satu konstruk tujuan.']],
+  },
 ];
 
 const problems = [

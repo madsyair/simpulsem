@@ -54,9 +54,10 @@ atau, dengan pak, `pak::pak("madsyair/simpulsem")`. Untuk memeriksa silang hasil
 |---|---|
 | PLS dan PLSc; weighting scheme path, factor, centroid | PLSc dengan interaksi atau higher-order construct |
 | Moderasi dengan simple slopes, quadratic effect | Interaksi tiga arah |
-| Konstruk reflektif, formatif, dan higher-order | MGA dan MICOM |
-| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF | IPMA dan NCA |
-| R², f², SRMR (saturated dan estimated model), mediasi | FIMIX, POS, CTA-PLS |
+| Konstruk reflektif, formatif, dan higher-order | Membandingkan tiga kelompok atau lebih sekaligus |
+| Perbandingan dua kelompok: MICOM, permutation test, bootstrap MGA | NCA |
+| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF | FIMIX, POS |
+| R², f², SRMR (saturated dan estimated model), mediasi, importance-performance map (IPMA) | CTA-PLS |
 | PLSpredict; percentile bootstrap paralel | CVPAT, redundancy analysis, Gaussian copula |
 | Membuka Excel dan CSV; laporan HTML, CSV, PNG, SVG, R script; dwibahasa | CB-SEM |
 
@@ -64,6 +65,7 @@ atau, dengan pak, `pak::pak("madsyair/simpulsem")`. Untuk memeriksa silang hasil
 
 - Koefisien jalur dan R² model reputasi perusahaan sama dengan yang diterbitkan Hair dkk. (2022) sampai tiga desimal.
 - Weight, loading, path, R², f², dan SRMR dibandingkan otomatis dengan package R [cSEM](https://github.com/FloSchuberth/cSEM); reliabilitas dan HTMT dengan [seminr](https://github.com/sem-in-r/seminr).
+- MICOM dan IPMA cocok dengan `testMICOM()` dan `doIPMA()` di cSEM.
 - Higher-order construct cocok dengan two-stage approach di seminr. Interaksi sama dengan regresi pada skor konstruk; hasil kalinya tidak distandardisasi ulang, jadi koefisiennya adalah perubahan slope per satu simpangan baku moderator.
 - Hasil di browser sama dengan hasil di R untuk random seed yang sama, berapa pun banyaknya core CPU.
 - Belum dibandingkan langsung dengan SmartPLS.

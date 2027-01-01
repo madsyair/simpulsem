@@ -2,6 +2,7 @@
 
 S3method(print,pls_fit)
 export(bootstrap_pls)
+export(compare_groups)
 export(crosscheck_csem)
 export(estimate_pls)
 export(example_survey)

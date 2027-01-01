@@ -1,0 +1,188 @@
+# F-11 sampai F-14: MICOM, permutation test, bootstrap MGA, dan IPMA
+two_groups <- function(n = c(150, 130), slopes = c(0.1, 0.7), shift = 0.5) {
+  set.seed(3)
+  one <- function(size, slope, move) {
+    quality <- rnorm(size) + move
+    image <- 0.4 * quality + rnorm(size)
+    satisfaction <- slope * quality + 0.3 * image + rnorm(size)
+    loyalty <- 0.5 * satisfaction + rnorm(size)
+    items <- function(v) sapply(c(0.9, 0.8, 0.8), function(l) l * v + rnorm(size, sd = 0.6))
+    data <- data.frame(items(quality), items(image), items(satisfaction), items(loyalty))
+    names(data) <- paste0(rep(c("QUA", "IMA", "SAT", "LOY"), each = 3), 1:3)
+    data
+  }
+  rbind(one(n[1], slopes[1], 0), one(n[2], slopes[2], shift))
+}
+group_of <- function(n = c(150, 130)) list(name = "Kelas", values = rep(c("A", "B"), n), first = "A", second = "B")
+
+test_that("F-11: statistik MICOM sama dengan cSEM pada data baku", {
+  skip_if_not_installed("cSEM")
+  model <- example_survey(50)$model
+  data <- as.data.frame(scale(two_groups()))
+  groups <- compare_groups(data, model, group_of(), list(bootstrap = 0))
+  syntax <- paste("Quality =~ QUA1+QUA2+QUA3\nImage =~ IMA1+IMA2+IMA3\nSatisfaction =~ SAT1+SAT2+SAT3\nLoyalty =~ LOY1+LOY2+LOY3",
+                  "Satisfaction ~ Quality+Image\nLoyalty ~ Satisfaction", sep = "\n")
+  data$id <- group_of()$values
+  other <- cSEM::csem(data, syntax, .id = "id", .disattenuate = FALSE, .PLS_weight_scheme_inner = "path", .tolerance = 1e-7)
+  reference <- suppressWarnings(cSEM::testMICOM(other, .R = 9, .verbose = FALSE, .seed = 1))
+  names <- groups$micom$construct
+  expect_equal(groups$micom$c, unname(reference$Step2$Test_statistic[[1]][names]), tolerance = 1e-5)
+  expect_equal(groups$micom$mean, unname(reference$Step3$Mean$Test_statistic[[1]][names]), tolerance = 1e-4)
+  expect_equal(groups$micom$variance, unname(reference$Step3$Var$Test_statistic[[1]][names]), tolerance = 1e-4)
+})
+
+test_that("F-11: MICOM tidak bergantung pada satuan indikator", {
+  model <- example_survey(50)$model
+  data <- two_groups()
+  other <- data
+  other$QUA1 <- 100 * other$QUA1 + 7
+  expect_equal(compare_groups(data, model, group_of(), list(bootstrap = 0))$micom,
+               compare_groups(other, model, group_of(), list(bootstrap = 0))$micom)
+})
+
+test_that("F-12 F-13: perbedaan nyata ditemukan", {
+  model <- example_survey(50)$model
+  settings <- list(bootstrap = 300, seed = 4)
+  one <- compare_groups(two_groups(), model, group_of(), settings)
+  expect_lt(one$paths$p[1], 0.05)
+  expect_gt(one$paths$p[3], 0.05)
+  expect_equal(one$paths$difference, one$paths$first - one$paths$second)
+  expect_gte(min(one$paths$p), 1 / 301)
+})
+
+test_that("F-12: kelompok yang sama jarang dinyatakan berbeda", {
+  model <- example_survey(50)$model
+  p <- vapply(1:60, function(seed) {
+    data <- example_survey(120, seed)$data
+    compare_groups(data, model, group_of(c(60, 60)), list(bootstrap = 100, seed = seed))$paths$p[1:3]
+  }, numeric(3))
+  # 180 uji pada taraf 5%: rerata 9; di atas 20 berpeluang di bawah 0,1%.
+  expect_lte(sum(p <= 0.05), 20)
+})
+
+test_that("F-13: peluang bootstrap MGA sama dengan rumus Henseler per pasangan", {
+  fit <- estimate_pls(example_survey(80)$data, example_survey(80)$model)
+  a <- bootstrap_chunk(fit, 1, 40, 1)
+  b <- bootstrap_chunk(fit, 2, 30, 1)
+  b[, 2] <- b[, 2] - 0.1
+  pairs <- outer(2 * mean(a[, 2]) - a[, 2], 2 * mean(b[, 2]) - b[, 2], ">")
+  expect_equal(bootstrap_probability(a, b, fit)[1], 2 * min(mean(pairs), 1 - mean(pairs)))
+})
+
+test_that("F-11: weight yang berbeda membuat jalur tidak boleh dibandingkan", {
+  set_language("en")
+  on.exit(set_language("id"))
+  data <- two_groups(slopes = c(0.5, 0.5), shift = 0)
+  set.seed(8)
+  data$QUA1[151:280] <- rnorm(130)
+  result <- run_analysis(data, example_survey(50)$model, list(bootstrap = 300), group = group_of())
+  expect_equal(result$tables$group_micom$result[1], "not established")
+  expect_equal(result$tables$group_paths$comparable[c(1, 3)], c("no", "yes"))
+  expect_equal(unname(result$statuses$group_micom$c)[1], "warn")
+  text <- vapply(Filter(function(f) f$stage == "groups", result$findings), function(f) f$text, "")
+  expect_true(any(grepl("Do not compare the paths", text)))
+})
+
+test_that("F-11 F-10 F-09: higher-order construct dan interaksi dapat dibandingkan", {
+  data <- two_groups()
+  parts <- lapply(c("QUA", "IMA", "SAT", "LOY"), function(k) list(name = k, mode = "reflective", indicators = paste0(k, 1:3)))
+  model <- pls_model(c(parts, list(list(name = "H", mode = "formative", components = c("QUA", "IMA")))),
+                     list(c("H", "SAT"), c("SAT", "LOY"), c("H", "LOY")), list(c("SAT", "H", "LOY")))
+  groups <- compare_groups(data, model, group_of(), list(bootstrap = 100))
+  expect_setequal(groups$micom$construct, c("H", "SAT", "LOY", "QUA", "IMA"))
+  # Skor komposit dari indikator mentah sama dengan skor bertahap.
+  scores <- pooled_scores(estimate_pls(data, model))
+  fit <- estimate_pls(data, model)
+  expect_equal(unname(scores[, "H"]), unname(construct_scores(fit)[, "H"]))
+  groups$micom$composed <- groups$micom$construct != "QUA"
+  allowed <- comparable_paths(groups)
+  labels <- groups$paths$parameter
+  expect_equal(unname(allowed), !grepl("H", labels))
+})
+
+test_that("FR-021: pesan kelompok jelas, dan jawaban kosong tidak ikut", {
+  set_language("en")
+  on.exit(set_language("id"))
+  example <- example_survey(60)
+  group <- list(name = "Sex", values = rep(c("F", "M", NA), 20), first = "F", second = "M")
+  groups <- compare_groups(example$data, example$model, group, list(bootstrap = 0))
+  expect_equal(groups$others, 20)
+  expect_false(groups$tested)
+  data <- example$data
+  data$QUA1[group$values %in% "F"] <- 3
+  expect_error(compare_groups(data, example$model, group, list(bootstrap = 0)), "Group \"F\": .*QUA1", class = "simpulsem_user_error")
+  group$values <- c(rep("F", 5), rep("M", 55))
+  expect_error(compare_groups(example$data, example$model, group), "Group \"F\": Only 5", class = "simpulsem_user_error")
+  group$second <- "F"
+  expect_error(compare_groups(example$data, example$model, group), "different", class = "simpulsem_user_error")
+})
+
+test_that("FR-021: kolom teks yang berulang dikenali sebagai kelompok", {
+  file <- withr::local_tempfile(lines = c("x,sex,name", "1,F,Ani", "2,M,Budi", "3,F,Cici", "4,,Dedi"))
+  survey <- read_survey(file)
+  expect_equal(survey$categories, list(sex = c("F", "M", "F", NA)))
+})
+
+test_that("F-14: IPMA sama dengan cSEM pada skala yang sama", {
+  skip_if_not_installed("cSEM")
+  example <- example_survey()
+  syntax <- paste("Quality <~ QUA1+QUA2+QUA3\nImage <~ IMA1+IMA2+IMA3\nSatisfaction <~ SAT1+SAT2+SAT3\nLoyalty <~ LOY1+LOY2+LOY3",
+                  "Satisfaction ~ Quality+Image\nLoyalty ~ Satisfaction", sep = "\n")
+  other <- cSEM::csem(example$data, syntax, .disattenuate = FALSE, .PLS_weight_scheme_inner = "path", .PLS_modes = "modeA", .tolerance = 1e-7)
+  reference <- cSEM::doIPMA(other)$Construct
+  ipma <- ipma_analysis(estimate_pls(example$data, example$model), "1-7")
+  for (k in seq_len(nrow(ipma$table))) {
+    row <- ipma$table[k, ]
+    expect_equal(row$importance, reference$Importance[row$target, row$construct], tolerance = 1e-5)
+    expect_equal(row$performance, unname((reference$Performance[row$construct] - 1) / 6 * 100), tolerance = 1e-5)
+  }
+})
+
+test_that("F-14: skala, weight negatif, dan model yang tidak didukung", {
+  set_language("en")
+  on.exit(set_language("id"))
+  example <- example_survey(150)
+  fit <- estimate_pls(example$data, example$model)
+  expect_null(ipma_analysis(fit, "none"))
+  expect_length(ipma_analysis(fit, "0-10")$own, 0)
+  expect_gt(length(ipma_analysis(fit, "1-5")$own), 0)
+  expect_true(all(ipma_analysis(fit, "data")$performance >= 0 & ipma_analysis(fit, "data")$performance <= 100))
+  data <- example$data
+  data$QUA3 <- 8 - data$QUA3
+  ipma <- ipma_analysis(estimate_pls(data, example$model), "1-7")
+  expect_equal(ipma$negative, "Quality")
+  expect_false("Quality" %in% ipma$table$construct)
+  result <- run_analysis(example$data, example$model, list(bootstrap = 0, consistent = TRUE, ipma = "1-7"))
+  expect_true(any(vapply(result$findings, function(f) f$title == "IPMA is not available", NA)))
+})
+
+test_that("FR-012 FR-021: jembatan web sama dengan run_analysis() untuk kelompok", {
+  skip_if_not_installed("jsonlite")
+  example <- example_survey(120)
+  model <- example$model
+  edges <- model$index$edges
+  group <- list(name = "Kelas", values = rep(c("A", "B", "C"), 40), first = "A", second = "B")
+  settings <- list(bootstrap = 100, ipma = "1-7")
+  started <- jsonlite::fromJSON(web_estimate(
+    unlist(example$data, use.names = FALSE), names(example$data), names(example$data), model$constructs, unname(model$mode), lengths(model$indicators),
+    FALSE, model$constructs[edges[, 1]], model$constructs[edges[, 2]], NA, settings, rep(c(1, 2, NaN), 40), c("Kelas", "A", "B")
+  ), simplifyVector = FALSE)
+  expect_length(started$value$jobs, 4)
+  for (job in 1:4) web_store(job, web_job(job))
+  web_result()
+  shown <- jsonlite::fromJSON(web_present(), simplifyVector = FALSE)$value
+  direct <- run_analysis(example$data, model, settings, group = group)
+  tables <- stats::setNames(shown$tables, vapply(shown$tables, function(t) t$key, ""))
+  expect_equal(unlist(tables$group_paths$values[[5]]), direct$tables$group_paths$difference)
+  expect_equal(unlist(tables$group_paths$values[[8]]), direct$tables$group_paths$p)
+  expect_equal(unlist(tables$group_paths$labels[3:4]), c("A", "B"))
+  expect_equal(unlist(tables$ipma$values[[3]]), direct$tables$ipma$importance)
+  # R script yang di-download menghitung perbandingan yang sama.
+  file <- withr::local_tempfile(fileext = ".csv")
+  utils::write.csv(cbind(example$data, Kelas = group$values), file, row.names = FALSE)
+  code <- gsub("data.csv", file, shown$script, fixed = TRUE)
+  code <- grep("^library|^# |crosscheck|set_language", strsplit(code, "\n")[[1]], value = TRUE, invert = TRUE)
+  scope <- new.env(parent = environment(run_analysis))
+  eval(parse(text = sub("cores = max.*- 1\\)", "cores = 1", code)), scope)
+  expect_equal(scope$result$tables$group_paths, direct$tables$group_paths)
+})

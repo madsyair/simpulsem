@@ -26,6 +26,8 @@ main.js  ── state.js; model.js, data.js (murni)      R + engine.R
 | FR-018 | `model$lower`, `fit_matrix()`, `addHigher()` |
 | FR-019 | `excel.js`, `image.js` |
 | FR-020 | `modules.R`, `module-*.R`, `state.js`, `toolbar.js`, `model-view.js`, `data-view.js` |
+| FR-021 | `groups.R`, `compare_groups()`, `module-groups.R`, `groups.js` |
+| FR-022 | `module-ipma.R`, `ipma.js` |
 | FR-013 | `manifest.webmanifest`, `desktop/main.cjs` |
 
 Aturan: inti statistik tidak mengenal web dan hanya memakai R dasar; antarmuka tidak menghitung statistik dan tidak menyimpan ambang; galat untuk pengguna memakai kelas `simpulsem_user_error`; setiap tabel didefinisikan sekali di satu `module-*.R`.

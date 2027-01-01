@@ -26,6 +26,7 @@ LIKERT_CODES <- c(
 #' @return `list` berisi `data` (kolom angka), `ignored` (`data.frame` kolom
 #'   yang tidak dipakai beserta contoh isinya), `coded` (kolom jawaban teks
 #'   yang dikodekan), `answers` (jawaban teks yang belum dikodekan),
+#'   `categories` (kolom teks yang dapat dipakai sebagai kelompok),
 #'   `thousands` (kolom yang titiknya dibaca sebagai pemisah ribuan), dan
 #'   `n_missing` (banyaknya sel kosong).
 #' @examples
@@ -68,6 +69,7 @@ parse_survey <- function(file, missing_codes = NULL, answer_codes = NULL) {
                         optional = TRUE)
   names(data) <- names(raw)[numeric]
   list(data = data, ignored = ignored, coded = names(likert), answers = open_answers(raw[!numeric]),
+       categories = group_columns(raw[!numeric]),
        thousands = if (thousands) names(raw)[numeric & vapply(raw, function(x) any(grepl(".", x, fixed = TRUE)), NA)], n_missing = sum(is.na(data)))
 }
 
@@ -234,6 +236,17 @@ open_answers <- function(columns) {
   if (length(text) > MAX_ANSWERS) text <- character(0)
   code <- unname(LIKERT_CODES[tolower(text)])
   data.frame(text = text[order(code)], code = code[order(code)])
+}
+
+# Kolom teks yang isinya sedikit dan berulang, misalnya jenis kelamin. Kolom
+# jawaban kuesioner tidak termasuk.
+MAX_GROUPS <- 12
+
+group_columns <- function(columns) {
+  answers <- vapply(is_answer(columns), function(known) mean(known) >= 0.5, NA)
+  distinct <- vapply(columns, function(x) length(unique(x[!is.na(x)])), 0L)
+  filled <- vapply(columns, function(x) sum(!is.na(x)), 0L)
+  columns[!answers & distinct >= 2 & distinct <= MAX_GROUPS & distinct < filled]
 }
 
 # Menunjukkan sel yang membuat kolom tidak dapat dibaca. Pada kolom jawaban

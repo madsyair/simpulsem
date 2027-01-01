@@ -4,6 +4,7 @@ import test from 'node:test';
 import { applyCodes, countCode, isData, parseCodes, shortName, summarise } from '../../app/js/data.js';
 import { formatNumber, formatP } from '../../app/js/format.js';
 import { arrange, collisions, indicatorBoxes, obstaclesOf, pointAt, routePaths, SIZE, wrapText } from '../../app/js/layout.js';
+import { ipmaChart, ipmaGroups } from '../../app/js/ipma.js';
 import * as edit from '../../app/js/model.js';
 import { curves, slopeChart } from '../../app/js/slopes.js';
 
@@ -159,4 +160,12 @@ test('garis simple slope mengikuti koefisien', () => {
   assert.ok(Math.abs(high.at(1) - high.at(0) - 0.6) < 1e-12);
   assert.ok(Math.abs(low.at(1) - low.at(0) - 0.2) < 1e-12);
   assert.ok(slopeChart({ predictor: '<X>', moderator: '<X>', target: 'Y', effects: [0.4, 0.4, 0.2, 1] }).includes('&lt;X&gt;'));
+});
+
+test('IPMA: hanya tujuan dengan dua konstruk atau lebih yang digambar, dan nama diloloskan', () => {
+  const table = { values: [['Y', 'Y', 'Z'], ['<A>', 'B', 'Y'], [0.5, 0.2, 0.4], [40, 60, 50]] };
+  const groups = ipmaGroups(table);
+  assert.deepEqual(groups.map(([target]) => target), ['Y']);
+  const picture = ipmaChart(groups[0]);
+  assert.ok(picture.includes('&lt;A&gt;') && !picture.includes('NaN'));
 });

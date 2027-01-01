@@ -17,6 +17,7 @@ web_import <- function(file, texts = NULL, numbers = NULL) {
     if (!length(survey$data) && !nrow(survey$answers)) no_numeric_columns(survey$ignored)
     list(columns = as.list(names(survey$data)), values = unname(as.list(survey$data)),
          ignored = rows_of(survey$ignored),
+         categories = lapply(names(survey$categories), function(name) list(name = name, values = as.list(survey$categories[[name]]))),
          coded = as.list(survey$coded), answers = rows_of(survey$answers), suspects = as.list(suspect_codes(survey$data)), thousands = as.list(survey$thousands))
   })
 }
@@ -46,8 +47,10 @@ web_example <- function() {
 # sehingga perhitungan yang dibatalkan tidak mencampuri hasil sebelumnya.
 # Dipanggil di setiap pekerja paralel.
 # `links` berisi anggota setiap konstruk: indikator, atau nama komponen bila
-# `higher` benar. `terms` berisi tiga vektor: prediktor, moderator, tujuan.
-web_estimate <- function(values, items, links, names, modes, sizes, higher, from, to, terms, settings) {
+# `higher` benar. `terms` berisi tiga nama per interaksi. `member` berisi 1, 2,
+# atau NA per responden, dan `group` nama kolom beserta kedua kelompoknya.
+# Hasilnya daftar pekerjaan yang dijalankan web_job().
+web_estimate <- function(values, items, links, names, modes, sizes, higher, from, to, terms, settings, member = NA, group = NULL) {
   web_reply({
     chosen <- complete_settings(settings)
     values[is.nan(values)] <- NA
@@ -61,26 +64,36 @@ web_estimate <- function(values, items, links, names, modes, sizes, higher, from
       Map(c, from, to), if (!all(is.na(terms))) unname(split(terms, rep(seq_len(length(terms) / 3), each = 3)))
     )
     fit <- estimate_pls(data, model, chosen$scheme, chosen$consistent, chosen$missing)
-    web_state$pending <- list(fit = fit, settings = chosen)
-    usable <- is_usable(fit)
-    list(chunks = as.list(if (usable && chosen$bootstrap > 0) chunk_sizes(chosen$bootstrap)))
+    chosen_group <- if (!all(is.na(member))) list(name = group[1], values = group[1 + member], first = group[2], second = group[3])
+    pair <- if (!is.null(chosen_group)) group_pair(data, model, chosen, chosen_group)
+    jobs <- rbind(job_table("bootstrap", if (is_usable(fit)) chosen$bootstrap else 0), if (!is.null(pair)) group_jobs(pair, chosen$bootstrap))
+    web_state$pending <- list(fit = fit, settings = chosen, pair = pair, jobs = jobs, draws = vector("list", nrow(jobs)))
+    list(jobs = as.list(jobs$size))
   })
 }
 
-# Hasil potongan dikirim sebagai matriks datar agar cepat berpindah antarpekerja.
-web_chunk <- function(chunk, size) {
-  as.vector(t(bootstrap_chunk(web_state$pending$fit, chunk, size, web_state$pending$settings$seed)))
+# Hasil pekerjaan dikirim sebagai matriks datar agar cepat berpindah antarpekerja.
+web_job <- function(job) {
+  pending <- web_state$pending
+  as.vector(t(run_job(pending$jobs[job, ], pending$fit, pending$pair, pending$settings$seed)))
 }
 
-web_result <- function(draws = NULL, rows = 0) {
+web_store <- function(job, draws) {
   web_reply({
-    fit <- web_state$pending$fit
-    settings <- web_state$pending$settings
-    bootstrap <- if (length(draws)) {
-      try_user(bootstrap_summary(fit, matrix(draws, nrow = rows, byrow = TRUE), settings$level, settings$seed))
-    }
-    web_state$final <- list(fit = fit, settings = settings, bootstrap = bootstrap,
-                            prediction = try_prediction(fit, settings$seed))
+    web_state$pending$draws[[job]] <- matrix(draws, nrow = web_state$pending$jobs$size[job], byrow = TRUE)
+    TRUE
+  })
+}
+
+web_result <- function() {
+  web_reply({
+    pending <- web_state$pending
+    settings <- pending$settings
+    own <- pending$jobs$kind == "bootstrap"
+    bootstrap <- if (any(own)) try_user(bootstrap_summary(pending$fit, do.call(rbind, pending$draws[own]), settings$level, settings$seed))
+    groups <- if (!is.null(pending$pair)) summarise_groups(pending$pair, pending$jobs[!own, ], pending$draws[!own], settings)
+    web_state$final <- list(fit = pending$fit, settings = settings, bootstrap = bootstrap,
+                            prediction = try_prediction(pending$fit, settings$seed), groups = groups)
     TRUE
   })
 }
@@ -91,7 +104,7 @@ web_present <- function(codes = "", texts = NULL, numbers = NULL) {
   web_reply({
     final <- web_state$final
     fit <- final$fit
-    result <- analysis_result(fit, final$settings, final$bootstrap, final$prediction)
+    result <- analysis_result(fit, final$settings, final$bootstrap, final$prediction, final$groups)
     result$tables <- display_tables(result$tables, result$statuses)
     result$statuses <- NULL
     result$sample$missing_share <- NULL
@@ -106,14 +119,15 @@ web_present <- function(codes = "", texts = NULL, numbers = NULL) {
       c(row, list(effects = as.list(unname(effects))))
     }) else list()
     result$higher <- !is.null(fit$model$lower)
+    result$groups <- final$groups[c("name", "labels", "size", "samples")]
     result$sentences <- as.list(result$sentences)
-    result$script <- report_script(fit$model, final$settings, codes, answer_codes(texts, numbers))
+    result$script <- report_script(fit$model, final$settings, codes, answer_codes(texts, numbers), final$groups)
     result
   })
 }
 
 # Skrip R yang menghitung ulang analisis dan memeriksanya dengan cSEM.
-report_script <- function(model, settings, codes = "", answers = NULL) {
+report_script <- function(model, settings, codes = "", answers = NULL, groups = NULL) {
   text <- function(x) encodeString(x, quote = "\"")
   measured <- model$measured
   constructs <- vapply(names(measured$block), function(name) {
@@ -137,11 +151,16 @@ report_script <- function(model, settings, codes = "", answers = NULL) {
         "# Mengulang analisis SimpulSEM. Ganti data.csv dengan file data asli Anda."),
     paste0("# remotes::install_github(\"madsyair/simpulsem@v", ENGINE_VERSION, "\")"),
     "library(simpulsem)", paste0("set_language(\"", current_language(), "\")"), "",
-    paste0("data <- read_survey(\"data.csv\", missing_codes = ", text(codes), answer_argument, ")$data"), "",
+    paste0("survey <- read_survey(\"data.csv\", missing_codes = ", text(codes), answer_argument, ")"), "data <- survey$data", "",
     "model <- pls_model(", "  constructs = list(", paste(constructs, collapse = ",\n"), "  ),",
     "  paths = list(", paste(paths, collapse = ",\n"), if (is.null(terms)) "  )" else c("  ),", "  interactions = list(", terms, "  )"), ")", "",
     paste0("settings <- list(", paste(names(settings), "=", values, collapse = ", "), ")"),
-    "result <- run_analysis(data, model, settings, cores = max(1, parallel::detectCores() - 1))",
+    if (!is.null(groups)) {
+      c(paste0("column <- ", text(groups$name)),
+        paste0("group <- list(name = column, values = c(survey$data, survey$categories)[[column]], first = ", text(groups$labels[1]), ", second = ",
+               text(groups$labels[2]), ")"))
+    },
+    paste0("result <- run_analysis(data, model, settings, cores = max(1, parallel::detectCores() - 1)", if (!is.null(groups)) ", group = group", ")"),
     "result$tables", "",
     say("# Cross-check with package cSEM: install.packages(\"cSEM\")", "# Cross-check dengan package cSEM: install.packages(\"cSEM\")"),
     "crosscheck_csem(estimate_pls(data, model, settings$scheme, settings$consistent, settings$missing))"
