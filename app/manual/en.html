@@ -10,17 +10,17 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 <body><main>
 <header><img src="../icon.svg" alt=""><h1>SimpulSEM step by step</h1><a href="id.html">Bahasa Indonesia</a></header>
 <p>This manual takes you from a survey file to a PLS-SEM report. The pictures come from the app itself; the pink numbers match the notes under each picture.</p>
-<nav aria-label="Steps"><ol><li><a href="#step-1">Open SimpulSEM</a></li><li><a href="#step-2">Prepare and check the data</a></li><li><a href="#step-3">Turn text answers into numbers (only if needed)</a></li><li><a href="#step-4">Create the constructs</a></li><li><a href="#step-5">Name each construct and choose its type</a></li><li><a href="#step-6">Draw the paths</a></li><li><a href="#step-7">Check the settings and calculate</a></li><li><a href="#step-8">See the numbers on the diagram</a></li><li><a href="#step-9">Read the summary</a></li><li><a href="#step-10">Check the measurement first</a></li><li><a href="#step-11">Then read the structural model</a></li><li><a href="#step-12">Write and save your results</a></li><li><a href="#step-13">Optional: add moderation</a></li><li><a href="#step-14">Optional: read the simple slopes</a></li><li><a href="#step-15">Optional: build a higher-order construct</a></li><li><a href="#step-16">Optional: choose its measurement type</a></li><li><a href="#step-17">Optional: compare two groups</a></li><li><a href="#step-18">Optional: read the comparison</a></li><li><a href="#step-19">Optional: read the IPMA</a></li><li><a href="#step-20">Optional: see and edit the data</a></li><li><a href="#step-21">Optional: describe the columns</a></li><li><a href="#step-22">Optional: prepare the data</a></li><li><a href="#step-23">Optional: reverse a negative question</a></li><li><a href="#step-24">Optional: review the history</a></li></ol></nav>
+<nav aria-label="Steps"><ol><li><a href="#step-1">Open SimpulSEM</a></li><li><a href="#step-2">Prepare and check the data</a></li><li><a href="#step-3">Turn text answers into numbers (only if needed)</a></li><li><a href="#step-4">Create the constructs</a></li><li><a href="#step-5">Name each construct and choose its type</a></li><li><a href="#step-6">Or build the model by dragging</a></li><li><a href="#step-7">Draw the paths</a></li><li><a href="#step-8">Check the settings and calculate</a></li><li><a href="#step-9">See the numbers on the diagram</a></li><li><a href="#step-10">Read the summary</a></li><li><a href="#step-11">Check the measurement first</a></li><li><a href="#step-12">Then read the structural model</a></li><li><a href="#step-13">Write and save your results</a></li><li><a href="#step-14">Optional: add moderation</a></li><li><a href="#step-15">Optional: read the simple slopes</a></li><li><a href="#step-16">Optional: build a higher-order construct</a></li><li><a href="#step-17">Optional: choose its measurement type</a></li><li><a href="#step-18">Optional: compare two groups</a></li><li><a href="#step-19">Optional: read the comparison</a></li><li><a href="#step-20">Optional: read the IPMA</a></li><li><a href="#step-21">Optional: see and edit the data</a></li><li><a href="#step-22">Optional: describe the columns</a></li><li><a href="#step-23">Optional: prepare the data</a></li><li><a href="#step-24">Optional: reverse a negative question</a></li><li><a href="#step-25">Optional: add a second file</a></li><li><a href="#step-26">Optional: review the history</a></li></ol></nav>
 <section id="step-1">
 <h2><span>1</span>Open SimpulSEM</h2>
 <p>Open <a href="https://madsyair.github.io/simpulsem/">madsyair.github.io/simpulsem</a> in Chrome or Edge. There is nothing to install and no account to create. The first visit downloads about 20 MB. After that the app also works without internet.</p>
        <p>To follow this manual, download the practice file <a href="survey.csv" download>survey.csv</a>. It has 200 made-up respondents and four topics: quality (QUA), image (IMA), satisfaction (SAT), and loyalty (LOY).</p>
 <figure><img src="en/01.jpg" width="1280" height="720" loading="eager" alt="Start screen">
-<ol class="marks"><li><b>1</b><span>Choose your own Excel or CSV file, or the practice file.</span></li><li><b>2</b><span>Or start with a finished example.</span></li><li><b>3</b><span>Switch between English and Bahasa Indonesia at any time.</span></li></ol></figure>
+<ol class="marks"><li><b>1</b><span>Choose your own Excel, CSV, or SPSS file, or the practice file.</span></li><li><b>2</b><span>Or start with a finished example.</span></li><li><b>3</b><span>Switch between English and Bahasa Indonesia at any time.</span></li></ol></figure>
 </section>
 <section id="step-2">
 <h2><span>2</span>Prepare and check the data</h2>
-<p>Excel files (.xlsx) and CSV files open directly. From Google Sheets, choose <b>File → Download → Microsoft Excel</b>. Put the data on the first sheet. The first row holds the column names, and each following row is one respondent.</p>
+<p>Excel files (.xlsx) and CSV files open directly. From Google Sheets, choose <b>File → Download → Microsoft Excel</b>. Put the data on the first sheet. The first row holds the column names, and each following row is one respondent. SPSS files (.sav, .zsav) also bring their labels and missing value codes.</p>
        <p>After you open the file, SimpulSEM shows what it read. In the practice file, −99 means "no answer". Press <b>Yes, treat as missing</b>.</p>
 <figure><img src="en/02.jpg" width="1280" height="720" loading="eager" alt="Data check">
 <ol class="marks"><li><b>1</b><span>Check the number of respondents and columns.</span></li><li><b>2</b><span>Decide whether an unusual number means "no answer".</span></li><li><b>3</b><span>Check that Min and Max fit your scale, e.g. 1 to 7.</span></li><li><b>4</b><span>Columns with text, such as a timestamp, are not used.</span></li></ol></figure>
@@ -45,124 +45,136 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 <ol class="marks"><li><b>1</b><span>Type the name and press Enter.</span></li><li><b>2</b><span>Reflective or formative.</span></li><li><b>3</b><span>The orange dot starts a path (next step).</span></li></ol></figure>
 </section>
 <section id="step-6">
-<h2><span>6</span>Draw the paths</h2>
+<h2><span>6</span>Or build the model by dragging</h2>
+<p>Drag <b>Reflective</b> or <b>Formative</b> from the palette onto the canvas and type a name. Then drag indicators onto the construct. Drag an indicator back to the list to take it out. On a touch screen, press and hold for a moment before you move. Press Esc to cancel a drag.</p>
+<figure><img src="en/25.jpg" width="1280" height="720" loading="lazy" alt="Dragging an indicator onto a construct">
+<ol class="marks"><li><b>1</b><span>The palette. Drag an item, or press it.</span></li><li><b>2</b><span>The indicators that are not used yet.</span></li><li><b>3</b><span>A dashed outline shows where you can drop.</span></li></ol></figure>
+</section>
+<section id="step-7">
+<h2><span>7</span>Draw the paths</h2>
 <p>Each path is one hypothesis: "Quality affects Satisfaction". In the practice file, draw Quality → Satisfaction, Image → Satisfaction, and Satisfaction → Loyalty. The diagram arranges itself. Made a mistake? Press <b>Undo</b>.</p>
 <figure><img src="en/05.jpg" width="1280" height="720" loading="lazy" alt="Drawing a path">
 <ol class="marks"><li><b>1</b><span>Drag the orange dot of the first construct …</span></li><li><b>2</b><span>… and drop it on the second construct.</span></li><li><b>3</b><span>Or choose From and To, then press Add path.</span></li></ol></figure>
 </section>
-<section id="step-7">
-<h2><span>7</span>Check the settings and calculate</h2>
+<section id="step-8">
+<h2><span>8</span>Check the settings and calculate</h2>
 <p>The defaults suit most studies. Choose <b>Consistent PLS (PLSc)</b> if all constructs are reflective and you want to correct for measurement error. Use 5000 bootstrap samples for your report.</p>
 <figure><img src="en/06.jpg" width="1280" height="720" loading="lazy" alt="Settings">
 <ol class="marks"><li><b>1</b><span>Method: PLS-SEM or PLSc.</span></li><li><b>2</b><span>Number of bootstrap samples.</span></li><li><b>3</b><span>Press Calculate. This usually takes seconds to a minute.</span></li></ol></figure>
 </section>
-<section id="step-8">
-<h2><span>8</span>See the numbers on the diagram</h2>
+<section id="step-9">
+<h2><span>9</span>See the numbers on the diagram</h2>
 <p>Numbers on the arrows are path coefficients, numbers next to the indicators are loadings (weights for formative constructs), and R² is inside the construct. A dashed line is a path that is not significant.</p>
 <figure><img src="en/07.jpg" width="1280" height="720" loading="lazy" alt="Diagram with results">
 <ol class="marks"><li><b>1</b><span>Open the full results.</span></li><li><b>2</b><span>Choose which numbers to show.</span></li><li><b>3</b><span>Save the diagram as an image (PNG or SVG).</span></li></ol></figure>
 </section>
-<section id="step-9">
-<h2><span>9</span>Read the summary</h2>
+<section id="step-10">
+<h2><span>10</span>Read the summary</h2>
 <p>The first line gives the overall outcome. In the practice file all three paths are significant. If it says "Fix the measurement model first", do that before you read the paths.</p>
 <figure><img src="en/08.jpg" width="1280" height="720" loading="lazy" alt="Results summary">
 <ol class="marks"><li><b>1</b><span>The overall outcome.</span></li><li><b>2</b><span>Contents. Tables marked "review" need attention.</span></li><li><b>3</b><span>The result for each path. The path is significant if its confidence interval does not contain zero.</span></li></ol></figure>
 </section>
-<section id="step-10">
-<h2><span>10</span>Check the measurement first</h2>
+<section id="step-11">
+<h2><span>11</span>Check the measurement first</h2>
 <p>Each finding is marked <b>Good</b>, <b>Review</b>, <b>Fix</b>, or <b>Note</b>, with the reason and a link to the table. Common guidelines for reflective constructs:</p>
        <table><tr><th>Measure</th><th>Guideline</th></tr><tr><td>Loading</td><td>0.708 or higher</td></tr><tr><td>rho_A and rho_C (CR)</td><td>0.70 or higher; above 0.95 is suspicious</td></tr><tr><td>AVE</td><td>0.50 or higher</td></tr><tr><td>HTMT</td><td>below 0.85, or below 0.90 for similar concepts</td></tr></table>
        <p>For formative constructs, look at VIF (below 3 is ideal, 5 or more is a problem) and at the weights.</p>
 <figure><img src="en/09.jpg" width="1280" height="720" loading="lazy" alt="Measurement model">
 <ol class="marks"><li><b>1</b><span>Findings about the measurement, each with a See table button.</span></li></ol></figure>
 </section>
-<section id="step-11">
-<h2><span>11</span>Then read the structural model</h2>
+<section id="step-12">
+<h2><span>12</span>Then read the structural model</h2>
 <p>In the practice file, Quality → Satisfaction has a coefficient of 0.428 with a 95% confidence interval from 0.309 to 0.542. The interval does not contain zero, so the path is significant and positive. Its f² of 0.242 is a medium effect.</p>
        <p>Further down you will find R², indirect effects (mediation), PLSpredict, and SRMR. The <strong>Assumption checks</strong> table separates what the data can show, what PLS-SEM does not require, and what only your study design can answer.</p>
 <figure><img src="en/10.jpg" width="1280" height="720" loading="lazy" alt="Path coefficients">
 <ol class="marks"><li><b>1</b><span>Coefficient, standard error, p value, interval, f², and VIF.</span></li><li><b>2</b><span>Copy the table and paste it into Excel or Word.</span></li></ol></figure>
 </section>
-<section id="step-12">
-<h2><span>12</span>Write and save your results</h2>
+<section id="step-13">
+<h2><span>13</span>Write and save your results</h2>
 <p>Your work is saved automatically in this browser, on this computer only. To continue on another computer or to keep a backup, press <b>Save project</b> at the top. You get a .simpul file with the data, the preparation steps, and the model. Open that file later with <b>Open project</b>.</p>
        <p><b>Download R and Quarto</b> gives you a ZIP file with the R script, the data without identity columns, and the report as Quarto (.qmd) and R Markdown (.Rmd). Rendering the report recalculates everything and gives you HTML, Word, or PDF. Run the script before you publish: it also cross-checks the results with the cSEM package.</p>
 <figure><img src="en/11.jpg" width="1280" height="720" loading="lazy" alt="Example sentences and downloads">
 <ol class="marks"><li><b>1</b><span>Example sentences. Adapt them to your hypotheses and theory.</span></li><li><b>2</b><span>Download the report (HTML), all tables (CSV), or the package with R and Quarto files.</span></li></ol></figure>
 </section>
-<section id="step-13">
-<h2><span>13</span>Optional: add moderation</h2>
+<section id="step-14">
+<h2><span>14</span>Optional: add moderation</h2>
 <p>Moderation means that the strength of a relationship depends on another construct. Click the path, then open <b>Add moderation or quadratic effect</b> and choose the moderator. SimpulSEM adds the path from the moderator to the outcome too, because both are needed. Press <b>Calculate</b> again.</p>
        <p>For a curved relationship, choose <b>Quadratic effect</b> from the same list.</p>
 <figure><img src="en/13.jpg" width="1280" height="720" loading="lazy" alt="A selected path with the moderation list">
 <ol class="marks"><li><b>1</b><span>Click the path whose strength may change.</span></li><li><b>2</b><span>Choose the moderator.</span></li></ol></figure>
 </section>
-<section id="step-14">
-<h2><span>14</span>Optional: read the simple slopes</h2>
+<section id="step-15">
+<h2><span>15</span>Optional: read the simple slopes</h2>
 <p>The interaction coefficient tells how much the relationship changes when the moderator rises by one standard deviation (SD). The Simple slopes table and chart show the relationship when the moderator is low (−1 SD), average, and high (+1 SD). If the interval of the interaction contains zero, as in the practice file, do not claim moderation, even if the lines look different.</p>
 <figure><img src="en/14.jpg" width="1280" height="720" loading="lazy" alt="Simple slopes table and chart">
 <ol class="marks"><li><b>1</b><span>The relationship at three levels of the moderator.</span></li><li><b>2</b><span>The same numbers as lines. Lines that are almost parallel mean little moderation.</span></li></ol></figure>
 </section>
-<section id="step-15">
-<h2><span>15</span>Optional: build a higher-order construct</h2>
+<section id="step-16">
+<h2><span>16</span>Optional: build a higher-order construct</h2>
 <p>A higher-order construct is a broad concept made up of several constructs. Create the components first. Then open <b>Higher-order construct</b> under Paths, tick the components, and type a name. Press <b>Combine</b>. Their paths move to the new construct.</p>
 <figure><img src="en/15.jpg" width="1280" height="720" loading="lazy" alt="Form for a higher-order construct">
 <ol class="marks"><li><b>1</b><span>Tick at least two components.</span></li><li><b>2</b><span>Type a name for the broad concept.</span></li><li><b>3</b><span>Press Combine.</span></li></ol></figure>
 </section>
-<section id="step-16">
-<h2><span>16</span>Optional: choose its measurement type</h2>
+<section id="step-17">
+<h2><span>17</span>Optional: choose its measurement type</h2>
 <p>Choose <b>Formative</b> if the components together make up the concept, or <b>Reflective</b> if they are manifestations of it. Then press <b>Calculate</b>. SimpulSEM uses the disjoint two-stage approach: the scores of the components become the indicators of the higher-order construct.</p>
 <figure><img src="en/16.jpg" width="1280" height="720" loading="lazy" alt="Higher-order construct on the canvas">
 <ol class="marks"><li><b>1</b><span>The new construct, linked to its components.</span></li><li><b>2</b><span>Choose Reflective or Formative.</span></li><li><b>3</b><span>See the components, or release one.</span></li></ol></figure>
 </section>
-<section id="step-17">
-<h2><span>17</span>Optional: compare two groups</h2>
+<section id="step-18">
+<h2><span>18</span>Optional: compare two groups</h2>
 <p>Use this to ask whether the paths differ between, for example, two classes. Your file needs a column with the group of each respondent; words such as A and B are fine. Under <b>Extra analyses</b>, choose the column and the two groups.</p>
-       <p>In the same place you can switch on the <b>importance-performance map (IPMA)</b>. Choose the answer scale of your questionnaire; the practice file uses 1 to 7. Then press <b>Calculate</b>. Comparing groups takes about five times as long.</p>
+       <p>In the same place you can switch on the <b>importance-performance map (IPMA)</b>. Choose the answer scale of your questionnaire; the practice file uses 1 to 7. If your questions use different scales, choose <b>Each column’s own scale</b> and fill in the scales under Variables. Then press <b>Calculate</b>. Comparing groups takes about five times as long.</p>
 <figure><img src="en/17.jpg" width="1280" height="720" loading="lazy" alt="Extra analyses settings">
 <ol class="marks"><li><b>1</b><span>Choose the group column.</span></li><li><b>2</b><span>Choose the two groups. The number of respondents is in brackets.</span></li><li><b>3</b><span>Choose the answer scale to show the IPMA.</span></li></ol></figure>
 </section>
-<section id="step-18">
-<h2><span>18</span>Optional: read the comparison</h2>
+<section id="step-19">
+<h2><span>19</span>Optional: read the comparison</h2>
 <p>Read in this order. First, make sure both groups answered the same questions. Then <b>measurement invariance (MICOM)</b>: are the constructs formed the same way in both groups? If a construct is not, do not compare its paths. Then <b>Path differences</b>: the difference is significant when its p value (permutation) is at most 0.05 (for a 95% confidence level).</p>
        <p>Do not decide from one path being significant in group A and not in group B. Only the test of the difference answers the question. In the practice file, the difference for the path from Quality to Satisfaction is significant.</p>
 <figure><img src="en/18.jpg" width="1280" height="720" loading="lazy" alt="MICOM and path difference tables">
 <ol class="marks"><li><b>1</b><span>Start here: invariance of each construct.</span></li><li><b>2</b><span>Then the path differences and their p values.</span></li></ol></figure>
 </section>
-<section id="step-19">
-<h2><span>19</span>Optional: read the IPMA</h2>
+<section id="step-20">
+<h2><span>20</span>Optional: read the IPMA</h2>
 <p>Each dot is a construct that leads to the target. Further right means more important, higher means better performance. Constructs in the shaded corner matter more than average but perform below average, so discuss them first. The map shows associations in your data; it does not promise what an action will achieve.</p>
 <figure><img src="en/19.jpg" width="1280" height="720" loading="lazy" alt="Importance-performance map">
 <ol class="marks"><li><b>1</b><span>The map for one target construct.</span></li></ol></figure>
 </section>
-<section id="step-20">
-<h2><span>20</span>Optional: see and edit the data</h2>
+<section id="step-21">
+<h2><span>21</span>Optional: see and edit the data</h2>
 <p>In the Data step, open <b>Data table</b> to see every answer. Click a cell and type to replace it. Press Enter or Tab to save, and Undo if you change your mind. You can paste blocks of cells from Excel. Your original file is never changed.</p>
        <p>No file yet? On the start screen choose <b>Type in new data</b>, enter the column names, and fill in the table.</p>
 <figure><img src="en/20.jpg" width="1280" height="720" loading="lazy" alt="Data table">
 <ol class="marks"><li><b>1</b><span>Open the table.</span></li><li><b>2</b><span>The chosen cell and its contents. On a phone, type here.</span></li><li><b>3</b><span>Click a cell, then type. A cream cell is empty.</span></li><li><b>4</b><span>Add or remove respondents and columns. Removing respondents asks for a reason.</span></li></ol></figure>
 </section>
-<section id="step-21">
-<h2><span>21</span>Optional: describe the columns</h2>
+<section id="step-22">
+<h2><span>22</span>Optional: describe the columns</h2>
 <p><b>Variables</b> shows one row per column: its name, the wording of the question, type, role, answer scale, labels of the values, and missing value codes. A question mark means SimpulSEM guessed it from the contents; choose the right value to confirm it.</p>
        <p>Columns that look like names, e-mail addresses, or phone numbers get the role <b>Identity</b>. They are hidden on screen and left out of reports, R scripts, and shared data. Check this yourself, because the guess can miss a column.</p>
 <figure><img src="en/21.jpg" width="1280" height="720" loading="lazy" alt="Table of variables">
 <ol class="marks"><li><b>1</b><span>Type the wording of the question.</span></li><li><b>2</b><span>Choose what the column is for: indicator, group, identity, or not used.</span></li><li><b>3</b><span>Change several columns at once, for example the scale 1 to 5.</span></li></ol></figure>
 </section>
-<section id="step-22">
-<h2><span>22</span>Optional: prepare the data</h2>
+<section id="step-23">
+<h2><span>23</span>Optional: prepare the data</h2>
 <p>Open <b>Prepare data</b>. Start with <b>Check everything</b>: it looks for values outside the scale, missing values, duplicate respondents, one answer to every question, and very uneven answers. SimpulSEM shows what it finds; you decide what to do.</p>
 <figure><img src="en/22.jpg" width="1280" height="720" loading="lazy" alt="Prepare data menu">
 <ol class="marks"><li><b>1</b><span>Open the menu.</span></li><li><b>2</b><span>Tools for columns and respondents, and downloads to Excel, CSV, or a data file for SimpulSEM.</span></li></ol></figure>
 </section>
-<section id="step-23">
-<h2><span>23</span>Optional: reverse a negative question</h2>
+<section id="step-24">
+<h2><span>24</span>Optional: reverse a negative question</h2>
 <p>A question such as "I am often disappointed" points the other way from the rest. Choose <b>Reverse scores</b>, tick the question, and check the scale. The result is a new column, which replaces the original in your model. Every tool works like this: choose, look at the preview, then apply.</p>
 <figure><img src="en/23.jpg" width="1280" height="720" loading="lazy" alt="Reversing scores">
 <ol class="marks"><li><b>1</b><span>Tick the negatively worded questions.</span></li><li><b>2</b><span>Enter the lowest and highest answer printed in the questionnaire.</span></li><li><b>3</b><span>Compare before and after.</span></li><li><b>4</b><span>Apply when it looks right.</span></li></ol></figure>
 </section>
-<section id="step-24">
-<h2><span>24</span>Optional: review the history</h2>
+<section id="step-25">
+<h2><span>25</span>Optional: add a second file</h2>
+<p>Under <b>Prepare data</b>, look under <b>Merge files</b>. Choose <b>Add respondents from a file</b> when the second file asks the same questions to other people. Choose <b>Add columns from a file</b> when it holds other facts about the same people, and both files have a respondent ID. Read the preview before you apply it: it tells you how many respondents match.</p>
+<figure><img src="en/26.jpg" width="1280" height="720" loading="lazy" alt="Adding a second file">
+<ol class="marks"><li><b>1</b><span>What the second file is for.</span></li><li><b>2</b><span>What will change.</span></li><li><b>3</b><span>Apply. You can undo it or switch it off in the history.</span></li></ol></figure>
+</section>
+<section id="step-26">
+<h2><span>26</span>Optional: review the history</h2>
 <p>Every change is a step. Switch a step off to see what it does, or remove it. Removing respondents needs a reason, and steps made after you saw results are marked. Your report lists all steps and compares the path coefficients with and without the removed respondents.</p>
 <figure><img src="en/24.jpg" width="1280" height="720" loading="lazy" alt="Structure and history">
 <ol class="marks"><li><b>1</b><span>Size of the data and the number of columns per type and role.</span></li><li><b>2</b><span>All steps, in order.</span></li><li><b>3</b><span>Switch a step on or off.</span></li></ol></figure>

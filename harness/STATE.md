@@ -17,8 +17,9 @@
 | INC-01 | Mesin, aplikasi, desktop | semua | F-01 sampai F-08 | rilis 0.1.0 |
 | INC-02 | Moderasi, quadratic effect, higher-order construct, Excel, PNG, modularisasi | FR-017 sampai FR-020 | F-09, F-10 | digabung (PR #4) |
 | INC-03 | Perbandingan kelompok dan IPMA | FR-021, FR-022 | F-11 sampai F-14 | digabung (PR #5), rilis 0.3.0 |
-| INC-04 | Editor data, metadata, dan menu Siapkan data (`rancangan/0.4-data.md`) | FR-023 sampai FR-031 | F-15 sampai F-20 | lolos putaran 6, PR #6 |
-| INC-05 | Kontrak metode (ADR-010), lalu GSCA, lalu CB-SEM | menyusul | menyusul | rancangan |
+| INC-04 | Editor data, metadata, dan menu Siapkan data (`rancangan/0.4-data.md`) | FR-023 sampai FR-031 | F-15 sampai F-20 | lolos putaran 6, digabung (PR #6) |
+| INC-05 | 0.5.0: kontrak metode, drag and drop, SPSS, gabung file, skala IPMA per kolom | FR-032 sampai FR-036 | tanpa rumus baru | tinjauan |
+| INC-06 dst. | Lihat ADR-013: 0.5.1 sampai 1.0 | menyusul | menyusul | rancangan |
 
 ## Log putaran
 | Waktu | Increment | Agen | Gerbang | Hasil | Putaran | Langkah berikutnya |

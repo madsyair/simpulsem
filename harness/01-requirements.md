@@ -35,6 +35,11 @@ Pengguna: mahasiswa dan dosen yang belum tentu bisa R. Tujuan: pengganti SmartPL
 | FR-029 | Format file sendiri `.simpul` dan `.simpuldata` (permintaan pengguna) | AC-FR-029.1 dibuka kembali utuh; yang rusak ditolak; format 1 sampai 3 tetap terbuka |
 | FR-030 | Laporan Quarto dan R Markdown (permintaan pengguna) | AC-FR-030.1 dirender ke HTML, Word, dan PDF dari paket unduhan |
 | FR-031 | Pemeriksaan asumsi (permintaan pengguna; F-15, F-19, F-20) | AC-FR-031.1 membedakan yang diuji, yang bukan syarat, dan yang tidak dapat diuji dari data |
+| FR-032 | Kontrak metode: menambah metode estimasi tidak mengubah modul analisis (ADR-010) | AC-FR-032.1 metode tiruan kedua berjalan lewat kontrak; AC-FR-032.2 angka PLS identik dengan 0.4.0 |
+| FR-033 | IPMA dengan skala jawaban per kolom | AC-FR-033.1 sama dengan perhitungan tangan; kolom tanpa skala disebut namanya |
+| FR-034 | Membaca file SPSS (.sav, .zsav) beserta label, kode missing, dan tingkat pengukuran | AC-FR-034.1 sama dengan pyreadstat pada file contoh |
+| FR-035 | Menggabung file: menambah responden atau menambah kolom menurut ID | AC-FR-035.1 R = JavaScript; ID ganda dan ID tanpa pasangan disebutkan sebelum diterapkan |
+| FR-036 | Drag and drop untuk model, kolom, dan langkah (ADR-011) | AC-FR-036.1 model dari tetikus, papan ketik, dan sentuhan sama persis |
 | NFR-004 | Kolom identitas tidak ikut ke laporan, skrip, dan data yang dibagikan | AC-NFR-004.1 diuji pada paket unduhan |
 | NFR-005 | Tabel dapat dipakai dengan papan ketik | AC-NFR-005.1 diuji di browser |
 | NFR-001 | Bootstrap 5.000 model 8 konstruk < 60 detik | AC-NFR-001.1 diukur |

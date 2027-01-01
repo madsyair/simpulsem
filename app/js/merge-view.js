@@ -11,7 +11,7 @@ import { hasSeenResults, prepared, state, undoAction } from './state.js';
 
 let incoming = null; // { file, read, replace }
 const SHOWN = 6;
-const listed = (names) => `${names.slice(0, SHOWN).join(', ')}${names.length > SHOWN ? ', …' : ''}`;
+const listed = (names) => (names.length > SHOWN ? t(`${names.slice(0, SHOWN).join(', ')}, and ${names.length - SHOWN} more`, `${names.slice(0, SHOWN).join(', ')}, dan ${names.length - SHOWN} lainnya`) : names.join(', '));
 
 /** Kolom asli data, dengan nama aslinya dan nama barunya bila sudah diganti. */
 function originals() {
