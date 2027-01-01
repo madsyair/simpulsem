@@ -29,12 +29,12 @@ export const damagedFile = () => new Error(t('This is not a SimpulSEM file, or t
 /** Isi asli dataset sebagai CSV baku. */
 export const originalCsv = ({ columns, cells }) => plainCsv(tableRows({ columns, cells, rows: cells[columns[0].id] }));
 
-/** @param {object|null} project semua bagian project selain data; null untuk .simpuldata, yang membawa kode missing value-nya sendiri */
-export function pack(dataset, project, codes = '') {
+/** @param {object|null} project semua bagian project selain data; null untuk .simpuldata, yang membawa kode missing value dan catatan versinya sendiri */
+export function pack(dataset, project, { codes = '', versions = [] } = {}) {
   const { source, columns, line, steps } = dataset;
   return zip({
     'README.txt': README, [INFO]: json({ application: 'SimpulSEM', kind: project ? 'project' : 'data', format: PROJECT_FORMAT }),
-    'data.csv': originalCsv(dataset), 'data.json': json({ source, columns, line, steps, ...(!project && { codes }) }), ...(project && { 'project.json': json(project) }),
+    'data.csv': originalCsv(dataset), 'data.json': json({ source, columns, line, steps, ...(!project && { codes, versions }) }), ...(project && { 'project.json': json(project) }),
   });
 }
 
@@ -51,7 +51,7 @@ export async function open(bytes) {
     const [, ...rows] = readPlainCsv(await unpack(entries.get('data.csv')));
     const value = (text, type) => (text === null ? null : type === 'number' ? Number(text) : text);
     const cells = Object.fromEntries(about.columns.map(({ id, type }, k) => [id, rows.map((row) => value(row[k], type))]));
-    return { kind, project: { codes: about.codes ?? '', ...(kind === 'project' && await read('project.json')), format, dataset: { ...about, cells } } };
+    return { kind, project: { codes: about.codes ?? '', versions: about.versions, ...(kind === 'project' && await read('project.json')), format, dataset: { ...about, cells } } };
   } catch (error) {
     console.warn(error);
     throw damagedFile();

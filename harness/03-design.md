@@ -34,6 +34,7 @@ main.js  ── state.js; model.js, data.js (murni)      R + engine.R
 | FR-028 | `checks.js` |
 | FR-029 | `files.js`, `zip.js`, `project.js`, `desktop/main.cjs` |
 | FR-030 | `analysis-package.js`, `R/report.R` |
+| FR-031 | `assumptions.R`, `module-assumptions.R` |
 | FR-013 | `manifest.webmanifest`, `desktop/main.cjs` |
 
 Aturan: inti statistik tidak mengenal web dan hanya memakai R dasar; antarmuka tidak menghitung statistik dan tidak menyimpan ambang; galat untuk pengguna memakai kelas `simpulsem_user_error`; setiap tabel didefinisikan sekali di satu `module-*.R`.

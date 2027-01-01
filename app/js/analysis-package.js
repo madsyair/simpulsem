@@ -11,7 +11,7 @@ import { cellText, dashedNote, leadSentence, methodLines, stagesOf, stageText, t
 import { zip } from './zip.js';
 
 // Backtick ditulis sebagai entitas, karena knitr membaca `r ...` sebagai kode.
-const plain = (text) => text.replace(/([\\*_{}[\]<>$|#])/g, '\\$1').replaceAll('`', '&#96;').replace(/\s+/g, ' ');
+const plain = (text) => text.replace(/([\\*_{}[\]<>$|#@])/g, '\\$1').replaceAll('`', '&#96;').replace(/\s+/g, ' ');
 const chunk = (label, code, options = '') => `\`\`\`{r ${label}${options}}\n${code}\n\`\`\``;
 
 /** Perbandingan yang hanya dihitung di aplikasi, ditulis sebagai teks tetap. */

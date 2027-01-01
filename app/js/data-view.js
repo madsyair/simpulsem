@@ -13,9 +13,9 @@ import { plural, t } from './language.js';
 import { arrange } from './layout.js';
 import * as edit from './model.js';
 import { parseCell, roleOf } from './prepare/table.js';
-import { checkedDataset, openProject } from './project.js';
+import { checkedDataset, checkedVersions, openProject } from './project.js';
 import { renderSheet, showCell } from './sheet.js';
-import { app, blankProject, commit, currentData, label, model, prepared, state, undoAction } from './state.js';
+import { app, blankProject, commit, currentData, label, model, prepared, restoreVersions, state, undoAction } from './state.js';
 import { renderVariables } from './variables.js';
 
 const MAX_SIZE = 30 * 1024 ** 2;
@@ -28,7 +28,9 @@ export async function openFile(file) {
     if (!files.isPacked(bytes)) return openWorkbook(bytes, file.name);
     const { kind, project } = await files.open(bytes);
     if (kind === 'project') return openProject(project);
-    return replaceData(checkedDataset(project), { codes: project.codes });
+    const dataset = checkedDataset(project);
+    restoreVersions(dataset.cells, checkedVersions(project));
+    return replaceData(dataset, { codes: project.codes });
   }
   if (/\.(simpul|simpuldata)$/i.test(file.name)) throw files.damagedFile();
   if (/\.json$/i.test(file.name)) {
@@ -174,10 +176,12 @@ function renderOverview() {
   const waitingColumns = notes.ignored.filter((c) => isWaiting(c.column) && !groupNames.includes(c.column)).map((c) => {
     const values = table.cells[named.get(c.column).id];
     const wrong = values.findIndex((v) => v !== null && !parseCell(v, 'number'));
-    return { column: c.column, id: named.get(c.column).id, ready: wrong < 0 && values.some((v) => v !== null), respondent: table.rows[wrong], example: values[wrong] };
+    return { column: c.column, respondent: table.rows[wrong], example: values[wrong] };
   });
-  const ready = waitingColumns.filter((c) => c.ready);
-  const unused = waitingColumns.filter((c) => !c.ready && c.respondent !== undefined);
+  // Juga kolom yang diketik sendiri. Angka berawalan nol, misalnya nomor telepon, memang teks.
+  const isPlainNumber = (v) => v === null || (parseCell(v, 'number') && !/^\s*0\d/.test(v));
+  const ready = table.columns.filter((c) => isWaiting(c.name) && table.cells[c.id].some((v) => v !== null) && table.cells[c.id].every(isPlainNumber)).map((c) => ({ column: c.name, id: c.id }));
+  const unused = waitingColumns.filter((c) => c.respondent !== undefined);
   const fileRow = (row) => state.project.dataset.line?.[row - 1] ?? row;
   const identity = table.columns.filter((c) => roleOf(table, c) === 'identifier');
   const waiting = table.columns.filter((c) => isWaiting(c.name)).flatMap((c) => table.cells[c.id]);

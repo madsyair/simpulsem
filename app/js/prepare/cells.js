@@ -1,7 +1,7 @@
 // Alat dasar: dibuat oleh editor, bukan dipilih dari menu.
 import { plural, t } from '../language.js';
 import { call, quote, vector } from './rcode.js';
-import { appendColumns, checkName, columnOf, keepRows, MEASURES, measureText, names, parseCell, requireColumns, roleOf, ROLES, roleText, typeHint, TYPES, typeText, withCells, withColumns } from './table.js';
+import { appendColumns, checkName, columnOf, keepRows, MEASURES, measureText, names, parseCell, requireColumns, ROLES, roleText, typeHint, TYPES, typeText, withCells, withColumns } from './table.js';
 
 /** Angka per jawaban tanpa membedakan huruf besar dan kecil. */
 const lower = (codes) => Object.fromEntries(Object.entries(codes).map(([text, code]) => [text.toLowerCase(), code]));
@@ -73,7 +73,7 @@ export const addRows = {
 export const dropRows = {
   key: 'dropRows', effect: 'rows', removes: true, uses: () => [],
   apply(table, { rows }) { const gone = new Set(rows); return keepRows(table, (k) => !gone.has(table.rows[k])); },
-  sentence: ({ rows }) => t(`${plural(rows.length, 'respondent')} removed: ${rows.slice(0, 10).join(', ')}${rows.length > 10 ? ', …' : ''}`, `${rows.length} responden dihapus: ${rows.slice(0, 10).join(', ')}${rows.length > 10 ? ', …' : ''}`),
+  sentence: ({ rows }) => t(`Chosen by hand: respondent ${rows.slice(0, 10).join(', ')}${rows.length > 10 ? ', …' : ''}`, `Dipilih sendiri: responden ${rows.slice(0, 10).join(', ')}${rows.length > 10 ? ', …' : ''}`),
   rcode: ({ rows }) => call('drop_rows', vector(rows)),
 };
 
@@ -102,8 +102,8 @@ function retype(table, id, type) {
   return table.cells[id].map((value, k) => {
     const parsed = parseCell(value, type);
     if (!parsed) {
-      throw new Error(t(`"${column.name}" cannot be changed to ${typeText(type).toLowerCase()}: respondent ${table.rows[k]} contains "${value}". Fix that cell first.`,
-        `"${column.name}" tidak dapat diubah menjadi ${typeText(type).toLowerCase()}: responden ${table.rows[k]} berisi "${value}". Perbaiki dulu sel itu.`));
+      throw new Error(t(`"${column.name}" cannot become a ${typeText(type).toLowerCase()} column: respondent ${table.rows[k]} contains "${value}".`,
+        `"${column.name}" tidak dapat diubah menjadi ${typeText(type).toLowerCase()}: responden ${table.rows[k]} berisi "${value}".`));
     }
     return parsed.value;
   });
@@ -123,9 +123,7 @@ export const variable = {
       if (columns.includes(c.id) && Number.isFinite(low(c)) && Number.isFinite(high(c)) && low(c) >= high(c)) throw new Error(t('The lowest value must be smaller than the highest.', 'Nilai terendah harus lebih kecil daripada yang tertinggi.'));
     }
     const converted = changes.type ? withCells(table, Object.fromEntries(columns.filter((id) => columnOf(table, id).type !== changes.type).map((id) => [id, retype(table, id, changes.type)]))) : table;
-    // Kolom yang dikenali sebagai identitas tetap identitas walau namanya diganti.
-    const kept = (c) => (!c.role && changes.name !== undefined && roleOf(table, c) === 'identifier' ? { role: 'identifier' } : {});
-    return withColumns(converted, (c) => (columns.includes(c.id) ? { ...c, ...kept(c), ...changes } : c));
+    return withColumns(converted, (c) => (columns.includes(c.id) ? { ...c, ...changes, guessed: c.guessed && !changes.role } : c));
   },
   /** Bentuk keterangan dari file yang dibuka. */
   valid({ changes }) {

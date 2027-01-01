@@ -3,7 +3,7 @@
 
 # Urutan ini juga urutan di layar.
 analysis_modules <- function() {
-  list(solution_module(), measurement_module(), structural_module(), moderation_module(),
+  list(solution_module(), assumptions_module(), measurement_module(), structural_module(), moderation_module(),
        mediation_module(), prediction_module(), ipma_module(), groups_module())
 }
 

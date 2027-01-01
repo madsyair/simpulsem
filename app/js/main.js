@@ -48,11 +48,13 @@ function showView(view) {
 function setGuide(text, action, share) {
   byId('guide-text').textContent = text;
   const button = byId('guide-action');
+  const held = [button, byId('cancel')].find((node) => node === document.activeElement);
   button.hidden = !action;
   if (action) { button.textContent = action.label; button.onclick = guarded(action.run); }
   byId('guide-progress').hidden = share === undefined;
   byId('guide-progress').value = share ?? 0;
   byId('cancel').hidden = !state.running;
+  if (held?.hidden) (state.running ? byId('cancel') : button).focus(); // Hitung dan Batal saling menggantikan
 }
 
 /** Selalu menyebut satu langkah berikutnya. */

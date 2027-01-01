@@ -21,3 +21,19 @@ Tiga pemeriksa independen: kode dan rancangan (1.500 urutan langkah acak dijalan
 | Backtick pada alasan menghentikan rendering | major | Ditulis sebagai entitas |
 | GUI: data ketikan menolak nama, kolom yang sudah diperbaiki tetap tidak terpakai, umur ikut diberi skala 1 sampai 5, pesan tertutup dialog, kode P bergeser, butir `_r` tertinggal | major | Semua diperbaiki disertai uji |
 | 17 temuan kecil | minor | Diperbaiki, kecuali kolom asal yang dihapus setelah balik skor pada F-16 (dicatat sebagai batas) |
+
+## Putaran 2 (2027-01-01): CHANGES-REQUESTED
+
+Semua temuan putaran 1 tertutup, kecuali butir GUI 4 (layar sempit) dan 6. Temuan baru:
+
+| Temuan | Tingkat | Tindakan |
+|---|---|---|
+| Tebakan identitas hilang ketika isi kolom berubah | blocker | Peran dikunci sejak kolom pertama kali dikenali (`lockIdentities()`) |
+| Angka 16 digit, misalnya NIK, berubah saat menjadi teks | blocker | Bilangan bulat ditulis utuh di JavaScript dan R; isian yang tidak berubah tidak disimpan |
+| Versi data dicatat ketika perhitungan selesai, bukan ketika dimulai | major | Sidik dibuat di awal |
+| Pesan kesalahan menutupi tombol pada 360 px | major | Ditulis di dalam formulir |
+| Paste dengan judul yang berbeda menjadi responden | major | Satu baris teks di atas angka dikenali sebagai judul |
+| Satu salah ketik mengubah tipe kolom kosong tanpa pemberitahuan | major | Diberitahukan; Ringkasan menawarkan tipe Angka begitu semua isinya angka |
+| 12 temuan kecil | minor | Diperbaiki |
+
+Sesudah putaran 2 ditambahkan pemeriksaan asumsi (F-15, F-19, F-20), yang ikut ditinjau pada putaran 3.

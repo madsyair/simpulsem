@@ -48,7 +48,7 @@ export function renderVariables() {
       field(c, name, c.name, (v) => ({ name: v.trim() })),
       field(c, label, c.label ?? '', (v) => ({ label: v.trim() })),
       field(c, type, c.type, (v) => ({ type: v }), { options: choices(TYPES, typeText) }),
-      field(c, role, shownRole(c), (v) => ({ role: v }), { options: choices(ROLES, roleText), guessed: !c.role }),
+      field(c, role, shownRole(c), (v) => ({ role: v }), { options: choices(ROLES, roleText), guessed: !c.role || c.guessed }),
       field(c, measure, measureOf(table, c), (v) => ({ measure: v }), { options: choices(MEASURES, measureText), guessed: !c.measure }),
       field(c, low, text(c.low), (v) => ({ low: number(v) ?? null })),
       field(c, high, text(c.high), (v) => ({ high: number(v) ?? null })),

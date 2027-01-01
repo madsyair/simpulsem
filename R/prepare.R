@@ -111,10 +111,13 @@ rename_column <- function(data, from, to) {
 }
 
 # Angka sebagai teks, dan sebaliknya, persis seperti di aplikasi: paling banyak
-# 15 angka bermakna tanpa notasi ilmiah, dan desimal boleh ditulis dengan koma.
+# 15 angka bermakna untuk pecahan, bilangan bulat ditulis utuh (misalnya NIK
+# 16 angka), dan desimal boleh ditulis dengan koma.
 as_words <- function(x) {
   if (!is.numeric(x)) return(as.character(x))
   words <- vapply(x, function(v) format(v, digits = 15, scientific = FALSE, trim = TRUE), "", USE.NAMES = FALSE)
+  whole <- !is.na(x) & x == round(x) & abs(x) < 2^53
+  words[whole] <- sprintf("%.0f", x[whole])
   ifelse(is.na(x), NA, words)
 }
 

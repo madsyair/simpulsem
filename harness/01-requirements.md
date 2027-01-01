@@ -34,6 +34,7 @@ Pengguna: mahasiswa dan dosen yang belum tentu bisa R. Tujuan: pengganti SmartPL
 | FR-028 | Pemeriksaan data (F-15, F-16, F-18) | AC-FR-028.1 menemukan kesalahan yang ditanam; diam pada data bersih |
 | FR-029 | Format file sendiri `.simpul` dan `.simpuldata` (permintaan pengguna) | AC-FR-029.1 dibuka kembali utuh; yang rusak ditolak; format 1 sampai 3 tetap terbuka |
 | FR-030 | Laporan Quarto dan R Markdown (permintaan pengguna) | AC-FR-030.1 dirender ke HTML, Word, dan PDF dari paket unduhan |
+| FR-031 | Pemeriksaan asumsi (permintaan pengguna; F-15, F-19, F-20) | AC-FR-031.1 membedakan yang diuji, yang bukan syarat, dan yang tidak dapat diuji dari data |
 | NFR-004 | Kolom identitas tidak ikut ke laporan, skrip, dan data yang dibagikan | AC-NFR-004.1 diuji pada paket unduhan |
 | NFR-005 | Tabel dapat dipakai dengan papan ketik | AC-NFR-005.1 diuji di browser |
 | NFR-001 | Bootstrap 5.000 model 8 konstruk < 60 detik | AC-NFR-001.1 diukur |

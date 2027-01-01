@@ -112,7 +112,7 @@ export function checkData(table) {
     add('straight', 'info', t(`${plural(flat.length, 'respondent')} gave the same answer every time`, `${flat.length} responden selalu memberi jawaban yang sama`),
       t(`Straight-lining, counted over the questions they answered: respondent ${some(flat)}. Read their other answers before you decide; identical answers can be sincere.`, `Straight-lining, dihitung dari pertanyaan yang dijawab: responden ${some(flat)}. Baca jawaban lainnya sebelum memutuskan; jawaban seragam bisa saja jujur.`), { cell: { row: flat[0], column: ids[0] } });
   }
-  for (const c of table.columns.filter((column) => column.type === 'text' && roleOf(table, column) !== 'identifier')) {
+  for (const c of table.columns.filter((column) => column.type === 'text' && roleOf(table, column) !== 'identifier' && !table.columns.some((other) => other.copies === column.id))) {
     const spellings = new Map();
     for (const v of new Set(table.cells[c.id])) if (v !== null) spellings.set(v.toLowerCase().replace(/\s+/g, ' '), [...(spellings.get(v.toLowerCase().replace(/\s+/g, ' ')) ?? []), v]);
     const [mixed] = [...spellings.values()].filter((written) => written.length > 1);

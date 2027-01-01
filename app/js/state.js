@@ -36,12 +36,17 @@ export const versions = () => calculated.get(state.project.dataset?.cells) ?? []
 export const restoreVersions = (cells, list) => calculated.set(cells, list);
 /** Hasil pernah dilihat untuk data ini; langkah data sesudahnya ditandai. */
 export const hasSeenResults = () => versions().length > 0;
-/** Responden yang dipakai dan isi kolom dari file, tanpa kolom turunan dan nama. */
-export function recordVersion() {
+/** Sidik responden yang dipakai dan isi kolom dari file, tanpa kolom turunan dan nama. */
+export function dataVersion() {
   const { table } = prepared();
   const { columns, cells } = state.project.dataset;
-  const now = [mark(table.rows), ...columns.map(({ id }) => mark(table.cells[id] ?? []))].join(' ');
-  if (!versions().includes(now)) calculated.set(cells, [...versions(), now]);
+  return { cells, mark: [mark(table.rows), ...columns.map(({ id }) => mark(table.cells[id] ?? []))].join(' ') };
+}
+/** Mencatat versi yang selesai dihitung; mengembalikan banyaknya versi. */
+export function recordVersion({ cells, mark: now }) {
+  const known = calculated.get(cells) ?? [];
+  if (!known.includes(now)) calculated.set(cells, [...known, now]);
+  return calculated.get(cells).length;
 }
 
 export function commit(changes, before = state.project) {
@@ -53,6 +58,8 @@ export function commit(changes, before = state.project) {
   app.changed();
   app.render();
   if (area) keepFocus(held, area);
+  // Tombol yang hilang setelah ditekan, misalnya di Ringkasan atau Riwayat, menyerahkan fokus ke tabnya.
+  else if (held && held !== document.body && document.activeElement === document.body && !document.querySelector('dialog[open]')) document.querySelector('main:not([hidden]) [role=tab][aria-selected=true]')?.focus();
 }
 
 /** Bila tombol yang dipakai hilang saat digambar ulang, fokus pindah ke padanannya. */

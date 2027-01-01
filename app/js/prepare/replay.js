@@ -2,7 +2,7 @@
 // dijalankan berurutan. Hasil setiap langkah diingat, sehingga menambah satu
 // langkah tidak mengulang langkah sebelumnya.
 import { toolOf } from './registry.js';
-import { columnOf, roleOf, withCells } from './table.js';
+import { columnOf, lockIdentities, roleOf, withCells } from './table.js';
 
 const remembered = new WeakMap();
 const memo = (key, tag, make) => {
@@ -42,11 +42,11 @@ export function replay(dataset, codes = []) {
   const active = dataset.steps.filter(isActive);
   const own = columnCodes(active);
   const codesKey = JSON.stringify([codes, own]);
-  const typed = new Set([...dataset.columns.map((c) => c.id), ...active.filter((s) => s.tool === 'addColumns').flatMap((s) => s.options.ids)]);
+  const typed = new Set([...dataset.columns.map((c) => c.id), ...active.filter((s) => s.tool === 'addColumns' && !s.options.derived).flatMap((s) => s.options.ids)]);
   let table = memo(dataset.cells, [dataset.columns, codesKey], () => {
     const size = Object.values(dataset.cells)[0].length;
     const start = { columns: dataset.columns, cells: dataset.cells, rows: Array.from({ length: size }, (_, k) => k + 1) };
-    return blankCodes(start, dataset.columns.map((c) => c.id), codes, own, typed);
+    return lockIdentities(blankCodes(start, dataset.columns.map((c) => c.id), codes, own, typed));
   });
   const trail = [];
   for (const [index, step] of dataset.steps.entries()) {
@@ -60,7 +60,7 @@ export function replay(dataset, codes = []) {
           const after = tool.apply(before, options);
           const changed = Object.keys(after.cells).filter((id) => after.cells[id] !== before.cells[id]);
           // Membuang responden menyalin semua kolom, tetapi tidak memasukkan nilai baru.
-          return tool.effect === 'rows' ? after : blankCodes(after, changed, codes, own, typed);
+          return tool.effect === 'rows' ? after : lockIdentities(blankCodes(after, changed, codes, own, typed));
         });
       } catch (error) {
         return { table, trail, failed: { index, message: error.message } };
@@ -119,7 +119,7 @@ export function withoutIdentities(dataset, codes, also = new Set()) {
     if (!made.length) return [];
     const filled = made.flatMap((c) => after.cells[c.id].map((v, k) => [after.rows[k], c.id, v]).filter(([, , v]) => v !== null));
     return [
-      { ...step, tool: 'addColumns', options: { ids: made.map((c) => c.id), names: made.map((c) => c.name), types: made.map((c) => c.type) } },
+      { ...step, tool: 'addColumns', options: { ids: made.map((c) => c.id), names: made.map((c) => c.name), types: made.map((c) => c.type), derived: true } },
       ...(filled.length ? [{ ...step, id: `${step.id}-isi`, tool: 'edit', options: { cells: filled } }] : []),
       { ...step, id: `${step.id}-peran`, tool: 'variable', options: { columns: made.map((c) => c.id), changes: { role: made[0].role ?? (made[0].type === 'number' ? 'indicator' : 'unused') } } },
     ];
@@ -131,7 +131,7 @@ export function withoutIdentities(dataset, codes, also = new Set()) {
 export function preparationCode(dataset, codes, quote, vector) {
   const { trail } = replay(dataset, codes);
   const own = columnCodes(dataset.steps.filter(isActive));
-  const typed = new Set([...dataset.columns.map((c) => c.id), ...trail.filter(({ step }) => step.tool === 'addColumns').flatMap(({ step }) => step.options.ids)]);
+  const typed = new Set([...dataset.columns.map((c) => c.id), ...trail.filter(({ step }) => step.tool === 'addColumns' && !step.options.derived).flatMap(({ step }) => step.options.ids)]);
   const blank = (table, ids) => {
     const usable = ids.map((id) => columnOf(table, id)).filter((c) => c?.type === 'number');
     const general = usable.filter((c) => typed.has(c.id));

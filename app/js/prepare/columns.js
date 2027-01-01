@@ -4,6 +4,7 @@ import { t } from '../language.js';
 import { call, quote, vector } from './rcode.js';
 import { appendColumns, checkName, columnOf, freeName, indicatorsOf, isNumber, MEASURES, measureText, names, parseCell, requireColumns, ROLES, roleOf, roleText, textOf, withColumns } from './table.js';
 
+const STRAYS = 0.05;
 const numeric = (table) => table.columns.filter((c) => c.type === 'number' && roleOf(table, c) !== 'identifier');
 const nameField = (initial) => ({ key: 'name', type: 'text', label: t('Name of the new column', 'Nama kolom baru'), initial });
 /** Kolom baru dari kolom asal, di urutan kolom paling belakang. */
@@ -31,7 +32,8 @@ export const properties = {
     const keep = t('Leave as is', 'Biarkan');
     const questions = indicatorsOf(table).map((c) => c.id);
     const { low, high } = guessScale(table, questions);
-    const fits = (id) => table.cells[id].every((v) => v === null || (v >= low && v <= high));
+    // Sedikit nilai di luar skala berarti salah ketik; kolom berskala lain, misalnya umur, tidak dicentang.
+    const fits = (id) => table.cells[id].filter((v) => v !== null && !(v >= low && v <= high)).length <= STRAYS * table.rows.length;
     return [
       { key: 'columns', type: 'columns', label: t('Columns', 'Kolom'), columns: table.columns, initial: questions.filter(fits) },
       { key: 'low', type: 'number', label: t('Lowest possible answer', 'Jawaban terendah yang mungkin'), optional: true, initial: ({ columns }) => guessScale(table, columns).low },

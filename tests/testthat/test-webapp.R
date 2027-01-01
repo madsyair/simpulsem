@@ -34,7 +34,7 @@ test_that("FR-012: hasil lewat jembatan sama dengan run_analysis()", {
   paths <- result$tables[[match("paths", keys)]]
   expect_equal(unlist(paths$values[[3]]), direct$tables$paths$estimate)
   expect_equal(unlist(paths$values[[7]]), direct$tables$paths$lower)
-  expect_equal(keys[1:4], c("indicators", "reliability", "htmt", "fornell_larcker"))
+  expect_equal(keys[2:5], c("indicators", "reliability", "htmt", "fornell_larcker"))
   expect_match(result$script, "data <- 1", fixed = TRUE)
   expect_length(result$answers, 3)
   # Ganti bahasa menyajikan ulang hasil yang sama tanpa menghitung lagi.

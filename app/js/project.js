@@ -51,6 +51,9 @@ export function checkedDataset(project) {
   return dataset;
 }
 
+/** Versi data yang pernah dihitung, dari file project atau data. */
+export const checkedVersions = ({ versions: stored }) => (Array.isArray(stored) ? stored.filter((v) => typeof v === 'string') : []);
+
 export function restore(project) {
   const dataset = checkedDataset(project);
   const list = (value) => (Array.isArray(value) ? value.filter((item) => item !== null && item !== undefined) : []);
@@ -62,7 +65,7 @@ export function restore(project) {
   state.undo = [];
   state.snapshot = null;
   state.selection = null;
-  restoreVersions(dataset.cells, list(project.versions).filter((v) => typeof v === 'string'));
+  restoreVersions(dataset.cells, checkedVersions(project));
   state.settings = validSettings(project.settings);
   writeSettings(state.settings);
   state.project = {
@@ -131,7 +134,7 @@ export const sharedDataset = (withIdentity) => (withIdentity ? state.project.dat
 
 export async function saveData(withIdentity) {
   const { codes } = state.project;
-  download(fileName('simpuldata'), await pack(sharedDataset(withIdentity), null, codes));
+  download(fileName('simpuldata'), await pack(sharedDataset(withIdentity), null, { codes, versions: versions() }));
 }
 
 export function openProject(project) {

@@ -36,6 +36,7 @@ test_that("FR-026: masukan yang salah ditolak dengan alasan", {
   expect_user_error(keep_rows(data, "a", "~", 1), "Operator")
   expect_user_error(compute_column(data, "median", "a", "m"), "Perhitungan")
   expect_identical(set_type(data, "a", "text")$a, c("1", "9"))
+  expect_identical(set_type(data.frame(nik = c(3201234567890121, 0.5)), "nik", "text")$nik, c("3201234567890121", "0.5"))
   expect_identical(set_type(data.frame(d = "2027/1/3 08:00"), "d", "date")$d, "2027-01-03 08:00")
   expect_identical(set_type(data.frame(d = c("Ya", NA)), "d", "logical")$d, c("TRUE", NA))
 })

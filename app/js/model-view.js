@@ -220,6 +220,9 @@ function createFromGroups() {
   const used = edit.usedIndicators(model());
   changeModel(arrange(edit.constructsFromPrefixes(model(), offered().filter((i) => !used.has(i)))));
   fitCanvas();
+  const now = edit.usedIndicators(model());
+  const left = offered().filter((name) => !now.has(name)).map(label);
+  if (left.length) toast(t(`Not included because their names fit no group: ${left.join(', ')}. Tick them and add them to a construct if needed.`, `Tidak ikut karena namanya tidak cocok dengan kelompok mana pun: ${left.join(', ')}. Centang dan tambahkan ke konstruk bila diperlukan.`));
 }
 
 export function tidy() {

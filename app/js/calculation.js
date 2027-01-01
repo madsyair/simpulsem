@@ -14,7 +14,7 @@ import { preparationCode } from './prepare/replay.js';
 import { sharedDataset } from './project.js';
 import { withPreparation } from './report-data.js';
 import { seedIsValid } from './settings.js';
-import { app, currentData, label, model, modelIsFresh, prepared, recordVersion, signature, state, versions } from './state.js';
+import { app, currentData, dataVersion, label, model, modelIsFresh, prepared, recordVersion, signature, state } from './state.js';
 import { renameFinished } from './toolbar.js';
 
 /** Keadaan data saat dihitung; laporannya tetap menjelaskan data ini walau datanya berubah kemudian. */
@@ -42,6 +42,7 @@ export async function calculate() {
   if (!seedIsValid(state.settings)) throw new Error(t('The random seed must be a whole number of 0 or more, e.g. 123.', 'Random seed harus bilangan bulat 0 atau lebih, misalnya 123.'));
   const controller = new AbortController();
   const signed = signature();
+  const version = dataVersion(); // data dapat berubah selama menghitung
   const request = { data: currentData(), model: edit.structure(model()), settings: { ...state.settings }, comparison: comparisonRequest() };
   const preparation = preparationNow();
   request.preparation = preparation.code;
@@ -62,8 +63,7 @@ export async function calculate() {
     }, controller.signal), preparation);
     if (output) {
       state.snapshot = { output, signature: signed, labels: resultLabels(output), diagram: '', preparation, language: currentLanguage() };
-      recordVersion();
-      preparation.versions = versions().length;
+      preparation.versions = recordVersion(version);
       app.changed();
     }
   } finally {

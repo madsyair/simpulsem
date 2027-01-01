@@ -59,7 +59,7 @@ async function saveScript() {
 export function showChecks() {
   const findings = checkData(prepared().table);
   const close = () => byId('checks-dialog').close();
-  const toNumber = (id) => { addDataStep('variable', { columns: [id], changes: { type: 'number' } }, { message: t('Changed to Number.', 'Diubah menjadi Angka.') }); close(); };
+  const toNumber = (id) => { close(); addDataStep('variable', { columns: [id], changes: { type: 'number' } }, { message: t('Changed to Number.', 'Diubah menjadi Angka.') }); };
   const act = (finding) => [
     ...(finding.cell ? [element('button', { type: 'button', onclick: guarded(() => { close(); goToCell(finding.cell); }) }, t('Go to the cell', 'Buka selnya'))] : []),
     ...(finding.number ? [element('button', { type: 'button', onclick: guarded(() => toNumber(finding.number)) }, t('Change to Number', 'Ubah menjadi Angka'))] : []),

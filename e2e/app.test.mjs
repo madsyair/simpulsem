@@ -499,7 +499,7 @@ test('editor: sel disunting, diurungkan, ditempel dari Excel, dan identitas disa
 test('variabel: tipe, label, dan nama berubah; yang mustahil ditolak', async () => {
   await page.click('#tab-variables');
   await page.selectOption('#variables-table select[aria-label="Type: Nama"]', 'number');
-  assert.match(await page.textContent('#toast'), /cannot be changed to number/);
+  assert.match(await page.textContent('#toast'), /cannot become a number column/);
   await page.selectOption('#variables-table select[aria-label="Type: LO3"]', 'number');
   await page.fill('#variables-table input[aria-label="Label: LO1"]', 'Saya tidak puas');
   await page.press('#variables-table input[aria-label="Label: LO1"]', 'Enter');
@@ -555,7 +555,7 @@ test('siapkan data: balik skor, kelompok dari umur, pemeriksaan, dan penghapusan
   await page.fill('#tool-values', '20');
   assert.match(await page.textContent('#tool-preview'), /4 respondents removed; 56 remain/);
   await applied();
-  assert.match(await page.textContent('#tool-dialog #toast'), /Write the reason/);
+  assert.match(await page.textContent('#tool-dialog .dialog-error'), /Write the reason/);
   await page.fill('#tool-reason', 'di luar populasi');
   await shot('18-saring');
   await applied();
@@ -649,7 +649,7 @@ test('data baru diketik dari tabel kosong, dan 10.000 responden tetap lancar', a
   await page.keyboard.type('3,5');
   await page.keyboard.press('Enter');
   assert.equal(await sheetCell(0, 2).textContent(), '3.5');
-  await page.evaluate(() => navigator.clipboard.writeText('A1\tA2\n1\t2\n1\t2\n1\t2'));
+  await page.evaluate(() => navigator.clipboard.writeText('Soal 1\tSoal 2\n1\t2\n1\t2\n1\t2'));
   await sheetCell(1, 1).click();
   await page.keyboard.press('Control+v');
   assert.match(await page.textContent('#toast'), /6 cells pasted, 2 respondents added/);

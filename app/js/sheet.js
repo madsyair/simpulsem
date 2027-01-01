@@ -149,6 +149,8 @@ export function showCell({ row, column }) {
 
 export function renderSheet() {
   const current = table();
+  if (view.cells !== state.project.dataset.cells) Object.assign(view, { cells: state.project.dataset.cells, at: { row: 0, column: 0 }, from: null, order: null, shown: false });
+  byId('sheet-reveal').checked = view.shown;
   if (view.order && !columnOf(current, view.order.id)) view.order = null;
   view.at = { row: clamp(view.at.row, current.rows.length - 1), column: clamp(view.at.column, current.columns.length - 1) };
   const identity = Boolean(state.project.dataset.source.file) && current.columns.some((c) => roleOf(current, c) === 'identifier');
@@ -161,8 +163,11 @@ export function renderSheet() {
 /** Kolom angka yang masih kosong menjadi teks bila yang pertama diisikan bukan angka, misalnya nama atau jenis kelamin. */
 function suitedTypes(current, entries) {
   const isEmpty = (id) => columnOf(current, id).type === 'number' && current.cells[id].every((v) => v === null);
-  return new Set(entries.filter(([id, text]) => !parseCell(text, 'number') && isEmpty(id)).map(([id]) => id));
+  // Nomor telepon dan NIM dapat berawalan nol, yang hilang bila dibaca sebagai angka.
+  const isWord = (id, text) => !parseCell(text, 'number') || (text.trim() && (/^\s*0\d/.test(text) || roleOf(current, columnOf(current, id)) === 'identifier'));
+  return new Set(entries.filter(([id, text]) => isWord(id, text) && isEmpty(id)).map(([id]) => id));
 }
+const typeNote = (ids) => (ids.size ? t(`Now a text column: ${[...ids].map((id) => columnOf(table(), id).name).join(', ')}.`, `Sekarang bertipe Teks: ${[...ids].map((id) => columnOf(table(), id).name).join(', ')}.`) : undefined);
 const typeSteps = (ids) => (ids.size ? [['variable', { columns: [...ids], changes: { type: 'text' } }]] : []);
 
 /** Menyimpan isian; yang tidak sesuai tipe ditolak dengan alasan. */
@@ -176,7 +181,7 @@ function write(cells) {
     if (!parsed) throw new Error(t(`"${text}" does not fit ${column.name}. Enter ${typeHint(column.type)}.`, `"${text}" tidak sesuai untuk ${column.name}. Isi ${typeHint(column.type)}.`));
     if (parsed.value !== current.cells[id][position]) changed.push([current.rows[position], id, parsed.value]);
   }
-  if (changed.length) addDataSteps([...typeSteps(types), ['edit', { cells: changed }]]);
+  if (changed.length) addDataSteps([...typeSteps(types), ['edit', { cells: changed }]], { message: typeNote(types) });
   return changed.length;
 }
 
@@ -193,12 +198,13 @@ function startEditing(text) {
   reveal();
   draw();
   const before = table().cells[column.id][order()[at.row]];
-  const input = element('input', { className: 'sheet-input', value: text ?? written(before), 'aria-label': byId('sheet-place').textContent, autocomplete: 'off', style: `left:${NUMBERS + at.column * COLUMN}px;top:${HEAD + at.row * ROW}px;width:${COLUMN}px` });
+  const start = written(before);
+  const input = element('input', { className: 'sheet-input', value: text ?? start, 'aria-label': byId('sheet-place').textContent, autocomplete: 'off', style: `left:${NUMBERS + at.column * COLUMN}px;top:${HEAD + at.row * ROW}px;width:${COLUMN}px` });
   const end = (keep) => {
     if (!finish) return false;
     finish = null;
     input.remove();
-    try { if (keep) save(input.value, at); return true; } catch (error) { toast(error.message, { isError: true }); return false; }
+    try { if (keep && input.value !== start) save(input.value, at); return true; } catch (error) { toast(error.message, { isError: true }); return false; }
   };
   const close = (keep, down = 0, right = 0) => {
     const saved = end(keep);
@@ -250,8 +256,10 @@ function paste(text) {
   const current = table();
   const { top, left } = block();
   const all = readClipboard(text);
-  // Baris judul dari Excel dilewati bila sama dengan nama kolom tujuannya.
-  const hasHead = all.length > 1 && all[0].every((cell, k) => cell.trim() !== '' && cell.trim() === current.columns[left + k]?.name);
+  // Baris judul dari Excel dilewati: sama dengan nama kolom tujuannya, atau satu-satunya teks di atas angka.
+  const below = (k) => all.slice(1).map((row) => row[k] ?? '').filter((cell) => cell.trim() !== '');
+  const isTitle = (cell, k) => cell === current.columns[left + k]?.name || (!parseCell(cell, 'number') && below(k).length > 0 && below(k).every((value) => parseCell(value, 'number')));
+  const hasHead = all.length > 1 && all[0].every((cell, k) => cell.trim() !== '' && isTitle(cell.trim(), k));
   const pasted = hasHead ? all.slice(1) : all;
   const width = Math.max(...pasted.map((row) => row.length));
   if (left + width > current.columns.length) {
@@ -275,8 +283,8 @@ function paste(text) {
   view.at = { row: top + pasted.length - 1, column: left + width - 1 };
   view.from = { row: top, column: left };
   renderSheet();
-  toast(t(`${plural(cells.length, 'cell')} pasted${fresh.length ? `, ${plural(fresh.length, 'respondent')} added` : ''}.${hasHead ? ' The row with column names was skipped.' : ''}`,
-    `${cells.length} sel ditempel${fresh.length ? `, ${fresh.length} responden ditambahkan` : ''}.${hasHead ? ' Baris nama kolom dilewati.' : ''}`));
+  toast(t(`${plural(cells.length, 'cell')} pasted${fresh.length ? `, ${plural(fresh.length, 'respondent')} added` : ''}.${hasHead ? ' The first row was skipped because it holds titles.' : ''}`,
+    `${cells.length} sel ditempel${fresh.length ? `, ${fresh.length} responden ditambahkan` : ''}.${hasHead ? ' Baris pertama dilewati karena berisi judul.' : ''}`));
 }
 
 const addRow = () => {

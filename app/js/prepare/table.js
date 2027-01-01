@@ -27,8 +27,8 @@ export function requireColumns(table, ids, accepts = () => true) {
 }
 export const isNumber = (type) => type === 'number';
 
-/** Angka sebagai teks dengan paling banyak 15 angka bermakna, sama dengan padanannya di R. */
-export const textOf = (value) => (typeof value === 'number' ? String(Number(value.toPrecision(15))) : value);
+/** Angka sebagai teks, sama dengan as_words() di R: bilangan bulat utuh, misalnya NIK 16 angka; pecahan paling banyak 15 angka bermakna. */
+export const textOf = (value) => (typeof value !== 'number' ? value : String(Number.isSafeInteger(value) ? value : Number(value.toPrecision(15))));
 
 export const withCells = (table, changes) => ({ ...table, cells: { ...table.cells, ...changes } });
 export const withColumns = (table, change) => ({ ...table, columns: table.columns.map(change) });
@@ -135,6 +135,12 @@ export function roleOf(table, column) {
   }
   return guess.role;
 }
+
+/**
+ * Menetapkan kolom yang tampak seperti identitas, sehingga tetap tertutup walau
+ * isinya kemudian berubah. `guessed` berarti belum ditetapkan pengguna.
+ */
+export const lockIdentities = (table) => withColumns(table, (c) => (!c.role && roleOf(table, c) === 'identifier' ? { ...c, role: 'identifier', guessed: true } : c));
 
 /** Skala pengukuran pilihan pengguna, atau usulannya: teks nominal; jawaban bulat 0 sampai 10 ordinal. */
 export function measureOf(table, column) {

@@ -11,7 +11,7 @@ import { commit, hasSeenResults, model, prepared, state, undoAction } from './st
 function failure({ index, message }, dataset) {
   const place = state.project.dataset.steps.findIndex((s) => s.id === dataset.steps[index].id);
   if (place < 0) return message;
-  return t(`Step ${place + 1} needs this. ${message} Change or switch off that step first.`, `Langkah ${place + 1} memerlukannya. ${message} Ubah atau matikan dahulu langkah itu.`);
+  return t(`Switch off or remove step ${place + 1} first. ${message}`, `Matikan atau hapus dahulu langkah ${place + 1}. ${message}`);
 }
 
 /** Model dengan nama indikator yang baru; indikator yang hilang dilepas. */

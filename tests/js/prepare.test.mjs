@@ -252,6 +252,11 @@ test('B2: identitas tetap tertutup setelah diganti nama, disalin, dihapus, atau 
   assert.ok(!leaks(set.addStep(renamed, 'dropColumns', { columns: ['c1'] })));
   assert.ok(!leaks(person('Nama Mahasiswa')));
   assert.ok(!leaks(person('Nama (boleh inisial)')));
+  const many = set.datasetFromFile({ columns: [column('Nama pembimbing', 'text', list((i) => `Rahasia ${i}`)), column('Kontak', 'text', list((i) => `0812345678${10 + i}`)), column('Akun', 'text', list((i) => `rahasia${i}@a.id`)), column('X', 'number', list((i) => i))], coded: [] }, {});
+  const narrowed = set.addStep(many, 'dropRows', { rows: list((i) => i + 1).slice(5) });
+  assert.ok(!/ahasia/.test(JSON.stringify(withoutIdentities(narrowed, []))));
+  assert.ok(!/08123/.test(JSON.stringify(withoutIdentities(set.addStep(many, 'variable', { columns: ['c2'], changes: { type: 'number' } }), []))));
+  assert.ok(!/ahasia/.test(JSON.stringify(withoutIdentities(set.addStep(many, 'edit', { cells: list((i) => [i + 1, 'c3', null]) }), []))));
   let copied = set.addStep(person('Kode'), 'recode', { column: 'c1', from: ['Ani Rahasia'], to: ['Ani R Rahasia'], type: 'text', ids: ['c3'], names: ['Salinan'] });
   copied = set.addStep(copied, 'variable', { columns: ['c1'], changes: { role: 'identifier' } });
   assert.ok(!leaks(copied));
@@ -294,4 +299,10 @@ test('keterangan kolom yang bentuknya salah ditolak', () => {
   const broken = (changes) => set.validDataset({ ...sample(), steps: [{ tool: 'variable', options: { columns: ['c2'], changes } }] });
   assert.ok(broken({ missing: [9] }));
   for (const changes of [{ missing: 'abc' }, { values: [1] }, { role: 'x' }, { lain: 1 }]) assert.equal(broken(changes), null);
+});
+
+test('N2: nomor 16 angka tidak berubah saat menjadi teks', () => {
+  const numbers = [3201234567890121, 3201234567890122, 3201234567890126];
+  const d = set.addStep(set.datasetFromColumns({ Nomor: numbers }), 'variable', { columns: ['c1'], changes: { type: 'text' } });
+  assert.deepEqual(cells(result(d, []), 'Nomor'), numbers.map(String));
 });
