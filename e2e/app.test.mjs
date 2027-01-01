@@ -564,6 +564,42 @@ test('kelompok yang hilang dapat dipilih ulang, dan kolom angka bisa menjadi kel
   assert.doesNotMatch(text, /tested with .* permutations/);
 });
 
+test('tiga kelompok: dipilih sebagian atau semua, diuji sekaligus, lalu per pasangan', async () => {
+  const practice = path.join(import.meta.dirname, '../app/manual/survey.csv');
+  await page.setInputFiles('#csv-input', practice);
+  await page.waitForFunction(() => /200 respondents/.test(document.querySelector('#data-summary').textContent));
+  await page.click('#data-notices button:has-text("Yes, treat as missing")');
+  const raw = await savedOld();
+  const constructs = ['QUA', 'IMA', 'SAT', 'LOY'].map((name, k) => measured(name, k * 200, 0));
+  const Kota = Array.from({ length: 200 }, (_, k) => ['Solo', 'Bogor', 'Palu', 'Ende'][k % 4]);
+  await openProject({ ...raw, categories: { ...raw.categories, Kota }, comparison: { column: 'Kota', first: 'Solo', second: 'Bogor' }, rivals: [],
+    model: { constructs, paths: [['QUA', 'SAT'], ['IMA', 'SAT'], ['SAT', 'LOY']], interactions: [] }, settings: { ...raw.settings, bootstrap: 200 } });
+  const extra = () => page.locator('#group-more-list label').allTextContents();
+  assert.deepEqual((await extra()).map((text) => text.trim()).sort(), ['Ende (50)', 'Palu (50)']);
+  await page.check('#group-more-list input[value="Palu"]');
+  await page.selectOption('#group-first', 'Palu'); // bertukar dengan kelompok 1
+  assert.deepEqual((await savedOld()).comparison, { column: 'Kota', first: 'Palu', second: 'Bogor', more: ['Solo'] });
+  await page.click('#group-all');
+  assert.equal(await page.locator('#group-more-list input:checked').count(), 2);
+  assert.equal(await page.locator('#group-all').isVisible(), false);
+  await page.uncheck('#group-more-list input[value="Ende"]');
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+  await page.click('#guide-action');
+  assert.equal(await page.locator('#table-group_omnibus tbody tr').count(), 3);
+  assert.equal(await page.locator('#table-group_paths tbody tr').count(), 9);
+  assert.match(await page.textContent('#stage-groups'), /"Palu" \(50\), "Bogor" \(50\), "Solo" \(50\)/);
+  await page.locator('#table-group_omnibus').scrollIntoViewIfNeeded();
+  await shot('32-tiga-kelompok');
+  assert.match(await saved(() => page.click('text=Download report')), /tested across all groups at once/);
+  assert.match(await savedScript(), /groups = c\("Palu", "Bogor", "Solo"\)/);
+  const project = await savedOld();
+  await openProject(project);
+  assert.equal(await page.locator('#group-more-list input:checked').count(), 1);
+  await page.selectOption('#group-column', '');
+  assert.equal(await page.locator('#group-pair').isVisible(), false);
+});
+
 // ---- Editor data ----
 const sheetCell = (row, column) => page.locator(`#sheet-grid [data-at="${row},${column}"]`);
 const applied = () => page.click('#tool-apply');

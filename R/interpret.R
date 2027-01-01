@@ -23,7 +23,7 @@ interpret_pls <- function(fit, bootstrap = NULL, prediction = NULL, level = 0.95
   # Jalur kelompok dinilai dari pengukuran kelompoknya sendiri: model gabungan
   # bisa tampak buruk justru karena kedua kelompok berlawanan arah.
   if (!is.null(result$groups$fits)) {
-    result$groups$sound <- mapply(function(fit, k) is_usable(fit) && is_sound(fit, result$groups$bootstraps[[k]]), result$groups$fits, 1:2)
+    result$groups$sound <- mapply(function(fit, k) is_usable(fit) && is_sound(fit, result$groups$bootstraps[[k]]), result$groups$fits, seq_along(result$groups$fits))
   }
   modules <- modules_for(fit)
   of_stage <- function(stage) {

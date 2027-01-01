@@ -153,6 +153,11 @@
         <select id="group-first"></select>
         <label class="field" for="group-second" data-id="Kelompok 2">Group 2</label>
         <select id="group-second"></select>
+        <fieldset id="group-more" hidden>
+          <legend data-id="Bandingkan juga dengan (paling banyak 5 kelompok)">Also compare with (at most 5 groups)</legend>
+          <div id="group-more-list"></div>
+          <button type="button" id="group-all" data-id="Pilih semua kelompok">Choose all groups</button>
+        </fieldset>
       </div>
       <div id="settings-extra"></div>
       <div id="scale-note" class="notice" role="status" hidden></div>
@@ -274,15 +279,17 @@
     <p><b>Reflective:</b> indicators are symptoms of the concept. When satisfaction rises, all of them rise.</p>
     <p><b>Formative:</b> indicators build the concept. Education and income make up socioeconomic status, but need not rise together.</p>
     <h3>Moderation, quadratic effects, and higher-order constructs</h3>
-    <p><b>Moderation:</b> click a path, then choose the moderator. <b>Quadratic effect:</b> click a path and choose it from the same list. <b>Higher-order construct:</b> create the components first, then combine them under Paths.</p>
+    <p><b>Moderation:</b> click a path, then choose the moderator. <b>Quadratic effect:</b> click a path and choose it from the same list. <b>Higher-order construct:</b> create the components first, then combine them under Paths. When a moderator changes one link of an indirect effect, the results show the indirect effect at a low, average, and high moderator and its index of moderated mediation.</p>
+    <h3>Comparing models</h3>
+    <p>Under Compare models, save the current model, change its paths, then calculate. BIC weighs explanation against the number of predictors; CVPAT tests which model predicts new respondents better. Choose models from theory first.</p>
     <h3>Comparing groups and IPMA</h3>
-    <p><b>Groups:</b> under Extra analyses, choose a column such as gender, then two groups. Read measurement invariance of composite models (MICOM) first and compare only the paths with "yes" under Comparable. <b>IPMA:</b> choose the answer scale of your questionnaire to see which constructs matter most and how they perform. If the questionnaire mixes scales, choose the scale per column.</p>
+    <p><b>Groups:</b> under Extra analyses, choose a column such as gender, then two to five groups. With three or more, read the test across all groups first, then the pairs. Read measurement invariance of composite models (MICOM) first and compare only the paths with "yes" under Comparable. <b>IPMA:</b> choose the answer scale of your questionnaire to see which constructs matter most and how they perform. If the questionnaire mixes scales, choose the scale per column.</p>
     <h3>Necessary conditions, endogeneity, and formative constructs</h3>
     <p><b>NCA:</b> shows which constructs must reach a certain level before the target can be high. Choose CE-FDH for answer scales. Switch on the IPMA too to see both in one map (cIPMA). <b>Gaussian copula:</b> checks whether something outside the model may drive both ends of a path. It needs clearly non-normal scores, and it also reacts to measurement error and to answers piled up at the end of the scale, so treat it as a warning. <b>Redundancy analysis:</b> click a formative construct and choose the question that asks about the whole concept.</p>
     <h3>Keyboard on the canvas</h3>
     <p>Arrow keys move between objects, Enter selects, F2 renames, J draws a path, Delete removes, Alt+arrow moves, Ctrl+Z undoes. Ctrl+wheel zooms.</p>
     <h3>Not available yet</h3>
-    <p>PLSc with moderation or higher-order constructs, comparing three or more groups at once, three-way interactions, FIMIX and POS, CTA-PLS, GSCA, and CB-SEM.</p>
+    <p>PLSc with moderation or higher-order constructs, three-way interactions, FIMIX and POS, CTA-PLS, GSCA, and CB-SEM.</p>
   </div>
   <div data-language="id" hidden>
     <h2>Cara memakai SimpulSEM</h2>
@@ -297,15 +304,17 @@
     <p><b>Reflektif:</b> indikator adalah gejala konsep. Bila kepuasan naik, semua indikatornya ikut naik.</p>
     <p><b>Formatif:</b> indikator adalah penyusun konsep. Pendidikan dan pendapatan menyusun status sosial ekonomi, tetapi tidak harus naik bersama.</p>
     <h3>Moderasi, quadratic effect, dan higher-order construct</h3>
-    <p><b>Moderasi:</b> klik jalur, lalu pilih moderatornya. <b>Quadratic effect:</b> klik jalur dan pilih dari daftar yang sama. <b>Higher-order construct:</b> buat dulu komponennya, lalu gabungkan di bagian Jalur.</p>
+    <p><b>Moderasi:</b> klik jalur, lalu pilih moderatornya. <b>Quadratic effect:</b> klik jalur dan pilih dari daftar yang sama. <b>Higher-order construct:</b> buat dulu komponennya, lalu gabungkan di bagian Jalur. Bila moderator mengubah salah satu ruas indirect effect, hasilnya menampilkan indirect effect itu pada moderator rendah, rata-rata, dan tinggi beserta index of moderated mediation.</p>
+    <h3>Membandingkan model</h3>
+    <p>Di Bandingkan model, simpan model sekarang, ubah jalurnya, lalu hitung. BIC menimbang daya jelas dengan banyaknya prediktor; CVPAT menguji model mana yang lebih baik memprediksi responden baru. Pilih modelnya dari teori lebih dahulu.</p>
     <h3>Membandingkan kelompok dan IPMA</h3>
-    <p><b>Kelompok:</b> di Analisis tambahan, pilih kolom seperti jenis kelamin, lalu dua kelompok. Baca measurement invariance of composite models (MICOM) dahulu dan bandingkan hanya jalur yang bertanda "ya" di kolom Dapat dibandingkan. <b>IPMA:</b> pilih skala jawaban kuesioner untuk melihat konstruk mana yang paling penting dan bagaimana performance-nya. Bila skalanya campuran, pilih skala per kolom.</p>
+    <p><b>Kelompok:</b> di Analisis tambahan, pilih kolom seperti jenis kelamin, lalu dua sampai lima kelompok. Bila tiga atau lebih, baca dulu uji semua kelompok, baru pasangannya. Baca measurement invariance of composite models (MICOM) dahulu dan bandingkan hanya jalur yang bertanda "ya" di kolom Dapat dibandingkan. <b>IPMA:</b> pilih skala jawaban kuesioner untuk melihat konstruk mana yang paling penting dan bagaimana performance-nya. Bila skalanya campuran, pilih skala per kolom.</p>
     <h3>Syarat yang harus ada, endogenitas, dan konstruk formatif</h3>
     <p><b>NCA:</b> menunjukkan konstruk yang harus mencapai tingkat tertentu supaya tujuannya bisa tinggi. Pilih CE-FDH untuk skala jawaban. Aktifkan juga IPMA untuk melihat keduanya dalam satu peta (cIPMA). <b>Gaussian copula:</b> memeriksa apakah ada hal di luar model yang mungkin memengaruhi kedua ujung suatu jalur. Skornya harus jelas tidak normal. Kesalahan pengukuran dan jawaban yang menumpuk di ujung skala juga dapat memicunya, jadi anggap sebagai peringatan. <b>Redundancy analysis:</b> klik konstruk formatif, lalu pilih pertanyaan tentang konsep itu secara keseluruhan.</p>
     <h3>Keyboard di kanvas</h3>
     <p>Tombol panah berpindah antarobjek, Enter memilih, F2 mengganti nama, J menarik jalur, Delete menghapus, Alt+panah menggeser, Ctrl+Z untuk undo. Ctrl+scroll untuk zoom.</p>
     <h3>Belum tersedia</h3>
-    <p>PLSc dengan moderasi atau higher-order construct, membandingkan tiga kelompok atau lebih sekaligus, interaksi tiga arah, FIMIX dan POS, CTA-PLS, GSCA, dan CB-SEM.</p>
+    <p>PLSc dengan moderasi atau higher-order construct, interaksi tiga arah, FIMIX dan POS, CTA-PLS, GSCA, dan CB-SEM.</p>
   </div>
   <button type="button" id="help-close" class="primary" data-id="Tutup">Close</button>
 </dialog>

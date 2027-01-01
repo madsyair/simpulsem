@@ -11,11 +11,13 @@ group_modules_tables <- function() {
   text <- function(label) column(label, "text")
   first <- column(say("Group 1", "Kelompok 1"))
   second <- column(say("Group 2", "Kelompok 2"))
+  pair <- text(say("Groups compared", "Kelompok yang dibandingkan"))
   difference <- list(
-    parameter = text(say("Path", "Jalur")), first = first, second = second, difference = column(say("Difference", "Selisih")),
+    parameter = text(say("Path", "Jalur")), pair = pair, first = first, second = second, difference = column(say("Difference", "Selisih")),
     lower = column(say("Lower bound (permutation)", "Batas bawah (permutation)")),
     upper = column(say("Upper bound (permutation)", "Batas atas (permutation)")),
-    p = column("p value (permutation)", "p"), p_mga = column("p value (bootstrap MGA)", "p"), comparable = text(say("Comparable?", "Dapat dibandingkan?"))
+    p = column("p value (permutation)", "p"), p_holm = column("p value (permutation, Holm)", "p"),
+    p_mga = column("p value (bootstrap MGA)", "p"), comparable = text(say("Comparable?", "Dapat dibandingkan?"))
   )
   note <- say(
     paste("Permutation test: group membership is shuffled many times to see which differences arise by chance.",
@@ -30,6 +32,19 @@ group_modules_tables <- function() {
           "jalurnya banyak, sebagian selisih muncul karena kebetulan.")
   )
   list(
+    group_omnibus = list(
+      title = say("Test across all groups", "Uji semua kelompok sekaligus"),
+      note = say(
+        paste("One permutation test per path: is there any difference among the groups? A significant result does not say which groups differ;",
+              "the table of pairs does. The p values are not adjusted for the number of paths. The effect of every group is under \"Paths in each group\"."),
+        paste("Satu permutation test per jalur: adakah perbedaan di antara semua kelompok? Hasil yang signifikan belum menunjukkan kelompok mana yang",
+              "berbeda; itu ada di tabel pasangan. P value-nya tidak disesuaikan dengan banyaknya jalur. Nilai setiap kelompok ada di \"Jalur di setiap kelompok\".")
+      ),
+      columns = list(parameter = text(say("Path", "Jalur")), comparable = text(say("Comparable?", "Dapat dibandingkan?")),
+                     low_group = text(say("Lowest in", "Terendah di")), low = column(say("Lowest value", "Nilai terendah")),
+                     high_group = text(say("Highest in", "Tertinggi di")), high = column(say("Highest value", "Nilai tertinggi")),
+                     p = column("p value (permutation)", "p"))
+    ),
     group_micom = list(
       title = "Measurement invariance (MICOM)",
       note = say(
@@ -44,7 +59,7 @@ group_modules_tables <- function() {
               "Bila compositional invariance terpenuhi, jalur boleh dibandingkan. Bila rata-rata, varians, dan jalurnya juga tidak berbeda",
               "signifikan, kedua kelompok boleh digabung.")
       ),
-      columns = list(construct = construct_column(), c = column("c"),
+      columns = list(construct = construct_column(), pair = pair, c = column("c"),
                      c_limit = column(say("Lower bound (permutation)", "Batas bawah (permutation)")), c_p = column(say("p value (c)", "p value (c)"), "p"),
                      mean = column(say("Mean difference", "Selisih rata-rata")), mean_p = column(say("p value (mean)", "p value (rata-rata)"), "p"),
                      variance = column(say("Log variance ratio", "Log rasio varians")), variance_p = column(say("p value (variance)", "p value (varians)"), "p"),
@@ -60,7 +75,7 @@ group_modules_tables <- function() {
     ),
     group_reliability = list(
       title = say("Reliability in each group", "Reliabilitas di setiap kelompok"),
-      note = say("The measurement should be adequate in both groups.", "Pengukuran sebaiknya memadai di kedua kelompok."),
+      note = say("The measurement should be adequate in every group.", "Pengukuran sebaiknya memadai di setiap kelompok."),
       columns = list(construct = construct_column(), group = text(say("Group", "Kelompok")), alpha = column("Cronbach's alpha"),
                      rho_a = column("rho_A"), rho_c = column("rho_C (CR)"), ave = column("AVE"))
     )
@@ -86,16 +101,8 @@ comparable_paths <- function(groups) {
 groups_data <- function(result) {
   groups <- result$groups
   if (is.null(groups) || !is.null(groups$failed)) return(list())
-  yes <- comparable_paths(groups)
-  verdict <- ifelse(is.na(yes), say("not tested", "belum diuji"), ifelse(yes, say("yes", "ya"), say("no", "tidak")))
-  paths <- cbind(groups$paths["parameter"], comparable = verdict, groups$paths[-1])
-  named <- function(table) structure(table, labels = stats::setNames(groups$labels, c("first", "second")))
-  of_kind <- function(kind) named(paths[paths$kind == kind, names(paths) != "kind", drop = FALSE])
-  micom <- groups$micom
-  micom$result <- invariance_text(micom)
-  list(
-    group_micom = micom[c("construct", "result", setdiff(names(micom), c("construct", "result", "reversed", "composed", "equal")))],
-    group_paths = of_kind("paths"), group_indirect = of_kind("specific"),
+  compared <- if (is.null(groups$pairs)) pair_data(groups) else many_data(groups)
+  c(compared, list(
     group_estimates = per_group(groups, function(k) {
       parameter_table(list(fit = groups$fits[[k]], bootstrap = groups$bootstraps[[k]]), "paths")
     }),
@@ -103,12 +110,52 @@ groups_data <- function(result) {
       quality <- groups$fits[[k]]$reliability
       data.frame(construct = as.character(rownames(quality)), quality, row.names = NULL)
     })
+  ))
+}
+
+comparable_text <- function(yes) ifelse(is.na(yes), say("not tested", "belum diuji"), ifelse(yes, say("yes", "ya"), say("no", "tidak")))
+
+pair_data <- function(groups) {
+  paths <- cbind(groups$paths["parameter"], comparable = comparable_text(comparable_paths(groups)), groups$paths[-1])
+  named <- function(table) structure(table, labels = stats::setNames(groups$labels, c("first", "second")))
+  of_kind <- function(kind) named(paths[paths$kind == kind, names(paths) != "kind", drop = FALSE])
+  micom <- groups$micom
+  micom$result <- invariance_text(micom)
+  list(
+    group_micom = micom[c("construct", "result", setdiff(names(micom), c("construct", "result", "reversed", "composed", "equal")))],
+    group_paths = of_kind("paths"), group_indirect = of_kind("specific")
   )
 }
 
-# Baris kedua kelompok berselang-seling, dengan nama kelompok di kolom kedua.
+pair_name <- function(pair) paste(pair$labels, collapse = " \u2013 ")
+
+# Tabel setiap pasangan digabung: semua pasangan satu jalur berurutan.
+many_data <- function(groups) {
+  tables <- lapply(groups$pairs, pair_data)
+  together <- function(key) {
+    rows <- lapply(seq_along(tables), function(k) {
+      table <- tables[[k]][[key]]
+      attr(table, "labels") <- NULL
+      cbind(table[1], pair = rep(pair_name(groups$pairs[[k]]), nrow(table)), table[-1])
+    })
+    size <- nrow(rows[[1]])
+    do.call(rbind, rows)[order(rep(seq_len(size), length(rows))), ]
+  }
+  omnibus <- groups$omnibus[groups$omnibus$kind == "paths", names(groups$omnibus) != "kind"]
+  yes <- comparable_everywhere(groups)[groups$omnibus$kind == "paths"]
+  list(group_omnibus = cbind(omnibus["parameter"], comparable = comparable_text(yes), omnibus[-1]),
+       group_micom = together("group_micom"), group_paths = together("group_paths"), group_indirect = together("group_indirect"))
+}
+
+# Uji menyeluruh hanya dapat dibaca bila jalurnya dapat dibandingkan di semua pasangan.
+comparable_everywhere <- function(groups) {
+  each <- vapply(groups$pairs, comparable_paths, logical(nrow(groups$omnibus)))
+  apply(matrix(each, ncol = length(groups$pairs)), 1, function(yes) if (any(!yes, na.rm = TRUE)) FALSE else all(yes))
+}
+
+# Baris semua kelompok berselang-seling, dengan nama kelompok di kolom kedua.
 per_group <- function(groups, table_of) {
-  tables <- lapply(1:2, function(k) {
+  tables <- lapply(seq_along(groups$labels), function(k) {
     table <- table_of(k)
     cbind(table[1], group = rep(groups$labels[k], nrow(table)), table[-1])
   })
@@ -120,7 +167,7 @@ per_group <- function(groups, table_of) {
   })
   merged <- do.call(rbind, tables)
   size <- nrow(tables[[1]])
-  merged[order(rep(seq_len(size), 2)), ]
+  merged[order(rep(seq_len(size), length(tables))), ]
 }
 
 invariance_text <- function(micom) {
@@ -131,12 +178,18 @@ invariance_text <- function(micom) {
   text
 }
 
+# Hasil langkah 2 MICOM menurut urutan baris tabelnya.
+micom_composed <- function(groups) {
+  if (is.null(groups$pairs)) return(groups$micom$composed)
+  as.vector(t(matrix(vapply(groups$pairs, function(pair) pair$micom$composed, logical(nrow(groups$pairs[[1]]$micom))), ncol = length(groups$pairs))))
+}
+
 groups_statuses <- function(result) {
   groups <- result$groups
   if (is.null(groups) || !is.null(groups$failed)) return(list())
   quality <- groups_data(result)$group_reliability
   list(
-    group_micom = list(c = ifelse(groups$micom$composed %in% FALSE, "warn", "")),
+    group_micom = list(c = ifelse(micom_composed(groups) %in% FALSE, "warn", "")),
     group_reliability = list(rho_a = rho_status(quality$rho_a, 1), rho_c = rho_status(quality$rho_c, RELIABILITY_REDUNDANT), ave = low_status(quality$ave, AVE_GOOD))
   )
 }
@@ -145,8 +198,13 @@ judge_group_sizes <- function(groups) {
   smallest <- min(groups$size)
   detectable <- (stats::qnorm(1 - (1 - groups$level) / 2) + stats::qnorm(POWER)) / sqrt(smallest)
   uneven <- max(groups$size) > GROUP_RATIO * smallest
-  text <- say("%s: \"%s\" has %d respondents and \"%s\" has %d.", "%s: \"%s\" berisi %d responden dan \"%s\" berisi %d.",
-              groups$name, groups$labels[1], as.integer(groups$size[1]), groups$labels[2], as.integer(groups$size[2]))
+  text <- if (length(groups$size) == 2) {
+    say("%s: \"%s\" has %d respondents and \"%s\" has %d.", "%s: \"%s\" berisi %d responden dan \"%s\" berisi %d.",
+        groups$name, groups$labels[1], as.integer(groups$size[1]), groups$labels[2], as.integer(groups$size[2]))
+  } else {
+    say("%s, respondents per group: %s.", "%s, banyaknya responden per kelompok: %s.", groups$name,
+        paste(sprintf("%s (%d)", quote_each(groups$labels), as.integer(groups$size)), collapse = ", "))
+  }
   if (groups$others) {
     text <- paste(text, say("%d respondents in other groups or without an answer are not part of this comparison.",
                             "%d responden dari kelompok lain atau tanpa jawaban tidak ikut dibandingkan.", as.integer(groups$others)))
@@ -290,7 +348,7 @@ judge_differences <- function(groups) {
 }
 
 judge_group_quality <- function(groups) {
-  poor <- unlist(lapply(1:2, function(k) {
+  poor <- unlist(lapply(seq_along(groups$fits), function(k) {
     quality <- groups$fits[[k]]$reliability
     if (!length(quality)) return(NULL)
     low <- rho_status(quality[, "rho_c"], Inf) != "" | low_status(quality[, "ave"], AVE_GOOD) != ""
@@ -303,13 +361,29 @@ judge_group_quality <- function(groups) {
   ), "group_reliability"))
 }
 
+judge_not_tested <- function(groups) {
+  text <- if (isTRUE(groups$too_few)) {
+    say("There are too few usable samples for this confidence level. At least %d are needed, not counting %d dropped permutations.",
+        "Sampel yang dapat dipakai terlalu sedikit untuk confidence level ini. Diperlukan paling sedikit %d, di luar %d permutasi yang dibuang.",
+        as.integer(ceiling(2 / risk(groups$level))), as.integer(groups$dropped))
+  } else if (groups$samples > 0) {
+    say("More than half of the permutations gave no usable solution, so the groups are too small for this model.",
+        "Lebih dari separuh permutasi tidak punya solusi yang layak, jadi kelompoknya terlalu kecil untuk model ini.")
+  } else {
+    say("Run bootstrapping to test measurement invariance and the path differences.",
+        "Jalankan bootstrapping untuk menguji measurement invariance dan selisih jalur.")
+  }
+  list(finding(if (groups$samples > 0) "warn" else "info", say("The differences have not been tested", "Selisihnya belum diuji"), text, "group_paths"))
+}
+
 judge_groups <- function(result) {
   groups <- result$groups
   if (is.null(groups)) return(list())
   if (!is.null(groups$failed)) {
-    return(list(finding("warn", say("The groups cannot be compared", "Kedua kelompok tidak dapat dibandingkan"), groups$failed[[current_language()]])))
+    return(list(finding("warn", say("The groups cannot be compared", "Kelompok tidak dapat dibandingkan"), groups$failed[[current_language()]])))
   }
   sizes <- judge_group_sizes(groups)
+  if (!is.null(groups$pairs)) return(c(sizes, judge_many(groups)))
   if (!groups$usable) {
     return(c(sizes, list(finding("warn", say("The groups cannot be compared", "Kedua kelompok tidak dapat dibandingkan"), say(
       "The model has no usable solution in at least one of the groups. Simplify the model or collect more data.",
@@ -324,23 +398,125 @@ judge_groups <- function(result) {
             "arah. MICOM dan permutation test memerlukan data gabungan. Baca jalur setiap kelompok secara terpisah.")
     ), "group_estimates"))))
   }
-  if (!groups$tested) {
-    text <- if (groups$too_few) {
-      say("There are too few usable samples for this confidence level. At least %d are needed, not counting %d dropped permutations.",
-          "Sampel yang dapat dipakai terlalu sedikit untuk confidence level ini. Diperlukan paling sedikit %d, di luar %d permutasi yang dibuang.",
-          as.integer(ceiling(2 / risk(groups$level))), as.integer(groups$dropped))
-    } else if (groups$samples > 0) {
-      say("More than half of the permutations gave no usable solution, so the groups are too small for this model.",
-          "Lebih dari separuh permutasi tidak punya solusi yang layak, jadi kelompoknya terlalu kecil untuk model ini.")
-    } else {
-      say("Run bootstrapping to test measurement invariance and the path differences.",
-          "Jalankan bootstrapping untuk menguji measurement invariance dan selisih jalur.")
-    }
-    return(c(sizes, list(finding(if (groups$samples > 0) "warn" else "info", say("The differences have not been tested",
-                                                                                 "Selisihnya belum diuji"), text, "group_paths"))))
-  }
+  if (!groups$tested) return(c(sizes, judge_not_tested(groups)))
   c(sizes, judge_dropped(groups), judge_group_quality(groups), judge_reversed(groups), judge_invariance(groups), judge_weak_test(groups),
     if (all(groups$sound)) judge_differences(groups) else judge_held(groups))
+}
+
+# Tiga kelompok atau lebih: temuan semua pasangan dirangkum, tidak diulang per pasangan.
+judge_many <- function(groups) {
+  bad <- groups$labels[!vapply(groups$fits, is_usable, NA)]
+  if (length(bad)) {
+    return(list(finding("warn", say("The groups cannot be compared", "Kelompok tidak dapat dibandingkan"), say(
+      "The model has no usable solution in %s. Leave that group out, simplify the model, or collect more data.",
+      "Model tidak punya solusi yang layak di %s. Keluarkan kelompok itu, sederhanakan model, atau tambah data.", quote_list(bad)
+    ))))
+  }
+  if (!groups$samples) {
+    return(judge_not_tested(groups))
+  }
+  tested <- vapply(groups$pairs, function(pair) pair$tested, NA)
+  c(judge_untested(groups, tested), judge_many_dropped(groups), judge_group_bootstraps(groups), judge_group_quality(groups),
+    if (any(tested)) judge_many_invariance(groups$pairs[tested]),
+    if (any(tested)) if (all(groups$sound)) judge_many_differences(groups) else judge_held(groups))
+}
+
+judge_untested <- function(groups, tested) {
+  parts <- c(if (any(!tested)) vapply(groups$pairs[!tested], pair_name, ""), if (all(is.na(groups$omnibus$p))) say("all groups together", "semua kelompok sekaligus"))
+  if (!length(parts)) return(list())
+  list(finding("warn", say("Some comparisons could not be tested", "Sebagian perbandingan tidak dapat diuji"), say(
+    paste("Not tested: %s. Too few samples gave a usable solution for this confidence level, or the combined data have none.",
+          "Use more bootstrap samples, or read the paths of each group separately."),
+    paste("Tidak diuji: %s. Sampel yang solusinya layak terlalu sedikit untuk confidence level ini, atau data gabungannya tidak punya solusi yang layak.",
+          "Tambah bootstrap sample, atau baca jalur setiap kelompok secara terpisah."), quote_list(parts)
+  ), "group_estimates"))
+}
+
+judge_many_dropped <- function(groups) {
+  dropped <- c(vapply(groups$pairs, function(pair) pair$dropped, 0), groups$dropped)
+  if (!any(dropped > 0)) return(list())
+  names <- c(vapply(groups$pairs, pair_name, ""), say("all groups", "semua kelompok"))
+  share <- max(dropped) / groups$samples
+  list(finding(if (share > BAD_DRAW_SHARE) "warn" else "info", say("Some permutations were dropped", "Sebagian permutasi dibuang"), say(
+    "Permutations without a usable solution, out of %d: %s. The more are dropped, the less you can trust the p values.",
+    "Permutasi tanpa solusi yang layak, dari %d: %s. Makin banyak yang dibuang, makin tidak dapat dipercaya p value-nya.",
+    as.integer(groups$samples), paste0(quote_each(names), " ", dropped, collapse = ", ")
+  )))
+}
+
+# Konstruk yang bermasalah per pasangan, misalnya: "A - B": X, Y; "A - C": X.
+per_pair <- function(pairs, constructs_of) {
+  found <- lapply(pairs, constructs_of)
+  has <- lengths(found) > 0
+  paste(mapply(function(pair, names) paste0(quote_each(pair_name(pair)), ": ", paste(names, collapse = ", ")), pairs[has], found[has]), collapse = "; ")
+}
+
+judge_many_invariance <- function(pairs) {
+  reversed <- per_pair(pairs, function(pair) pair$micom$construct[pair$micom$reversed])
+  weak <- per_pair(pairs, function(pair) pair$micom$construct[!pair$micom$composed & !pair$micom$reversed])
+  vague <- per_pair(pairs, function(pair) pair$micom$construct[!pair$micom$reversed & pair$micom$composed %in% TRUE & (pair$micom$c_limit < WEAK_COMPOSITION) %in% TRUE])
+  unequal <- per_pair(pairs, function(pair) pair$micom$construct[!pair$micom$equal])
+  warning <- function(title, text) list(finding("warn", title, text, "group_micom"))
+  c(
+    if (nzchar(reversed)) warning(say("The direction of some constructs is unstable across groups", "Arah sebagian konstruk tidak stabil antarkelompok"), say(
+      "Scores run in opposite directions or change direction easily in %s. Paths with these constructs cannot be compared in those pairs.",
+      "Skor berlawanan arah atau mudah berbalik arah pada %s. Jalur dengan konstruk ini tidak dapat dibandingkan di pasangan itu.", reversed
+    )),
+    if (nzchar(weak)) warning(say("Some constructs are not formed the same way in every group", "Sebagian konstruk tidak terbentuk sama di semua kelompok"), say(
+      "Compositional invariance is not established in %s. Do not compare the paths that involve these constructs in those pairs.",
+      "Compositional invariance tidak terpenuhi pada %s. Jangan membandingkan jalur yang melibatkan konstruk itu di pasangan tersebut.", weak
+    )),
+    if (!nzchar(weak) && !nzchar(reversed)) {
+      title <- if (nzchar(unequal)) {
+        say("Partial measurement invariance", "Measurement invariance parsial")
+      } else {
+        say("Full measurement invariance", "Measurement invariance penuh")
+      }
+      formed <- say("No difference was detected in how the constructs are formed in any pair, so paths can be compared.",
+                    "Tidak ditemukan perbedaan pada cara konstruk terbentuk di semua pasangan, jadi jalur boleh dibandingkan.")
+      levels <- if (nzchar(unequal)) say("Means or variances differ in %s, so analyse the groups separately.",
+                                         "Rata-rata atau varians berbeda pada %s, jadi analisis setiap kelompok secara terpisah.", unequal)
+      list(finding("ok", title, paste(c(formed, levels), collapse = " "), "group_micom"))
+    },
+    if (nzchar(vague)) warning(say("The MICOM test has little power for some constructs", "Uji MICOM kurang peka untuk sebagian konstruk"), say(
+      "The weights vary so much between permutations that even a very low correlation c would pass: %s. Passing the test says little here.",
+      "Weight sangat berubah-ubah antarpermutasi sehingga korelasi c yang sangat rendah pun masih lolos: %s. Lolos uji tidak banyak artinya di sini.", vague
+    ))
+  )
+}
+
+judge_many_differences <- function(groups) {
+  alpha <- risk(groups$level)
+  overall <- groups$omnibus
+  overall$significant <- comparable_everywhere(groups) %in% TRUE & (overall$p <= alpha) %in% TRUE
+  differs <- matrix(vapply(groups$pairs, function(pair) comparable_paths(pair) %in% TRUE & (pair$paths$p_holm <= alpha) %in% TRUE,
+                           logical(nrow(overall))), ncol = length(groups$pairs))
+  names <- vapply(groups$pairs, pair_name, "")
+  pairs_of <- function(k) paste(quote_each(names[differs[k, ]]), collapse = ", ")
+  both <- which(overall$significant & rowSums(differs) > 0)
+  vague <- which(overall$significant & rowSums(differs) == 0)
+  only_pair <- which(!overall$significant & rowSums(differs) > 0)
+  named <- function(rows) paste(sprintf("%s (%s)", quote_each(overall$parameter[rows]), vapply(rows, pairs_of, "")), collapse = "; ")
+  sentences <- c(
+    if (length(both)) say("These paths differ among the groups, with the pairs that differ after the Holm correction: %s.",
+                          "Jalur berikut berbeda antarkelompok, beserta pasangan yang berbeda setelah koreksi Holm: %s.", named(both)),
+    if (length(vague)) say("For %s the groups differ somewhere, but no single pair is significant after the correction.",
+                           "Pada %s ada perbedaan di antara kelompok, tetapi tidak ada satu pasangan pun yang signifikan setelah koreksi.",
+                           quote_list(overall$parameter[vague])),
+    if (length(only_pair)) say("A pair differs although the test across all groups is not significant or cannot be read: %s. Be careful with this result.",
+                               "Ada pasangan yang berbeda walaupun uji semua kelompok tidak signifikan atau tidak dapat dibaca: %s. Berhati-hatilah dengan hasil ini.",
+                               named(only_pair))
+  )
+  if (!length(sentences)) {
+    readable <- any(vapply(groups$pairs, function(pair) any(comparable_paths(pair) %in% TRUE), NA))
+    if (!readable) return(list())
+    return(list(finding("info", say("No significant path differences", "Tidak ada selisih jalur yang signifikan"), say(
+      "There is not enough evidence that any comparable path differs among the groups. This is not proof that the paths are equal.",
+      "Tidak cukup bukti bahwa ada jalur yang berbeda antarkelompok, di antara jalur yang boleh dibandingkan. Ini bukan bukti bahwa jalurnya sama."
+    ), "group_omnibus")))
+  }
+  list(finding("info", say("Paths that differ between the groups", "Jalur yang berbeda antarkelompok"), paste(sentences, collapse = " "),
+               if (any(overall$kind[c(both, vague, only_pair)] == "paths")) "group_paths" else "group_indirect"))
 }
 
 groups_module <- function() {

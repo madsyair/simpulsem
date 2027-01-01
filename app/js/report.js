@@ -39,7 +39,7 @@ export function tableElement(table) {
     if (flag) cell.append(element('span', { className: 'flag' }, ` (${statusText(flag).toLowerCase()})`));
     return cell;
   })));
-  return element('div', { className: 'table-wrap', tabIndex: 0, role: 'region', 'aria-label': table.title },
+  return element('div', { className: table.key.startsWith('group_') && body.length > 20 ? 'table-wrap long' : 'table-wrap', tabIndex: 0, role: 'region', 'aria-label': table.title },
     element('table', { className: wordy ? 'wordy' : '' }, element('thead', {}, element('tr', {}, ...head)), element('tbody', {}, ...body)));
 }
 
@@ -121,11 +121,13 @@ export function methodLines(output) {
   const { settings, version, groups, preparation } = output;
   const lines = [...preparation, ...methodOf(settings.method).lines(output)];
   if (groups?.name) {
-    const [a, b] = groups.labels.map((name, k) => `${name} (n = ${groups.size[k]})`);
-    lines.push(t(`Groups compared by ${groups.name}: ${a} and ${b}. All other results use the whole sample.`, `Kelompok dibandingkan menurut ${groups.name}: ${a} dan ${b}. Hasil lainnya memakai seluruh sampel.`));
+    const names = groups.labels.map((name, k) => `${name} (n = ${groups.size[k]})`);
+    const last = names.pop();
+    lines.push(t(`Groups compared by ${groups.name}: ${names.join(', ')} and ${last}. All other results use the whole sample.`, `Kelompok dibandingkan menurut ${groups.name}: ${names.join(', ')} dan ${last}. Hasil lainnya memakai seluruh sampel.`));
     if (groups.tested) {
       lines.push(t(`MICOM and path differences tested with ${formatCount(groups.samples)} permutations; bootstrap MGA follows Henseler et al. (2009).`,
         `MICOM dan selisih jalur diuji dengan ${formatCount(groups.samples)} permutasi; bootstrap MGA mengikuti Henseler dkk. (2009).`));
+      if (names.length > 1) lines.push(t('Each path is first tested across all groups at once; the pairs of groups are then tested with the Holm correction per path.', 'Setiap jalur lebih dahulu diuji di semua kelompok sekaligus; pasangan kelompok lalu diuji dengan koreksi Holm per jalur.'));
     }
   }
   const others = asList(output.models);

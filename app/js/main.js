@@ -3,7 +3,7 @@ import { calculate, completeDiagram, presentAgain, refreshCodes } from './calcul
 import { applyCodesText, createBlank, openExample, openFile, openSuspects, renderDataView, showPanel } from './data-view.js';
 import { byId, download, element, guarded, toast } from './dom.js';
 import * as engine from './engine.js';
-import { chooseColumn, chooseGroup, renderGroups } from './groups.js';
+import { chooseAllGroups, chooseColumn, chooseGroup, chooseMore, renderGroups } from './groups.js';
 import { pngFromSvg } from './image.js';
 import { constructLabels, pathLabels } from './labels.js';
 import { currentLanguage, plural, setLanguage, t, translatePage } from './language.js';
@@ -211,6 +211,8 @@ function install() {
   byId('higher-form').addEventListener('submit', guarded(createHigher));
   byId('group-column').addEventListener('change', guarded((event) => chooseColumn(event.target.value)));
   for (const side of ['first', 'second']) byId(`group-${side}`).addEventListener('change', guarded((event) => chooseGroup(side, event.target.value)));
+  byId('group-more-list').addEventListener('change', guarded(() => chooseMore([...document.querySelectorAll('#group-more-list input:checked')].map((box) => box.value))));
+  byId('group-all').addEventListener('click', guarded(chooseAllGroups));
   onClick('save-rival', saveRival);
   installData();
   fillLabelOptions();

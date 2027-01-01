@@ -3,7 +3,7 @@
 LAYERS <- list(
   c("utils", "language", "thresholds"),
   c("data", "prepare", "model", "parameters", "settings", "example"),
-  c("algorithm", "estimate", "quality", "bootstrap", "groups", "predict", "ipma", "assumptions", "method", "methods", "method-pls",
+  c("algorithm", "estimate", "quality", "bootstrap", "groups", "many-groups", "predict", "ipma", "assumptions", "method", "methods", "method-pls",
     "nca", "copula", "redundancy", "extras", "compare"),
   "modules",
   "module-*",

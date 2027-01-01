@@ -5,6 +5,8 @@ import * as edit from './model.js';
 import { commit, model, prepared, state } from './state.js';
 
 const MAX_GROUPS = 12;
+/** Paling banyak kelompok yang dibandingkan sekaligus; sama dengan batas di engine. */
+const MAX_COMPARED = 5;
 export const isGroupCount = (count) => count >= 2 && count <= MAX_GROUPS;
 
 /** Keadaan yang menentukan kolom kelompok; bisa diisi keadaan lain sebelum disimpan. */
@@ -37,9 +39,14 @@ export function groupColumns({ data, categories, model: current } = currentSourc
 export function validComparison(comparison, source = currentSource()) {
   if (!comparison || !groupColumns(source).includes(comparison.column)) return null;
   const names = countGroups(groupValues(comparison.column, source)).map(([name]) => name);
-  const { column, first, second } = comparison;
-  return first !== second && names.includes(first) && names.includes(second) ? { column, first, second } : null;
+  const { column, first, second, more = [] } = comparison;
+  const chosen = [first, second, ...[more].flat()];
+  const valid = new Set(chosen).size === chosen.length && chosen.length <= MAX_COMPARED && chosen.every((name) => names.includes(name));
+  return valid ? { column, first, second, ...(chosen.length > 2 && { more: chosen.slice(2) }) } : null;
 }
+
+/** Semua kelompok yang dibandingkan, berurutan. */
+const comparedGroups = ({ first, second, more = [] }) => [first, second, ...more];
 
 /** Label nilai kolom, misalnya "1" menjadi "Laki-laki". */
 const valueLabels = (column) => new Map(prepared().table.columns.find((c) => c.name === column)?.values?.map(([value, text]) => [String(value), text]));
@@ -53,8 +60,10 @@ export function comparisonRequest() {
       `Kelompok di "${comparison.column}" tidak dapat dipakai lagi, misalnya karena kolom ini sekarang menjadi indikator. Pilih ulang kelompoknya.`));
   }
   const labels = valueLabels(comparison.column);
-  const titles = [comparison.first, comparison.second].map((name) => labels.get(name) ?? name);
-  return { ...comparison, ...(titles[0] !== titles[1] && { titles }), member: groupValues(comparison.column).map((v) => (v === comparison.first ? 1 : v === comparison.second ? 2 : null)) };
+  const names = comparedGroups(comparison);
+  const titles = names.map((name) => labels.get(name) ?? name);
+  const position = new Map(names.map((name, k) => [name, k + 1]));
+  return { column: comparison.column, names, titles: new Set(titles).size === names.length ? titles : names, member: groupValues(comparison.column).map((v) => position.get(v) ?? null) };
 }
 
 export function chooseColumn(column) {
@@ -73,8 +82,35 @@ export function chooseGroup(side, value) {
     const names = countGroups(groupValues(comparison.column)).map(([name]) => name);
     next[other] = names.includes(comparison[side]) ? comparison[side] : names.find((name) => name !== value);
   }
+  if (comparison.more) {
+    // Kelompok tambahan yang dipilih menjadi kelompok 1 atau 2 bertukar tempat.
+    const rest = comparison.more.map((name) => (name === value ? comparison[side] : name)).filter((name) => name !== next.first && name !== next.second);
+    delete next.more;
+    if (rest.length) next.more = rest;
+  }
   commit({ comparison: next });
 }
+
+/** Menambah atau mengeluarkan kelompok ketiga dan seterusnya. */
+export function chooseMore(names) {
+  const { more, ...pair } = state.project.comparison;
+  commit({ comparison: { ...pair, ...(names.length && { more: names }) } });
+}
+
+/** Kotak centang untuk kelompok selain kedua kelompok utama. */
+function renderMore(comparison, counts, titleOf) {
+  const { more = [] } = comparison;
+  const pair = [comparison.first, comparison.second];
+  // Kelompok yang sudah hilang dari data tetap terlihat supaya dapat dikeluarkan.
+  const gone = more.filter((name) => counts.every(([known]) => known !== name)).map((name) => [name, 0]);
+  const rest = [...counts.filter(([name]) => !pair.includes(name)), ...gone];
+  byId('group-more').hidden = !rest.length;
+  const full = more.length + 2 >= MAX_COMPARED;
+  byId('group-more-list').replaceChildren(...rest.map(([name, count]) => element('label', { className: 'check' },
+    element('input', { type: 'checkbox', value: name, checked: more.includes(name), disabled: full && !more.includes(name) }), ` ${titleOf(name)} (${count})`)));
+  byId('group-all').hidden = rest.length + 2 > MAX_COMPARED || more.length === rest.length;
+}
+export const chooseAllGroups = () => chooseMore([...document.querySelectorAll('#group-more-list input')].map((box) => box.value));
 
 export function renderGroups() {
   const { comparison } = state.project;
@@ -90,6 +126,7 @@ export function renderGroups() {
   if (counts.length < 2) return;
   const labels = valueLabels(comparison.column);
   const titleOf = (name) => (labels.has(name) ? `${name} = ${labels.get(name)}` : name);
+  renderMore(comparison, counts, titleOf);
   for (const side of ['first', 'second']) {
     const gone = counts.every(([name]) => name !== comparison[side]);
     byId(`group-${side}`).replaceChildren(...(gone ? [element('option', { value: '', selected: true, disabled: true }, t('Choose a group', 'Pilih kelompok'))] : []), ...counts.map(([name, count]) => element('option', { value: name, selected: name === comparison[side] }, `${titleOf(name)} (${count})`)));

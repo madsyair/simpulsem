@@ -63,8 +63,8 @@ web_rival <- function(position, name, links, names, modes, sizes, higher, from, 
 # Dipanggil di setiap pekerja paralel.
 # `links` berisi anggota setiap konstruk: indikator, atau nama komponen bila
 # `higher` benar. `terms` berisi tiga nama per interaksi. `member` berisi 1, 2,
-# atau NA per responden, dan `group` nama kolom, kedua kelompoknya, lalu kedua
-# labelnya untuk ditampilkan (misalnya 1, 2, Laki-laki, Perempuan).
+# dan seterusnya, atau NA, per responden. `group` berisi nama kolom, kelompok
+# yang dibandingkan, lalu labelnya (misalnya 1, 2, Laki-laki, Perempuan).
 # `low` dan `high` adalah batas jawaban setiap indikator, NA bila tidak diketahui.
 # `globals` berisi kolom pertanyaan global setiap konstruk, atau "".
 # `rivals` adalah banyaknya model pembanding yang sudah dicatat web_rival().
@@ -80,17 +80,19 @@ web_estimate <- function(values, items, links, names, modes, sizes, higher, from
     names(data) <- items
     model <- web_model(links, names, modes, sizes, higher, from, to, terms, globals)
     fit <- estimate_model(data, model, chosen)
-    chosen_group <- if (!all(is.na(member))) list(name = group[1], values = group[3 + member], first = group[4], second = group[5])
-    pair <- if (!is.null(chosen_group)) in_both_languages(function() group_pair(data, model, chosen, chosen_group))
+    codes <- utils::head(group[-1], length(group) %/% 2)
+    titles <- utils::tail(group, length(codes))
+    chosen_group <- if (!all(is.na(member))) list(name = group[1], values = titles[member], groups = titles)
+    pair <- if (!is.null(chosen_group)) in_both_languages(function() group_set(data, model, chosen, chosen_group))
     others <- if (rivals > 0 && is_usable(fit)) rival_fits(data, web_state$rivals[seq_len(rivals)], chosen)
     jobs <- rbind(
       job_table("bootstrap", if (is_usable(fit)) chosen$bootstrap else 0),
-      if (!is.null(pair) && is.null(pair$failed)) group_jobs(pair, chosen$bootstrap), extra_jobs(fit, chosen)
+      if (!is.null(pair) && is.null(pair$failed)) group_set_jobs(pair, chosen$bootstrap), extra_jobs(fit, chosen)
     )
     compared <- rival_jobs(fit, others)
     jobs <- rbind(jobs, compared[names(jobs)])
     web_state$pending <- list(fit = fit, rivals = others, compared = compared, models = if (rivals > 0) web_state$rivals[seq_len(rivals)],
-                              settings = chosen, pair = pair, codes = group[2:3], jobs = jobs, draws = vector("list", nrow(jobs)))
+                              settings = chosen, pair = pair, codes = codes, jobs = jobs, draws = vector("list", nrow(jobs)))
     list(jobs = as.list(jobs$size))
   })
 }
@@ -100,7 +102,8 @@ web_job <- function(job) {
   pending <- web_state$pending
   row <- pending$jobs[job, ]
   if (row$kind == "rival") return(as.vector(rival_chunk(pending$compared[row$chunk, ], pending$fit, pending$rivals, pending$settings$seed)))
-  as.vector(t(if (row$kind %in% EXTRA_KINDS) extra_job(row, pending$fit, pending$settings) else run_job(row, pending$fit, pending$pair, pending$settings$seed)))
+  if (row$kind == "bootstrap") return(as.vector(t(run_job(row, pending$fit, NULL, pending$settings$seed))))
+  as.vector(t(if (row$kind %in% EXTRA_KINDS) extra_job(row, pending$fit, pending$settings) else group_set_job(row, pending$pair, pending$settings$seed)))
 }
 
 # Koefisien jalur calon model menurut urutan jalurnya; dipakai untuk
@@ -132,7 +135,7 @@ web_result <- function() {
     groups <- if (!is.null(pending$pair$failed)) {
       pending$pair
     } else if (!is.null(pending$pair)) {
-      summarise_groups(pending$pair, pending$jobs[!own & !extra & !rival, ], pending$draws[!own & !extra & !rival], settings)
+      summarise_group_set(pending$pair, pending$jobs[!own & !extra & !rival, ], pending$draws[!own & !extra & !rival], settings)
     }
     prediction <- try_prediction(pending$fit, settings$seed)
     extras <- c(summarise_extras(pending$fit, settings, pending$jobs[extra, ], pending$draws[extra]),
@@ -232,8 +235,7 @@ report_script <- function(model, settings, preparation = NULL, groups = NULL, ri
     paste0("settings <- list(", paste(names(settings), "=", values, collapse = ", "), ")"),
     if (!is.null(groups)) {
       c(paste0("column <- ", text(groups$name)),
-        paste0("group <- list(name = column, values = data[[column]], first = ", text(groups$labels[1]), ", second = ",
-               text(groups$labels[2]), ")"))
+        paste0("group <- list(name = column, values = data[[column]], groups = c(", paste(text(groups$labels), collapse = ", "), "))"))
     },
     paste0("result <- run_analysis(data, model, settings, cores = max(1, parallel::detectCores() - 1)", if (!is.null(groups)) ", group = group",
            if (length(rivals)) ", rivals = rivals", ")"),

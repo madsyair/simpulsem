@@ -10,40 +10,6 @@
 STREAM_GAP <- 100
 JOB_KINDS <- c("bootstrap", "first", "second", "permutation")
 
-#' Membandingkan dua kelompok responden
-#'
-#' Model diestimasi di setiap kelompok. Kesetaraan pengukuran diperiksa dengan
-#' MICOM, lalu selisih jalur diuji dengan permutation test dan bootstrap MGA.
-#'
-#' @param data `data.frame` indikator.
-#' @param model Hasil [pls_model()].
-#' @param group Daftar berisi `values` (kelompok setiap baris data), `first`
-#'   dan `second` (dua nilai yang dibandingkan), serta `name` (nama kolomnya).
-#' @param settings Pengaturan seperti pada [run_analysis()]. `bootstrap` juga
-#'   menjadi banyaknya permutasi; 0 berarti tanpa pengujian.
-#' @param cores Banyaknya inti prosesor.
-#' @return Objek kelas `pls_groups`.
-#' @references
-#' Henseler, J., Ringle, C. M., & Sarstedt, M. (2016). Testing measurement
-#' invariance of composites using partial least squares. *International
-#' Marketing Review*, 33(3), 405-431.
-#'
-#' Chin, W. W., & Dibbern, J. (2010). An introduction to a permutation based
-#' procedure for multi-group PLS analysis. In *Handbook of Partial Least
-#' Squares*. Springer.
-#' @examples
-#' contoh <- example_survey(200)
-#' kelompok <- list(name = "Kelas", values = rep(c("A", "B"), 100), first = "A", second = "B")
-#' compare_groups(contoh$data, contoh$model, kelompok, list(bootstrap = 100))$paths
-#' @export
-compare_groups <- function(data, model, group, settings = list(), cores = 1) {
-  settings <- complete_settings(settings)
-  pair <- group_pair(data, model, settings, group)
-  jobs <- group_jobs(pair, settings$bootstrap)
-  draws <- run_parallel(seq_len(nrow(jobs)), function(k) run_job(jobs[k, ], NULL, pair, settings$seed), cores)
-  summarise_groups(pair, jobs, draws, settings)
-}
-
 # Estimasi per kelompok dan gabungannya. Baris kelompok pertama selalu di atas.
 group_pair <- function(data, model, settings, group) {
   # Pemeriksaan tambahan hanya untuk analisis utama.
@@ -157,16 +123,20 @@ permutation_chunk <- function(pair, stream, size, seed) {
 }
 
 permutation_draw <- function(pair, member, r, width) {
-  again <- function(rows, start) {
-    tryCatch(refit(start, pair$pooled$raw[rows, , drop = FALSE]), simpulsem_user_error = function(e) NULL)
-  }
-  fits <- list(again(member, pair$pooled), again(!member, pair$pooled))
+  again <- refit_parts(pair$pooled, list(member, !member))
+  if (again$status != DRAW_OK) return(c(again$status, rep(NA_real_, width)))
+  c(DRAW_OK, group_statistics(pair, again$fits[[1]], again$fits[[2]], member, r))
+}
+
+# Mengestimasi ulang model di setiap bagian data gabungan, dengan statusnya.
+refit_parts <- function(pooled, parts) {
+  fits <- lapply(parts, function(rows) {
+    tryCatch(refit(pooled, pooled$raw[rows, , drop = FALSE]), simpulsem_user_error = function(e) NULL)
+  })
   failed <- any(vapply(fits, function(fit) is.null(fit) || !fit$converged, NA))
-  if (failed) return(c(DRAW_FAILED, rep(NA_real_, width)))
-  impossible <- is_corrected(pair$pooled) &&
-    any(vapply(fits, function(fit) any(admissibility_checks(fit)[IMPOSSIBLE]), NA))
-  if (impossible) return(c(DRAW_INADMISSIBLE, rep(NA_real_, width)))
-  c(DRAW_OK, group_statistics(pair, fits[[1]], fits[[2]], member, r))
+  if (failed) return(list(status = DRAW_FAILED))
+  impossible <- is_corrected(pooled) && any(vapply(fits, function(fit) any(admissibility_checks(fit)[IMPOSSIBLE]), NA))
+  list(status = if (impossible) DRAW_INADMISSIBLE else DRAW_OK, fits = fits)
 }
 
 summarise_groups <- function(pair, jobs, draws, settings) {

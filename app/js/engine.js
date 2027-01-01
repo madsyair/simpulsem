@@ -82,7 +82,7 @@ function estimateArguments(data, model, settings, comparison, { scales = {}, riv
     values: items.flatMap((item) => data[item].map((v) => v ?? NaN)),
     items, ...modelArguments(model), rivals: rivals.length,
     member: comparison ? comparison.member.map((v) => v ?? NaN) : null,
-    group: comparison ? [comparison.column, comparison.first, comparison.second, ...(comparison.titles ?? [comparison.first, comparison.second])] : null,
+    group: comparison ? [comparison.column, ...comparison.names, ...comparison.titles] : null,
     low: items.map((item) => scales[item]?.[0] ?? NaN),
     high: items.map((item) => scales[item]?.[1] ?? NaN),
     globals: model.constructs.map((c) => c.global ?? ''),
