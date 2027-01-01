@@ -26,6 +26,7 @@ LIKERT_CODES <- c(
 #' @return `list` berisi `data` (kolom angka), `ignored` (`data.frame` kolom
 #'   yang tidak dipakai beserta contoh isinya), `coded` (kolom jawaban teks
 #'   yang dikodekan), `answers` (jawaban teks yang belum dikodekan),
+#'   `categories` (kolom teks yang dapat dipakai sebagai kelompok),
 #'   `thousands` (kolom yang titiknya dibaca sebagai pemisah ribuan), dan
 #'   `n_missing` (banyaknya sel kosong).
 #' @examples
@@ -63,11 +64,12 @@ parse_survey <- function(file, missing_codes = NULL, answer_codes = NULL) {
   }
   parsed[names(likert)] <- likert
   numeric <- !vapply(parsed, is.null, NA)
-  ignored <- describe_ignored(raw[!numeric], decimal_comma, thousands)
+  ignored <- describe_ignored(raw[!numeric], decimal_comma, thousands, attr(raw, "row"))
   data <- as.data.frame(lapply(parsed[numeric], function(v) replace(v, v %in% codes, NA)),
                         optional = TRUE)
   names(data) <- names(raw)[numeric]
   list(data = data, ignored = ignored, coded = names(likert), answers = open_answers(raw[!numeric]),
+       categories = group_columns(raw[!numeric]),
        thousands = if (thousands) names(raw)[numeric & vapply(raw, function(x) any(grepl(".", x, fixed = TRUE)), NA)], n_missing = sum(is.na(data)))
 }
 
@@ -96,14 +98,15 @@ decode_lines <- function(file) {
     text <- if (validUTF8(text)) `Encoding<-`(text, "UTF-8") else iconv(text, "CP1252", "UTF-8", sub = "?")
   }
   lines <- strsplit(sub("^\ufeff", "", text), "\r\n|\n|\r")[[1]]
-  lines <- lines[nzchar(gsub("[,;\t \"]", "", lines))]
+  row <- which(nzchar(gsub("[,;\t \"]", "", lines)))
+  lines <- lines[row]
   if (length(lines) < 2) {
     stop_user(say(
       "The file needs a row of column names and at least one row of data.",
       "File harus berisi baris nama kolom dan paling sedikit satu baris data."
     ))
   }
-  lines
+  structure(lines, row = row)
 }
 
 read_text_table <- function(lines) {
@@ -117,6 +120,9 @@ read_text_table <- function(lines) {
   )
   header <- trimws(cells[[1]])
   rows <- cells[-1]
+  # Nomor baris di file asal, termasuk baris kosong yang dilewati. Teks berbaris
+  # banyak di dalam tanda kutip membuat nomornya hanya perkiraan.
+  row <- if (length(cells) == length(lines)) attr(lines, "row")[-1] else seq_along(rows) + 1L
   # Excel kadang menambah pemisah kosong di akhir baris.
   while (length(header) > 1 && !nzchar(header[length(header)]) &&
            all(vapply(rows, function(r) length(r) < length(header) || !nzchar(trimws(r[length(header)])), NA))) {
@@ -127,7 +133,7 @@ read_text_table <- function(lines) {
   if (any(extra)) {
     stop_user(say(
       "Row %d has more columns than the header (%d).", "Baris %d punya lebih banyak kolom daripada header (%d).",
-      which(extra)[1] + 1, width
+      row[which(extra)[1]], width
     ))
   }
   if (any(!nzchar(header))) {
@@ -140,7 +146,7 @@ read_text_table <- function(lines) {
   table[] <- trimws(table)
   table[table %in% c("", "NA", "N/A", ".", "-")] <- NA
   columns <- stats::setNames(lapply(seq_len(width), function(j) table[, j]), header)
-  structure(columns, separator = separator)
+  structure(columns, separator = separator, row = row)
 }
 
 scan_cells <- function(lines, separator) {
@@ -236,9 +242,20 @@ open_answers <- function(columns) {
   data.frame(text = text[order(code)], code = code[order(code)])
 }
 
+# Kolom teks yang isinya sedikit dan berulang, misalnya jenis kelamin. Kolom
+# jawaban kuesioner tidak termasuk.
+MAX_GROUPS <- 12
+
+group_columns <- function(columns) {
+  answers <- vapply(is_answer(columns), function(known) mean(known) >= 0.5, NA)
+  distinct <- vapply(columns, function(x) length(unique(x[!is.na(x)])), 0L)
+  filled <- vapply(columns, function(x) sum(!is.na(x)), 0L)
+  columns[!answers & distinct >= 2 & distinct <= MAX_GROUPS & distinct < filled]
+}
+
 # Menunjukkan sel yang membuat kolom tidak dapat dibaca. Pada kolom jawaban
 # kuesioner yang ditunjuk adalah jawaban yang menyimpang, misalnya salah ketik.
-describe_ignored <- function(columns, decimal_comma, thousands) {
+describe_ignored <- function(columns, decimal_comma, thousands, file_row) {
   known <- is_answer(columns)
   text <- lapply(columns, function(x) is.na(to_number(x, decimal_comma, thousands)) & !is.na(x))
   answered <- mapply(function(is_known, is_text) any(is_known & is_text), known, text)
@@ -247,7 +264,7 @@ describe_ignored <- function(columns, decimal_comma, thousands) {
   position <- vapply(seq_along(columns), function(j) if (strays[j]) odd[[j]][1] else which(text[[j]])[1], 0L)
   # Kolom kuesioner lebih dahulu, supaya contohnya bukan stempel waktu.
   data.frame(
-    column = as.character(names(columns)), row = as.integer(position) + rep(1L, length(columns)),
+    column = as.character(names(columns)), row = as.integer(file_row[position]),
     example = as.character(unlist(Map(function(x, i) x[i], columns, position)))
   )[order(!strays, !as.logical(answered)), ]
 }

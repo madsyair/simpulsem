@@ -76,7 +76,7 @@ const steps = [
     title: ['Draw the paths', 'Tarik jalur'],
     body: [
       `<p>Each path is one hypothesis: "Quality affects Satisfaction". In the practice file, draw Quality → Satisfaction, Image → Satisfaction, and Satisfaction → Loyalty. The diagram arranges itself. Made a mistake? Press <b>Undo</b>.</p>`,
-      `<p>Setiap jalur adalah satu hipotesis: "Kualitas memengaruhi Kepuasan". Pada file latihan, tarik Kualitas → Kepuasan, Citra → Kepuasan, dan Kepuasan → Loyalitas. Diagram tertata otomatis. Salah langkah? Tekan <b>Undo</b>.</p>`,
+      `<p>Setiap jalur adalah satu hipotesis: "Kualitas berhubungan positif dengan Kepuasan". Pada file latihan, tarik Kualitas → Kepuasan, Citra → Kepuasan, dan Kepuasan → Loyalitas. Diagram tertata otomatis. Salah langkah? Tekan <b>Undo</b>.</p>`,
     ],
     image: '05', alt: ['Drawing a path', 'Menarik jalur'],
     marks: [
@@ -102,7 +102,7 @@ const steps = [
     title: ['See the numbers on the diagram', 'Lihat angka di diagram'],
     body: [
       `<p>Numbers on the arrows are path coefficients, numbers next to the indicators are loadings (weights for formative constructs), and R² is inside the construct. A dashed line is a path that is not significant.</p>`,
-      `<p>Angka di panah adalah koefisien jalur, angka di samping indikator adalah loading (weight untuk konstruk formatif), dan R² ada di dalam konstruk. Garis putus-putus adalah jalur yang tidak signifikan.</p>`,
+      `<p>Angka di panah adalah path coefficient, angka di samping indikator adalah loading (weight untuk konstruk formatif), dan R² ada di dalam konstruk. Garis putus-putus adalah jalur yang tidak signifikan.</p>`,
     ],
     image: '07', alt: ['Diagram with results', 'Diagram dengan hasil'],
     marks: [
@@ -142,10 +142,10 @@ const steps = [
     body: [
       `<p>In the practice file, Quality → Satisfaction has a coefficient of 0.428 with a 95% confidence interval from 0.309 to 0.542. The interval does not contain zero, so the path is significant and positive. Its f² of 0.242 is a medium effect.</p>
        <p>Further down you will find R², indirect effects (mediation), PLSpredict, and SRMR.</p>`,
-      `<p>Pada file latihan, Kualitas → Kepuasan punya koefisien 0,428 dengan confidence interval 95% dari 0,309 sampai 0,542. Interval itu tidak memuat nol, jadi jalurnya signifikan dan positif. f² sebesar 0,242 termasuk efek sedang.</p>
+      `<p>Pada file latihan, Kualitas → Kepuasan punya koefisien 0,428 dengan confidence interval 95% dari 0,309 sampai 0,542. Interval itu tidak memuat nol, jadi jalurnya signifikan dan positif. f² sebesar 0,242 termasuk effect size sedang.</p>
        <p>Di bawahnya ada R², indirect effect (mediasi), PLSpredict, dan SRMR.</p>`,
     ],
-    image: '10', alt: ['Path coefficients', 'Koefisien jalur'],
+    image: '10', alt: ['Path coefficients', 'Path coefficients'],
     marks: [
       ['Coefficient, standard error, p value, interval, f², and VIF.', 'Koefisien, standard error, p value, interval, f², dan VIF.'],
       ['Copy the table and paste it into Excel or Word.', 'Copy tabel, lalu paste di Excel atau Word.'],
@@ -217,6 +217,44 @@ const steps = [
       ['See the components, or release one.', 'Lihat komponennya, atau lepas salah satunya.'],
     ],
   },
+  {
+    title: ['Optional: compare two groups', 'Opsional: bandingkan dua kelompok'],
+    body: [
+      `<p>Use this to ask whether the paths differ between, for example, two classes. Your file needs a column with the group of each respondent; words such as A and B are fine. Under <b>Extra analyses</b>, choose the column and the two groups.</p>
+       <p>In the same place you can switch on the <b>importance-performance map (IPMA)</b>. Choose the answer scale of your questionnaire; the practice file uses 1 to 5. Then press <b>Calculate</b>. Comparing groups takes about five times as long.</p>`,
+      `<p>Gunakan ini untuk mengetahui apakah jalurnya berbeda, misalnya antara dua kelas. File Anda memerlukan satu kolom berisi kelompok setiap responden; boleh berupa kata seperti A dan B. Di <b>Analisis tambahan</b>, pilih kolomnya dan dua kelompoknya.</p>
+       <p>Di tempat yang sama Anda bisa menampilkan <b>importance-performance map (IPMA)</b>. Pilih skala jawaban kuesioner; file latihan memakai 1 sampai 5. Lalu tekan <b>Hitung</b>. Membandingkan kelompok memerlukan waktu sekitar lima kali lipat.</p>`,
+    ],
+    image: '17', alt: ['Extra analyses settings', 'Pengaturan analisis tambahan'],
+    marks: [
+      ['Choose the group column.', 'Pilih kolom kelompok.'],
+      ['Choose the two groups. The number of respondents is in brackets.', 'Pilih dua kelompoknya. Banyaknya responden ada di dalam kurung.'],
+      ['Choose the answer scale to show the IPMA.', 'Pilih skala jawaban untuk menampilkan IPMA.'],
+    ],
+  },
+  {
+    title: ['Optional: read the comparison', 'Opsional: baca perbandingannya'],
+    body: [
+      `<p>Read in this order. First, make sure both groups answered the same questions. Then <b>measurement invariance (MICOM)</b>: are the constructs formed the same way in both groups? If a construct is not, do not compare its paths. Then <b>Path differences</b>: the difference is significant when its p value (permutation) is at most 0.05 (for a 95% confidence level).</p>
+       <p>Do not decide from one path being significant in group A and not in group B. Only the test of the difference answers the question. In the practice file, the difference for the path from Quality to Satisfaction is significant.</p>`,
+      `<p>Baca dengan urutan ini. Pertama, pastikan kedua kelompok menjawab pertanyaan yang sama. Lalu <b>measurement invariance (MICOM)</b>: apakah konstruk terbentuk dengan cara yang sama di kedua kelompok? Bila tidak, jangan membandingkan jalur konstruk itu. Kemudian <b>Selisih jalur</b>: selisihnya signifikan bila p value (permutation) paling besar 0,05 (untuk confidence level 95%).</p>
+       <p>Jangan menyimpulkan dari satu jalur yang signifikan di kelompok A tetapi tidak di kelompok B. Hanya uji selisihnya yang menjawab pertanyaan itu. Di file latihan, selisih jalur Kualitas ke Kepuasan signifikan.</p>`,
+    ],
+    image: '18', alt: ['MICOM and path difference tables', 'Tabel MICOM dan selisih jalur'],
+    marks: [
+      ['Start here: invariance of each construct.', 'Mulai dari sini: invariance setiap konstruk.'],
+      ['Then the path differences and their p values.', 'Lalu selisih jalur dan p value-nya.'],
+    ],
+  },
+  {
+    title: ['Optional: read the IPMA', 'Opsional: baca IPMA'],
+    body: [
+      `<p>Each dot is a construct that leads to the target. Further right means more important, higher means better performance. Constructs in the shaded corner matter more than average but perform below average, so discuss them first. The map shows associations in your data; it does not promise what an action will achieve.</p>`,
+      `<p>Setiap titik adalah konstruk yang menuju konstruk tujuan. Makin ke kanan makin penting, makin ke atas makin baik performance-nya. Konstruk di sudut berwarna lebih penting dari rata-rata tetapi performance-nya di bawah rata-rata, jadi bahaslah lebih dulu. Peta ini menunjukkan hubungan di data Anda, bukan jaminan hasil suatu tindakan.</p>`,
+    ],
+    image: '19', alt: ['Importance-performance map', 'Importance-performance map'],
+    marks: [['The map for one target construct.', 'Peta untuk satu konstruk tujuan.']],
+  },
 ];
 
 const problems = [
@@ -256,7 +294,7 @@ ${steps.map(section).join('\n')}
 <h2>${pick(['When something goes wrong', 'Bila ada masalah'])}</h2>
 <dl>${problems.map(([problem, answer]) => `<dt>${pick(problem)}</dt><dd>${pick(answer)}</dd>`).join('')}</dl>
 <h2>${pick(['What SimpulSEM cannot do yet', 'Yang belum tersedia'])}</h2>
-<p>${pick(['PLSc with moderation or higher-order constructs, MGA and MICOM, IPMA, NCA, FIMIX and POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, and CB-SEM.', 'PLSc dengan moderasi atau higher-order construct, MGA dan MICOM, IPMA, NCA, FIMIX dan POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, dan CB-SEM.'])}</p>
+<p>${pick(['PLSc with moderation or higher-order constructs, comparing three or more groups at once, NCA, FIMIX and POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, and CB-SEM.', 'PLSc dengan moderasi atau higher-order construct, membandingkan tiga kelompok atau lebih sekaligus, NCA, FIMIX dan POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, dan CB-SEM.'])}</p>
 </main></body></html>
 `;
 }

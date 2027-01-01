@@ -14,3 +14,5 @@
 ^LICENSE\.md$
 ^tests/js$
 ^\.gitattributes$
+^tests/reference$
+^laporan$

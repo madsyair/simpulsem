@@ -10,7 +10,7 @@ judge_inner_vif <- function(fit) {
   }
   list(finding(status, say("Predictors are collinear", "Ada multikolinearitas antarprediktor"), say(
     "The highest VIF is %s. Path coefficients may change sign or become too large.",
-    "VIF tertinggi %s. Koefisien jalur dapat berubah tanda atau menjadi terlalu besar.", number_text(worst, 2)
+    "VIF tertinggi %s. Path coefficient dapat berubah tanda atau menjadi terlalu besar.", number_text(worst, 2)
   ), "paths"))
 }
 
@@ -20,7 +20,7 @@ judge_paths <- function(bootstrap) {
   if (is.null(bootstrap)) {
     return(list(finding("info", say("Significance has not been tested", "Signifikansi belum diuji"), say(
       "Run bootstrapping to find out whether the path coefficients differ from zero.",
-      "Jalankan bootstrapping untuk mengetahui apakah koefisien jalur berbeda dari nol."
+      "Jalankan bootstrapping untuk mengetahui apakah path coefficient berbeda dari nol."
     ), "paths")))
   }
   table <- bootstrap$tables$paths

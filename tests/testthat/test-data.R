@@ -113,3 +113,9 @@ test_that("T1 T2 T4: jawaban pilihan pengguna melengkapi pengenalan otomatis; de
   expect_equal(decimals$data$x, c(3.333, 4, 3.667))
   expect_equal(read_survey(write_csv("x;y", "750;1,5", "1.500;2", "2.250;3"))$thousands, "x")
 })
+
+test_that("K2: nomor baris di pesan mengikuti file asal walau ada baris kosong", {
+  file <- tempfile()
+  writeLines(c("a,b", "1,2", "", "1,2,3"), file)
+  expect_user_error(parse_survey(file), "Baris 4")
+})

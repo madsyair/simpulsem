@@ -1,0 +1,28 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{fontspec}\setmainfont{TeX Gyre Heros}\hyphenpenalty=10000\exhyphenpenalty=10000
+\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,fit,calc,backgrounds}
+\definecolor{biru}{HTML}{14506B}\definecolor{jingga}{HTML}{B04A00}\definecolor{abu}{HTML}{52636E}\definecolor{langit}{HTML}{E1EDF5}\definecolor{krem}{HTML}{FBF1DE}
+\tikzset{every node/.style={font=\small,align=center},
+ kotak/.style={draw=biru,fill=langit,rounded corners=3pt,minimum height=9mm,inner sep=5pt,text width=#1},kotak/.default=34mm,
+ putus/.style={draw=jingga,fill=krem,diamond,aspect=2.2,inner sep=1pt,text width=#1},putus/.default=26mm,
+ ujung/.style={draw=biru,fill=biru,text=white,rounded rectangle,minimum height=8mm,inner xsep=9pt},
+ data/.style={draw=abu,fill=white,trapezium,trapezium left angle=75,trapezium right angle=105,inner sep=4pt,text width=#1},data/.default=28mm,
+ garis/.style={-{Stealth[length=2.4mm]},draw=abu,line width=.8pt},balik/.style={garis,draw=jingga,dashed},ket/.style={font=\footnotesize,text=abu},
+ bingkai/.style={draw=abu,dashed,rounded corners=4pt,inner sep=7pt}}
+\begin{document}\begin{tikzpicture}[node distance=6mm and 5mm]
+\tikzset{ada/.style={draw=biru,fill=langit,rounded corners=3pt,text width=#1,minimum height=11mm,inner sep=4pt},rencana/.style={draw=jingga,dashed,line width=.8pt,fill=krem,rounded corners=3pt,text width=#1,minimum height=11mm,inner sep=4pt}}
+\node[ada=155mm](ui){\textbf{Antarmuka} (JavaScript): tahap Data, Model, Hasil; keadaan aplikasi; dua bahasa};
+\node[rencana=35mm,minimum height=30mm,below=8mm of ui.south west,anchor=north west](p){\textbf{Pembaca data}\\\texttt{reader}\\[2pt]CSV, Excel (ada, belum berkontrak)\\SPSS (0.5)};
+\node[rencana=35mm,minimum height=30mm,right=of p](t){\textbf{Alat penyiapan data}\\\texttt{tool}\\[2pt]Periksa, Kolom, Baris, Simpan (0.4)};
+\node[ada=35mm,minimum height=30mm,right=of t](m){\textbf{Modul analisis}\\kontrak 1 (ada)\\[2pt]tabel, isi, status, temuan};
+\node[rencana=35mm,minimum height=30mm,right=of m](o){\textbf{Keluaran}\\\texttt{exporter} (0.6)\\[2pt]HTML, CSV, R script (ada, belum berkontrak); Word};
+\node[rencana=35mm,below=of m](m2){\textbf{Kontrak 2}\\\texttt{settings, jobs} (0.5)\\\texttt{charts} (0.6)};
+\node[rencana=78mm,below=of p.south west,anchor=north west,yshift=-3mm](ds){\textbf{Dataset} (0.4)\\data asli, metadata, dan riwayat langkah};
+\node[ada=155mm,below=72mm of ui](job){\textbf{Pembagi pekerjaan paralel dan jembatan web}: \texttt{engine.js}, \texttt{webapp.R}};
+\node[ada=155mm,below=of job](inti){\textbf{Inti hitung} (R dasar): algoritma PLS, estimasi, bootstrap, permutasi, PLSpredict, IPMA};
+\foreach \x in {p,t,m,o}\draw[garis](ui.south-|\x)--(\x);
+\draw[garis](p.south)--(p.south|-ds.north);\draw[garis](t.south)--(t.south|-ds.north);\draw[garis](m)--(m2);
+\draw[garis](ds.south)--(ds.south|-job.north);\draw[garis](m2.south)--(m2.south|-job.north);\draw[garis](o.south)--(o.south|-job.north);\draw[garis](job)--(inti);
+\node[ada=14mm,minimum height=5mm,below=6mm of inti.south west,anchor=north west](l1){};\node[ket,right=2mm of l1](k1){sudah ada di 0.3};
+\node[rencana=14mm,minimum height=5mm,right=8mm of k1](l2){};\node[ket,right=2mm of l2]{rencana, dengan versi sasarannya};
+\end{tikzpicture}\end{document}

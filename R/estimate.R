@@ -183,51 +183,6 @@ adjusted_r2 <- function(fit) {
   1 - (1 - fit$r2) * (fit$n - 1) / (fit$n - predictors - 1)
 }
 
-# Posisi setiap parameter. Dihitung sekali per model karena dipakai ribuan kali
-# oleh bootstrap.
-parameter_index <- function(model) {
-  names <- model$constructs
-  nodes <- model$nodes
-  size <- length(names)
-  label <- function(cells) path_label(nodes[cells[, 1]], nodes[cells[, 2]])
-  edges <- which(model$structure > 0, arr.ind = TRUE, useNames = FALSE)
-  walks <- solve(diag(size) - model$inner) - diag(size)
-  reach <- which(walks > 0.5, arr.ind = TRUE, useNames = FALSE)
-  pairs <- reflective_pairs(model)
-  parts <- model$measured$parts
-  lower_pairs <- reflective_pairs(model$lower, parts)
-  list(
-    edges = edges, reach = reach, pairs = pairs, lower_pairs = lower_pairs,
-    cells = loading_cells(model, names), lower_cells = loading_cells(model$lower, parts),
-    routes = lapply(model$routes, function(route) {
-      position <- match(route, names)
-      cbind(position[-length(position)], position[-1])
-    }),
-    labels = list(
-      paths = label(edges), specific = vapply(model$routes, paste, "", collapse = ARROW),
-      total = label(reach), loadings = model$measured$item, weights = model$measured$item,
-      htmt = c(pair_label(model, pairs), pair_label(model$lower, lower_pairs)), slopes = slope_labels(model$interactions)
-    )
-  )
-}
-
-# Pasangan konstruk reflektif; bila `parts` diisi, hanya yang memuat komponen.
-reflective_pairs <- function(model, parts = model$constructs) {
-  if (is.null(model)) return(matrix(0L, 0, 2))
-  pairs <- which(lower.tri(model$inner), arr.ind = TRUE, useNames = FALSE)
-  reflective <- model$mode == "reflective"
-  wanted <- model$constructs %in% parts
-  pairs[reflective[pairs[, 1]] & reflective[pairs[, 2]] & (wanted[pairs[, 1]] | wanted[pairs[, 2]]), , drop = FALSE]
-}
-
-pair_label <- function(model, pairs) paste(model$constructs[pairs[, 2]], "<->", model$constructs[pairs[, 1]], recycle0 = TRUE)
-
-loading_cells <- function(model, constructs) {
-  if (is.null(model)) return(matrix(0L, 0, 2))
-  position <- match(constructs, model$constructs)
-  cbind(unlist(model$block[position], use.names = FALSE), rep(position, lengths(model$block[position])))
-}
-
 # Nilai parameter per kelompok, urutannya mengikuti parameter_index()$labels.
 parameter_values <- function(fit) {
   index <- fit$model$index
@@ -259,3 +214,17 @@ print.pls_fit <- function(x, ...) {
   print(round(x$r2, 3))
   invisible(x)
 }
+
+# Slope X terhadap Y saat moderator berada di -1 SD, rerata, dan +1 SD. Untuk
+# quadratic effect: turunan b1 X + b2 X^2 di ketiga nilai X. Bila satu
+# prediktor punya beberapa moderator, moderator lain dianggap di reratanya.
+simple_slopes <- function(fit) {
+  table <- fit$model$interactions
+  if (is.null(table)) return(numeric(0))
+  unlist(lapply(seq_len(nrow(table)), function(k) {
+    multiplier <- if (table$predictor[k] == table$moderator[k]) 2 else 1
+    fit$paths[table$predictor[k], table$target[k]] + SLOPE_LEVELS * multiplier * fit$paths[table$term[k], table$target[k]]
+  }))
+}
+
+is_usable <- function(fit) fit$converged && !length(inadmissible_reasons(fit))

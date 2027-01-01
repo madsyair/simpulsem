@@ -11,9 +11,10 @@ const FOCUS_AREAS = '#toolbar, #path-list, #construct-form, #higher-form';
 export const app = { render: () => {}, renderGuide: () => {}, setGuide: () => {}, showView: () => {}, changed: () => {}, cancel: () => {} };
 
 // raw: data asli dari berkas; import: catatan pembacaan berkas; answers: angka
-// untuk jawaban teks; manual: pengguna sudah menata sendiri letak konstruk.
+// untuk jawaban teks; categories: kolom teks yang bisa menjadi kelompok;
+// comparison: { column, first, second } atau null; manual: pengguna sudah menata sendiri letak konstruk.
 export const blankImport = () => ({ ignored: [], coded: [], suspects: [], open: [], thousands: [] });
-export const blankProject = () => ({ raw: null, codes: '', keptCodes: [], answers: {}, import: blankImport(), model: edit.emptyModel(), manual: false });
+export const blankProject = () => ({ raw: null, codes: '', keptCodes: [], answers: {}, categories: {}, import: blankImport(), model: edit.emptyModel(), comparison: null, manual: false });
 export const state = {
   project: blankProject(), settings: { ...DEFAULT_SETTINGS }, view: 'data', selection: null, highlight: null, undo: [],
   snapshot: null, running: null, checked: new Set(), pathLabel: 'estimate', constructLabel: 'r2', unsaved: false,
@@ -70,6 +71,7 @@ export const signature = () => ({
   data: JSON.stringify([state.project.codes, edit.usedIndicators(model()).size]) + dataId(state.project.raw),
   model: JSON.stringify(edit.structure(model())),
   settings: JSON.stringify(state.settings),
+  groups: JSON.stringify(state.project.comparison),
 });
 
 /** Yang berubah sejak hasil dihitung. */

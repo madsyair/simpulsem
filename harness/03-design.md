@@ -4,7 +4,7 @@
 antarmuka (utas utama)                     pekerja WebAssembly (1 sampai 6)
 main.js  ── state.js; model.js, data.js (murni)      R + engine.R
    │     ── layout.js (murni), canvas.js      web_estimate  → pls_model, estimate_pls
-   │     ── results.js, report.js             web_chunk     → bootstrap_chunk (potongan 100 sampel)
+   │     ── results.js, report.js             web_job       → run_job (potongan 100 sampel)
    └── engine.js ── pesan ────────────────▶   web_result    → bootstrap_summary, predict_pls,
         store.js (IndexedDB)                                   interpret_pls, display_tables
 ```
@@ -25,7 +25,9 @@ main.js  ── state.js; model.js, data.js (murni)      R + engine.R
 | FR-017 | `fit_interactions()`, `module-moderation.R`, `addInteraction()`, `slopes.js` |
 | FR-018 | `model$lower`, `fit_matrix()`, `addHigher()` |
 | FR-019 | `excel.js`, `image.js` |
-| FR-020 | `modules.R`, `module-*.R`, `state.js`, `toolbar.js`, `model-view.js`, `data-view.js` |
+| FR-020 | `modules.R`, `registry.R`, `module-*.R`, `test-architecture.R` (ADR-008), `state.js`, `toolbar.js`, `model-view.js`, `data-view.js` |
+| FR-021 | `groups.R`, `compare_groups()`, `module-groups.R`, `groups.js` |
+| FR-022 | `ipma.R`, `module-ipma.R`, `ipma.js` |
 | FR-013 | `manifest.webmanifest`, `desktop/main.cjs` |
 
 Aturan: inti statistik tidak mengenal web dan hanya memakai R dasar; antarmuka tidak menghitung statistik dan tidak menyimpan ambang; galat untuk pengguna memakai kelas `simpulsem_user_error`; setiap tabel didefinisikan sekali di satu `module-*.R`.

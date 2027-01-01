@@ -39,7 +39,7 @@ async function shoot(browser, language) {
   await page.addInitScript((value) => localStorage.setItem('simpulsem.language', value), language);
   await page.goto(`http://127.0.0.1:${PORT}`);
   const take = async (name, marks) => { await hideToast(page); await capture(page, language, name, marks); };
-  const finished = () => page.waitForFunction(() => /finished|selesai/.test(document.querySelector('#guide-text').textContent), null, { timeout: 120000 });
+  const finished = () => page.waitForFunction(() => /finished|selesai/.test(document.querySelector('#guide-text').textContent), null, { timeout: 400000 });
 
   await take('01', ['.choose-csv', '#load-example', '#language']);
   await page.setInputFiles('#csv-input', path.join(target, 'survey.csv'));
@@ -107,6 +107,23 @@ async function shoot(browser, language) {
   await take('15', ['#higher-list', '#higher-name', '#higher-form button']);
   await page.click('#higher-form button');
   await take('16', [`.construct[data-name="${whole}"]`, '#toolbar button[aria-pressed]', '#toolbar details']);
+
+  // Kembali ke model tanpa higher-order construct dan interaksi, lalu kelompok dan IPMA.
+  await page.click('#undo');
+  await page.click('#undo');
+  await page.keyboard.press('Escape');
+  await page.selectOption('#group-column', 'Class');
+  await page.selectOption('#ipma', '1-5');
+  await page.locator('#ipma').evaluate((node) => node.scrollIntoView({ block: 'end' }));
+  await take('17', ['#group-column', '#group-pair', '#ipma']);
+  await page.click('#guide-action');
+  await finished();
+  await page.click('#guide-action');
+  await scrollTo('#table-group_micom');
+  await take('18', ['#table-group_micom .table-wrap', '#table-group_paths .table-wrap']);
+  await scrollTo('#table-ipma .slopes');
+  await take('19', ['#table-ipma svg']);
+  await model();
 
   const rows = Array.from({ length: 40 }, (_, i) => [0, 1, 2, 3].map((k) => ['STS', 'TS', 'S', 'SS'][(i * (k + 1) + (i % 3) * k) % 4]).join(','));
   rows[3] = 'STS,TS,Setju,S';

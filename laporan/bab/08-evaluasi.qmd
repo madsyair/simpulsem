@@ -1,0 +1,243 @@
+# Evaluasi {#sec-evaluasi}
+
+```{r}
+#| include: false
+ev_maks <- function(a, b) max(abs(a - b))
+ev_ilmiah <- function(x) {
+  pangkat <- floor(log10(x))
+  paste0(ang(x / 10^pangkat, 1), " × 10^", sub("-", "\u2212", pangkat), "^")
+}
+b <- h$banding
+ev_terbit <- data.frame(
+  besaran = c("Koefisien jalur", "R²", "Weight formatif", "Moderasi", "MICOM"),
+  sumber = c(rep("SmartPLS 4", 4), "Artikel MICOM"),
+  n = c(nrow(b$jalur), nrow(b$r2), nrow(b$weight), nrow(b$moderasi), 3L * nrow(b$micom)),
+  selisih = c(ev_maks(b$jalur$simpulsem, b$jalur$terbit), ev_maks(b$r2$simpulsem, b$r2$terbit), ev_maks(b$weight$simpulsem, b$weight$terbit),
+              ev_maks(b$moderasi$simpulsem, b$moderasi$terbit),
+              ev_maks(unlist(b$micom[c("c", "rerata", "varians")]), unlist(b$micom[c("c_terbit", "rerata_terbit", "varians_terbit")]))),
+  batas = c(rep(0.0005, 4), 0.00005)
+)
+ev_cocok <- all(ev_terbit$selisih <= ev_terbit$batas + 1e-9)
+ev_int <- c(b$interval$bawah - b$interval$bawah_terbit, b$interval$atas - b$interval$atas_terbit)
+ev_pred <- c(b$prediksi$pls - b$prediksi$pls_terbit, b$prediksi$lm - b$prediksi$lm_terbit)
+# Banyaknya uji dihitung dari file ujinya.
+ev_hitung <- function(pola, file) sum(vapply(file, function(f) sum(grepl(pola, readLines(f, encoding = "UTF-8"))), 0L))
+ev_uji <- c(
+  r = ev_hitung("^test_that\\(", list.files("../tests/testthat", "^test-.*\\.R$", full.names = TRUE)),
+  js = ev_hitung("^test\\(", list.files("../tests/js", "\\.mjs$", full.names = TRUE)),
+  browser = ev_hitung("^test\\(", "../e2e/app.test.mjs"),
+  desktop = ev_hitung("^test\\(", "../e2e/desktop.test.mjs")
+)
+# Waktu browser berisi nol selama potret.mjs belum dijalankan.
+ev_detik <- function(x) if (isTRUE(x > 0)) paste(ang(x, 0), "detik") else "belum diukur"
+ev_nfr1 <- isTRUE(waktu$moderasi > 0) && waktu$moderasi < 60
+```
+
+Aplikasi statistik dapat salah dengan cara yang tidak kelihatan: layarnya rapi, angkanya masuk akal, tetapi keliru. Karena itu, bab ini tidak menanyakan apakah aplikasinya bekerja, melainkan apa yang akan terlihat seandainya aplikasi itu salah. Ukurannya sudah ditetapkan di @sec-ukuran sebelum hasilnya dibaca.
+
+## Cara menilai {#sec-ev-cara}
+
+Misalkan sebuah timbangan hendak diperiksa. Anak timbangan yang beratnya sudah diketahui memberi bukti paling langsung, tetapi hanya untuk berat itu. Membandingkannya dengan timbangan lain memberi bukti untuk berat apa pun, tetapi kedua timbangan dapat keliru bersama. Menimbang dua kali lalu melihat apakah hasilnya tetap hanya menunjukkan kestabilan, bukan kebenaran. Setiap cara menutup kelemahan cara lain, dan evaluasi ini memakai gagasan yang sama (@tbl-ev-bukti).
+
+| Jenis bukti | Kekuatannya | Kelemahannya |
+|:-------|:---------|:---------|
+| Angka terbit | Berasal dari program dan orang lain | Hanya untuk satu kumpulan data, dan sudah dibulatkan |
+| Paket cSEM dan seminr | Dapat dipakai pada model lain | Definisinya kadang berbeda |
+| Implementasi pembanding | Memakai sampel acak yang sama, sehingga angkanya harus sama | Ditulis agen sejenis dari uraian yang sama |
+| Simulasi | Jawaban yang benar diketahui | Hanya berlaku untuk keadaan yang disimulasikan |
+| Uji otomatis | Diulang setiap kode berubah | Hanya menangkap kesalahan yang terpikirkan |
+
+: Jenis bukti yang dipakai dan kelemahannya. {#tbl-ev-bukti}
+
+## Ketepatan terhadap angka terbit {#sec-ev-terbit}
+
+Model reputasi perusahaan dipakai dalam buku @hair2022, dan hasilnya dihitung penerbit dengan SmartPLS 4 [@smartpls4]. Artikel MICOM memakai data yang sama untuk dua kelompok pelanggan [@henseler2016]. Dengan begitu, hasil SimpulSEM dapat disandingkan tanpa menjalankan SmartPLS.
+
+### Angka yang harus sama
+
+Estimasi titik tidak mengandung pengacakan. Data dan modelnya sama, jadi jawabannya harus sama. Namun, angka terbit hanya memuat tiga atau empat desimal. Misalnya, angka terbit 0,25 dengan dua desimal dapat berasal dari nilai apa pun antara 0,245 dan 0,255. Karena itu, selisih sampai setengah satuan desimal terakhir tidak dapat dibedakan dari pembulatan, dan itulah batas pada @tbl-ev-terbit.
+
+```{r}
+#| label: tbl-ev-terbit
+#| tbl-cap: "Selisih terbesar terhadap angka terbit, sebelum hasil SimpulSEM dibulatkan."
+ev_tampil <- ev_terbit
+ev_tampil$selisih <- ang(ev_terbit$selisih, 6)
+ev_tampil$batas <- ang(ev_terbit$batas, 6)
+ev_tampil$n <- as.character(ev_tampil$n)
+tabel(ev_tampil, c("Besaran", "Sumber", "Banyak angka", "Selisih terbesar", "Batas pembulatan"))
+```
+
+`r if (ev_cocok) paste("Semua", sum(ev_terbit$n), "angka itu berada di dalam batas pembulatannya.") else "Tidak semua angka berada di dalam batas pembulatannya."` Kecocokan pada banyak angka sekaligus lebih meyakinkan daripada pada satu angka, karena kesalahan dalam *weight* akan merambat ke jalur dan R². Rincian moderasi dan MICOM ada di @tbl-tl-banding-mod dan @tbl-tl-banding-micom. Uji `test-published.R` juga mencakup *loading*, f², *total effect*, *indirect effect*, VIF, serta beberapa nilai reliabilitas dan HTMT. Khusus *loading*, toleransinya 0,001, dua kali batas pembulatan, sehingga buktinya sedikit lebih lemah.
+
+### Angka yang hanya dapat berdekatan: interval
+
+Interval *bootstrap* berbeda sifatnya. Bila dua orang melempar koin 100 kali, yang satu mungkin mendapat 48 gambar dan yang lain 53, padahal koinnya sama. Interval dihitung dari sampel acak, jadi dua program dengan sampel berbeda memberi batas yang berbeda sedikit. @tbl-ev-interval menyandingkan ketiga belas jalur.
+
+```{r}
+#| label: tbl-ev-interval
+#| tbl-cap: "Interval bootstrap 95% koefisien jalur: SimpulSEM dan angka terbit SmartPLS 4."
+tabel(b$interval, c("Jalur", "Bawah", "Terbit", "Atas", "Terbit"))
+```
+
+Selisih terbesarnya `r ang(max(abs(ev_int)))` dan rata-ratanya `r ang(mean(abs(ev_int)))`. Sebagai pembanding, *standard error* jalur-jalur itu berkisar dari `r ang(min(t1$paths$se))` sampai `r ang(max(t1$paths$se))`. Kesimpulan signifikan atau tidak `r if (all((b$interval$bawah <= 0 & b$interval$atas >= 0) == (b$interval$bawah_terbit <= 0 & b$interval$atas_terbit >= 0))) "sama pada semua jalur" else "tidak sama pada semua jalur"`.
+
+Pengacakan saja belum menjelaskan selisih sebesar itu. Dalam percobaan tambahan untuk laporan ini, *random seed* diganti dari 123 menjadi 456, dan batas interval bergeser paling banyak `r ang(h$uji_benih)`. Penyebab lain yang diduga adalah cara menghitungnya. SimpulSEM memakai interval persentil, yang langsung mengambil urutan ke-2,5% dan ke-97,5% dari hasil sampel ulang. Angka terbit memakai interval berkoreksi bias, yang menggeser kedua urutan itu bila bagian hasil sampel ulang di bawah taksiran asli bukan separuh [@efron1987]. Dugaan ini diuji dengan mengenakan koreksi bias pada sampel yang sama. Selisih rata-rata turun dari `r ang(h$uji_interval["percentile", "rerata"], 4)` menjadi `r ang(h$uji_interval["bias_corrected", "rerata"], 4)`, dan selisih terbesar dari `r ang(h$uji_interval["percentile", "terbesar"], 4)` menjadi `r ang(h$uji_interval["bias_corrected", "terbesar"], 4)`. Jadi, perbedaan metode menjelaskan sebagian selisih. Sisa terbesarnya masih di atas pergeseran akibat satu kali ganti *random seed*, sehingga penyebabnya belum sepenuhnya diketahui.
+
+### Angka yang hanya dapat berdekatan: PLSpredict
+
+PLSpredict membagi responden menjadi kelompok secara acak, sehingga RMSE-nya juga berubah sedikit setiap kali dijalankan. Perbandingannya ada di @tbl-td-smartpls. Selisih terbesarnya `r ang(max(abs(ev_pred)))` pada RMSE yang besarnya antara `r ang(min(b$prediksi$pls_terbit), 1)` dan `r ang(max(b$prediksi$lm_terbit), 1)`, dan PLS tetap lebih baik daripada LM pada ketiga indikator.
+
+Ada satu dugaan yang tidak bertahan utuh. RMSE PLS aplikasi sedikit lebih besar daripada angka terbit, dan pengembang menduga bahwa SmartPLS ikut menilai sel kosong yang sudah diisi rata-rata. Percobaan dengan cara itu memang mendekatkan RMSE PLS cusl_1 ke angka terbit (dari `r ang(h$uji_rmse$pls[1])` menjadi `r ang(h$uji_rmse$pls_semua_sel[1])`, angka terbit `r ang(h$uji_rmse$pls_terbit[1])`), tetapi justru menjauhkan RMSE LM (dari `r ang(h$uji_rmse$lm[1])` menjadi `r ang(h$uji_rmse$lm_semua_sel[1])`, angka terbit `r ang(h$uji_rmse$lm_terbit[1])`). Penyebab selisihnya dengan demikian belum diketahui pasti. SimpulSEM tetap hanya menilai jawaban yang teramati.
+
+## Kesesuaian dengan program lain {#sec-ev-paket}
+
+Angka terbit hanya ada untuk satu kumpulan data. Untuk model lain, hasil SimpulSEM disandingkan dengan program yang ditulis orang lain dan dengan implementasi yang ditulis terpisah.
+
+### cSEM dan seminr
+
+@tbl-ev-csem memuat selisih terbesar antara SimpulSEM dan cSEM [@csem] pada data reputasi. Setiap baris mencakup *weight*, *loading*, koefisien jalur, R², dan f² sekaligus.
+
+```{r}
+#| label: tbl-ev-csem
+#| tbl-cap: "Selisih terbesar terhadap cSEM pada data reputasi perusahaan."
+ev_csem <- b$csem[c("metode", "skema", "selisih_maks")]
+ev_csem$selisih_maks <- vapply(ev_csem$selisih_maks, ev_ilmiah, "")
+tabel(ev_csem, c("Metode", "Weighting scheme", "Selisih terbesar"))
+```
+
+Selisihnya bukan nol karena kedua program menghitung secara berulang dan berhenti ketika perubahan sudah sangat kecil. Selisih sekecil ini tidak akan terlihat pada tabel tiga desimal. cSEM juga menjadi pembanding MICOM langkah 2 dan 3, IPMA, dan SRMR pada data simulasi.
+
+Paket seminr [@seminr] menjadi pembanding *Cronbach's alpha*, rho_A, rho_C, AVE, HTMT, dan *higher-order construct*. Kedua paket tidak selalu memakai definisi yang sama. Pada uji pertama, f² SimpulSEM tidak cocok dengan seminr. Penyebabnya perbedaan definisi, sehingga pembandingnya dipindahkan ke cSEM dan hitungan tangan. Untuk *bootstrap* MGA, cSEM memakai rumus yang berbeda sehingga tidak dijadikan patokan (@sec-teori-lanjut).
+
+### Implementasi pembanding
+
+Pada perbandingan kelompok, hampir semua angka bergantung pada pengacakan. Bila dua program hanya memberi p value yang berdekatan, kesalahan kecil dapat bersembunyi di balik derau. Jalan keluarnya adalah memberi kedua program sampel yang sama. Ibarat dua pemain menerima urutan kartu yang sama, perbedaan hasil hanya dapat berasal dari cara bermainnya.
+
+Agen 1c menulis implementasi pembanding untuk F-11 sampai F-14 dari uraian algoritmanya saja, tanpa melihat engine SimpulSEM. Uji `test-reference.R` lalu memberi kedua program nomor baris permutasi dan *bootstrap* yang sama. Ada dua keadaan yang dicoba: kelompok timpang 100 lawan 50 dengan *Mode A*, dan kelompok seimbang dengan *Mode B* dan *missing value*. Menurut `harness/reviews/putaran-v0.3.md`, selisih statistiknya paling besar 4 × 10^−7^, sedangkan p value permutasinya sama persis.
+
+Kecocokan ini berarti kode sesuai dengan algoritma yang ditulis, bukan bahwa algoritmanya pasti benar. Bila agen 1b salah menafsirkan literatur, kedua program akan salah dengan cara yang sama. Karena itu, statistik MICOM juga dibandingkan dengan angka terbit. Untuk *permutation test* dan *bootstrap* MGA, angka terbit seperti itu belum ditemukan.
+
+## Kesesuaian dengan ramalan teori {#sec-ev-taraf}
+
+Uji statistik dengan taraf 5% mengandung janji: bila sebenarnya tidak ada perbedaan, uji itu hanya keliru menemukan perbedaan pada sekitar 5 dari 100 kali. Janji ini dapat diperiksa dengan simulasi. Data kedua kelompok dibuat dari populasi yang sama, ujinya dijalankan berkali-kali, lalu penolakannya dihitung. Agen 2c melakukannya tanpa membaca kode engine (@tbl-ev-taraf).
+
+| Uji | Kelompok | Penolakan | Yang dijanjikan |
+|:---------|:-------|:-------|:-------|
+| MICOM langkah 2 dan 3, *permutation test* | 100/100 dan 160/40 | 4,0% sampai 5,1% | 5% |
+| *Bootstrap* MGA | 100/100 | 3,6% | 5% |
+| *Bootstrap* MGA | 160/40 | 8,5% | 5% |
+
+: Penolakan keliru pada simulasi tanpa perbedaan (sumber: `harness/reviews/putaran-v0.3.md`). {#tbl-ev-taraf}
+
+Ketiga uji permutasi menepati janjinya. *Bootstrap* MGA tidak, ketika ukuran kelompoknya timpang: penolakan kelirunya 8,5%. Hal ini sejalan dengan teorinya. Permutasi membangun pembanding dari keadaan tanpa perbedaan, sedangkan *bootstrap* MGA hanya membandingkan sebaran kedua kelompok, termasuk bias kecil pada kelompok yang sedikit anggotanya. Karena itu, aplikasi memakai *permutation test* sebagai uji utama dan *bootstrap* MGA sebagai pendamping.
+
+Ramalan lain diperiksa oleh uji otomatis. PLSc harus mendekati koefisien populasi pada 20.000 responden buatan, Q² harus mendekati nol bila tidak ada hubungan, dan jalur yang sebenarnya nol harus jarang dinyatakan signifikan. Simulasinya pendek agar dapat dijalankan setiap kali kode berubah. Simulasi seperti itu dapat menemukan penyimpangan besar, tetapi tidak dapat memastikan bahwa penyimpangan kecil tidak ada.
+
+## Pengujian otomatis {#sec-ev-uji}
+
+Bukti di atas berlaku untuk kode pada hari bukti itu dikumpulkan. Satu perubahan kecil dapat merusaknya. Uji otomatis mengulang sebagian besar pemeriksaan tersebut setiap kali kode berubah. Jumlah pada @tbl-ev-uji dihitung dari file uji.
+
+```{r}
+#| label: tbl-ev-uji
+#| tbl-cap: "Banyaknya uji otomatis menurut tempat berjalannya."
+tabel(data.frame(
+  tempat = c("Engine R", "Logika antarmuka", "Browser", "Desktop"),
+  n = as.character(ev_uji),
+  isi = c("Rumus, data, model, penilaian, jembatan web, arsitektur", "Model, tata letak, project file, bahasa",
+          "Alur lengkap dari file sampai laporan, papan ketik, tanpa internet", "Menghitung tanpa internet dan menyimpan pekerjaan")
+), c("Tempat", "Banyak uji", "Yang diperiksa"))
+```
+
+Ketika bab ini ditulis (1 Januari 2027), uji engine R, logika antarmuka, dan browser dijalankan, dan semuanya lulus tanpa ada yang dilewati. Uji browser dijalankan sebelum penyesuaian terakhir pada tata letak kanvas. Uji desktop memerlukan aplikasi yang sudah dikemas. Uji itu dijalankan alur kerja rilis di Windows, macOS, dan Linux, tetapi belum untuk versi `r h$versi` karena versi ini belum dirilis.
+
+Banyaknya uji tidak sama dengan kekuatannya. Seperti diuraikan di @sec-vmodel, 14 dari 31 kerusakan yang sengaja dibuat masih lolos pada putaran kedua versi 0.1. Celah yang dilaporkan saat itu sudah ditutup dengan uji baru, tetapi uji mutasi tidak diulang untuk seluruh engine. Bagian kode yang rusak tanpa ketahuan uji masih mungkin ada.
+
+## Kinerja {#sec-ev-kinerja}
+
+Satu estimasi model reputasi selesai dalam `r ang(h$waktu_estimasi, 3)` detik. Pekerjaan yang berat adalah mengulangnya. *Bootstrapping* 5.000 sampel berarti menghitung model itu 5.000 kali. Perbandingan kelompok menambah 5.000 kali untuk setiap kelompok, lalu 5.000 permutasi yang masing-masing menghitung dua kelompok. Totalnya sekitar 25.000 estimasi (@tbl-ev-waktu).
+
+```{r}
+#| label: tbl-ev-waktu
+#| tbl-cap: "Waktu hitung pada mesin penyusun laporan."
+tabel(data.frame(
+  kerja = c("Bootstrapping 5.000 sampel, 8 konstruk", "Analisis lengkap dengan perbandingan kelompok dan IPMA",
+            "Analisis lengkap dengan perbandingan kelompok dan IPMA", "Model moderasi, 9 konstruk, 5.000 sampel"),
+  tempat = c("R, satu core", "R, satu core", paste("Browser,", waktu$inti, "core"), paste("Browser,", waktu$inti, "core")),
+  lama = c(ev_detik(h$waktu_bootstrap), ev_detik(h$waktu_kelompok), ev_detik(waktu$utama), ev_detik(waktu$moderasi))
+), c("Pekerjaan", "Tempat", "Waktu"))
+```
+
+NFR-001 meminta 5.000 sampel untuk delapan konstruk dalam waktu kurang dari 60 detik. Di R, batas itu `r if (h$waktu_bootstrap < 60) "terpenuhi" else "terlampaui"`. Di browser, pengukuran terdekat adalah model moderasi, yang lebih berat karena memuat sembilan konstruk dan satu interaksi; hasilnya `r if (!isTRUE(waktu$moderasi > 0)) "belum tersedia ketika naskah ini dirakit" else if (ev_nfr1) "juga di bawah 60 detik" else "di atas 60 detik"`. Analisis dengan kelompok tidak termasuk batas itu karena pekerjaannya sekitar lima kali lebih banyak. `r if (isTRUE(waktu$utama > h$waktu_kelompok)) paste0("Analisis itu memerlukan sekitar ", ang(waktu$utama / 60, 0), " menit di browser, ", ang(waktu$utama / h$waktu_kelompok, 0), " kali lebih lama daripada di R. Ini harga yang dibayar untuk menghapus server hitung, dan pengguna perlu diberi tahu sebelum memulainya.")`
+
+Waktu ini diukur satu kali, pada satu mesin dengan `r h$inti` *core* yang juga menjalankan pekerjaan lain, sehingga angkanya kasar. Percepatan pada laptop dengan lebih banyak *core* belum diukur.
+
+## Hasil tinjauan agen {#sec-ev-tinjauan}
+
+Uji otomatis menjawab pertanyaan yang sudah terpikirkan. Agen pemeriksa dipakai untuk mencari pertanyaan yang belum terpikirkan. @tbl-ev-tinjauan merangkum hasil setiap putaran dari `harness/reviews/` dan `harness/STATE.md`.
+
+| Versi | Putaran | Temuan berat | Yang paling menentukan |
+|:---|:---|:-------|:--------------|
+| 0.1 | 1 | 6 *blocker* unik dan beberapa *major* | Kode −99 dihitung sebagai jawaban; hasil data lama tampil untuk data baru; pekerjaan mudah hilang |
+| 0.1 | 2 | 5 *blocker* dan beberapa *major* | Aturan tanda yang baru menaikkan galat tipe I; dua analisis dapat tercampur |
+| 0.1 | 3 | 1 *blocker*, 4 *major* | Nilai kosong dari JavaScript berubah menjadi NA, sehingga skrip R unduhan rusak |
+| 0.2 | 1 | 2 *blocker*, 14 *major* | Komponen senama dengan indikator memberi angka salah; gambar dengan interaksi rusak |
+| 0.2 | 2 | 1 *major* | *Indirect effect* keliru disebut bersyarat |
+| 0.3 | 1 | *Blocker* dan *major* | Konstruk berarah tidak stabil dinyatakan setara; kegagalan *bootstrap* kelompok tidak dilaporkan |
+| 0.3 | 2 | 1 *major* | Temuan kelompok hilang bila hanya data gabungan yang tidak layak |
+| 0.3 | 3 | Tidak ada (2 *minor*) | Saran jumlah sampel dan cakupan uji arsitektur |
+| 0.3 | Pemeriksaan laporan | 1 *blocker*, beberapa *major* | IPMA yang ditahan membuat seluruh hasil gagal tampil di browser |
+
+: Temuan berat pada setiap putaran tinjauan. {#tbl-ev-tinjauan}
+
+Kisah tanda konstruk paling banyak memberi pelajaran. Arah skor PLS boleh dibalik tanpa mengubah kecocokan model, seperti peta yang arah utaranya boleh digambar ke atas atau ke bawah: jarak antarkota tetap sama. Pada putaran pertama ditemukan bahwa arah itu dapat berbalik dari satu *bootstrap sample* ke sampel lain, sehingga intervalnya terlalu lebar. Perbaikannya memaksa setiap sampel searah dengan hasil asli. Pada putaran kedua, dua pemeriksa menemukan bahwa paksaan tersebut menjauhkan interval dari nol, sehingga jalur yang sebenarnya nol terlalu sering dinyatakan signifikan. Aturannya kemudian diganti lagi dan dijaga dengan simulasi. Perbaikan dapat melahirkan kesalahan baru, dan itulah alasan putaran tinjauan diulang.
+
+Menulis laporan ini juga berfungsi sebagai tinjauan. Ketika PLSpredict harus dijelaskan langkah demi langkah, terlihat bahwa kode tetap memakai *fold* yang tidak konvergen. Ketika arsitekturnya digambar, terlihat bahwa lapisan engine saling bergantung dua arah. Keduanya sudah diperbaiki dan diberi uji.
+
+Untuk 0.3, putaran kedua memastikan bahwa penataan lapisan engine tidak mengubah hasil hitung pada lima model, kecuali *p value* langkah 3 MICOM yang memang sengaja diubah, tetapi masih menemukan satu *major* dan lima *minor*. Semuanya sudah diperbaiki disertai uji. Putaran ketiga menyatakan perubahan ini lolos: temuan putaran kedua tertutup dan hasil hitung tidak berubah. Dua temuan *minor* baru dari putaran itu diperbaiki sesudahnya. Pemeriksaan laporan sesudah putaran ketiga masih menemukan satu *blocker* di jembatan web: bila IPMA ditahan, seluruh hasil gagal tampil di browser. Kesalahan itu sudah diperbaiki, diberi uji, dan diperiksa ulang.
+
+## Pemenuhan kebutuhan {#sec-ev-kebutuhan}
+
+Dalam @tbl-ev-fr, status "terpenuhi" berarti kriteria penerimaannya punya bukti yang dapat diulang, sedangkan "sebagian" berarti ada bagian kriteria yang belum dibuktikan. Nama file merujuk ke `tests/testthat/` dan `e2e/`.
+
+| Kebutuhan | Bukti | Status |
+|:-------------|:--------------------|:-----|
+| FR-001, FR-019 Membaca CSV dan Excel, PNG | `test-data.R`, uji browser | terpenuhi |
+| FR-002 Kanvas | `test-model.R`, uji browser dengan papan ketik | terpenuhi |
+| FR-003 Estimasi PLS | @tbl-ev-terbit, @tbl-ev-csem | terpenuhi |
+| FR-004 PLSc | @tbl-ev-csem | terpenuhi |
+| FR-005, FR-006 Mutu model | `test-estimate.R`, `test-published.R` | terpenuhi |
+| FR-007 *Bootstrapping* | `test-resampling.R`, @tbl-ev-interval | terpenuhi |
+| FR-008 PLSpredict | Uji kebocoran di `test-resampling.R` | terpenuhi |
+| FR-009 Pemeriksaan silang cSEM | `test-estimate.R`; tidak tersedia untuk *higher-order construct* | sebagian |
+| FR-010 Penilaian berbahasa sehari-hari | `test-report.R`; beberapa ambang buatan sendiri | sebagian |
+| FR-011 Laporan dan skrip R | `test-report.R`, `test-advanced.R` | terpenuhi |
+| FR-012 WebAssembly | `test-webapp.R`, uji browser tanpa internet | terpenuhi |
+| FR-013 Desktop | Uji desktop pada alur rilis; belum untuk 0.3 | sebagian |
+| FR-014 Paralel | Hasil satu dan dua *core* identik | terpenuhi |
+| FR-015 Mudah dipakai | Uji browser; belum ada uji dengan mahasiswa | sebagian |
+| FR-016 Dwibahasa | `test-language.R`, uji browser | terpenuhi |
+| FR-017, FR-018 Moderasi, *higher-order construct* | `test-advanced.R` | terpenuhi |
+| FR-020 Modular | `test-architecture.R`, @sec-modularitas | terpenuhi |
+| FR-021, FR-022 Kelompok, IPMA | `test-groups.R`, `test-reference.R` | terpenuhi |
+| NFR-002 Data tetap di perangkat | CSP (@sec-perancangan), uji tanpa internet | terpenuhi |
+| NFR-003 Beban server | Server hanya membagikan file statis | terpenuhi |
+
+: Pemenuhan kebutuhan versi 0.3. {#tbl-ev-fr}
+
+NFR-001 dinilai terpisah karena bergantung pada pengukuran waktu: `r if (ev_nfr1 && h$waktu_bootstrap < 60) "terpenuhi pada mesin yang diukur, baik di R maupun di browser" else if (h$waktu_bootstrap < 60) "baru terpenuhi di R" else "belum terpenuhi"`. FR-010 berstatus sebagian karena kriterianya meminta ambang bersumber. Beberapa ambang ditetapkan pengembang, belum dari literatur: batas 0,8 untuk uji MICOM yang kurang peka (`WEAK_COMPOSITION`), jalur terkuat 0,25 untuk ukuran sampel kelompok (`GROUP_PATH_LIMIT`), rasio ukuran kelompok 2 (`GROUP_RATIO`), dan 5% jawaban di luar skala untuk IPMA (`STRAY_SHARE`).
+
+## Ancaman terhadap kesahihan {#sec-ev-ancaman}
+
+Kesimpulan bab ini dapat keliru lewat beberapa jalan.
+
+**Pembandingnya tidak langsung.** SmartPLS tidak pernah dijalankan dalam proyek ini. Pembandingnya angka terbit untuk satu kumpulan data. Pilihan pengaturan lain di SmartPLS, misalnya penanganan *missing value* yang berbeda, belum diperiksa.
+
+**Ada gabungan fitur tanpa pembanding luar.** PLSc dan *higher-order construct* dalam perbandingan kelompok dapat dijalankan, tetapi angkanya belum dibandingkan dengan program lain. Implementasi pembanding hanya mencakup model biasa. Hasil gabungan seperti itu sebaiknya diperiksa ulang sebelum dipublikasikan.
+
+**Pemeriksanya sejenis.** Agen penulis dan agen pemeriksa adalah model bahasa besar. Pemisahan bahan mengurangi kemungkinan kesalahan yang sama, tetapi tidak menghapusnya. Beberapa naskah asli juga tidak berhasil dibuka, sehingga sebagian teori dibaca lewat dokumentasi dan kode paket lain.
+
+**Penggunanya belum dicoba.** Belum ada mahasiswa atau dosen yang diamati ketika memakai aplikasi. Uji browser memastikan tombolnya bekerja, bukan bahwa orang memahami apa yang harus ditekan atau bagaimana membaca hasilnya.
+
+**Lingkungannya terbatas.** Uji browser hanya memakai Chromium. Firefox dan Safari belum diuji, begitu pula ponsel sungguhan, pembaca layar, dan paket macOS untuk Intel. Kinerja diukur pada satu mesin.
+
+Dengan batas-batas itu, bukti yang terkumpul mendukung pernyataan berikut: untuk model PLS-SEM yang lazim, dengan data seperti data uji, SimpulSEM menghitung angka yang sama dengan sumber yang dapat diperiksa. Pernyataan bahwa aplikasi ini mudah dipakai mahasiswa belum punya bukti yang setara.

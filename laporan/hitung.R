@@ -1,0 +1,99 @@
+# Menghitung semua angka yang dipakai laporan langsung dari engine SimpulSEM.
+# Jalankan dari akar repo: Rscript laporan/hitung.R
+# Teks laporan mengambil angka dari laporan/data/hasil.rds, tidak mengetiknya.
+suppressMessages(pkgload::load_all(".", quiet = TRUE))
+set_language("id")
+h <- list()
+data <- seminr::corp_rep_data
+data[data == -99] <- NA
+butir <- function(awalan, n) paste0(awalan, "_", seq_len(n))
+konstruk <- function(nama, indikator, mode = "reflective") list(name = nama, mode = mode, indicators = indikator)
+dasar <- list(
+  konstruk("QUAL", butir("qual", 8), "formative"), konstruk("PERF", butir("perf", 5), "formative"),
+  konstruk("CSOR", butir("csor", 5), "formative"), konstruk("ATTR", butir("attr", 3), "formative"),
+  konstruk("COMP", butir("comp", 3)), konstruk("LIKE", butir("like", 3)), konstruk("CUSA", "cusa"), konstruk("CUSL", butir("cusl", 3))
+)
+penggerak <- c("QUAL", "PERF", "CSOR", "ATTR")
+jalur <- c(lapply(penggerak, c, "COMP"), lapply(penggerak, c, "LIKE"),
+           list(c("COMP", "CUSA"), c("LIKE", "CUSA"), c("COMP", "CUSL"), c("LIKE", "CUSL"), c("CUSA", "CUSL")))
+model <- pls_model(dasar, jalur)
+h$n <- nrow(data)
+h$waktu_estimasi <- system.time(fit <- estimate_pls(data, model))[["elapsed"]]
+h$iterasi <- fit$iterations
+h$waktu_bootstrap <- system.time(boot <- bootstrap_pls(fit, 5000, seed = 123))[["elapsed"]]
+h$gagal <- boot[c("failed", "inadmissible", "improper")]
+kelompok <- list(name = "servicetype", values = data$servicetype, first = "1", second = "2")
+h$waktu_kelompok <- system.time(h$utama <- run_analysis(data, model, list(bootstrap = 5000, seed = 123, ipma = "1-7"), group = kelompok))[["elapsed"]]
+moderasi <- pls_model(c(dasar, list(konstruk("SC", butir("switch", 4)))), c(jalur, list(c("SC", "CUSL"))), list(c("CUSA", "SC", "CUSL")))
+h$moderasi <- run_analysis(data, moderasi, list(bootstrap = 5000, seed = 123))
+reputasi <- pls_model(
+  c(dasar, list(list(name = "REPU", mode = "reflective", components = c("COMP", "LIKE")))),
+  c(lapply(penggerak, c, "REPU"), list(c("REPU", "CUSA"), c("REPU", "CUSL"), c("CUSA", "CUSL")))
+)
+h$higher <- run_analysis(data, reputasi, list(bootstrap = 5000, seed = 123))
+reflektif <- pls_model(dasar[5:8], list(c("COMP", "CUSA"), c("LIKE", "CUSA"), c("COMP", "CUSL"), c("LIKE", "CUSL"), c("CUSA", "CUSL")))
+h$plsc <- list(biasa = estimate_pls(data, reflektif), konsisten = estimate_pls(data, reflektif, consistent = TRUE))
+plsc_boot <- bootstrap_pls(h$plsc$konsisten, 5000, seed = 123)$tables$paths
+h$plsc_rinci <- list(
+  paths = data.frame(parameter = plsc_boot$parameter, biasa = unname(parameter_groups(h$plsc$biasa)$paths), konsisten = plsc_boot$estimate, bawah = plsc_boot$lower, atas = plsc_boot$upper),
+  reliabilitas = data.frame(konstruk = rownames(h$plsc$konsisten$reliability), h$plsc$konsisten$reliability, row.names = NULL)
+)
+h$plsc <- lapply(h$plsc, function(f) parameter_groups(f)$paths)
+
+# Angka terbit sebagai pembanding (sumbernya di tests/testthat/test-published.R).
+selisih <- function(butir, simpulsem, terbit) data.frame(butir, simpulsem = unname(simpulsem), terbit, selisih = round(unname(simpulsem), 3) - terbit)
+p <- parameter_groups(fit)
+h$banding <- list(
+  jalur = selisih(names(p$paths), p$paths, c(.430, .295, .059, .086, .380, .117, .178, .167, .146, .436, .006, .344, .505)),
+  r2 = selisih(c("COMP", "LIKE", "CUSA", "CUSL"), fit$r2[c("COMP", "LIKE", "CUSA", "CUSL")], c(.631, .558, .292, .562)),
+  weight = selisih(model$measured$item[1:21], p$weights[1:21], c(.202, .041, .106, -.005, .160, .398, .229, .190, .468, .177, .194, .340, .199,
+                                                                .306, .037, .406, .080, .416, .414, .201, .658))
+)
+fm <- estimate_pls(data, moderasi)
+ist <- fm$model$interactions$term
+h$banding$moderasi <- selisih(c("CUSA × SC → CUSL", "CUSA → CUSL", "f² interaksi", "Simple slope, SC −1 SD", "Simple slope, SC +1 SD"),
+                              c(fm$paths[ist, "CUSL"], fm$paths["CUSA", "CUSL"], fm$f2[ist, "CUSL"], simple_slopes(fm)[c(1, 3)]), c(-.071, .467, .014, .538, .396))
+m <- compare_groups(data, model, kelompok, list(bootstrap = 0))$micom
+m <- m[match(c("ATTR", "COMP", "CSOR", "CUSA", "CUSL", "LIKE", "PERF", "QUAL"), m$construct), ]
+h$banding$micom <- data.frame(
+  konstruk = m$construct, c = m$c, c_terbit = c(.9930, .9982, .9851, 1, .9999, .9998, .9795, .9608),
+  rerata = m$mean, rerata_terbit = c(-.0641, .0595, .0720, -.0967, -.0597, -.0542, -.0227, -.0098),
+  varians = m$variance, varians_terbit = c(.1938, .1386, -.1025, .2331, -.0662, .0155, .0418, .1580)
+)
+b <- h$utama$tables$paths
+h$banding$interval <- data.frame(
+  jalur = paste(b$from, "→", b$to), bawah = b$lower, bawah_terbit = c(.299, .162, -.048, -.016, .246, -.022, .067, .044, .012, .316, -.100, .236, .420),
+  atas = b$upper, atas_terbit = c(.558, .418, .164, .195, .500, .252, .284, .292, .279, .545, .114, .451, .584)
+)
+q <- h$utama$tables$prediction
+q <- q[q$construct == "CUSL", ]
+h$banding$prediksi <- data.frame(indikator = q$indicator, pls = q$rmse_pls, pls_terbit = c(1.300, 1.523, 1.531), lm = q$rmse_lm, lm_terbit = c(1.310, 1.542, 1.569))
+# Mengapa interval dan RMSE hanya berdekatan dengan angka terbit? Dua dugaan diuji.
+tarikan <- do.call(rbind, lapply(1:50, function(k) bootstrap_chunk(fit, k, 100, 123)))[, 1 + seq_along(p$paths)]
+koreksi <- t(vapply(seq_along(p$paths), function(j) { # interval bias-corrected (Efron, 1987, tanpa acceleration)
+  z0 <- qnorm(mean(tarikan[, j] < p$paths[j]))
+  quantile(tarikan[, j], pnorm(2 * z0 + qnorm(c(.025, .975))), names = FALSE)
+}, c(0, 0)))
+i <- h$banding$interval
+jauh <- function(bawah, atas) c(rerata = mean(abs(c(bawah - i$bawah_terbit, atas - i$atas_terbit))), terbesar = max(abs(c(bawah - i$bawah_terbit, atas - i$atas_terbit))))
+benih_lain <- bootstrap_pls(fit, 5000, seed = 456)$tables$paths
+h$uji_benih <- max(abs(c(benih_lain$lower - i$bawah, benih_lain$upper - i$atas)))
+h$uji_interval <- rbind(percentile = jauh(i$bawah, i$atas), bias_corrected = jauh(koreksi[, 1], koreksi[, 2]))
+terisi <- fit
+terisi$raw <- impute_mean(fit$raw)
+semua <- predict_pls(terisi, seed = 123)
+semua <- semua[semua$construct == "CUSL", ]
+h$uji_rmse <- cbind(h$banding$prediksi, pls_semua_sel = semua$rmse_pls, lm_semua_sel = semua$rmse_lm)
+# Selisih terbesar terhadap cSEM untuk setiap skema dan metode.
+h$banding$csem <- do.call(rbind, lapply(list(c("path", FALSE), c("factor", FALSE), c("centroid", FALSE), c("path", TRUE)), function(s) {
+  cek <- crosscheck_csem(estimate_pls(data, if (s[2]) reflektif else model, s[1], as.logical(s[2])))
+  data.frame(skema = s[1], metode = if (s[2]) "PLSc" else "PLS", selisih_maks = cek$max_difference)
+}))
+h$ukuran_kelompok <- c("1" = sum(data$servicetype == 1), "2" = sum(data$servicetype == 2))
+source("laporan/modular.R")
+h$modular <- ukur_modular()
+h$versi <- ENGINE_VERSION
+h$r <- R.version.string
+h$inti <- parallel::detectCores()
+saveRDS(h, "laporan/data/hasil.rds", version = 2)
+str(h, max.level = 2, give.attr = FALSE)

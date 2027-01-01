@@ -474,8 +474,11 @@ export class Canvas {
     const box = this.scene.getBBox();
     const { clientWidth, clientHeight } = this.board;
     if (!box.width || !clientWidth) return 1;
-    const zoom = Math.max(0.2, Math.min(1.25, (clientWidth - 60) / box.width, (clientHeight - 130) / box.height));
-    this.view = { zoom, x: clientWidth / 2 - (box.x + box.width / 2) * zoom, y: clientHeight / 2 - (box.y + box.height / 2) * zoom + 10 };
+    // Tombol di atas kanvas bisa menjadi dua baris di layar sempit.
+    const top = (this.board.parentElement.querySelector('.canvas-tools')?.offsetHeight ?? 0) + 25;
+    const bottom = 50;
+    const zoom = Math.max(0.2, Math.min(1.25, (clientWidth - 60) / box.width, (clientHeight - top - bottom) / box.height));
+    this.view = { zoom, x: clientWidth / 2 - (box.x + box.width / 2) * zoom, y: (top + clientHeight - bottom) / 2 - (box.y + box.height / 2) * zoom };
     this.applyView();
     return zoom;
   }

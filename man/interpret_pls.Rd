@@ -4,7 +4,13 @@
 \alias{interpret_pls}
 \title{Menilai hasil dalam bahasa sehari-hari}
 \usage{
-interpret_pls(fit, bootstrap = NULL, prediction = NULL, level = 0.95)
+interpret_pls(
+  fit,
+  bootstrap = NULL,
+  prediction = NULL,
+  level = 0.95,
+  extras = list()
+)
 }
 \arguments{
 \item{fit}{Hasil \code{\link[=estimate_pls]{estimate_pls()}}.}
@@ -14,11 +20,13 @@ interpret_pls(fit, bootstrap = NULL, prediction = NULL, level = 0.95)
 \item{prediction}{Hasil \code{\link[=predict_pls]{predict_pls()}} atau \code{NULL}.}
 
 \item{level}{Tingkat kepercayaan untuk menilai ukuran sampel.}
+
+\item{extras}{Hasil analisis tambahan: \code{groups} dari \code{\link[=compare_groups]{compare_groups()}} dan \code{ipma}.}
 }
 \value{
 Daftar temuan berisi \code{status} (\code{"ok"}, \code{"warn"}, \code{"bad"}, atau
 \code{"info"}), \code{title}, \code{text}, \code{table} (tabel yang terkait), dan \code{stage}
-(\code{"solution"}, \code{"measurement"}, \code{"structural"}, atau \code{"limits"}).
+(\code{"solution"}, \code{"measurement"}, \code{"structural"}, \code{"groups"}, atau \code{"limits"}).
 }
 \description{
 Penilaian mengikuti urutan baku: sah tidaknya solusi, model pengukuran,

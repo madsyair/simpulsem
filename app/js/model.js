@@ -68,8 +68,8 @@ export function pathProblem(model, from, to) {
   if (from === to) return t('A construct cannot point to itself.', 'Konstruk tidak bisa dihubungkan ke dirinya sendiri.');
   if (model.paths.some((p) => p[0] === from && p[1] === to)) return t(`The path ${from} → ${to} already exists.`, `Jalur ${from} → ${to} sudah ada.`);
   if (canReach(model, to, from)) {
-    return t(`${to} already affects ${from}. A path back would form a loop, which PLS-SEM does not allow.`,
-      `${to} sudah memengaruhi ${from}. Jalur balik akan membentuk loop, yang tidak didukung PLS-SEM.`);
+    return t(`There is already a route from ${to} to ${from}. A path back would form a loop, which PLS-SEM does not allow.`,
+      `Sudah ada rute dari ${to} ke ${from}. Jalur balik akan membentuk loop, yang tidak didukung PLS-SEM.`);
   }
   return null;
 }

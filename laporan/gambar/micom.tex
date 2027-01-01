@@ -1,0 +1,26 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{fontspec}\setmainfont{TeX Gyre Heros}\hyphenpenalty=10000\exhyphenpenalty=10000
+\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,fit,calc,backgrounds}
+\definecolor{biru}{HTML}{14506B}\definecolor{jingga}{HTML}{B04A00}\definecolor{abu}{HTML}{52636E}\definecolor{langit}{HTML}{E1EDF5}\definecolor{krem}{HTML}{FBF1DE}
+\tikzset{every node/.style={font=\small,align=center},
+ kotak/.style={draw=biru,fill=langit,rounded corners=3pt,minimum height=9mm,inner sep=5pt,text width=#1},kotak/.default=34mm,
+ putus/.style={draw=jingga,fill=krem,diamond,aspect=2.2,inner sep=1pt,text width=#1},putus/.default=26mm,
+ ujung/.style={draw=biru,fill=biru,text=white,rounded rectangle,minimum height=8mm,inner xsep=9pt},
+ data/.style={draw=abu,fill=white,trapezium,trapezium left angle=75,trapezium right angle=105,inner sep=4pt,text width=#1},data/.default=28mm,
+ garis/.style={-{Stealth[length=2.4mm]},draw=abu,line width=.8pt},balik/.style={garis,draw=jingga,dashed},ket/.style={font=\footnotesize,text=abu},
+ bingkai/.style={draw=abu,dashed,rounded corners=4pt,inner sep=7pt}}
+\begin{document}\begin{tikzpicture}[node distance=7mm and 9mm]
+\node[ujung](m){Dua kelompok};
+\node[kotak=50mm,below=of m](a){\textbf{Langkah 1}: indikator, pengodean, model, dan pengaturan sama (diperiksa pengguna)};
+\node[kotak=50mm,below=of a](b){\textbf{Langkah 2}: $c=\mathrm{cor}(Zw^{(1)},Zw^{(2)})$ pada data gabungan; bandingkan dengan $c^{*}$ permutasi};
+\node[putus=24mm,below=of b](c){$c<0$ atau $c^{*}<0$ sering?};
+\node[putus=24mm,below=of c](d){$p \le \alpha$?};
+\node[kotak=50mm,below=of d](e){\textbf{Langkah 3}: selisih rata-rata dan $\log$ rasio varians skor};
+\node[putus=24mm,below=of e](f){Keduanya $p>\alpha$?};
+\node[kotak=40mm,right=16mm of c](x){Arah tidak stabil: jalur tidak dibandingkan};
+\node[kotak=40mm,right=16mm of d](y){Tidak terpenuhi: jalur tidak dibandingkan};
+\node[kotak=40mm,right=16mm of f](z){Invariance parsial: jalur boleh dibandingkan};
+\node[kotak=50mm,below=of f](w){Invariance penuh: jalur boleh dibandingkan; penggabungan dipertimbangkan bila jalur juga tidak berbeda};
+\draw[garis](m)--(a);\draw[garis](a)--(b);\draw[garis](b)--(c);\draw[garis](c)--node[ket,left]{tidak}(d);\draw[garis](d)--node[ket,left]{tidak}(e);\draw[garis](e)--(f);\draw[garis](f)--node[ket,left]{ya}(w);
+\draw[garis](c)--node[ket,above]{ya}(x);\draw[garis](d)--node[ket,above]{ya}(y);\draw[garis](f)--node[ket,above]{tidak}(z);
+\end{tikzpicture}\end{document}

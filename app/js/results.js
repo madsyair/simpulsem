@@ -82,7 +82,7 @@ export function showResults(container, { output, diagram, changes }, actions) {
         element('p', { className: 'muted' }, t('Compare the direction with your hypothesis. Click a row to see the path on the canvas.', 'Cocokkan arahnya dengan hipotesis Anda. Klik baris untuk melihat jalurnya di kanvas.')), picture, element('p', { className: 'muted' }, report.dashedNote(output))),
       ...stages.map((stage) => element('section', { id: `stage-${stage}` }, element('h2', {}, report.stageText(stage)),
         element('ul', { className: 'findings' }, ...findings.filter((f) => f.stage === stage).map((f) => report.findingElement(f, openTable))),
-        ...tables.filter((table) => table.stage === stage).map((table) => tableSection(table, table.key === 'slopes' ? report.slopeCharts(output) : [])))),
+        ...tables.filter((table) => table.stage === stage).map((table) => tableSection(table, report.chartsFor(table, output))))),
       ...writingSection(output),
       element('section', { id: 'method' }, element('h2', {}, t('Method', 'Metode')), element('ul', {}, ...report.methodLines(output).map((line) => element('li', {}, line))),
         element('ul', { className: 'findings' }, ...findings.filter((f) => f.stage === 'limits').map((f) => report.findingElement(f)))))));

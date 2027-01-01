@@ -1,0 +1,24 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{fontspec}\setmainfont{TeX Gyre Heros}\hyphenpenalty=10000\exhyphenpenalty=10000
+\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,fit,calc,backgrounds}
+\definecolor{biru}{HTML}{14506B}\definecolor{jingga}{HTML}{B04A00}\definecolor{abu}{HTML}{52636E}\definecolor{langit}{HTML}{E1EDF5}\definecolor{krem}{HTML}{FBF1DE}
+\tikzset{every node/.style={font=\small,align=center},
+ kotak/.style={draw=biru,fill=langit,rounded corners=3pt,minimum height=9mm,inner sep=5pt,text width=#1},kotak/.default=34mm,
+ putus/.style={draw=jingga,fill=krem,diamond,aspect=2.2,inner sep=1pt,text width=#1},putus/.default=26mm,
+ ujung/.style={draw=biru,fill=biru,text=white,rounded rectangle,minimum height=8mm,inner xsep=9pt},
+ data/.style={draw=abu,fill=white,trapezium,trapezium left angle=75,trapezium right angle=105,inner sep=4pt,text width=#1},data/.default=28mm,
+ garis/.style={-{Stealth[length=2.4mm]},draw=abu,line width=.8pt},balik/.style={garis,draw=jingga,dashed},ket/.style={font=\footnotesize,text=abu},
+ bingkai/.style={draw=abu,dashed,rounded corners=4pt,inner sep=7pt}}
+\begin{document}\begin{tikzpicture}[node distance=7mm and 9mm]
+\node[kotak=34mm](gui){\textbf{Antarmuka} (JavaScript)\\\texttt{main.js, model-view.js, toolbar.js, canvas.js}};
+\node[kotak=34mm,right=14mm of gui](st){\textbf{Keadaan}\\\texttt{state.js}, \texttt{model.js}\\Undo, kesegaran hasil};
+\node[kotak=34mm,right=14mm of st](has){\textbf{Hasil}\\\texttt{results.js, report.js, slopes.js, ipma.js}};
+\node[kotak=44mm,below=14mm of st](eng){\textbf{Penghubung}\\\texttt{engine.js}: membagi pekerjaan};
+\node[kotak=34mm,below left=14mm and 2mm of eng](w0){\textbf{Pekerja utama}\\R 4.6 (WebAssembly)};
+\node[kotak=34mm,below right=14mm and 2mm of eng](w1){\textbf{Pekerja 2 sampai 6}\\R 4.6 (WebAssembly)};
+\node[kotak=72mm,below=13mm of $(w0.south)!.5!(w1.south)$](r){\textbf{Engine R} (R dasar saja)\\\texttt{model.R, estimate.R, bootstrap.R, groups.R, predict.R, module-*.R}};
+\node[kotak=34mm,left=52mm of eng](srv){\textbf{Server statis}\\hanya membagikan berkas};
+\draw[garis](gui)--(st);\draw[garis](st)--(has);\draw[garis](st)--(eng);\draw[garis](eng)--(w0);\draw[garis](eng)--(w1);\draw[garis](w0)--(r);\draw[garis](w1)--(r);
+\draw[balik](srv)--node[ket,above,pos=.3]{sekali}(eng);
+\begin{scope}[on background layer]\node[bingkai,fit=(gui)(has)(eng)(w0)(w1)(r),label={[ket]above:Browser atau program desktop: data tidak keluar dari perangkat}]{};\end{scope}
+\end{tikzpicture}\end{document}

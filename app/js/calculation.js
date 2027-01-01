@@ -1,6 +1,7 @@
 // Menjalankan perhitungan dan menyimpan hasilnya sebagai potret (state.snapshot).
 import * as engine from './engine.js';
 import { formatCount } from './format.js';
+import { comparisonRequest } from './groups.js';
 import { currentLanguage, plural, t } from './language.js';
 import { resultLabels } from './labels.js';
 import * as edit from './model.js';
@@ -15,7 +16,8 @@ export async function calculate() {
   if (!seedIsValid(state.settings)) throw new Error(t('The random seed must be a whole number of 0 or more, e.g. 123.', 'Random seed harus bilangan bulat 0 atau lebih, misalnya 123.'));
   const controller = new AbortController();
   const signed = signature();
-  const request = { data: currentData(), model: edit.structure(model()), settings: { ...state.settings }, codes: state.project.codes, answers: state.project.answers };
+  const request = { data: currentData(), model: edit.structure(model()), settings: { ...state.settings }, comparison: comparisonRequest(), codes: state.project.codes, answers: state.project.answers };
+  const resampling = request.comparison ? t('Bootstrapping and permutation test', 'Bootstrapping dan permutation test') : 'Bootstrapping';
   state.running = { controller, text: t('Estimating the coefficients…', 'Menghitung koefisien…'), share: 0 };
   app.render();
   try {
@@ -24,18 +26,18 @@ export async function calculate() {
       const left = ((performance.now() - started) / 1000 / done) * (total - done);
       state.running.share = done / total;
       state.running.text = t(
-        `Bootstrapping: ${formatCount(done)} of ${formatCount(total)} samples, about ${plural(Math.ceil(left), 'second')} left (${plural(workers, 'parallel worker')}).`,
-        `Bootstrapping: ${formatCount(done)} dari ${formatCount(total)} sampel, sekitar ${Math.ceil(left)} detik lagi (${workers} parallel worker).`,
+        `${resampling}: ${formatCount(done)} of ${formatCount(total)} samples, about ${plural(Math.ceil(left), 'second')} left (${plural(workers, 'parallel worker')}).`,
+        `${resampling}: ${formatCount(done)} dari ${formatCount(total)} sampel, sekitar ${Math.ceil(left)} detik lagi (${workers} parallel worker).`,
       );
       app.renderGuide();
     }, controller.signal));
-    if (!output) return;
-    state.snapshot = { output, signature: signed, labels: resultLabels(output), diagram: '', source: { codes: request.codes, answers: request.answers }, language: currentLanguage() };
+    if (output) state.snapshot = { output, signature: signed, labels: resultLabels(output), diagram: '', source: { codes: request.codes, answers: request.answers }, language: currentLanguage() };
   } finally {
     state.running = null;
     app.render();
   }
-  if (state.snapshot?.language !== currentLanguage()) await presentAgain();
+  // Juga setelah dibatalkan: bahasa bisa diganti selama menghitung.
+  if (state.snapshot && state.snapshot.language !== currentLanguage()) await presentAgain();
 }
 
 /** Menambah kolom kode bila gambar memakai kode, misalnya P1 untuk pertanyaan panjang. */

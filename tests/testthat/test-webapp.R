@@ -23,10 +23,10 @@ test_that("FR-012: hasil lewat jembatan sama dengan run_analysis()", {
   example <- example_survey(80)
   settings <- list(bootstrap = 250)
   started <- run_web(example, settings)
-  expect_equal(started$value$chunks, list(100, 100, 50))
-  draws <- unlist(Map(web_chunk, 1:3, c(100, 100, 50)))
+  expect_equal(started$value$jobs, list(100, 100, 50))
+  for (job in 1:3) web_store(job, web_job(job))
   result <- {
-    web_result(draws, 250)
+    web_result()
     reply(web_present("-99"))$value
   }
   direct <- run_analysis(example$data, example$model, settings)
@@ -71,7 +71,8 @@ test_that("R14: perhitungan yang dibatalkan tidak mengubah hasil sebelumnya", {
   skip_if_not_installed("jsonlite")
   example <- example_survey(80)
   run_web(example, list(bootstrap = 100))
-  web_result(web_chunk(1, 100), 100)
+  web_store(1, web_job(1))
+  web_result()
   before <- web_present()
   run_web(example, list(bootstrap = 100, consistent = TRUE))
   expect_identical(web_present(), before)
@@ -83,4 +84,33 @@ test_that("T1: skrip R unduhan selalu dapat dibaca R", {
   for (answers in list(NULL, answer_codes(NA, NA), c("Sangat \"baik\"" = 5, STS = 1))) {
     expect_type(parse(text = report_script(model, settings, "", answers)), "expression")
   }
+})
+
+test_that("K1: IPMA yang ditahan tidak menggagalkan hasil di browser", {
+  skip_if_not_installed("jsonlite")
+  on.exit(set_language("id"))
+  present <- function(values = NULL, model = NULL) {
+    example <- example_survey(80)
+    if (!is.null(values)) example$data[1, 1] <- values
+    if (!is.null(model)) example$data <- model(example$data)
+    started <- run_web(example, list(bootstrap = 0, ipma = "1-7"))
+    expect_null(started$error)
+    web_result()
+    reply(web_present("-99"))$value
+  }
+  stray <- present(values = 55)
+  expect_length(stray$ipma$averages, 0)
+  expect_true(any(grepl("IPMA", vapply(stray$findings, function(f) f$title, ""))))
+  # Indikator terbalik membuat weight negatif di semua konstruk.
+  negative <- present(model = function(data) {
+    first <- grep("1$", names(data))
+    data[first] <- 8 - data[first]
+    data
+  })
+  expect_type(negative$tables, "list")
+})
+
+test_that("K3: setting tanpa nama atau bukan TRUE/FALSE ditolak", {
+  expect_user_error(complete_settings(list(500)), "perlu nama")
+  expect_user_error(complete_settings(list(consistent = 1)), "harus TRUE atau FALSE")
 })

@@ -4,7 +4,7 @@
 - **Mode**: full
 - **Dibuat**: 2026-12-31
 - **Metode**: V-Model berlapis iteratif (ubah bila pengguna meminta metode lain)
-- **Anggaran loop**: 3 putaran per loop
+- **Anggaran loop**: 6 putaran per loop sejak 0.3 (permintaan pengguna 2027-01-01; sebelumnya 3), lalu PERINGATAN berisi temuan yang belum lolos
 
 ## Tafsiran dan keputusan pengguna
 - Mengembangkan dari aplikasi yang ada, untuk pemakaian jangka panjang di kampus.
@@ -15,7 +15,9 @@
 | ID | Cakupan | FR | F-xx | Status |
 |---|---|---|---|---|
 | INC-01 | Mesin, aplikasi, desktop | semua | F-01 sampai F-08 | rilis 0.1.0 |
-| INC-02 | Moderasi, quadratic effect, higher-order construct, Excel, PNG, modularisasi | FR-017 sampai FR-020 | F-09, F-10 | siap digabung; rilis oleh pemilik |
+| INC-02 | Moderasi, quadratic effect, higher-order construct, Excel, PNG, modularisasi | FR-017 sampai FR-020 | F-09, F-10 | digabung (PR #4) |
+| INC-03 | Perbandingan kelompok dan IPMA | FR-021, FR-022 | F-11 sampai F-14 | lolos tinjauan, menunggu digabung |
+| INC-04 | Editor data, metadata, dan menu Siapkan data (`rancangan/0.4-data.md`) | FR-023 sampai FR-028 | F-15 sampai F-18 | rancangan |
 
 ## Log putaran
 | Waktu | Increment | Agen | Gerbang | Hasil | Putaran | Langkah berikutnya |
@@ -25,3 +27,9 @@
 | 2026-12-31 12:05 | INC-01 | A6 (verifikator independen) | G6 | CHANGES-REQUESTED: 1 blocker (T1), 4 major | 3/3 | semua diperbaiki disertai uji; anggaran putaran habis, jadi perbaikan putaran 3 hanya dibuktikan oleh uji otomatis, belum ditinjau ulang secara independen |
 | 2026-12-31 | INC-02 | A6 (statistik, JavaScript, GUI) | G6 | CHANGES-REQUESTED: 2 blocker | 1/3 | diperbaiki, lihat reviews/putaran-1-v0.2.md |
 | 2026-12-31 | INC-02 | A6 (verifikator) | G6 | CHANGES-REQUESTED: 1 major (V-1) | 2/3 | diperbaiki disertai uji |
+| 2027-01-01 | INC-03 | 2a sampai 2e | G6 | CHANGES-REQUESTED: blocker dan major teori, output, istilah | 1/6 | diperbaiki, lihat reviews/putaran-v0.3.md |
+| 2027-01-01 | INC-03 | pemeriksa putaran 2 | G6 | CHANGES-REQUESTED: 1 major (P2-1), 5 minor | 2/6 | semua diperbaiki disertai uji |
+| 2027-01-01 | INC-03 | pemeriksa putaran 3 | G6 | APPROVED: semua temuan tertutup; 2 minor baru (P3-1, P3-2) diperbaiki | 3/6 | verifikasi akhir, PR |
+| 2027-01-01 | INC-03 | empat pemeriksa laporan, putaran 1 | G6, G7 | CHANGES-REQUESTED: 1 blocker kode (K1), 13 major naskah | 1/6 | semua diperbaiki, tinjauan ulang |
+| 2027-01-01 | INC-03 | pemeriksa laporan, putaran 2 | G6, G7 | kode APPROVED; naskah CHANGES-REQUESTED: 1 blocker tata letak, 2 major | 2/6 | diperbaiki |
+| 2027-01-01 | INC-03 | pemeriksa laporan, putaran 3 | G6, G7 | APPROVED; 2 catatan kosmetik | 3/6 | menunggu digabung |

@@ -291,7 +291,7 @@ test('tombol yang hilang memindahkan fokus, dan Esc membatalkan seretan indikato
   await page.mouse.up();
   assert.equal(await page.locator('.ghost').count(), 0);
   await page.click('#about');
-  assert.match(await page.textContent('#about-dialog'), /Version 0\.2\.0/);
+  assert.match(await page.textContent('#about-dialog'), /Version 0\.3\.0/);
   await shot('8-tentang');
   await page.click('#about-close');
 });
@@ -367,6 +367,86 @@ test('higher-order construct: digabung dari komponen, jalurnya pindah, dan dihit
   assert.match(await page.textContent('#table-indicators'), /XDriver.*MDriver.*X1X/);
   const script = await saved(() => page.click('text=Download R script'));
   assert.match(script, /components = c\("X", "M"\)/);
+});
+
+test('perbandingan kelompok dan IPMA: dipilih, dihitung, dilaporkan, disimpan, dan dibuka lagi', async () => {
+  const practice = path.join(import.meta.dirname, '../app/manual/survey.csv');
+  await page.setInputFiles('#csv-input', practice);
+  await page.waitForFunction(() => /200 respondents/.test(document.querySelector('#data-summary').textContent));
+  assert.match(await page.textContent('#data-notices'), /Can be used to compare groups: Class/);
+  await page.click('#data-notices button:has-text("Yes, treat as missing")');
+  const constructs = ['QUA', 'IMA', 'SAT', 'LOY'].map((name, k) => measured(name, k * 200, 0));
+  const raw = JSON.parse(await saved(() => page.click('#save-project')));
+  assert.equal(raw.format, 3);
+  await openProject({ ...raw, model: { constructs, paths: [['QUA', 'SAT'], ['IMA', 'SAT'], ['SAT', 'LOY']], interactions: [] }, settings: { ...raw.settings, bootstrap: 500 } });
+  await page.selectOption('#group-column', 'Class');
+  assert.deepEqual(await page.locator('#group-first option').allTextContents(), ['A (100)', 'B (100)']);
+  await page.selectOption('#group-first', 'B'); // bertukar tempat
+  assert.equal(await page.inputValue('#group-second'), 'A');
+  await page.selectOption('#group-first', 'A');
+  await page.selectOption('#ipma', '1-5');
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+  await page.click('#guide-action');
+  const text = await page.textContent('#stage-groups');
+  assert.match(text, /Partial measurement invariance/);
+  assert.match(text, /The permutation test finds a difference for: "QUA -> SAT" \(A 0\.\d+, B 0\.\d+\)/);
+  assert.equal(await page.locator('#table-ipma svg').count(), 2);
+  await page.locator('#table-ipma').scrollIntoViewIfNeeded();
+  await shot('12-ipma');
+  await page.locator('#table-group_micom').scrollIntoViewIfNeeded();
+  await shot('13-kelompok');
+  const report = await saved(() => page.click('text=Download report'));
+  assert.match(report, /Comparison of groups/);
+  assert.match(report, /Importance and performance for LOY/);
+  assert.match(await saved(() => page.click('text=Download R script')), /group = group/);
+  // Mengganti kelompok membuat hasil usang; project menyimpan pilihannya.
+  const project = JSON.parse(await saved(() => page.click('#save-project')));
+  assert.deepEqual(project.comparison, { column: 'Class', first: 'A', second: 'B' });
+  await openProject({ ...project, comparison: { column: 'Tidak ada', first: 'A', second: 'B' } });
+  assert.equal(await page.inputValue('#group-column'), '');
+  await openProject(project);
+  assert.equal(await page.inputValue('#group-second'), 'B');
+  assert.equal(await page.inputValue('#ipma'), '1-5');
+});
+
+test('kelompok yang hilang dapat dipilih ulang, dan kolom angka bisa menjadi kelompok', async () => {
+  const raw = { ...survey(), Kelas: Array.from({ length: 300 }, (_, k) => 1 + (k % 3)) };
+  const project = { format: 3, raw, codes: '', categories: { constructor: ['x'], Sama: Array(300).fill('a') }, comparison: { column: 'Kelas', first: '2', second: '3' }, settings: { scheme: 'path', consistent: false, missing: 'mean', bootstrap: 0, level: 0.95, seed: 1, ipma: 'none' },
+    model: { constructs: [measured('X', 0, 0), measured('M', 0, 200), measured('Y', 300, 100)], paths: [['X', 'Y'], ['M', 'Y']], interactions: [] } };
+  await openProject(project);
+  assert.deepEqual(await page.locator('#group-column option').allTextContents(), ['Do not compare', 'Kelas']);
+  await page.click('nav [data-view=data]');
+  await page.fill('#missing-codes', '3');
+  await page.press('#missing-codes', 'Enter');
+  await page.click('nav [data-view=model]');
+  assert.equal(await page.inputValue('#group-second'), '');
+  await page.selectOption('#group-second', '2');
+  assert.equal(await page.inputValue('#group-first'), '1');
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+  await page.click('#guide-action');
+  const text = await page.textContent('#view-results');
+  assert.match(text, /The differences have not been tested/);
+  assert.doesNotMatch(text, /tested with .* permutations/);
+});
+
+test('pekerja yang mati di tengah jalan tidak menggantung perhitungan', async (context) => {
+  const other = await browser.newPage();
+  context.after(() => other.close());
+  await other.addInitScript(() => {
+    window.pekerja = [];
+    window.Worker = class extends Worker { constructor(...options) { super(...options); window.pekerja.push(this); } };
+    Object.defineProperty(navigator, 'hardwareConcurrency', { value: 2 });
+  });
+  await other.goto(url);
+  await other.click('#load-example');
+  await other.waitForSelector('#view-model:not([hidden])', { timeout: 60000 });
+  await other.selectOption('#bootstrap', '5000');
+  await other.click('#guide-action');
+  await other.waitForFunction(() => /2 parallel workers/.test(document.querySelector('#guide-text').textContent), null, { timeout: 90000 });
+  await other.evaluate(() => window.pekerja.at(-1).terminate());
+  await other.waitForFunction(() => /Calculation finished/.test(document.querySelector('#guide-text').textContent), null, { timeout: 120000 });
 });
 
 test('file Excel dibuka langsung, dan gambar diunduh sebagai PNG', async () => {

@@ -25,12 +25,12 @@ SimpulSEM tersedia dalam tiga bentuk. Pilih yang paling cocok; ketiganya memberi
 
 ### 1. Di browser (tanpa instalasi)
 
-Buka https://madsyair.github.io/simpulsem/ dengan Chrome atau Edge. Kunjungan pertama mengunduh sekitar 20 MB; setelah itu aplikasi juga berjalan offline.
+Buka https://madsyair.github.io/simpulsem/ dengan Chrome atau Edge. Kunjungan pertama men-download sekitar 20 MB; setelah itu aplikasi juga berjalan offline.
 
 ### 2. Sebagai aplikasi desktop
 
 - **Instal dari browser (paling mudah):** buka alamat di atas dengan Chrome atau Edge, lalu pilih *Instal SimpulSEM* di address bar. Aplikasi mendapat ikon dan jendela sendiri serta berjalan offline.
-- **Aplikasi mandiri:** unduh ZIP untuk sistem Anda dari halaman [Releases](https://github.com/madsyair/simpulsem/releases):
+- **Aplikasi mandiri:** download ZIP untuk sistem Anda dari halaman [Releases](https://github.com/madsyair/simpulsem/releases):
   - Windows: `SimpulSEM-win32-x64.zip`, lalu buka `SimpulSEM.exe`
   - macOS (Apple silicon): `SimpulSEM-darwin-arm64.zip`; macOS (Intel): `SimpulSEM-darwin-x64.zip`, lalu buka `SimpulSEM.app`
   - Linux: `SimpulSEM-linux-x64.zip`, lalu jalankan `SimpulSEM`
@@ -54,16 +54,18 @@ atau, dengan pak, `pak::pak("madsyair/simpulsem")`. Untuk memeriksa silang hasil
 |---|---|
 | PLS dan PLSc; weighting scheme path, factor, centroid | PLSc dengan interaksi atau higher-order construct |
 | Moderasi dengan simple slopes, quadratic effect | Interaksi tiga arah |
-| Konstruk reflektif, formatif, dan higher-order | MGA dan MICOM |
-| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF | IPMA dan NCA |
-| R², f², SRMR (saturated dan estimated model), mediasi | FIMIX, POS, CTA-PLS |
+| Konstruk reflektif, formatif, dan higher-order | Membandingkan tiga kelompok atau lebih sekaligus |
+| Perbandingan dua kelompok: MICOM, permutation test, bootstrap MGA | NCA |
+| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF | FIMIX, POS |
+| R², f², SRMR (saturated dan estimated model), mediasi, importance-performance map (IPMA) | CTA-PLS |
 | PLSpredict; percentile bootstrap paralel | CVPAT, redundancy analysis, Gaussian copula |
 | Membuka Excel dan CSV; laporan HTML, CSV, PNG, SVG, R script; dwibahasa | CB-SEM |
 
 ## Akurasi
 
-- Koefisien jalur dan R² model reputasi perusahaan sama dengan yang diterbitkan Hair dkk. (2022) sampai tiga desimal.
+- Path coefficient dan R² model reputasi perusahaan sama dengan yang diterbitkan Hair dkk. (2022) sampai tiga desimal.
 - Weight, loading, path, R², f², dan SRMR dibandingkan otomatis dengan package R [cSEM](https://github.com/FloSchuberth/cSEM); reliabilitas dan HTMT dengan [seminr](https://github.com/sem-in-r/seminr).
+- MICOM dan IPMA cocok dengan `testMICOM()` dan `doIPMA()` di cSEM.
 - Higher-order construct cocok dengan two-stage approach di seminr. Interaksi sama dengan regresi pada skor konstruk; hasil kalinya tidak distandardisasi ulang, jadi koefisiennya adalah perubahan slope per satu simpangan baku moderator.
 - Hasil di browser sama dengan hasil di R untuk random seed yang sama, berapa pun banyaknya core CPU.
 - Belum dibandingkan langsung dengan SmartPLS.
@@ -103,7 +105,7 @@ Menambah tabel hasil cukup dengan satu `module()` di `R/module-*.R`; layar, lapo
 
 ## Memasang di server kampus
 
-Copy isi `dist/` ke web server apa pun yang memakai HTTPS. Server hanya membagikan file statis (sekitar 27 MB per pengguna baru), tidak menghitung dan tidak menyimpan data. Project yang tersimpan otomatis berada di browser dan dapat dibaca halaman lain pada alamat yang sama, jadi untuk data rahasia beri aplikasi ini alamat sendiri atau pakai versi desktop.
+Copy isi `dist/` ke web server apa pun yang memakai HTTPS. Server hanya membagikan file statis (sekitar 29 MB per pengguna baru, 18 MB bila dikompresi), tidak menghitung dan tidak menyimpan data. Project yang tersimpan otomatis berada di browser dan dapat dibaca halaman lain pada alamat yang sama, jadi untuk data rahasia beri aplikasi ini alamat sendiri atau pakai versi desktop.
 
 ## Lisensi
 

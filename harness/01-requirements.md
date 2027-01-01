@@ -24,8 +24,10 @@ Pengguna: mahasiswa dan dosen yang belum tentu bisa R. Tujuan: pengganti SmartPL
 | FR-018 | Higher-order construct reflektif dan formatif (F-10) | AC-FR-018.1 cocok dengan seminr two-stage < 1e-5; jalur komponen dipindahkan otomatis |
 | FR-019 | Membaca Excel (.xlsx) dan menyimpan diagram sebagai PNG | AC-FR-019.1 sheet pertama terbaca termasuk tanggal dan sel kosong; PNG valid |
 | FR-020 | Modular (permintaan pengguna) | AC-FR-020.1 tabel baru cukup satu modul; project format 1 tetap terbuka |
+| FR-021 | Membandingkan dua kelompok: MICOM, permutation test, bootstrap MGA (F-11, F-12, F-13) | AC-FR-021.1 statistik MICOM sama dengan cSEM < 1e-4; kolom kelompok berupa teks atau angka; jalur yang tidak setara ditandai dan tidak ditafsirkan |
+| FR-022 | IPMA (F-14) | AC-FR-022.1 sama dengan `cSEM::doIPMA()` < 1e-5; peta per konstruk tujuan di layar dan laporan |
 | NFR-001 | Bootstrap 5.000 model 8 konstruk < 60 detik | AC-NFR-001.1 diukur |
 | NFR-002 | Data tidak keluar dari perangkat pengguna | AC-NFR-002.1 kebijakan CSP dan uji luring |
 | NFR-003 | Beban server tidak bertambah dengan banyaknya analisis | AC-NFR-003.1 server hanya membagikan berkas statis |
 
-Di luar cakupan v0.2: PLSc untuk interaksi dan higher-order construct, interaksi tiga arah, MGA/MICOM, IPMA, NCA, FIMIX/POS, CTA, CVPAT, analisis redundansi, login pengguna.
+Di luar cakupan v0.3: PLSc untuk interaksi dan higher-order construct, interaksi tiga arah, membandingkan tiga kelompok atau lebih sekaligus, NCA, FIMIX/POS, CTA, CVPAT, analisis redundansi, login pengguna.

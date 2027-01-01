@@ -9,6 +9,8 @@ stop_user <- function(...) {
 
 quote_list <- function(x) paste0("\"", x, "\"", collapse = ", ")
 
+quote_each <- function(x) paste0("\"", x, "\"")
+
 as_text <- function(x) {
   if (is.null(x) || length(x) != 1 || is.na(x)) "" else trimws(as.character(x))
 }
@@ -40,3 +42,6 @@ check_choice <- function(value, label, choices) {
   }
   value
 }
+
+# NULL bila gagal karena data atau modelnya; galat program tetap terlihat.
+try_user <- function(result) tryCatch(result, simpulsem_user_error = function(e) NULL)
