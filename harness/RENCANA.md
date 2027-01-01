@@ -12,7 +12,7 @@ Diperbarui 2027-01-02. Dasar: ADR-010 (metode lain), ADR-012, ADR-013, dan keput
 
 | Versi | Isi | Status |
 |---|---|---|
-| **0.5.2** | Index of moderated mediation, BIC untuk membandingkan model, tiga kelompok atau lebih, interaksi tiga arah, PLSc dengan interaksi dan higher-order construct | berikutnya |
+| **0.5.2** | Index of moderated mediation, membandingkan model dengan BIC dan CVPAT, tiga kelompok atau lebih, interaksi tiga arah, PLSc dengan interaksi dan higher-order construct | berikutnya |
 | 0.6.0 | GSCA | arsitektur siap (ADR-010) |
 | 0.6.1 | CTA-PLS | |
 | 0.7.0 | CB-SEM dengan lavaan, dicocokkan dengan keluaran terbit LISREL dan AMOS | |
@@ -49,7 +49,7 @@ Estimasi contoh 1 sudah cocok (`harness/alat/cocokkan-smartpls.R`).
 
 **Selesai bila.** Estimasi sama dengan kedua contoh, SD bootstrap dalam 10%, interval lewat jembatan web sama dengan `run_analysis()`, dan temuan menyebut arti praktisnya dalam dua bahasa.
 
-### B. BIC untuk membandingkan model (F-26, FR-043)
+### B. Membandingkan model: BIC (F-26, FR-043) dan CVPAT (F-24, FR-047)
 
 **Rumus.** Untuk satu konstruk tujuan dengan *k* prediktor + 1:
 
@@ -69,9 +69,11 @@ Akaike weight model *i*: `exp(−Δi/2) / Σ exp(−Δj/2)`, dengan Δ selisihny
 
 Hanya model dengan data, responden, dan konstruk tujuan yang sama yang boleh dibandingkan; selain itu tolak dengan penjelasan. Interaksi dihitung sebagai satu prediktor. Pada PLSc, BIC belum punya dasar: jangan ditampilkan.
 
-**Usul, perlu persetujuan pemilik proyek:** salinan model yang sama dapat langsung dipakai `compare_predictions()` (sudah ada di R), sehingga butir "membandingkan dua model dengan CVPAT di aplikasi" di README ikut selesai.
+**CVPAT dua model (disetujui pemilik proyek, 2027-01-02).** Model pembanding yang sama dipakai `compare_predictions()`, yang sudah ada di R (F-24). Tampilkan loss kedua model, selisihnya, t, dan p untuk setiap konstruk yang ada di kedua model dan untuk keseluruhan. Lipatannya harus sama untuk kedua model, dan hitungannya masuk daftar pekerjaan paralel supaya layar tidak macet. Model dengan indikator endogen yang berbeda ditolak dengan penjelasan.
 
-**Selesai bila.** Ketiga angka terbit cocok sampai tiga desimal; pembanding ikut tersimpan di project `.simpul` dan laporan; file project lama tetap terbuka.
+Acuannya model reputasi dari kode penulis CVPAT (github.com/ECONshare/CVPAT): loss 0,6700 (model dengan delapan jalur tambahan) dan 0,6719 (model asal), p = 0,69 pada 10 lipatan. Kode penulisnya memberi 0,6065 dan 0,6040 karena memprediksi dari anteseden langsung; kesimpulannya sama (F-24).
+
+**Selesai bila.** Ketiga angka BIC cocok sampai tiga desimal; CVPAT di aplikasi sama dengan `compare_predictions()` di R; pembanding ikut tersimpan di project `.simpul` dan laporan; file project lama tetap terbuka.
 
 ### C. Tiga kelompok atau lebih (F-27, FR-044)
 

@@ -58,7 +58,7 @@ atau, dengan pak, `pak::pak("madsyair/simpulsem")`. Untuk memeriksa silang hasil
 | Perbandingan dua kelompok: MICOM, permutation test, bootstrap MGA | FIMIX, POS (0.8.0) |
 | Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF, redundancy analysis untuk konstruk formatif | CTA-PLS (0.6.1) |
 | R², f², SRMR (saturated dan estimated model), mediasi, importance-performance map (IPMA) dengan skala jawaban per kolom | GSCA (0.6.0), CB-SEM (0.7.0) |
-| Necessary condition analysis (NCA), juga digabung dengan IPMA (cIPMA) | Membandingkan dua model dengan CVPAT di aplikasi; di R pakai `compare_predictions()` |
+| Necessary condition analysis (NCA), juga digabung dengan IPMA (cIPMA) | Membandingkan dua model dengan CVPAT di aplikasi (0.5.2); di R pakai `compare_predictions()` |
 | PLSpredict dan CVPAT terhadap dua pembanding; Gaussian copula untuk memeriksa endogenitas; percentile bootstrap paralel | |
 | Tabel data, keterangan variabel, dan penyiapan data dengan riwayat yang dapat dibatalkan dan diulang di R; menambah responden atau kolom dari file kedua | |
 | Membuka Excel, CSV, dan SPSS (.sav, .zsav) beserta label dan kode missing value; laporan HTML, Quarto dan R Markdown, CSV, PNG, SVG, R script; dwibahasa | |
