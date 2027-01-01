@@ -16,7 +16,7 @@ redundancy_tables <- function() {
     columns = list(
       construct = construct_column(), global = column(say("Overall question", "Pertanyaan global"), "text"), estimate = column(say("Coefficient", "Koefisien")),
       lower = column(say("Lower bound", "Batas bawah")), upper = column(say("Upper bound", "Batas atas")),
-      r2 = column("R\u00b2"), adjusted = column("Adjusted R\u00b2"), n = column(say("Respondents", "Responden"))
+      r2 = column("R\u00b2"), adjusted = column("Adjusted R\u00b2"), n = column(say("Respondents", "Responden"), "count")
     )
   ))
 }

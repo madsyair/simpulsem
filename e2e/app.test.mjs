@@ -307,7 +307,7 @@ test('tombol yang hilang memindahkan fokus, dan Esc membatalkan seretan indikato
   await page.mouse.up();
   assert.equal(await page.locator('.ghost').count(), 0);
   await page.click('#about');
-  assert.match(await page.textContent('#about-dialog'), /Version 0\.5\.0/);
+  assert.match(await page.textContent('#about-dialog'), /Version 0\.5\.1/);
   await shot('8-tentang');
   await page.click('#about-close');
 });
@@ -423,6 +423,63 @@ test('perbandingan kelompok dan IPMA: dipilih, dihitung, dilaporkan, disimpan, d
   await openProject(project);
   assert.equal(await page.inputValue('#group-second'), 'B');
   assert.equal(await page.inputValue('#ipma'), '1-5');
+});
+
+test('NCA, cIPMA, Gaussian copula, dan redundancy analysis: dipilih, dihitung, dijelaskan, dan disimpan', async () => {
+  const practice = path.join(import.meta.dirname, '../app/manual/survey.csv');
+  await page.setInputFiles('#csv-input', practice);
+  await page.waitForFunction(() => /200 respondents/.test(document.querySelector('#data-summary').textContent));
+  const answer = page.locator('#data-notices button:has-text("Yes, treat as missing")');
+  if (await answer.count()) await answer.click();
+  const raw = await savedOld();
+  const block = (name, x, size = 3) => ({ name, mode: 'reflective', indicators: Object.keys(raw.raw).filter((column) => column.startsWith(name)).slice(0, size), x, y: 0 });
+  await openProject({ ...raw, model: { constructs: [block('QUA', 0, 2), block('SAT', 300), block('LOY', 600)], paths: [['QUA', 'SAT'], ['SAT', 'LOY'], ['QUA', 'LOY']], interactions: [] }, settings: { ...raw.settings, bootstrap: 500 } });
+  // Pertanyaan global hanya ditawarkan untuk konstruk formatif, dari kolom yang belum dipakai.
+  await construct('QUA').click();
+  assert.equal(await page.locator('#global-question').count(), 0);
+  await page.click('#toolbar button:has-text("Formative")');
+  const columns = await page.locator('#global-question option').allTextContents();
+  const extra = columns.find((name) => name.startsWith('QUA'));
+  assert.ok(extra && !columns.includes(raw.model?.constructs?.[0]?.indicators?.[0] ?? 'QUA1'));
+  await page.selectOption('#global-question', extra);
+  assert.equal(await page.inputValue('#global-question'), extra);
+  assert.equal(await page.locator(`#indicator-list input[value="${extra}"]`).count(), 0, 'kolom yang dipakai tidak ditawarkan lagi');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#nca_target').count(), 0);
+  await page.selectOption('#nca', 'ce_fdh');
+  await page.selectOption('#ipma', '1-5');
+  await page.fill('#nca_target', '0');
+  await page.press('#nca_target', 'Tab');
+  await page.selectOption('#copula', 'true');
+  await page.click('#guide-action');
+  await page.waitForFunction(() => /whole number from 1 to 100/.test(document.body.textContent));
+  await page.fill('#nca_target', '80');
+  await page.press('#nca_target', 'Tab');
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+  await page.click('#guide-action');
+  assert.equal(await page.locator('#table-nca svg').count(), 3);
+  assert.equal(await page.locator('#table-cipma svg').count(), 1);
+  assert.match(await page.textContent('#table-redundancy'), new RegExp(extra));
+  assert.match(await page.textContent('#stage-structural'), /Endogeneity \(Gaussian copula\)/);
+  assert.match(await page.textContent('#table-cvpat'), /Linear model|Indicator average/);
+  assert.match(await page.textContent('#method'), /NCA on construct scores with the CE-FDH ceiling line and 1,000 permutations/);
+  for (const key of ['nca', 'cipma', 'copula', 'redundancy', 'cvpat']) {
+    if (!await page.locator(`#table-${key}`).count()) continue;
+    await page.locator(`#table-${key}`).scrollIntoViewIfNeeded();
+    await shot(`30-${key}`);
+  }
+  assert.match(await saved(() => page.click('text=Download report')), /ceiling/);
+  const script = await savedScript();
+  assert.match(script, new RegExp(`global = "${extra}"`));
+  assert.match(script, /nca = "ce_fdh", nca_target = 80/);
+  // Bahasa diganti tanpa menghitung ulang; pilihannya tersimpan di project.
+  const project = await savedOld();
+  await openProject(project);
+  await construct('QUA').click();
+  assert.equal(await page.inputValue('#global-question'), extra);
+  assert.equal(await page.inputValue('#nca'), 'ce_fdh');
+  await page.keyboard.press('Escape');
 });
 
 test('kelompok yang hilang dapat dipilih ulang, dan kolom angka bisa menjadi kelompok', async () => {

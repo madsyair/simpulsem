@@ -57,11 +57,12 @@ or, with pak, `pak::pak("madsyair/simpulsem")`. To cross-check results against c
 | PLS and PLSc; path, factor, centroid schemes | PLSc with interactions or higher-order constructs (0.5.2) |
 | Moderation with simple slopes, quadratic effects | Three-way interactions (0.5.2) |
 | Reflective, formative, and higher-order constructs | Comparing three or more groups at once (0.5.2) |
-| Two-group comparison: MICOM, permutation test, bootstrap MGA | NCA (0.5.1) |
-| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF | FIMIX, POS (0.8.0) |
-| R², f², SRMR (saturated and estimated), mediation, importance-performance map (IPMA) with one answer scale per column | CTA-PLS (0.6.1) |
-| PLSpredict; parallel percentile bootstrapping | CVPAT, redundancy analysis, Gaussian copula (0.5.1) |
-| Data table, variable descriptions, and data preparation with a history that can be undone and repeated in R; adds respondents or columns from a second file | GSCA (0.6.0), CB-SEM (0.7.0) |
+| Two-group comparison: MICOM, permutation test, bootstrap MGA | FIMIX, POS (0.8.0) |
+| Cronbach's alpha, rho_A, rho_C, AVE, HTMT, Fornell-Larcker, cross loadings, VIF, redundancy analysis for formative constructs | CTA-PLS (0.6.1) |
+| R², f², SRMR (saturated and estimated), mediation, importance-performance map (IPMA) with one answer scale per column | GSCA (0.6.0), CB-SEM (0.7.0) |
+| Necessary condition analysis (NCA), also combined with the IPMA (cIPMA) | Comparing two models with CVPAT in the app; in R, use `compare_predictions()` |
+| PLSpredict and CVPAT against two benchmarks; Gaussian copula check for endogeneity; parallel percentile bootstrapping | |
+| Data table, variable descriptions, and data preparation with a history that can be undone and repeated in R; adds respondents or columns from a second file | |
 | Opens Excel, CSV, and SPSS (.sav, .zsav) with labels and missing value codes; HTML report, Quarto and R Markdown, CSV, PNG, SVG, R script; bilingual | |
 | Models built by dragging, with the keyboard, or by touch | |
 
@@ -71,6 +72,9 @@ or, with pak, `pak::pak("madsyair/simpulsem")`. To cross-check results against c
 - Weights, loadings, paths, R², f², and SRMR are tested against the R package [cSEM](https://github.com/FloSchuberth/cSEM); reliability and HTMT against [seminr](https://github.com/sem-in-r/seminr).
 - Higher-order constructs match seminr's two-stage approach. Interactions equal a regression on the construct scores; the product term is not standardized again, so the coefficient is the change in slope per standard deviation of the moderator.
 - MICOM and IPMA match cSEM's `testMICOM()` and `doIPMA()`.
+- NCA effect sizes and bottleneck tables match the R package [NCA](https://cran.r-project.org/package=NCA). Redundancy analysis matches a two-construct Mode B model in cSEM.
+- CVPAT leads to the same conclusion as the authors' own code on their corporate reputation example. The losses differ slightly, because SimpulSEM predicts from the first constructs in the model and their code from the direct predictors.
+- The Gaussian copula was checked by simulation. It works poorly when scores are close to normal or a construct has one question, so SimpulSEM skips those paths and says why.
 - The browser gives the same numbers as R for the same random seed, whatever the number of CPU cores.
 - It has not been compared directly with SmartPLS.
 

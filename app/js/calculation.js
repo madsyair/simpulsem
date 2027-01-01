@@ -2,6 +2,7 @@
 import { parseCodes } from './data.js';
 import { derive } from './dataset.js';
 import * as engine from './engine.js';
+import { clearError } from './dom.js';
 import { formatCount } from './format.js';
 import { comparisonRequest } from './groups.js';
 import { currentLanguage, plural, t } from './language.js';
@@ -42,6 +43,7 @@ export async function calculate() {
   const wrong = wrongSetting(state.settings);
   if (wrong?.id === 'nca_target') throw new Error(t('The target level must be a whole number from 1 to 100, e.g. 85.', 'Sasaran harus bilangan bulat dari 1 sampai 100, misalnya 85.'));
   if (wrong) throw new Error(t('The random seed must be a whole number of 0 or more, e.g. 123.', 'Random seed harus bilangan bulat 0 atau lebih, misalnya 123.'));
+  clearError();
   const controller = new AbortController();
   const signed = signature();
   const version = dataVersion(); // data dapat berubah selama menghitung

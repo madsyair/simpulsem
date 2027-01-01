@@ -269,6 +269,31 @@ const steps = [
     marks: [['The map for one target construct.', 'Peta untuk satu konstruk tujuan.']],
   },
   {
+    title: ['Optional: find what must be in place first (NCA)', 'Opsional: cari yang harus ada lebih dulu (NCA)'],
+    body: [
+      `<p>A path coefficient tells how much the target rises on average. <b>Necessary condition analysis (NCA)</b> asks something else: what must be there before the target can be high at all? Under Extra analyses, choose <b>CE-FDH line</b>, then calculate. Each dot is a respondent. An empty corner at the top left means nobody in your data has a high target with a low condition.</p>
+       <p>If the IPMA is on as well, you also get the <b>combined map (cIPMA)</b>. White circles are necessary constructs. The larger the circle, the more respondents are still below the level needed, so start there.</p>`,
+      `<p>Koefisien jalur menunjukkan seberapa besar tujuan naik secara rata-rata. <b>Necessary condition analysis (NCA)</b> menanyakan hal lain: apa yang harus ada supaya tujuan itu bisa tinggi? Di Analisis tambahan, pilih <b>Garis CE-FDH</b>, lalu hitung. Setiap titik adalah responden. Sudut kiri atas yang kosong berarti tidak ada responden di data Anda yang tujuannya tinggi sementara syaratnya rendah.</p>
+       <p>Bila IPMA juga aktif, Anda mendapat <b>peta gabungan (cIPMA)</b>. Lingkaran putih adalah konstruk yang harus ada. Makin besar lingkarannya, makin banyak responden yang belum mencapai tingkat yang diperlukan, jadi mulailah dari sana.</p>`,
+    ],
+    image: '27', alt: ['NCA plots', 'Grafik NCA'],
+    marks: [['The ceiling line and the empty corner above it.', 'Garis batas (ceiling line) dan sudut kosong di atasnya.']],
+  },
+  {
+    title: ['Optional: check a formative construct', 'Opsional: periksa konstruk formatif'],
+    body: [
+      `<p>Do your formative indicators cover the whole concept? To find out, your questionnaire needs one question about the concept as a whole, such as "Overall, the service is good". Click the construct, choose <b>Formative</b>, and pick that question under <b>Overall question</b>. The result appears as <b>Redundancy analysis</b>; 0.708 or higher is good.</p>
+       <p>In Extra analyses you can also switch on the <b>Gaussian copula</b>, which checks whether something outside the model may drive both ends of a path.</p>`,
+      `<p>Apakah indikator formatif Anda mencakup seluruh konsepnya? Untuk mengetahuinya, kuesioner perlu satu pertanyaan tentang konsep itu secara keseluruhan, misalnya "Secara keseluruhan, pelayanannya baik". Klik konstruknya, pilih <b>Formatif</b>, lalu pilih pertanyaan itu di <b>Pertanyaan global</b>. Hasilnya muncul sebagai <b>Redundancy analysis</b>; nilai 0,708 atau lebih berarti baik.</p>
+       <p>Di Analisis tambahan, Anda juga bisa mengaktifkan <b>Gaussian copula</b> untuk memeriksa apakah ada hal di luar model yang mungkin memengaruhi kedua ujung suatu jalur.</p>`,
+    ],
+    image: '28', alt: ['Choosing the overall question', 'Memilih pertanyaan global'],
+    marks: [
+      ['Measured by formative indicators.', 'Diukur dengan indikator formatif.'],
+      ['Choose the question about the whole concept.', 'Pilih pertanyaan tentang konsep secara keseluruhan.'],
+    ],
+  },
+  {
     title: ['Optional: see and edit the data', 'Opsional: lihat dan sunting data'],
     body: [
       `<p>In the Data step, open <b>Data table</b> to see every answer. Click a cell and type to replace it. Press Enter or Tab to save, and Undo if you change your mind. You can paste blocks of cells from Excel. Your original file is never changed.</p>

@@ -271,10 +271,12 @@
     <p><b>Moderation:</b> click a path, then choose the moderator. <b>Quadratic effect:</b> click a path and choose it from the same list. <b>Higher-order construct:</b> create the components first, then combine them under Paths.</p>
     <h3>Comparing groups and IPMA</h3>
     <p><b>Groups:</b> under Extra analyses, choose a column such as gender, then two groups. Read measurement invariance of composite models (MICOM) first and compare only the paths with "yes" under Comparable. <b>IPMA:</b> choose the answer scale of your questionnaire to see which constructs matter most and how they perform. If the questionnaire mixes scales, choose the scale per column.</p>
+    <h3>Necessary conditions, endogeneity, and formative constructs</h3>
+    <p><b>NCA:</b> shows which constructs must reach a certain level before the target can be high. Choose CE-FDH for answer scales. Switch on the IPMA too to see both in one map (cIPMA). <b>Gaussian copula:</b> checks whether something outside the model may drive both ends of a path. It needs clearly non-normal scores. <b>Redundancy analysis:</b> click a formative construct and choose the question that asks about the whole concept.</p>
     <h3>Keyboard on the canvas</h3>
     <p>Arrow keys move between objects, Enter selects, F2 renames, J draws a path, Delete removes, Alt+arrow moves, Ctrl+Z undoes. Ctrl+wheel zooms.</p>
     <h3>Not available yet</h3>
-    <p>PLSc with moderation or higher-order constructs, comparing three or more groups at once, NCA, FIMIX and POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, and CB-SEM.</p>
+    <p>PLSc with moderation or higher-order constructs, comparing three or more groups at once, three-way interactions, FIMIX and POS, CTA-PLS, GSCA, and CB-SEM.</p>
   </div>
   <div data-language="id" hidden>
     <h2>Cara memakai SimpulSEM</h2>
@@ -292,17 +294,19 @@
     <p><b>Moderasi:</b> klik jalur, lalu pilih moderatornya. <b>Quadratic effect:</b> klik jalur dan pilih dari daftar yang sama. <b>Higher-order construct:</b> buat dulu komponennya, lalu gabungkan di bagian Jalur.</p>
     <h3>Membandingkan kelompok dan IPMA</h3>
     <p><b>Kelompok:</b> di Analisis tambahan, pilih kolom seperti jenis kelamin, lalu dua kelompok. Baca measurement invariance of composite models (MICOM) dahulu dan bandingkan hanya jalur yang bertanda "ya" di kolom Dapat dibandingkan. <b>IPMA:</b> pilih skala jawaban kuesioner untuk melihat konstruk mana yang paling penting dan bagaimana performance-nya. Bila skalanya campuran, pilih skala per kolom.</p>
+    <h3>Syarat yang harus ada, endogenitas, dan konstruk formatif</h3>
+    <p><b>NCA:</b> menunjukkan konstruk yang harus mencapai tingkat tertentu supaya tujuannya bisa tinggi. Pilih CE-FDH untuk skala jawaban. Aktifkan juga IPMA untuk melihat keduanya dalam satu peta (cIPMA). <b>Gaussian copula:</b> memeriksa apakah ada hal di luar model yang mungkin memengaruhi kedua ujung suatu jalur. Skornya harus jelas tidak normal. <b>Redundancy analysis:</b> klik konstruk formatif, lalu pilih pertanyaan tentang konsep itu secara keseluruhan.</p>
     <h3>Keyboard di kanvas</h3>
     <p>Tombol panah berpindah antarobjek, Enter memilih, F2 mengganti nama, J menarik jalur, Delete menghapus, Alt+panah menggeser, Ctrl+Z untuk undo. Ctrl+scroll untuk zoom.</p>
     <h3>Belum tersedia</h3>
-    <p>PLSc dengan moderasi atau higher-order construct, membandingkan tiga kelompok atau lebih sekaligus, NCA, FIMIX dan POS, CTA-PLS, CVPAT, redundancy analysis, Gaussian copula, dan CB-SEM.</p>
+    <p>PLSc dengan moderasi atau higher-order construct, membandingkan tiga kelompok atau lebih sekaligus, interaksi tiga arah, FIMIX dan POS, CTA-PLS, GSCA, dan CB-SEM.</p>
   </div>
   <button type="button" id="help-close" class="primary" data-id="Tutup">Close</button>
 </dialog>
 <dialog id="about-dialog" aria-label="About / Tentang">
   <img src="icon.svg" alt="" width="64" height="64">
   <h2>SimpulSEM</h2>
-  <p class="muted"><span data-id="Versi">Version</span> 0.5.0 · 2027-01-01</p>
+  <p class="muted"><span data-id="Versi">Version</span> 0.5.1 · 2027-01-01</p>
   <div data-language="en">
     <p><b>SIMPUL</b>: Sistem Interaktif Model PLS Untuk variabel Laten, an interactive PLS modeling system for latent variables. <i>Simpul</i> is Indonesian for "node".</p>
     <p>Free, open-source PLS-SEM. All computation happens on your device; your data are never uploaded.</p>
@@ -311,7 +315,7 @@
       <dt>Source code</dt><dd><a href="https://github.com/madsyair/simpulsem" target="_blank" rel="noopener">github.com/madsyair/simpulsem</a></dd>
       <dt>License</dt><dd><a href="LICENSE.md" target="_blank">GNU GPL version 3 or later</a></dd>
       <dt>Built on</dt><dd>PLS Studio by Nicholas Martin (GPL-3) for the core algorithm; R and WebR (<a href="LICENSE-WebR.md" target="_blank">license</a>)</dd>
-      <dt>How to cite</dt><dd>Choir, A. S. (2027). <i>SimpulSEM</i> (Version 0.5.0) [Computer software]. https://github.com/madsyair/simpulsem</dd>
+      <dt>How to cite</dt><dd>Choir, A. S. (2027). <i>SimpulSEM</i> (Version 0.5.1) [Computer software]. https://github.com/madsyair/simpulsem</dd>
     </dl>
     <p class="muted">Not affiliated with SmartPLS GmbH.</p>
   </div>
@@ -323,7 +327,7 @@
       <dt>Source code</dt><dd><a href="https://github.com/madsyair/simpulsem" target="_blank" rel="noopener">github.com/madsyair/simpulsem</a></dd>
       <dt>Lisensi</dt><dd><a href="LICENSE.md" target="_blank">GNU GPL versi 3 atau lebih baru</a></dd>
       <dt>Dibangun dari</dt><dd>PLS Studio karya Nicholas Martin (GPL-3) untuk algoritma intinya; R dan WebR (<a href="LICENSE-WebR.md" target="_blank">lisensi</a>)</dd>
-      <dt>Cara menyitasi</dt><dd>Choir, A. S. (2027). <i>SimpulSEM</i> (Versi 0.5.0) [Perangkat lunak komputer]. https://github.com/madsyair/simpulsem</dd>
+      <dt>Cara menyitasi</dt><dd>Choir, A. S. (2027). <i>SimpulSEM</i> (Versi 0.5.1) [Perangkat lunak komputer]. https://github.com/madsyair/simpulsem</dd>
     </dl>
     <p class="muted">Tidak berafiliasi dengan SmartPLS GmbH.</p>
   </div>

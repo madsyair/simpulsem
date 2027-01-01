@@ -10,7 +10,7 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 <body><main>
 <header><img src="../icon.svg" alt=""><h1>Memakai SimpulSEM langkah demi langkah</h1><a href="en.html">English</a></header>
 <p>Manual ini memandu Anda dari file kuesioner sampai laporan PLS-SEM. Gambarnya diambil dari aplikasinya langsung; nomor merah muda sesuai dengan keterangan di bawah setiap gambar.</p>
-<nav aria-label="Langkah"><ol><li><a href="#step-1">Buka SimpulSEM</a></li><li><a href="#step-2">Siapkan dan periksa data</a></li><li><a href="#step-3">Ubah jawaban teks menjadi angka (bila perlu)</a></li><li><a href="#step-4">Buat konstruk</a></li><li><a href="#step-5">Beri nama dan pilih jenis konstruk</a></li><li><a href="#step-6">Atau buat model dengan drag and drop</a></li><li><a href="#step-7">Tarik jalur</a></li><li><a href="#step-8">Periksa pengaturan, lalu hitung</a></li><li><a href="#step-9">Lihat angka di diagram</a></li><li><a href="#step-10">Baca ringkasan</a></li><li><a href="#step-11">Periksa pengukuran lebih dahulu</a></li><li><a href="#step-12">Lalu baca model struktural</a></li><li><a href="#step-13">Tulis dan simpan hasil</a></li><li><a href="#step-14">Opsional: tambah moderasi</a></li><li><a href="#step-15">Opsional: baca simple slopes</a></li><li><a href="#step-16">Opsional: buat higher-order construct</a></li><li><a href="#step-17">Opsional: pilih jenis pengukurannya</a></li><li><a href="#step-18">Opsional: bandingkan dua kelompok</a></li><li><a href="#step-19">Opsional: baca perbandingannya</a></li><li><a href="#step-20">Opsional: baca IPMA</a></li><li><a href="#step-21">Opsional: lihat dan sunting data</a></li><li><a href="#step-22">Opsional: beri keterangan kolom</a></li><li><a href="#step-23">Opsional: siapkan data</a></li><li><a href="#step-24">Opsional: balik skor pertanyaan negatif</a></li><li><a href="#step-25">Opsional: tambahkan file kedua</a></li><li><a href="#step-26">Opsional: tinjau riwayatnya</a></li></ol></nav>
+<nav aria-label="Langkah"><ol><li><a href="#step-1">Buka SimpulSEM</a></li><li><a href="#step-2">Siapkan dan periksa data</a></li><li><a href="#step-3">Ubah jawaban teks menjadi angka (bila perlu)</a></li><li><a href="#step-4">Buat konstruk</a></li><li><a href="#step-5">Beri nama dan pilih jenis konstruk</a></li><li><a href="#step-6">Atau buat model dengan drag and drop</a></li><li><a href="#step-7">Tarik jalur</a></li><li><a href="#step-8">Periksa pengaturan, lalu hitung</a></li><li><a href="#step-9">Lihat angka di diagram</a></li><li><a href="#step-10">Baca ringkasan</a></li><li><a href="#step-11">Periksa pengukuran lebih dahulu</a></li><li><a href="#step-12">Lalu baca model struktural</a></li><li><a href="#step-13">Tulis dan simpan hasil</a></li><li><a href="#step-14">Opsional: tambah moderasi</a></li><li><a href="#step-15">Opsional: baca simple slopes</a></li><li><a href="#step-16">Opsional: buat higher-order construct</a></li><li><a href="#step-17">Opsional: pilih jenis pengukurannya</a></li><li><a href="#step-18">Opsional: bandingkan dua kelompok</a></li><li><a href="#step-19">Opsional: baca perbandingannya</a></li><li><a href="#step-20">Opsional: baca IPMA</a></li><li><a href="#step-21">Opsional: cari yang harus ada lebih dulu (NCA)</a></li><li><a href="#step-22">Opsional: periksa konstruk formatif</a></li><li><a href="#step-23">Opsional: lihat dan sunting data</a></li><li><a href="#step-24">Opsional: beri keterangan kolom</a></li><li><a href="#step-25">Opsional: siapkan data</a></li><li><a href="#step-26">Opsional: balik skor pertanyaan negatif</a></li><li><a href="#step-27">Opsional: tambahkan file kedua</a></li><li><a href="#step-28">Opsional: tinjau riwayatnya</a></li></ol></nav>
 <section id="step-1">
 <h2><span>1</span>Buka SimpulSEM</h2>
 <p>Buka <a href="https://madsyair.github.io/simpulsem/">madsyair.github.io/simpulsem</a> di Chrome atau Edge. Tidak perlu instalasi dan tidak perlu akun. Kunjungan pertama men-download sekitar 20 MB. Setelah itu aplikasi juga berjalan tanpa internet.</p>
@@ -142,39 +142,53 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 <ol class="marks"><li><b>1</b><span>Peta untuk satu konstruk tujuan.</span></li></ol></figure>
 </section>
 <section id="step-21">
-<h2><span>21</span>Opsional: lihat dan sunting data</h2>
+<h2><span>21</span>Opsional: cari yang harus ada lebih dulu (NCA)</h2>
+<p>Koefisien jalur menunjukkan seberapa besar tujuan naik secara rata-rata. <b>Necessary condition analysis (NCA)</b> menanyakan hal lain: apa yang harus ada supaya tujuan itu bisa tinggi? Di Analisis tambahan, pilih <b>Garis CE-FDH</b>, lalu hitung. Setiap titik adalah responden. Sudut kiri atas yang kosong berarti tidak ada responden di data Anda yang tujuannya tinggi sementara syaratnya rendah.</p>
+       <p>Bila IPMA juga aktif, Anda mendapat <b>peta gabungan (cIPMA)</b>. Lingkaran putih adalah konstruk yang harus ada. Makin besar lingkarannya, makin banyak responden yang belum mencapai tingkat yang diperlukan, jadi mulailah dari sana.</p>
+<figure><img src="id/27.jpg" width="1280" height="720" loading="lazy" alt="Grafik NCA">
+<ol class="marks"><li><b>1</b><span>Garis batas (ceiling line) dan sudut kosong di atasnya.</span></li></ol></figure>
+</section>
+<section id="step-22">
+<h2><span>22</span>Opsional: periksa konstruk formatif</h2>
+<p>Apakah indikator formatif Anda mencakup seluruh konsepnya? Untuk mengetahuinya, kuesioner perlu satu pertanyaan tentang konsep itu secara keseluruhan, misalnya "Secara keseluruhan, pelayanannya baik". Klik konstruknya, pilih <b>Formatif</b>, lalu pilih pertanyaan itu di <b>Pertanyaan global</b>. Hasilnya muncul sebagai <b>Redundancy analysis</b>; nilai 0,708 atau lebih berarti baik.</p>
+       <p>Di Analisis tambahan, Anda juga bisa mengaktifkan <b>Gaussian copula</b> untuk memeriksa apakah ada hal di luar model yang mungkin memengaruhi kedua ujung suatu jalur.</p>
+<figure><img src="id/28.jpg" width="1280" height="720" loading="lazy" alt="Memilih pertanyaan global">
+<ol class="marks"><li><b>1</b><span>Diukur dengan indikator formatif.</span></li><li><b>2</b><span>Pilih pertanyaan tentang konsep secara keseluruhan.</span></li></ol></figure>
+</section>
+<section id="step-23">
+<h2><span>23</span>Opsional: lihat dan sunting data</h2>
 <p>Di tahap Data, buka <b>Isi data</b> untuk melihat semua jawaban. Klik satu sel, lalu ketik untuk menggantinya. Tekan Enter atau Tab untuk menyimpan, dan Undo bila berubah pikiran. Blok sel dari Excel dapat langsung di-paste. File asli Anda tidak pernah diubah.</p>
        <p>Belum punya file? Di tampilan awal pilih <b>Ketik data baru</b>, isi nama kolomnya, lalu isi tabelnya.</p>
 <figure><img src="id/20.jpg" width="1280" height="720" loading="lazy" alt="Isi data">
 <ol class="marks"><li><b>1</b><span>Buka tabelnya.</span></li><li><b>2</b><span>Sel yang dipilih dan isinya. Di ponsel, ketik di sini.</span></li><li><b>3</b><span>Klik sel, lalu ketik. Sel berwarna krem berarti kosong.</span></li><li><b>4</b><span>Tambah atau hapus responden dan kolom. Penghapusan responden meminta alasan.</span></li></ol></figure>
 </section>
-<section id="step-22">
-<h2><span>22</span>Opsional: beri keterangan kolom</h2>
+<section id="step-24">
+<h2><span>24</span>Opsional: beri keterangan kolom</h2>
 <p><b>Variabel</b> menampilkan satu baris per kolom: nama, bunyi pertanyaan, tipe, peran, skala jawaban, label nilai, dan kode missing value. Tanda tanya berarti SimpulSEM menebaknya dari isi kolom; pilih nilai yang benar untuk menetapkannya.</p>
        <p>Kolom yang mirip nama, alamat e-mail, atau nomor telepon diberi peran <b>Identitas</b>. Kolom itu disamarkan di layar dan tidak ikut ke laporan, R script, dan data yang dibagikan. Periksa sendiri, karena tebakan ini bisa terlewat.</p>
 <figure><img src="id/21.jpg" width="1280" height="720" loading="lazy" alt="Tabel variabel">
 <ol class="marks"><li><b>1</b><span>Ketik bunyi pertanyaannya.</span></li><li><b>2</b><span>Pilih kegunaan kolom: indikator, kelompok, identitas, atau tidak dipakai.</span></li><li><b>3</b><span>Ubah beberapa kolom sekaligus, misalnya skala 1 sampai 5.</span></li></ol></figure>
 </section>
-<section id="step-23">
-<h2><span>23</span>Opsional: siapkan data</h2>
+<section id="step-25">
+<h2><span>25</span>Opsional: siapkan data</h2>
 <p>Buka <b>Siapkan data</b>. Mulai dari <b>Periksa semuanya</b>: nilai di luar skala, missing value, responden ganda, jawaban yang seragam, dan sebaran yang sangat timpang dicari sekaligus. SimpulSEM menunjukkan temuannya; keputusannya tetap pada Anda.</p>
 <figure><img src="id/22.jpg" width="1280" height="720" loading="lazy" alt="Menu Siapkan data">
 <ol class="marks"><li><b>1</b><span>Buka menunya.</span></li><li><b>2</b><span>Alat untuk kolom dan responden, serta unduhan ke Excel, CSV, atau file data SimpulSEM.</span></li></ol></figure>
 </section>
-<section id="step-24">
-<h2><span>24</span>Opsional: balik skor pertanyaan negatif</h2>
+<section id="step-26">
+<h2><span>26</span>Opsional: balik skor pertanyaan negatif</h2>
 <p>Pertanyaan seperti "Saya sering kecewa" berlawanan arah dengan pertanyaan lainnya. Pilih <b>Balik skor</b>, centang pertanyaannya, dan periksa skalanya. Hasilnya kolom baru yang menggantikan kolom asal di model Anda. Semua alat bekerja seperti ini: pilih, lihat pratinjaunya, lalu terapkan.</p>
 <figure><img src="id/23.jpg" width="1280" height="720" loading="lazy" alt="Membalik skor">
 <ol class="marks"><li><b>1</b><span>Centang pertanyaan yang bernada negatif.</span></li><li><b>2</b><span>Isi jawaban terendah dan tertinggi yang tertulis di kuesioner.</span></li><li><b>3</b><span>Bandingkan sebelum dan sesudahnya.</span></li><li><b>4</b><span>Terapkan bila sudah benar.</span></li></ol></figure>
 </section>
-<section id="step-25">
-<h2><span>25</span>Opsional: tambahkan file kedua</h2>
+<section id="step-27">
+<h2><span>27</span>Opsional: tambahkan file kedua</h2>
 <p>Di <b>Siapkan data</b>, lihat bagian <b>Gabung file</b>. Pilih <b>Tambah responden dari file</b> bila file kedua berisi pertanyaan yang sama untuk orang lain. Pilih <b>Tambah kolom dari file</b> bila isinya keterangan lain tentang orang yang sama dan kedua file memuat ID responden. Baca pratinjaunya sebelum menerapkan: di situ tertulis berapa responden yang cocok.</p>
 <figure><img src="id/26.jpg" width="1280" height="720" loading="lazy" alt="Menambahkan file kedua">
 <ol class="marks"><li><b>1</b><span>Kegunaan file kedua.</span></li><li><b>2</b><span>Apa yang akan berubah.</span></li><li><b>3</b><span>Terapkan. Anda bisa membatalkannya atau mematikannya di riwayat.</span></li></ol></figure>
 </section>
-<section id="step-26">
-<h2><span>26</span>Opsional: tinjau riwayatnya</h2>
+<section id="step-28">
+<h2><span>28</span>Opsional: tinjau riwayatnya</h2>
 <p>Setiap perubahan dicatat sebagai langkah. Matikan satu langkah untuk melihat pengaruhnya, atau hapus. Penghapusan responden memerlukan alasan, dan langkah yang dibuat setelah Anda melihat hasil diberi tanda. Laporan memuat semua langkah dan membandingkan koefisien jalur dengan dan tanpa responden yang dihapus.</p>
 <figure><img src="id/24.jpg" width="1280" height="720" loading="lazy" alt="Struktur dan riwayat">
 <ol class="marks"><li><b>1</b><span>Ukuran data serta banyaknya kolom per tipe dan peran.</span></li><li><b>2</b><span>Semua langkah, berurutan.</span></li><li><b>3</b><span>Nyalakan atau matikan satu langkah.</span></li></ol></figure>

@@ -10,7 +10,7 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 <body><main>
 <header><img src="../icon.svg" alt=""><h1>SimpulSEM step by step</h1><a href="id.html">Bahasa Indonesia</a></header>
 <p>This manual takes you from a survey file to a PLS-SEM report. The pictures come from the app itself; the pink numbers match the notes under each picture.</p>
-<nav aria-label="Steps"><ol><li><a href="#step-1">Open SimpulSEM</a></li><li><a href="#step-2">Prepare and check the data</a></li><li><a href="#step-3">Turn text answers into numbers (only if needed)</a></li><li><a href="#step-4">Create the constructs</a></li><li><a href="#step-5">Name each construct and choose its type</a></li><li><a href="#step-6">Or build the model by dragging</a></li><li><a href="#step-7">Draw the paths</a></li><li><a href="#step-8">Check the settings and calculate</a></li><li><a href="#step-9">See the numbers on the diagram</a></li><li><a href="#step-10">Read the summary</a></li><li><a href="#step-11">Check the measurement first</a></li><li><a href="#step-12">Then read the structural model</a></li><li><a href="#step-13">Write and save your results</a></li><li><a href="#step-14">Optional: add moderation</a></li><li><a href="#step-15">Optional: read the simple slopes</a></li><li><a href="#step-16">Optional: build a higher-order construct</a></li><li><a href="#step-17">Optional: choose its measurement type</a></li><li><a href="#step-18">Optional: compare two groups</a></li><li><a href="#step-19">Optional: read the comparison</a></li><li><a href="#step-20">Optional: read the IPMA</a></li><li><a href="#step-21">Optional: see and edit the data</a></li><li><a href="#step-22">Optional: describe the columns</a></li><li><a href="#step-23">Optional: prepare the data</a></li><li><a href="#step-24">Optional: reverse a negative question</a></li><li><a href="#step-25">Optional: add a second file</a></li><li><a href="#step-26">Optional: review the history</a></li></ol></nav>
+<nav aria-label="Steps"><ol><li><a href="#step-1">Open SimpulSEM</a></li><li><a href="#step-2">Prepare and check the data</a></li><li><a href="#step-3">Turn text answers into numbers (only if needed)</a></li><li><a href="#step-4">Create the constructs</a></li><li><a href="#step-5">Name each construct and choose its type</a></li><li><a href="#step-6">Or build the model by dragging</a></li><li><a href="#step-7">Draw the paths</a></li><li><a href="#step-8">Check the settings and calculate</a></li><li><a href="#step-9">See the numbers on the diagram</a></li><li><a href="#step-10">Read the summary</a></li><li><a href="#step-11">Check the measurement first</a></li><li><a href="#step-12">Then read the structural model</a></li><li><a href="#step-13">Write and save your results</a></li><li><a href="#step-14">Optional: add moderation</a></li><li><a href="#step-15">Optional: read the simple slopes</a></li><li><a href="#step-16">Optional: build a higher-order construct</a></li><li><a href="#step-17">Optional: choose its measurement type</a></li><li><a href="#step-18">Optional: compare two groups</a></li><li><a href="#step-19">Optional: read the comparison</a></li><li><a href="#step-20">Optional: read the IPMA</a></li><li><a href="#step-21">Optional: find what must be in place first (NCA)</a></li><li><a href="#step-22">Optional: check a formative construct</a></li><li><a href="#step-23">Optional: see and edit the data</a></li><li><a href="#step-24">Optional: describe the columns</a></li><li><a href="#step-25">Optional: prepare the data</a></li><li><a href="#step-26">Optional: reverse a negative question</a></li><li><a href="#step-27">Optional: add a second file</a></li><li><a href="#step-28">Optional: review the history</a></li></ol></nav>
 <section id="step-1">
 <h2><span>1</span>Open SimpulSEM</h2>
 <p>Open <a href="https://madsyair.github.io/simpulsem/">madsyair.github.io/simpulsem</a> in Chrome or Edge. There is nothing to install and no account to create. The first visit downloads about 20 MB. After that the app also works without internet.</p>
@@ -142,39 +142,53 @@ nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@
 <ol class="marks"><li><b>1</b><span>The map for one target construct.</span></li></ol></figure>
 </section>
 <section id="step-21">
-<h2><span>21</span>Optional: see and edit the data</h2>
+<h2><span>21</span>Optional: find what must be in place first (NCA)</h2>
+<p>A path coefficient tells how much the target rises on average. <b>Necessary condition analysis (NCA)</b> asks something else: what must be there before the target can be high at all? Under Extra analyses, choose <b>CE-FDH line</b>, then calculate. Each dot is a respondent. An empty corner at the top left means nobody in your data has a high target with a low condition.</p>
+       <p>If the IPMA is on as well, you also get the <b>combined map (cIPMA)</b>. White circles are necessary constructs. The larger the circle, the more respondents are still below the level needed, so start there.</p>
+<figure><img src="en/27.jpg" width="1280" height="720" loading="lazy" alt="NCA plots">
+<ol class="marks"><li><b>1</b><span>The ceiling line and the empty corner above it.</span></li></ol></figure>
+</section>
+<section id="step-22">
+<h2><span>22</span>Optional: check a formative construct</h2>
+<p>Do your formative indicators cover the whole concept? To find out, your questionnaire needs one question about the concept as a whole, such as "Overall, the service is good". Click the construct, choose <b>Formative</b>, and pick that question under <b>Overall question</b>. The result appears as <b>Redundancy analysis</b>; 0.708 or higher is good.</p>
+       <p>In Extra analyses you can also switch on the <b>Gaussian copula</b>, which checks whether something outside the model may drive both ends of a path.</p>
+<figure><img src="en/28.jpg" width="1280" height="720" loading="lazy" alt="Choosing the overall question">
+<ol class="marks"><li><b>1</b><span>Measured by formative indicators.</span></li><li><b>2</b><span>Choose the question about the whole concept.</span></li></ol></figure>
+</section>
+<section id="step-23">
+<h2><span>23</span>Optional: see and edit the data</h2>
 <p>In the Data step, open <b>Data table</b> to see every answer. Click a cell and type to replace it. Press Enter or Tab to save, and Undo if you change your mind. You can paste blocks of cells from Excel. Your original file is never changed.</p>
        <p>No file yet? On the start screen choose <b>Type in new data</b>, enter the column names, and fill in the table.</p>
 <figure><img src="en/20.jpg" width="1280" height="720" loading="lazy" alt="Data table">
 <ol class="marks"><li><b>1</b><span>Open the table.</span></li><li><b>2</b><span>The chosen cell and its contents. On a phone, type here.</span></li><li><b>3</b><span>Click a cell, then type. A cream cell is empty.</span></li><li><b>4</b><span>Add or remove respondents and columns. Removing respondents asks for a reason.</span></li></ol></figure>
 </section>
-<section id="step-22">
-<h2><span>22</span>Optional: describe the columns</h2>
+<section id="step-24">
+<h2><span>24</span>Optional: describe the columns</h2>
 <p><b>Variables</b> shows one row per column: its name, the wording of the question, type, role, answer scale, labels of the values, and missing value codes. A question mark means SimpulSEM guessed it from the contents; choose the right value to confirm it.</p>
        <p>Columns that look like names, e-mail addresses, or phone numbers get the role <b>Identity</b>. They are hidden on screen and left out of reports, R scripts, and shared data. Check this yourself, because the guess can miss a column.</p>
 <figure><img src="en/21.jpg" width="1280" height="720" loading="lazy" alt="Table of variables">
 <ol class="marks"><li><b>1</b><span>Type the wording of the question.</span></li><li><b>2</b><span>Choose what the column is for: indicator, group, identity, or not used.</span></li><li><b>3</b><span>Change several columns at once, for example the scale 1 to 5.</span></li></ol></figure>
 </section>
-<section id="step-23">
-<h2><span>23</span>Optional: prepare the data</h2>
+<section id="step-25">
+<h2><span>25</span>Optional: prepare the data</h2>
 <p>Open <b>Prepare data</b>. Start with <b>Check everything</b>: it looks for values outside the scale, missing values, duplicate respondents, one answer to every question, and very uneven answers. SimpulSEM shows what it finds; you decide what to do.</p>
 <figure><img src="en/22.jpg" width="1280" height="720" loading="lazy" alt="Prepare data menu">
 <ol class="marks"><li><b>1</b><span>Open the menu.</span></li><li><b>2</b><span>Tools for columns and respondents, and downloads to Excel, CSV, or a data file for SimpulSEM.</span></li></ol></figure>
 </section>
-<section id="step-24">
-<h2><span>24</span>Optional: reverse a negative question</h2>
+<section id="step-26">
+<h2><span>26</span>Optional: reverse a negative question</h2>
 <p>A question such as "I am often disappointed" points the other way from the rest. Choose <b>Reverse scores</b>, tick the question, and check the scale. The result is a new column, which replaces the original in your model. Every tool works like this: choose, look at the preview, then apply.</p>
 <figure><img src="en/23.jpg" width="1280" height="720" loading="lazy" alt="Reversing scores">
 <ol class="marks"><li><b>1</b><span>Tick the negatively worded questions.</span></li><li><b>2</b><span>Enter the lowest and highest answer printed in the questionnaire.</span></li><li><b>3</b><span>Compare before and after.</span></li><li><b>4</b><span>Apply when it looks right.</span></li></ol></figure>
 </section>
-<section id="step-25">
-<h2><span>25</span>Optional: add a second file</h2>
+<section id="step-27">
+<h2><span>27</span>Optional: add a second file</h2>
 <p>Under <b>Prepare data</b>, look under <b>Merge files</b>. Choose <b>Add respondents from a file</b> when the second file asks the same questions to other people. Choose <b>Add columns from a file</b> when it holds other facts about the same people, and both files have a respondent ID. Read the preview before you apply it: it tells you how many respondents match.</p>
 <figure><img src="en/26.jpg" width="1280" height="720" loading="lazy" alt="Adding a second file">
 <ol class="marks"><li><b>1</b><span>What the second file is for.</span></li><li><b>2</b><span>What will change.</span></li><li><b>3</b><span>Apply. You can undo it or switch it off in the history.</span></li></ol></figure>
 </section>
-<section id="step-26">
-<h2><span>26</span>Optional: review the history</h2>
+<section id="step-28">
+<h2><span>28</span>Optional: review the history</h2>
 <p>Every change is a step. Switch a step off to see what it does, or remove it. Removing respondents needs a reason, and steps made after you saw results are marked. Your report lists all steps and compares the path coefficients with and without the removed respondents.</p>
 <figure><img src="en/24.jpg" width="1280" height="720" loading="lazy" alt="Structure and history">
 <ol class="marks"><li><b>1</b><span>Size of the data and the number of columns per type and role.</span></li><li><b>2</b><span>All steps, in order.</span></li><li><b>3</b><span>Switch a step on or off.</span></li></ol></figure>

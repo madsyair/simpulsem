@@ -18,6 +18,7 @@ const asList = (value) => [value].flat();
 export function cellText(value, type) {
   if (value === null || value === undefined || value === '') return '–';
   if (type === 'number') return formatNumber(value);
+  if (type === 'count') return formatCount(value);
   return type === 'p' ? formatP(value) : String(value);
 }
 

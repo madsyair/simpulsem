@@ -2,7 +2,7 @@
 import { formatNumber, formatP } from './format.js';
 import { t } from './language.js';
 
-const FRAME = { width: 330, height: 300, left: 52, right: 14, top: 46, bottom: 48 };
+const FRAME = { width: 330, height: 300, left: 62, right: 22, top: 46, bottom: 48 };
 const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const short = (name) => escape(name.length > 26 ? `${name.slice(0, 25)}…` : name);
 const RIGHT = FRAME.width - FRAME.right;
@@ -38,7 +38,7 @@ export function ncaChart(plot) {
     + `<path d="${plot.line.length ? straight(plot.line) : steps(plot.peer_x, plot.peer_y)}" fill="none" stroke="#b04a00" stroke-width="2"/>`
     + [0, 50, 100].map((v) => text(px(v), BOTTOM + 15, `${v}%`) + text(FRAME.left - 6, py(v) + 4, `${v}%`, 'text-anchor:end')).join('')
     + text((FRAME.left + RIGHT) / 2, BOTTOM + 36, short(plot.construct), dark)
-    + `<g transform="rotate(-90 12 ${middle})">${text(12, middle, short(plot.target), dark)}</g></svg>`;
+    + `<g transform="rotate(-90 14 ${middle})">${text(14, middle, short(plot.target), dark)}</g></svg>`;
 }
 
 const asList = (value) => [value].flat();

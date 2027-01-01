@@ -190,7 +190,7 @@ test('F-21: grafik NCA memotong garis lurus pada batas grafik dan menerima satu 
   assert.ok(stairs.includes('&lt;X&gt;') && !stairs.includes('NaN'));
   assert.ok(line.includes('p &lt; 0.001') && !line.includes('NaN'));
   const [x1, , x2] = /M([\d.]+) ([\d.]+)L([\d.]+)/.exec(line).slice(1).map(Number);
-  assert.ok(x1 > 52 && x2 < 316, 'garis mulai di y = 0 dan berhenti di y = 100');
+  assert.ok(x1 > 62 && x2 < 308, 'garis mulai di y = 0 dan berhenti di y = 100');
 });
 
 test('F-23: pertanyaan global ikut model, hilang bila konstruknya reflektif, dan diperiksa saat membuka file', () => {
