@@ -13,3 +13,15 @@ Lima agen pemeriksa (2a sampai 2e) bekerja terpisah pada salinan beku. Agen 1c m
 Ditemukan saat menulis laporan: PLSpredict memakai fold yang tidak konvergen; perbedaan yang hanya ditemukan bootstrap MGA tidak disebut; teks kemajuan menyebut permutasi sebagai bootstrapping; ketergantungan antarlapisan engine dua arah (ADR-008). Semuanya diperbaiki.
 
 Angka: taraf uji 4,0% sampai 5,1% untuk MICOM dan permutation test pada nominal 5%; bootstrap MGA 3,6% (100/100) dan 8,5% (160/40). Selisih terhadap implementasi pembanding paling besar 4e-7 untuk statistik dan nol untuk p value permutasi.
+
+# Putaran 2
+
+Pemeriksa independen membandingkan engine sebelum dan sesudah penataan lapisan pada lima model dan dua bahasa: hasil hitung sama, kecuali p value langkah 3 MICOM yang memang diubah (AL-5).
+
+| Temuan | Tingkat | Tindakan |
+|---|---|---|
+| P2-1 bila hanya data gabungan yang tidak layak, temuan kelompok hilang atau kalimatnya salah | major | kelayakan kelompok dan gabungan dicatat terpisah, temuan kelompok selalu tampil; uji ditambahkan |
+| P2-2 p dua ekor tidak pernah mencapai taraf uji bila sampelnya terlalu sedikit | minor | dinyatakan belum diuji beserta jumlah sampel yang diperlukan |
+| P2-3 batas c disebut untuk konstruk yang salah | minor | batas ditulis per konstruk |
+| P2-4 interval kelompok yang berhasil ikut hilang | minor | dikosongkan hanya pada kelompok yang gagal |
+| P2-5, P2-6 uji arsitektur dapat ditipu dan tidak berjalan di CI | minor | nama fungsi dalam teks dan `simpulsem::` ikut diperiksa; langkah CI ditambahkan |

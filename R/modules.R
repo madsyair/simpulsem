@@ -40,4 +40,3 @@ indicator_column <- function() column(say("Indicator", "Indikator"), "text")
 parameter_columns <- function() {
   c(list(parameter = column(say("Path", "Jalur"), "text"), estimate = column(say("Coefficient", "Koefisien"))), interval_columns())
 }
-

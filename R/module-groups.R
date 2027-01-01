@@ -112,7 +112,12 @@ per_group <- function(groups, table_of) {
     table <- table_of(k)
     cbind(table[1], group = rep(groups$labels[k], nrow(table)), table[-1])
   })
-  tables <- lapply(tables, function(table) table[Reduce(intersect, lapply(tables, names))])
+  # Kelompok yang bootstrap-nya gagal tetap tampil, intervalnya kosong.
+  columns <- names(tables[[which.max(lengths(tables))]])
+  tables <- lapply(tables, function(table) {
+    table[setdiff(columns, names(table))] <- NA_real_
+    table[columns]
+  })
   merged <- do.call(rbind, tables)
   size <- nrow(tables[[1]])
   merged[order(rep(seq_len(size), 2)), ]
@@ -213,9 +218,9 @@ judge_weak_test <- function(groups) {
   vague <- micom[!micom$reversed & micom$composed %in% TRUE & (micom$c_limit < WEAK_COMPOSITION) %in% TRUE, ]
   if (!nrow(vague)) return(list())
   list(finding("warn", say("The MICOM test has little power for some constructs", "Uji MICOM kurang peka untuk sebagian konstruk"), say(
-    "The weights vary so much between permutations that even a correlation c of %s would pass for %s. Passing the test says little here.",
-    "Weight sangat berubah-ubah antarpermutasi sehingga korelasi c sebesar %s pun masih lolos untuk %s. Lolos uji tidak banyak artinya di sini.",
-    number_text(min(vague$c_limit), 2), quote_list(vague$construct)
+    "The weights vary so much between permutations that even a very low correlation c would pass: %s. Passing the test says little here.",
+    "Weight sangat berubah-ubah antarpermutasi sehingga korelasi c yang sangat rendah pun masih lolos: %s. Lolos uji tidak banyak artinya di sini.",
+    paste(quote_each(vague$construct), number_text(vague$c_limit, 2), collapse = "; ")
   ), "group_micom"))
 }
 
@@ -263,7 +268,9 @@ judge_differences <- function(groups) {
   only_mga <- table$parameter[allowed & !significant & (table$p_mga <= risk(groups$level)) %in% TRUE]
   unconfirmed <- if (length(only_mga)) {
     paste0(" ", say("Only bootstrap MGA finds a difference for %s. SimpulSEM follows the permutation test, so treat it as not established.",
-                    "Hanya bootstrap MGA yang menemukan perbedaan pada %s. SimpulSEM mengikuti permutation test, jadi anggap perbedaan itu belum terbukti.", quote_list(only_mga)))
+                    paste("Hanya bootstrap MGA yang menemukan perbedaan pada %s. SimpulSEM mengikuti",
+                          "permutation test, jadi anggap perbedaan itu belum terbukti."),
+                    quote_list(only_mga)))
   }
   if (!nrow(differs)) {
     return(list(finding("info", say("No significant path differences", "Tidak ada selisih jalur yang signifikan"), paste0(say(
@@ -282,8 +289,6 @@ judge_differences <- function(groups) {
                if (any(differs$kind == "paths")) "group_paths" else "group_indirect"))
 }
 
-quote_each <- function(x) paste0("\"", x, "\"")
-
 judge_group_quality <- function(groups) {
   poor <- unlist(lapply(1:2, function(k) {
     quality <- groups$fits[[k]]$reliability
@@ -301,7 +306,9 @@ judge_group_quality <- function(groups) {
 judge_groups <- function(result) {
   groups <- result$groups
   if (is.null(groups)) return(list())
-  if (!is.null(groups$failed)) return(list(finding("warn", say("The groups cannot be compared", "Kedua kelompok tidak dapat dibandingkan"), groups$failed[[current_language()]])))
+  if (!is.null(groups$failed)) {
+    return(list(finding("warn", say("The groups cannot be compared", "Kedua kelompok tidak dapat dibandingkan"), groups$failed[[current_language()]])))
+  }
   sizes <- judge_group_sizes(groups)
   if (!groups$usable) {
     return(c(sizes, list(finding("warn", say("The groups cannot be compared", "Kedua kelompok tidak dapat dibandingkan"), say(
@@ -309,8 +316,19 @@ judge_groups <- function(result) {
       "Model tidak punya solusi yang layak di salah satu kelompok. Sederhanakan model atau tambah data."
     )))))
   }
+  if (!groups$pooled_usable) {
+    return(c(sizes, list(finding("warn", say("The groups cannot be tested", "Kedua kelompok tidak dapat diuji"), say(
+      paste("Each group has a usable solution, but the two groups together do not, often because their relationships run in opposite",
+            "directions. MICOM and the permutation test need the combined data. Read the paths of each group separately."),
+      paste("Setiap kelompok punya solusi yang layak, tetapi gabungan keduanya tidak, sering kali karena hubungannya berlawanan",
+            "arah. MICOM dan permutation test memerlukan data gabungan. Baca jalur setiap kelompok secara terpisah.")
+    ), "group_estimates"))))
+  }
   if (!groups$tested) {
-    text <- if (groups$samples > 0) {
+    text <- if (groups$too_few) {
+      say("There are too few samples for this confidence level. Use at least %d.",
+          "Jumlah sampelnya terlalu sedikit untuk confidence level ini. Pakai paling sedikit %d.", as.integer(ceiling(2 / risk(groups$level))))
+    } else if (groups$samples > 0) {
       say("More than half of the permutations gave no usable solution, so the groups are too small for this model.",
           "Lebih dari separuh permutasi tidak punya solusi yang layak, jadi kelompoknya terlalu kecil untuk model ini.")
     } else {
@@ -320,7 +338,8 @@ judge_groups <- function(result) {
     return(c(sizes, list(finding(if (groups$samples > 0) "warn" else "info", say("The differences have not been tested",
                                                                                  "Selisihnya belum diuji"), text, "group_paths"))))
   }
-  c(sizes, judge_dropped(groups), judge_group_quality(groups), judge_reversed(groups), judge_invariance(groups), judge_weak_test(groups), if (all(groups$sound)) judge_differences(groups) else judge_held(groups))
+  c(sizes, judge_dropped(groups), judge_group_quality(groups), judge_reversed(groups), judge_invariance(groups), judge_weak_test(groups),
+    if (all(groups$sound)) judge_differences(groups) else judge_held(groups))
 }
 
 groups_module <- function() {

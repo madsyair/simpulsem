@@ -61,7 +61,7 @@ test_that("F-06: interval bootstrap dekat dengan SmartPLS 4", {
 test_that("F-07: RMSE PLSpredict dekat dengan SmartPLS 4", {
   table <- predict_pls(estimate_pls(reputation()$data, reputation()$model), seed = 1)
   table <- table[table$construct == "CUSL", ]
-  # SmartPLS ikut menilai jawaban kosong yang sudah diganti mean, sehingga RMSE-nya sedikit lebih kecil.
+  # Fold acaknya berbeda. Ikut menilai jawaban kosong yang sudah diisi mean mendekatkan RMSE PLS, tetapi menjauhkan RMSE LM.
   expect_lt(max(abs(c(table$rmse_pls, table$rmse_lm) - c(1.300, 1.523, 1.531, 1.310, 1.542, 1.569))), 0.02)
   expect_true(all(table$rmse_pls < table$rmse_lm))
 })

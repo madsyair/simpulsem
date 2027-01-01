@@ -13,7 +13,11 @@ LAYERS <- list(
 engine_links <- function(files) {
   used_by <- function(e) {
     if (is.call(e) && identical(e[[1]], as.name("<-"))) e <- e[[3]]
-    if (is.call(e) && identical(e[[1]], as.name("function"))) codetools::findGlobals(eval(e)) else all.names(e)
+    # Nama fungsi sebagai teks, misalnya do.call("run_analysis", ...), ikut dihitung.
+    texts <- unlist(rapply(list(utils::getParseData(parse(text = deparse(e), keep.source = TRUE))), function(x) x, how = "list"))
+    texts <- gsub("^[\"']|[\"']$", "", grep("^[\"']", texts, value = TRUE))
+    called <- if (is.call(e) && identical(e[[1]], as.name("function"))) codetools::findGlobals(eval(e)) else all.names(e)
+    c(called, intersect(texts, grep("_", texts, value = TRUE)))
   }
   code <- lapply(files, function(file) as.list(parse(file, keep.source = FALSE)))
   names(code) <- sub("\\.R$", "", basename(files))
@@ -36,6 +40,10 @@ test_that("FR-020: lapisan engine hanya bergantung ke bawah dan tanpa putaran", 
   links <- links[links$from != links$to, ]
   upward <- links[layer[links$from] < layer[links$to], ]
   expect_identical(sprintf("%s -> %s: %s", upward$from, upward$to, upward$name), character(0))
+  module <- startsWith(links$from, "module-") & startsWith(links$to, "module-")
+  expect_identical(sprintf("%s -> %s: %s", links$from, links$to, links$name)[module], character(0))
+  source <- unlist(lapply(files, function(file) sub("#.*", "", readLines(file))))
+  expect_identical(grep("simpulsem::", source, value = TRUE), character(0))
   # Membuang berulang-ulang berkas yang tidak memakai berkas lain; sisanya putaran.
   left <- names
   repeat {

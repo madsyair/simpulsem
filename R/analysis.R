@@ -65,4 +65,3 @@ analysis_result <- function(fit, settings, bootstrap = NULL, prediction = try_pr
 }
 
 ENGINE_VERSION <- "0.3.0"
-

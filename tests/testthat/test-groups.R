@@ -325,7 +325,7 @@ test_that("OU-1: penahanan selisih jalur selalu dijelaskan", {
 
 test_that("OU-2: uji MICOM yang kurang peka diberi peringatan", {
   micom <- data.frame(construct = c("X", "Y", "Z"), c_limit = c(0.5, 0.99, NA), composed = TRUE, reversed = FALSE)
-  expect_match(judge_weak_test(list(micom = micom))[[1]]$text, "0,50 pun masih lolos untuk \"X\"", fixed = TRUE)
+  expect_match(judge_weak_test(list(micom = micom))[[1]]$text, "masih lolos: \"X\" 0,50.", fixed = TRUE)
   expect_length(judge_weak_test(list(micom = micom[2:3, ])), 0)
 })
 
@@ -338,4 +338,34 @@ test_that("OU-3: pesan kelompok yang gagal mengikuti bahasa", {
   expect_match(failed$en, "Group \"B\": All respondents", fixed = TRUE)
   expect_match(failed$id, "Kelompok \"B\": Semua responden", fixed = TRUE)
   expect_identical(current_language(), "id")
+})
+
+test_that("P2-1: gabungan yang tidak layak tidak menyembunyikan temuan kelompok", {
+  groups <- list(name = "g", labels = c("A", "B"), size = c(200, 200), others = 0, level = 0.95,
+                 samples = 500, usable = TRUE, pooled_usable = FALSE, tested = FALSE, too_few = FALSE)
+  titles <- vapply(judge_groups(list(groups = groups)), function(f) f$title, "")
+  expect_true("Kedua kelompok tidak dapat diuji" %in% titles)
+  fit <- example_fit()
+  fit$converged <- FALSE
+  found <- interpret_pls(fit, extras = list(groups = c(groups, list(fits = list(example_fit(), example_fit()), bootstraps = list(NULL, NULL)))))
+  expect_setequal(vapply(found, function(f) f$stage, ""), c("solution", "groups"))
+})
+
+test_that("P2-2: taraf uji yang tidak mungkin dicapai tidak dinyatakan lolos", {
+  example <- example_survey(80)
+  group <- list(name = "g", values = rep(1:2, 40), first = 1, second = 2)
+  result <- compare_groups(example$data, example$model, group, list(bootstrap = 100, level = 0.99))
+  expect_true(result$too_few)
+  expect_true(all(is.na(result$micom$equal)))
+  expect_match(judge_groups(list(groups = result))[[2]]$text, "paling sedikit 200")
+})
+
+test_that("P2-4: interval kelompok yang berhasil tetap tampil bila kelompok lain gagal", {
+  example <- example_survey(80)
+  group <- list(name = "g", values = rep(1:2, 40), first = 1, second = 2)
+  result <- compare_groups(example$data, example$model, group, list(bootstrap = 100))
+  result$bootstraps[2] <- list(NULL)
+  table <- groups_data(list(groups = result))$group_estimates
+  expect_false(anyNA(table$lower[table$group == "1"]))
+  expect_true(all(is.na(table$lower[table$group == "2"])))
 })

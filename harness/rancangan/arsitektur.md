@@ -4,7 +4,7 @@ Status: lapisan dan kontrak modul 1 **sudah ada** (0.3). Selebihnya **rencana**.
 
 ## 1. Keadaan sekarang (0.3)
 
-Dua program, satu jembatan. Antarmuka JavaScript (26 berkas, tanpa putaran ketergantungan) dan engine R (7 lapisan, tanpa putaran). Modul analisis mendaftarkan tabel, isi, status, dan temuannya; layar, laporan, dan CSV mengikutinya.
+Dua program, satu jembatan. Antarmuka JavaScript (25 berkas, tanpa putaran ketergantungan) dan engine R (7 lapisan, tanpa putaran). Modul analisis mendaftarkan tabel, isi, status, dan temuannya; layar, laporan, dan CSV mengikutinya.
 
 Yang belum modular:
 

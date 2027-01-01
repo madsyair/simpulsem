@@ -19,25 +19,26 @@
 #' @export
 interpret_pls <- function(fit, bootstrap = NULL, prediction = NULL, level = 0.95, extras = list()) {
   solution <- judge_solution(fit)
-  if (solution$status == "bad") return(in_stage("solution", list(solution)))
-
   result <- c(list(fit = fit, bootstrap = bootstrap, prediction = prediction, level = level, sound = FALSE), extras)
-  measured <- is_measured(result)
-  result$sound <- is_sound(fit, bootstrap)
   # Jalur kelompok dinilai dari pengukuran kelompoknya sendiri: model gabungan
   # bisa tampak buruk justru karena kedua kelompok berlawanan arah.
   if (!is.null(result$groups$fits)) {
-    result$groups$sound <- mapply(function(fit, k) is_sound(fit, result$groups$bootstraps[[k]]), result$groups$fits, 1:2)
+    result$groups$sound <- mapply(function(fit, k) is_usable(fit) && is_sound(fit, result$groups$bootstraps[[k]]), result$groups$fits, 1:2)
   }
+  modules <- analysis_modules()
+  of_stage <- function(stage) {
+    unlist(lapply(Filter(function(m) m$stage == stage, modules), function(m) m$findings(result)), recursive = FALSE)
+  }
+  # Data gabungan bisa tidak punya solusi yang layak walau setiap kelompok punya.
+  if (solution$status == "bad") return(c(in_stage("solution", list(solution)), in_stage("groups", of_stage("groups"))))
+
+  measured <- is_measured(result)
+  result$sound <- is_sound(fit, bootstrap)
   blocker <- if (!measured) {
     list(finding("bad", say("Fix the measurement model first", "Perbaiki model pengukuran lebih dahulu"), say(
       "The measurement model has serious problems, so the numbers in this stage should not be interpreted yet.",
       "Ada masalah berat pada model pengukuran, jadi angka di tahap ini belum layak ditafsirkan."
     )))
-  }
-  modules <- analysis_modules()
-  of_stage <- function(stage) {
-    unlist(lapply(Filter(function(m) m$stage == stage, modules), function(m) m$findings(result)), recursive = FALSE)
   }
   c(
     in_stage("solution", of_stage("solution")), in_stage("measurement", of_stage("measurement")),

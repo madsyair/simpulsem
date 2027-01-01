@@ -64,7 +64,7 @@ group_pair <- function(data, model, settings, group) {
   pooled <- estimate(unlist(rows))
   size <- vapply(fits, function(fit) fit$n, 0)
   list(name = as_text(group$name), labels = labels, fits = unname(fits), pooled = pooled, size = unname(size),
-       others = nrow(data) - sum(lengths(rows)), usable = all(vapply(c(fits, list(pooled)), is_usable, NA)),
+       others = nrow(data) - sum(lengths(rows)), usable = all(vapply(fits, is_usable, NA)), pooled_usable = is_usable(pooled),
        scores = pooled_scores(pooled))
 }
 
@@ -122,7 +122,7 @@ group_statistics <- function(pair, first, second, member, r) {
 
 # Pekerjaan yang diperlukan: potongan bootstrap per kelompok dan permutasi.
 group_jobs <- function(pair, samples) {
-  if (!samples || !pair$usable) return(job_table(character(0), 0))
+  if (!samples || !pair$usable || !pair$pooled_usable) return(job_table(character(0), 0))
   do.call(rbind, lapply(JOB_KINDS[-1], job_table, samples))
 }
 
@@ -174,16 +174,19 @@ summarise_groups <- function(pair, jobs, draws, settings) {
   permuted <- if (tested) of_kind("permutation")
   usable <- if (tested) permuted[permuted[, 1] == DRAW_OK, -1, drop = FALSE]
   if (tested && nrow(usable) < nrow(permuted) / 2) usable <- NULL
+  # p value dua ekor terkecil adalah 2/(P + 1); di bawah itu uji tidak pernah menolak.
+  too_few <- !is.null(usable) && 2 / (nrow(usable) + 1) > risk(level)
+  if (too_few) usable <- NULL
   member <- seq_len(nrow(pair$scores)) <= pair$size[1]
   observed <- group_statistics(pair, pair$fits[[1]], pair$fits[[2]], member, stats::cor(pooled_z(pair$pooled)))
   k <- ncol(pair$scores)
   part <- function(positions) list(observed = observed[positions], draws = usable[, positions, drop = FALSE])
   overlap <- if (tested && !any(vapply(bootstraps, is.null, NA))) bootstrap_probability(of_kind("first"), of_kind("second"), pair$fits[[1]])
   structure(c(
-    pair[c("name", "labels", "fits", "size", "others", "usable")],
+    pair[c("name", "labels", "fits", "size", "others", "usable", "pooled_usable")],
     list(
       level = level, samples = settings$bootstrap, dropped = if (tested) nrow(permuted) - NROW(usable) else 0,
-      tested = !is.null(usable), bootstraps = unname(bootstraps),
+      tested = !is.null(usable), too_few = too_few, bootstraps = unname(bootstraps),
       micom = micom_table(pair, part(seq_len(k)), part(k + seq_len(k)), part(2 * k + seq_len(k)), level),
       paths = difference_table(pair, part(seq_along(observed)[-seq_len(3 * k)]), overlap, level)
     )
