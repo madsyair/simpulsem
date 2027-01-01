@@ -36,7 +36,7 @@ judge_moderation <- function(fit, bootstrap) {
   }, ""), collapse = " ")
   list(finding("info", say("Moderation and quadratic effects", "Moderasi dan quadratic effect"), paste(text, say(
     "When there is an interaction, main effects, indirect effects, and total effects hold only at the average of the other variable. Read the simple slopes instead.",
-    "Bila ada interaksi, main effect, indirect effect, dan total effect hanya berlaku pada rerata variabel lainnya. Baca simple slope-nya."
+    "Bila ada interaksi, main effect, indirect effect, dan total effect hanya berlaku pada rata-rata variabel lainnya. Baca simple slope-nya."
   )), "slopes"))
 }
 

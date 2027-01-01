@@ -51,7 +51,7 @@ export function ipmaChart([target, points]) {
     + `<path d="M${mx} ${FRAME.top}V${bottom}M${FRAME.left} ${my}H${right}" stroke="#52636e" stroke-dasharray="4 4"/>`
     + [x0, (x0 + x1) / 2, x1].map((x) => text(px(x), bottom + 14, formatNumber(x, 2))).join('')
     + [y0, (y0 + y1) / 2, y1].map((y) => text(FRAME.left - 8, py(y), formatNumber(y, 0), 'text-anchor:end')).join('')
-    + text((FRAME.left + right) / 2, bottom + 36, 'Importance (total effect)', dark)
+    + text((FRAME.left + right) / 2, bottom + 36, 'Importance (unstandardized total effect)', dark)
     + `<g transform="rotate(-90 16 ${middle})">${text(16, middle, 'Performance (0–100)', dark)}</g>`
     + points.map((p) => `<circle cx="${px(p.importance).toFixed(1)}" cy="${py(p.performance).toFixed(1)}" r="6" fill="#14506b" stroke="#fff" stroke-width="1.5"/>`).join('')
     + labels.map(({ name, x, y }) => (x > right - LABEL_SPACE ? text(x - 11, y, escape(name), 'fill:#17242d;text-anchor:end') : text(x + 11, y, escape(name), 'fill:#17242d;text-anchor:start'))).join('')

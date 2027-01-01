@@ -1,0 +1,77 @@
+# Pembanding terbit untuk model reputasi perusahaan, contoh bawaan SmartPLS.
+# Sumber angka:
+# - SmartPLS 4, studi kasus bab 5 sampai 7 buku Hair dkk. (2022, edisi ke-3),
+#   https://www.smartpls.com/primer-book-case-studies/
+# - MICOM: Henseler, Ringle & Sarstedt (2016), Table IV dan langkah 3.
+# Angka terbit dibulatkan, jadi toleransinya setengah satuan angka terakhir.
+with_switching_costs <- function() {
+  items <- function(prefix, n) paste0(prefix, "_", seq_len(n))
+  base <- reputation()$model
+  constructs <- lapply(base$constructs, function(name) construct(name, base$indicators[[name]], base$mode[[name]]))
+  edges <- base$index$edges
+  paths <- lapply(seq_len(nrow(edges)), function(k) base$constructs[edges[k, ]])
+  pls_model(c(constructs, list(construct("SC", items("switch", 4)))), c(paths, list(c("SC", "CUSL"))), list(c("CUSA", "SC", "CUSL")))
+}
+
+expect_published <- function(actual, published, digits = 3) {
+  expect_lte(max(abs(unname(actual) - published)), 0.5 * 10^-digits + 1e-9)
+}
+
+test_that("F-01 sampai F-04: weight, loading, path, R2, dan f2 sama dengan SmartPLS 4", {
+  fit <- estimate_pls(reputation()$data, reputation()$model)
+  groups <- parameter_groups(fit)
+  formative <- c(
+    0.202, 0.041, 0.106, -0.005, 0.160, 0.398, 0.229, 0.190, 0.468, 0.177, 0.194, 0.340, 0.199,
+    0.306, 0.037, 0.406, 0.080, 0.416, 0.414, 0.201, 0.658
+  )
+  loadings <- c(
+    0.741, 0.570, 0.749, 0.664, 0.787, 0.856, 0.722, 0.627, 0.846, 0.690, 0.573, 0.717, 0.638,
+    0.771, 0.571, 0.838, 0.617, 0.848, 0.755, 0.506, 0.891
+  )
+  expect_published(groups$weights[1:21], formative)
+  expect_lte(max(abs(groups$loadings[1:21] - loadings)), 0.001)
+  expect_published(groups$paths, c(0.430, 0.295, 0.059, 0.086, 0.380, 0.117, 0.178, 0.167, 0.146, 0.436, 0.006, 0.344, 0.505))
+  expect_published(fit$r2[c("COMP", "CUSL", "LIKE", "CUSA")], c(0.631, 0.562, 0.558, 0.292))
+  expect_published(c(fit$f2["LIKE", "CUSA"], fit$f2["LIKE", "CUSL"], fit$f2["COMP", "CUSA"], fit$f2["COMP", "CUSL"]), c(0.159, 0.138, 0.018, 0.000))
+  expect_published(groups$total[c("QUAL -> CUSL", "CSOR -> CUSL", "ATTR -> CUSL", "PERF -> CUSL")], c(0.248, 0.105, 0.101, 0.089))
+  expect_published(groups$specific[c("COMP -> CUSA -> CUSL", "LIKE -> CUSA -> CUSL")], c(0.074, 0.220))
+  expect_published(max(indicator_vif(fit)[1:21]), 2.269)
+})
+
+test_that("F-09: interaksi, f2, dan simple slopes sama dengan SmartPLS 4", {
+  fit <- estimate_pls(reputation()$data, with_switching_costs())
+  term <- fit$model$interactions$term
+  expect_published(c(fit$paths[term, "CUSL"], fit$paths["CUSA", "CUSL"], fit$f2[term, "CUSL"]), c(-0.071, 0.467, 0.014))
+  expect_published(simple_slopes(fit)[c(1, 3)], c(0.538, 0.396))
+  expect_published(fit$reliability["SC", c("rho_a", "ave")], c(0.858, 0.705))
+  expect_published(parameter_groups(fit)$htmt[c("COMP <-> SC", "LIKE <-> SC")], c(0.850, 0.802))
+})
+
+test_that("F-06: interval bootstrap dekat dengan SmartPLS 4", {
+  skip_on_cran()
+  bootstrap <- bootstrap_pls(estimate_pls(reputation()$data, reputation()$model), samples = 2000, seed = 1)
+  paths <- bootstrap$tables$paths
+  lower <- c(0.299, 0.162, -0.048, -0.016, 0.246, -0.022, 0.067, 0.044, 0.012, 0.316, -0.100, 0.236, 0.420)
+  upper <- c(0.558, 0.418, 0.164, 0.195, 0.500, 0.252, 0.284, 0.292, 0.279, 0.545, 0.114, 0.451, 0.584)
+  # SmartPLS memakai bias correction dan sampel acak lain; batas 0,03 sekitar setengah galat baku.
+  expect_lt(max(abs(c(paths$lower - lower, paths$upper - upper))), 0.03)
+  expect_equal(includes_zero(paths), lower <= 0 & upper >= 0)
+})
+
+test_that("F-07: RMSE PLSpredict dekat dengan SmartPLS 4", {
+  table <- predict_pls(estimate_pls(reputation()$data, reputation()$model), seed = 1)
+  table <- table[table$construct == "CUSL", ]
+  # SmartPLS ikut menilai jawaban kosong yang sudah diganti mean, sehingga RMSE-nya sedikit lebih kecil.
+  expect_lt(max(abs(c(table$rmse_pls, table$rmse_lm) - c(1.300, 1.523, 1.531, 1.310, 1.542, 1.569))), 0.02)
+  expect_true(all(table$rmse_pls < table$rmse_lm))
+})
+
+test_that("F-11: MICOM sama dengan Henseler, Ringle & Sarstedt (2016)", {
+  data <- reputation()$data
+  group <- list(name = "servicetype", values = data$servicetype, first = "1", second = "2")
+  micom <- compare_groups(data, reputation()$model, group, list(bootstrap = 0))$micom
+  micom <- micom[match(c("ATTR", "COMP", "CSOR", "CUSA", "CUSL", "LIKE", "PERF", "QUAL"), micom$construct), ]
+  expect_published(micom$c, c(0.9930, 0.9982, 0.9851, 1, 0.9999, 0.9998, 0.9795, 0.9608), 4)
+  expect_published(micom$mean, c(-0.0641, 0.0595, 0.0720, -0.0967, -0.0597, -0.0542, -0.0227, -0.0098), 4)
+  expect_published(micom$variance, c(0.1938, 0.1386, -0.1025, 0.2331, -0.0662, 0.0155, 0.0418, 0.1580), 4)
+})

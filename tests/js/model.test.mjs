@@ -15,7 +15,7 @@ const sample = () => build(['A', 'B', 'C'], [['A', 'B'], ['B', 'C']]);
 
 test('jalur ganda, putaran, dan ke diri sendiri ditolak dengan alasan', () => {
   assert.throws(() => edit.addPath(sample(), 'A', 'B'), /already exists/);
-  assert.throws(() => edit.addPath(sample(), 'C', 'A'), /A already affects C.*loop/);
+  assert.throws(() => edit.addPath(sample(), 'C', 'A'), /already a route from A to C.*loop/);
   assert.throws(() => edit.addPath(sample(), 'A', 'A'), /point to itself/);
   assert.deepEqual(edit.reversePath(sample(), 'A', 'B').paths, [['B', 'C'], ['B', 'A']]);
 });

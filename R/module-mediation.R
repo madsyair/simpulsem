@@ -45,7 +45,7 @@ judge_mediation <- function(fit, bootstrap) {
       paste("These indirect effects include a path with an interaction or quadratic effect: %s.",
             "The numbers in the table hold only at the average of the interacting constructs. The effect can be weaker, stronger, or opposite at other levels."),
       paste("Indirect effect ini memuat jalur dengan interaksi atau quadratic effect: %s.",
-            "Angka di tabel hanya berlaku pada rerata konstruk yang berinteraksi. Pada tingkat lain, efeknya bisa lebih lemah, lebih kuat, atau berlawanan arah."),
+            "Angka di tabel hanya berlaku pada rata-rata konstruk yang berinteraksi. Pada tingkat lain, efeknya bisa lebih lemah, lebih kuat, atau berlawanan arah."),
       quote_list(fit$model$index$labels$specific[types == "conditional"])
     ), "indirect")
   }

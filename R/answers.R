@@ -37,7 +37,7 @@ example_sentences <- function(fit, bootstrap, answers) {
   )[answers$code]
   condition <- vapply(seq_len(nrow(edges)), function(k) {
     others <- conditioned_on(fit$model, names[edges[k, 1]], names[edges[k, 2]])
-    if (length(others)) say(" at the average level of %s", " pada rerata %s", quote_list(others)) else ""
+    if (length(others)) say(" at the average level of %s", " pada rata-rata %s", quote_list(others)) else ""
   }, "")
   sentences <- sprintf(relation, names[edges[, 1]], names[edges[, 2]], condition, numbers)
   names(sentences) <- path_label(names[edges[, 1]], names[edges[, 2]])

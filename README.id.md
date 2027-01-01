@@ -25,12 +25,12 @@ SimpulSEM tersedia dalam tiga bentuk. Pilih yang paling cocok; ketiganya memberi
 
 ### 1. Di browser (tanpa instalasi)
 
-Buka https://madsyair.github.io/simpulsem/ dengan Chrome atau Edge. Kunjungan pertama mengunduh sekitar 20 MB; setelah itu aplikasi juga berjalan offline.
+Buka https://madsyair.github.io/simpulsem/ dengan Chrome atau Edge. Kunjungan pertama men-download sekitar 20 MB; setelah itu aplikasi juga berjalan offline.
 
 ### 2. Sebagai aplikasi desktop
 
 - **Instal dari browser (paling mudah):** buka alamat di atas dengan Chrome atau Edge, lalu pilih *Instal SimpulSEM* di address bar. Aplikasi mendapat ikon dan jendela sendiri serta berjalan offline.
-- **Aplikasi mandiri:** unduh ZIP untuk sistem Anda dari halaman [Releases](https://github.com/madsyair/simpulsem/releases):
+- **Aplikasi mandiri:** download ZIP untuk sistem Anda dari halaman [Releases](https://github.com/madsyair/simpulsem/releases):
   - Windows: `SimpulSEM-win32-x64.zip`, lalu buka `SimpulSEM.exe`
   - macOS (Apple silicon): `SimpulSEM-darwin-arm64.zip`; macOS (Intel): `SimpulSEM-darwin-x64.zip`, lalu buka `SimpulSEM.app`
   - Linux: `SimpulSEM-linux-x64.zip`, lalu jalankan `SimpulSEM`
@@ -63,7 +63,7 @@ atau, dengan pak, `pak::pak("madsyair/simpulsem")`. Untuk memeriksa silang hasil
 
 ## Akurasi
 
-- Koefisien jalur dan R² model reputasi perusahaan sama dengan yang diterbitkan Hair dkk. (2022) sampai tiga desimal.
+- Path coefficient dan R² model reputasi perusahaan sama dengan yang diterbitkan Hair dkk. (2022) sampai tiga desimal.
 - Weight, loading, path, R², f², dan SRMR dibandingkan otomatis dengan package R [cSEM](https://github.com/FloSchuberth/cSEM); reliabilitas dan HTMT dengan [seminr](https://github.com/sem-in-r/seminr).
 - MICOM dan IPMA cocok dengan `testMICOM()` dan `doIPMA()` di cSEM.
 - Higher-order construct cocok dengan two-stage approach di seminr. Interaksi sama dengan regresi pada skor konstruk; hasil kalinya tidak distandardisasi ulang, jadi koefisiennya adalah perubahan slope per satu simpangan baku moderator.
@@ -105,7 +105,7 @@ Menambah tabel hasil cukup dengan satu `module()` di `R/module-*.R`; layar, lapo
 
 ## Memasang di server kampus
 
-Copy isi `dist/` ke web server apa pun yang memakai HTTPS. Server hanya membagikan file statis (sekitar 27 MB per pengguna baru), tidak menghitung dan tidak menyimpan data. Project yang tersimpan otomatis berada di browser dan dapat dibaca halaman lain pada alamat yang sama, jadi untuk data rahasia beri aplikasi ini alamat sendiri atau pakai versi desktop.
+Copy isi `dist/` ke web server apa pun yang memakai HTTPS. Server hanya membagikan file statis (sekitar 27 MB per pengguna baru, 19 MB bila dikompresi), tidak menghitung dan tidak menyimpan data. Project yang tersimpan otomatis berada di browser dan dapat dibaca halaman lain pada alamat yang sama, jadi untuk data rahasia beri aplikasi ini alamat sendiri atau pakai versi desktop.
 
 ## Lisensi
 

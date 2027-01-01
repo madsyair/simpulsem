@@ -50,4 +50,4 @@ export function slopeChart(row) {
     + '</svg>';
 }
 
-export const slopeNote = () => t('Predicted values in standard deviations, with the other predictors at their means. Other interactions are not drawn.', 'Nilai prediksi dalam satuan simpangan baku, dengan prediktor lain pada reratanya. Interaksi lain tidak digambar.');
+export const slopeNote = () => t('Predicted values in standard deviations, with the other predictors at their means. Other interactions are not drawn.', 'Nilai prediksi dalam satuan simpangan baku, dengan prediktor lain pada rata-ratanya. Interaksi lain tidak digambar.');

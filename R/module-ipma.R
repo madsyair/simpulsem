@@ -22,7 +22,7 @@ ipma_reason <- function(fit) {
                                           "IPMA memerlukan skor konstruk yang tidak tersedia pada PLSc. Pilih PLS-SEM."))
   if (!is.null(fit$model$interactions)) {
     say("IPMA is not available for models with interactions, because the effects then depend on the level of another construct.",
-        "IPMA tidak tersedia untuk model dengan interaksi karena pengaruhnya bergantung pada tingkat konstruk lain.")
+        "IPMA tidak tersedia untuk model dengan interaksi karena total effect-nya bergantung pada tingkat konstruk lain.")
   }
 }
 
@@ -57,13 +57,15 @@ ipma_tables <- function() {
   list(ipma = list(
     title = "Importance-performance map (IPMA)",
     note = say(
-      paste("Importance: the predicted change in the target score when the construct score is 1 point higher (total effect, scale 0 to 100).",
+      paste("Importance: the predicted change in the target score when the construct score is 1 point higher",
+            "(unstandardized total effect, so it differs from the Total effects table).",
             "Performance: the average score on a scale of 0 to 100. These are associations in your data, not guaranteed effects of an action."),
-      paste("Importance: perubahan skor tujuan menurut model bila skor konstruk itu 1 poin lebih tinggi (total effect, skala 0 sampai 100).",
-            "Performance: rerata skor pada skala 0 sampai 100. Angka ini adalah hubungan di data Anda, bukan jaminan hasil suatu tindakan.")
+      paste("Importance: perubahan skor tujuan menurut model bila skor konstruk itu 1 poin lebih tinggi (unstandardized",
+            "total effect, jadi berbeda dari tabel Total effects).",
+            "Performance: rata-rata skor pada skala 0 sampai 100. Angka ini adalah hubungan di data Anda, bukan jaminan hasil suatu tindakan.")
     ),
-    columns = list(target = column(say("Target",
-                                       "Tujuan"), "text"), construct = construct_column(), importance = column("Importance"), performance = column("Performance"))
+    columns = list(target = column(say("Target construct", "Konstruk tujuan"), "text"), construct = construct_column(),
+                   importance = column("Importance"), performance = column("Performance"))
   ))
 }
 

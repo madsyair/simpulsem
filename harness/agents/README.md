@@ -17,4 +17,4 @@ Aturan:
 1. Setiap agen memakai pertanyaan Sokratik: apa buktinya, apa asumsinya, apa contoh yang akan membantahnya.
 2. Perbedaan angka antara engine dan hasil 1c selalu ditelusuri sampai sebabnya jelas; tidak boleh ditutup dengan melonggarkan toleransi.
 3. Bila sumber berbeda pendapat, 1a mencatat semuanya dan pilihan akhirnya ditulis di F-xx.
-4. Loop: perbaiki lalu ulangi 2a sampai 2e, paling banyak tiga putaran; sisanya dilaporkan terbuka.
+4. Loop: perbaiki lalu ulangi 2a sampai 2e, paling banyak enam putaran (permintaan pengguna, 2027-01-01). Bila setelah putaran keenam masih ada blocker atau major, hasilnya diberi PERINGATAN yang menyebut setiap temuan yang belum lolos, di laporan akhir kepada pengguna dan di berkas tinjauan.

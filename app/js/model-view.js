@@ -104,7 +104,7 @@ export function renderModelView() {
   list.scrollTop = scroll;
   if (focused) list.querySelector(`input[value="${CSS.escape(focused)}"]`)?.focus();
   const groups = edit.prefixGroups(free);
-  byId('group-offer').replaceChildren(...(groups.size > 1 ? [element('p', { className: 'muted' }, t(`Found ${plural(groups.size, 'name group')}: ${[...groups.keys()].join(', ')}.`, `Ditemukan ${groups.size} kelompok nama: ${[...groups.keys()].join(', ')}.`)),
+  byId('group-offer').replaceChildren(...(groups.size > 1 ? [element('p', { className: 'muted' }, t(`Found ${plural(groups.size, 'column prefix')}: ${[...groups.keys()].join(', ')}.`, `Ditemukan ${groups.size} awalan nama kolom: ${[...groups.keys()].join(', ')}.`)),
     element('button', { type: 'button', id: 'create-auto', onclick: createFromGroups }, t(`Create ${plural(groups.size, 'construct')}`, `Buat ${groups.size} konstruk`))] : []));
   renderCreateButton();
   renderPathForm();
