@@ -109,7 +109,9 @@ predicted_items <- function(model) {
 bic_values <- function(fit) {
   if (is_corrected(fit)) return(stats::setNames(rep(NA_real_, length(fit$r2)), names(fit$r2)))
   k <- colSums(fit$model$structure)[names(fit$r2)] + 1
-  fit$n * log((1 - fit$r2) * (fit$n - 1) / fit$n) + k * log(fit$n)
+  # R2 = 1 berarti tidak ada galat: logaritmanya tak hingga, jadi BIC dikosongkan.
+  left <- ifelse(1 - fit$r2 > 1e-10, 1 - fit$r2, NA)
+  fit$n * log(left * (fit$n - 1) / fit$n) + k * log(fit$n)
 }
 
 akaike_weights <- function(bic) {

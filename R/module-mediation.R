@@ -34,6 +34,18 @@ group_effects <- function(fit, m) {
       m$moderator, quote_each(route_label(m$route)), number_text(effect[1]), number_text(effect[2]))
 }
 
+has_three_way <- function(route, model) any(mapply(in_three_way, route[-length(route)], route[-1], MoreArgs = list(model = model)))
+
+# Index terhadap satu moderator pada tiga tingkat setiap moderator di ruas lain.
+joint_index_text <- function(fit, m) {
+  paste(vapply(m$others, function(other) {
+    values <- index_at(fit, m, other)
+    say("the index of %1$s for \"%2$s\" itself depends on \"%3$s\": %4$s at \u22121 SD, %5$s at the average, and %6$s at +1 SD",
+        "index %1$s terhadap \"%2$s\" sendiri bergantung pada \"%3$s\": %4$s pada \u22121 SD, %5$s pada rata-rata, dan %6$s pada +1 SD",
+        quote_each(route_label(m$route)), m$moderator, other, number_text(values[1]), number_text(values[2]), number_text(values[3]))
+  }, ""), collapse = "; ")
+}
+
 has_quadratic <- function(route, model) any(unlist(Map(function(a, b) a %in% conditioned_on(model, a, b), route[-length(route)], route[-1])))
 
 mediation_text <- function(types) {
@@ -73,6 +85,7 @@ with_conditional <- function(conditional, main) c(list(main), conditional)
 judge_conditional <- function(fit, bootstrap, routes) {
   all <- fit$model$index$moderated
   linear <- vapply(all, function(m) m$linear, NA)
+  partly <- vapply(all, function(m) length(m$others) > 0, NA)
   described <- vapply(all, function(m) route_label(m$route), "")
   table <- bootstrap$tables$moderated
   effects <- matrix(bootstrap$tables$conditional$estimate, nrow = length(SLOPE_LEVELS))
@@ -83,12 +96,14 @@ judge_conditional <- function(fit, bootstrap, routes) {
         "%s bergantung pada \"%s\": %s pada \u22121 SD, %s pada rata-rata, dan %s pada +1 SD",
         quote_each(described[k]), all[[k]]$moderator, number_text(effects[1, k]), number_text(effects[2, k]), number_text(effects[3, k]))
   }, "")
-  unproven <- vapply(which(linear & !significant), function(k) sprintf("%s (%s)", quote_each(described[k]), all[[k]]$moderator), "")
+  unproven <- vapply(which(linear & !significant & !partly), function(k) sprintf("%s (%s)", quote_each(described[k]), all[[k]]$moderator), "")
   curved <- vapply(which(!linear), function(k) sprintf("%s (%s)", quote_each(described[k]), all[[k]]$moderator), "")
   groups <- paste(vapply(which(significant | !linear), function(k) group_effects(fit, all[[k]]), ""), collapse = "")
+  joint <- vapply(which(linear & partly), function(k) joint_index_text(fit, all[[k]]), "")
   curves <- vapply(fit$model$routes, has_quadratic, NA, model = fit$model)
   quadratic <- intersect(routes, fit$model$index$labels$specific[curves])
-  mirrored <- setdiff(routes, c(described, quadratic))
+  tangled <- intersect(routes, fit$model$index$labels$specific[vapply(fit$model$routes, has_three_way, NA, model = fit$model)])
+  mirrored <- setdiff(routes, c(described, quadratic, tangled))
   Filter(Negate(is.null), list(
     if (length(changes)) finding("info", say("Indirect effects that depend on a moderator", "Indirect effect yang bergantung pada moderator"), paste0(say(
       paste("The index of moderated mediation is significant. %s. Report the indirect effect at these levels instead of one number,",
@@ -111,6 +126,17 @@ judge_conditional <- function(fit, bootstrap, routes) {
             "jadi satu index akan menyesatkan. Baca conditional indirect effect-nya."),
       paste(curved, collapse = ", ")
     ), if (!length(changes)) groups), "conditional"),
+    if (length(joint)) finding("info", say("Indirect effects with a moderator on more than one path", "Indirect effect dengan moderator di lebih dari satu ruas"), say(
+      paste("%s. The table tests the index only at the average of the other moderator, so a result that is not significant there",
+            "does not mean that the indirect effect is the same at every level."),
+      paste("%s. Tabel hanya menguji index pada rata-rata moderator lainnya, jadi hasil yang tidak signifikan di sana",
+            "tidak berarti indirect effect-nya sama di semua tingkat."), paste(joint, collapse = "; ")
+    ), "moderated"),
+    if (length(tangled)) finding("info", say("Indirect effects with a three-way interaction", "Indirect effect yang memuat interaksi tiga arah"), say(
+      "%s: this effect changes with two moderators at once, so the number in the table holds only at their average. SimpulSEM does not test how it changes.",
+      "%s: besarnya berubah menurut dua moderator sekaligus, jadi angka di tabel hanya berlaku pada rata-rata keduanya. SimpulSEM tidak menguji perubahannya.",
+      quote_list(tangled)
+    ), "indirect"),
     if (length(quadratic)) finding("info", say("Indirect effects with a quadratic effect", "Indirect effect yang memuat quadratic effect"), say(
       "%s: one of the paths is curved, so the number in the table holds only at the average. SimpulSEM does not test how it changes.",
       "%s: salah satu jalurnya melengkung, jadi angka di tabel hanya berlaku pada rata-rata. SimpulSEM tidak menguji perubahannya.",

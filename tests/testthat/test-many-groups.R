@@ -140,3 +140,9 @@ test_that("F-27: kalimat temuan lengkap dalam kedua bahasa", {
     expect_false(any(grepl("NA|NULL|%[sd]", text)))
   }
 })
+
+test_that("F-27: permutasi yang terlalu sedikit untuk koreksi Holm diperingatkan", {
+  set <- list(pairs = vector("list", 6), tested = TRUE, samples = 100, level = .95)
+  expect_match(judge_holm_resolution(set)[[1]]$text, "paling sedikit 120")
+  expect_length(judge_holm_resolution(utils::modifyList(set, list(samples = 500))), 0)
+})

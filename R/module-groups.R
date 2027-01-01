@@ -23,11 +23,14 @@ group_modules_tables <- function() {
     paste("Permutation test: group membership is shuffled many times to see which differences arise by chance.",
           "The difference is significant when its p value (permutation) is at most 1 minus the confidence level (0.05 for 95%). Read it only for",
           "paths with \"yes\" under Comparable.",
+          "When three or more groups are compared, decide with the Holm p value instead: it corrects for the number of pairs within each path,",
+          "not for the number of paths.",
           "Bootstrap MGA (multigroup analysis) is a second test; if the two disagree, the difference is uncertain. With many paths, some differences",
           "appear by chance."),
     paste("Permutation test: anggota kelompok diacak berulang kali untuk melihat selisih yang muncul karena kebetulan.",
           "Selisihnya signifikan bila p value (permutation) paling besar 1 dikurangi confidence level (0,05 untuk 95%). Baca hanya untuk jalur yang",
-          "bertanda \"ya\" di kolom Dapat dibandingkan.",
+          "bertanda \"ya\" di kolom Dapat dibandingkan. Bila tiga kelompok atau lebih dibandingkan, putuskan dengan p value Holm:",
+          "nilai itu mengoreksi banyaknya pasangan di setiap jalur, bukan banyaknya jalur.",
           "Bootstrap MGA (multigroup analysis) adalah uji kedua; bila keduanya berbeda, selisihnya belum pasti. Bila",
           "jalurnya banyak, sebagian selisih muncul karena kebetulan.")
   )
@@ -251,6 +254,17 @@ judge_dropped <- function(groups) {
   )
 }
 
+# p value terkecil setelah koreksi Holm adalah pasangan / (permutasi + 1).
+judge_holm_resolution <- function(groups) {
+  pairs <- length(groups$pairs)
+  if (!pairs || !groups$tested || pairs / (groups$samples + 1) <= 1 - groups$level) return(list())
+  list(finding("warn", say("Too few permutations for this many groups", "Permutasi terlalu sedikit untuk kelompok sebanyak ini"), say(
+    "With %d pairs, %d permutations can never give a significant Holm p value. Use at least %d.",
+    "Dengan %d pasangan, %d permutasi tidak mungkin memberi p value Holm yang signifikan. Pakai paling sedikit %d.",
+    as.integer(pairs), as.integer(groups$samples), as.integer(ceiling(pairs / (1 - groups$level)))
+  ), "group_paths"))
+}
+
 # Kelompok yang sebagian bootstrap sample-nya gagal atau berbalik arah.
 judge_group_bootstraps <- function(groups) {
   notes <- unlist(Map(function(bootstrap, label) {
@@ -416,7 +430,7 @@ judge_many <- function(groups) {
     return(judge_not_tested(groups))
   }
   tested <- vapply(groups$pairs, function(pair) pair$tested, NA)
-  c(judge_untested(groups, tested), judge_many_dropped(groups), judge_group_bootstraps(groups), judge_group_quality(groups),
+  c(judge_untested(groups, tested), judge_many_dropped(groups), judge_holm_resolution(groups), judge_group_bootstraps(groups), judge_group_quality(groups),
     if (any(tested)) judge_many_invariance(groups$pairs[tested]),
     if (any(tested)) if (all(groups$sound)) judge_many_differences(groups) else judge_held(groups))
 }

@@ -130,7 +130,13 @@ is_corrected <- function(fit) isTRUE(fit$settings$consistent)
 # Tanda bahwa solusi tidak sah secara statistik. PLS baku selalu sah karena
 # korelasinya berasal dari skor nyata, sedangkan koreksi PLSc dapat menghasilkan
 # korelasi yang mustahil. rho_A tidak dipakai dalam estimasi PLS baku.
+# Komponen higher-order construct dihitung lebih dulu, jadi solusinya ikut dinilai.
 admissibility_checks <- function(fit) {
+  checks <- level_checks(fit)
+  if (is_corrected(fit) && !is.null(fit$lower)) checks | admissibility_checks(fit$lower) else checks
+}
+
+level_checks <- function(fit) {
   slack <- 1e-8
   correlation <- fit$node_correlation %||% fit$correlation
   eigenvalues <- eigen(correlation, symmetric = TRUE, only.values = TRUE)$values
@@ -258,6 +264,16 @@ moderated_indexes <- function(fit) {
     slopes <- route_slopes(fit, m)
     prod(ifelse(is.na(m$terms), slopes$base, slopes$change))
   }, 0)
+}
+
+# Index sebuah rute ketika moderator di ruas lain berada di -1 SD, rerata, dan +1 SD.
+index_at <- function(fit, m, other) {
+  terms <- vapply(seq_along(m$from), function(k) {
+    interaction_node(fit$model, fit$model$nodes[m$from[k]], other, fit$model$nodes[m$to[k]])
+  }, 0L)
+  slopes <- route_slopes(fit, m)
+  shift <- ifelse(is.na(terms), 0, fit$paths[cbind(terms, m$to)])
+  vapply(SLOPE_LEVELS, function(level) prod(ifelse(is.na(m$terms), slopes$base + level * shift, slopes$change)), 0)
 }
 
 # Indirect effect saat moderator di -1 SD, rerata, dan +1 SD; moderator lain di reratanya.

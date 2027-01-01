@@ -7,9 +7,10 @@ comparison_tables <- function() {
       note = say(
         paste("BIC weighs how well a construct is explained against the number of predictors; lower is better. Only the difference between models",
               "has a meaning, not the value itself. The weight is the relative support for each model among those listed here,",
-              "not the probability that it is true."),
+              "not the probability that it is true. BIC judges one construct at a time: a path added elsewhere in the model hardly changes it."),
         paste("BIC menimbang seberapa baik sebuah konstruk dijelaskan dengan banyaknya prediktor; makin kecil makin baik. Yang berarti hanya selisih",
-              "antarmodel, bukan nilainya sendiri. Weight adalah dukungan relatif bagi setiap model di antara model di tabel ini, bukan peluang model itu benar.")
+              "antarmodel, bukan nilainya sendiri. Weight adalah dukungan relatif bagi setiap model di antara model di tabel ini, bukan peluang model itu benar.",
+              "BIC menilai satu konstruk saja: jalur yang ditambahkan di bagian lain model hampir tidak mengubahnya.")
       ),
       columns = list(construct = text(say("Target construct", "Konstruk tujuan")), model = text("Model"), predictors = column(say("Predictors", "Prediktor"), "count"),
                      r2_adjusted = column("Adjusted R\u00b2"), bic = column("BIC"), delta = column(say("Difference from the lowest", "Selisih dari yang terkecil")),
@@ -53,6 +54,9 @@ comparison_data <- function(result) {
 
 judge_bic <- function(table) {
   if (is.null(table)) return(list())
+  # Konstruk yang BIC-nya tidak terhitung di salah satu model tidak dapat dinilai.
+  table <- table[!table$construct %in% table$construct[is.na(table$bic)], ]
+  if (!nrow(table)) return(list())
   lines <- vapply(split(table, factor(table$construct, unique(table$construct))), function(rows) {
     best <- rows[which.min(rows$bic), ]
     close <- rows$model[rows$delta < BIC_CLOSE & rows$model != best$model]
@@ -75,6 +79,7 @@ judge_bic <- function(table) {
 cvpat_winner <- function(row) if (is.na(row$p) || row$p >= CVPAT_ALPHA) 0 else sign(row$difference)
 
 cvpat_sentence <- function(row, name) {
+  if (is.na(row$p)) return(say("its predictions are the same as those of %s", "prediksinya sama dengan prediksi %s", name))
   switch(as.character(cvpat_winner(row)),
     "0" = say("the difference from %s is not significant (%s)", "perbedaannya dengan %s tidak signifikan (%s)", name, p_equation(row$p)),
     "-1" = say("the current model predicts significantly better than %s (%s)", "model sekarang memprediksi secara signifikan lebih baik daripada %s (%s)",

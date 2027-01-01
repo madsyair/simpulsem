@@ -122,6 +122,43 @@ test_that("F-28: rute yang memuat interaksi tiga arah tidak diberi index", {
   expect_false(grepl("NA|%s", text))
 })
 
+test_that("F-28: temuan rute dengan interaksi tiga arah tidak merujuk index yang tidak ada", {
+  set.seed(8)
+  s <- as.data.frame(matrix(rnorm(1200), 400, dimnames = list(NULL, c("X", "W", "Z"))))
+  s$M <- with(s, .4 * X + .2 * X * W + .2 * X * W * Z + .8 * rnorm(400))
+  s$Y <- .5 * s$M + .8 * rnorm(400)
+  model <- pls_model(lapply(names(s), function(v) construct(v, v)), c(lapply(c("X", "W", "Z"), c, "M"), list(c("M", "Y"))),
+                     lapply(three_way_terms(), function(t) replace(t, 3, "M")))
+  text <- paste(vapply(run_analysis(s, model, list(bootstrap = 200))$findings, function(f) f$text, ""), collapse = " ")
+  expect_match(text, "menurut dua moderator sekaligus")
+  expect_false(grepl("tidak ditulis lagi", text))
+})
+
+test_that("F-28: moderator bernilai dua disertai slope pada kedua nilainya", {
+  case <- three_way_case(400)
+  case$data$z <- rep(c(rep(0, 9), 1), 40)
+  constructs <- c(lapply(c("X", "W", "Y"), function(name) construct(name, paste0(tolower(name), 1:2))), list(construct("Z", "z")))
+  model <- pls_model(constructs, lapply(c("X", "W", "Z"), c, "Y"), three_way_terms())
+  fit <- estimate_pls(case$data, model)
+  row <- fit$model$interactions[is_three_way(fit$model$interactions), ]
+  scores <- as.data.frame(construct_scores(fit))
+  exact <- stats::lm(Y ~ X * W * Z, scores)
+  high <- max(scores$Z)
+  slope <- sum(stats::coef(exact)[c("X", "X:W", "X:Z", "X:W:Z")] * c(1, 1, high, high))
+  expect_match(actual_slopes_text(fit, row), paste0("W +1 SD, Z kelompok tinggi: ", number_text(slope)), fixed = TRUE)
+})
+
+test_that("F-28: sudut dinilai dari responden di dekatnya, bukan dari kuadrannya", {
+  case <- three_way_case(400)
+  set.seed(4)
+  w <- rnorm(400)
+  case$data[c("w1", "w2", "z1", "z2")] <- cbind(w, w, .8 * w + .6 * rnorm(400), .8 * w + .6 * rnorm(400)) + .1 * rnorm(1600)
+  constructs <- lapply(c("X", "W", "Z", "Y"), function(name) construct(name, paste0(tolower(name), 1:2)))
+  fit <- estimate_pls(case$data, pls_model(constructs, lapply(c("X", "W", "Z"), c, "Y"), three_way_terms()))
+  row <- fit$model$interactions[is_three_way(fit$model$interactions), ]
+  expect_match(judge_three_way_sample(fit, row)[[1]]$text, "ekstrapolasi")
+})
+
 test_that("FR-045: jembatan web dan skrip R memberi hasil yang sama", {
   skip_if_not_installed("jsonlite")
   read <- function(json) jsonlite::fromJSON(json, simplifyVector = FALSE)

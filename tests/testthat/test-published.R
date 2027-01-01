@@ -148,7 +148,7 @@ test_that("F-25: index of moderated mediation sama dengan kedua contoh SmartPLS 
   expect_lt(abs(row$estimate - 0.146 * -0.071), 2e-4)
   expect_lt(abs(row$se / 0.0063 - 1), 0.1)
   expect_true(includes_zero(row))
-  # Hair dkk. (2027), PLS-SEM Using R, bab 8: index LIKE -0,031 [-0,0636; -0,0044], COMP -0,010.
+  # Hair dkk. (2026), PLS-SEM Using R, edisi 2, bab 8: index LIKE -0,031 [-0,0636; -0,0044], COMP -0,010.
   like <- second[second$parameter == "LIKE -> CUSA -> CUSL (SC)", ]
   expect_published(c(like$estimate, row$estimate), c(-0.031, -0.010))
   expect_lt(max(abs(c(like$lower, like$upper) - c(-0.0636, -0.0044))), 0.005)

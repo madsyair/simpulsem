@@ -351,7 +351,8 @@ indirect_routes <- function(inner) {
 # moderator (F-25). `terms` berisi nomor istilah interaksi di setiap ruas, NA bila
 # ruas itu tidak dimoderasi oleh moderator ini. `linear` berarti hanya satu ruas
 # yang dimoderasi, sehingga indirect effect berubah lurus menurut moderator dan
-# punya satu index. Rute yang memuat quadratic effect atau interaksi tiga arah tidak ikut.
+# punya satu index; bila ruas lain dimoderasi konstruk lain (`others`), index itu
+# hanya berlaku pada rata-rata konstruk tersebut. Rute yang memuat quadratic effect atau interaksi tiga arah tidak ikut.
 moderated_routes <- function(model) {
   if (is.null(model$interactions)) return(list())
   found <- lapply(model$routes, function(route) {
@@ -361,8 +362,10 @@ moderated_routes <- function(model) {
     if (any(unlist(Map(`%in%`, from, moderators))) || any(mapply(in_three_way, from, to, MoreArgs = list(model = model)))) return(NULL)
     lapply(unique(unlist(moderators, use.names = FALSE)), function(moderator) {
       terms <- mapply(function(a, b) interaction_node(model, a, moderator, b), from, to, USE.NAMES = FALSE)
+      # Moderator lain di ruas yang berbeda ikut menentukan besarnya index.
+      others <- setdiff(unique(unlist(moderators[is.na(terms)], use.names = FALSE)), moderator)
       list(route = route, moderator = moderator, from = match(from, model$nodes), to = match(to, model$nodes), terms = terms,
-           linear = sum(!is.na(terms)) == 1)
+           linear = sum(!is.na(terms)) == 1, others = others)
     })
   })
   without_mirrors(unlist(found, recursive = FALSE), model$interactions)

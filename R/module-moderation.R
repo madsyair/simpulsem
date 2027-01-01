@@ -15,6 +15,18 @@ judge_normal_error <- function(fit) {
   )))
 }
 
+# Koefisien PLSc berlaku untuk konstruk tanpa galat, sedangkan prediksi memakai
+# skor yang bergalat; pada hasil kali skor selisihnya paling terasa.
+judge_corrected_prediction <- function(result) {
+  if (is.null(result$fit$model$interactions) || !is_corrected(result$fit) || !NROW(result$prediction)) return(list())
+  list(finding("info", say("PLSc and prediction with interactions", "PLSc dan prediksi dengan interaksi"), say(
+    paste("PLSc estimates relationships between constructs without measurement error, but predictions use scores that contain it.",
+          "With interactions, PLSc can therefore predict worse than the same model without them. Use PLS-SEM when prediction is the goal."),
+    paste("PLSc menaksir hubungan antarkonstruk tanpa measurement error, sedangkan prediksinya memakai skor yang memuat error itu.",
+          "Karena itu, dengan interaksi, prediksi PLSc dapat lebih buruk daripada model tanpa interaksi. Pakai PLS-SEM bila tujuannya prediksi.")
+  ), "prediction"))
+}
+
 judge_moderation <- function(fit, bootstrap) {
   table <- fit$model$interactions
   if (is.null(table) || is.null(bootstrap)) return(list())
@@ -70,8 +82,28 @@ judge_three_way <- function(fit, bootstrap, row, code) {
   }
   meaning <- say("With a three-way interaction, the paths and the two-way interactions among these constructs hold only at the average of the others.",
                  "Bila ada interaksi tiga arah, jalur dan interaksi dua arah di antara konstruk ini hanya berlaku pada rata-rata konstruk lainnya.")
-  c(list(finding("info", say("Three-way interaction", "Interaksi tiga arah"), paste(c(text, pairs, meaning), collapse = " "), "slopes")),
+  c(list(finding("info", say("Three-way interaction", "Interaksi tiga arah"), paste(c(text, actual_slopes_text(fit, row), pairs, meaning), collapse = " "), "slopes")),
     judge_three_way_sample(fit, row))
+}
+
+# Moderator bernilai dua tidak punya -1 SD dan +1 SD, jadi slope pada nilai yang ada disebutkan.
+actual_slopes_text <- function(fit, row) {
+  moderators <- c(row$moderator, row$second)
+  found <- lapply(moderators, two_levels, fit = fit)
+  binary <- !vapply(found, is.null, NA)
+  if (!any(binary)) return(NULL)
+  b <- three_way_coefficients(fit, row)
+  value <- lapply(1:2, function(k) if (binary[k]) found[[k]] else c(-1, 1))
+  level <- lapply(1:2, function(k) if (binary[k]) c(say("lower group", "kelompok rendah"), say("higher group", "kelompok tinggi")) else c("\u22121 SD", "+1 SD"))
+  cell <- expand.grid(2:1, 2:1)[2:1]
+  texts <- vapply(1:4, function(i) {
+    at <- c(value[[1]][cell[i, 1]], value[[2]][cell[i, 2]])
+    sprintf("%s %s, %s %s: %s", moderators[1], level[[1]][cell[i, 1]], moderators[2], level[[2]][cell[i, 2]],
+            number_text(b[1] + b[2] * at[1] + b[3] * at[2] + b[4] * at[1] * at[2]))
+  }, "")
+  say("%s has only two values, so read these slopes instead of those at \u22121 SD and +1 SD: %s.",
+      "%s hanya punya dua nilai, jadi bacalah slope ini sebagai ganti slope pada \u22121 SD dan +1 SD: %s.",
+      quote_list(moderators[binary]), paste(texts, collapse = "; "))
 }
 
 # f2 terkecil yang dapat ditemukan dengan sampel ini dibandingkan dengan interaksi
@@ -79,7 +111,9 @@ judge_three_way <- function(fit, bootstrap, row, code) {
 judge_three_way_sample <- function(fit, row) {
   detectable <- THREE_WAY_POWER / max(1, fit$n - 8)
   scores <- construct_scores(fit)[, c(row$moderator, row$second)]
-  corners <- apply(THREE_WAY_LEVELS, 1, function(level) sum(sign(scores[, 1]) == level[1] & sign(scores[, 2]) == level[2]))
+  # Konstruk bernilai dua tidak punya titik di dekat 1 SD; kelompoknya dikenali dari tandanya.
+  away <- vapply(c(row$moderator, row$second), function(name) if (is.null(two_levels(fit, name))) THREE_WAY_NEAR else 0, 0)
+  corners <- apply(THREE_WAY_LEVELS, 1, function(level) sum(scores[, 1] * level[1] > away[1] & scores[, 2] * level[2] > away[2]))
   empty <- three_way_levels(row)[corners < THREE_WAY_CORNER * fit$n]
   large <- F2_INTERACTION[["large"]]
   small <- detectable > large
@@ -203,7 +237,7 @@ moderation_module <- function() {
     data = function(result) {
       list(slopes = parameter_table(result, "slopes"), slope_differences = with_holm(parameter_table(result, "differences")))
     },
-    findings = function(result) c(judge_normal_error(result$fit), if (result$sound) judge_moderation(result$fit, result$bootstrap)),
+    findings = function(result) c(judge_normal_error(result$fit), judge_corrected_prediction(result), if (result$sound) judge_moderation(result$fit, result$bootstrap)),
     needs = "scores"
   )
 }

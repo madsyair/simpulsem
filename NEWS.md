@@ -2,7 +2,7 @@
 
 - Moderated mediation: when a moderator changes one leg of an indirect effect, the results show that indirect effect at low, average, and high moderator values, with the index of moderated mediation and its bootstrap interval.
 - Comparing models: save a model, change the paths, and calculate. BIC with Akaike weights for each target, and CVPAT for which model predicts new respondents better.
-- Comparing three to five groups: one test across all groups, then every pair with the Holm correction. Each pair shows its own measurement invariance (MICOM), and is identical to comparing those two groups alone.
+- Comparing three to five groups: one test across all groups, then every pair with the Holm correction. Each pair shows its own measurement invariance (MICOM), and the same permutation test as comparing those two groups alone.
 - Three-way interactions: click a moderation and add a second moderator. Four simple slopes as a table and a chart, tests of their differences, and a warning when the sample is too small to find the interaction.
 - PLSc now works with interactions, quadratic effects, and higher-order constructs.
 - R: `pls_model()` accepts a fourth name in an interaction, and `compare_groups()` accepts three to five groups.

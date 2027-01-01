@@ -80,3 +80,21 @@ test_that("F-25: moderator dua nilai memakai indirect effect kedua kelompoknya",
   result <- run_analysis(data, route_model(c("X", "W", "M")), list(bootstrap = 200))
   expect_match(paste(vapply(result$findings, function(f) f$text, ""), collapse = " "), "di kelompok rendah")
 })
+
+test_that("F-25: moderator berbeda di dua ruas: index disebut pada tiga tingkat moderator lain", {
+  set.seed(5)
+  n <- 500
+  s <- matrix(rnorm(3 * n), n, dimnames = list(NULL, c("X", "W", "Z")))
+  m <- .3 * s[, 1] + .4 * s[, 1] * s[, 2] + .8 * rnorm(n)
+  data <- data.frame(s, M = m, Y = .4 * m * s[, 3] + .8 * rnorm(n))
+  model <- pls_model(lapply(names(data), function(v) construct(v, v)), list(c("X", "M"), c("W", "M"), c("M", "Y"), c("Z", "Y")), list(c("X", "W", "M"), c("M", "Z", "Y")))
+  result <- run_analysis(data, model, list(bootstrap = 200, seed = 1))
+  fit <- estimate_pls(data, model)
+  found <- Filter(function(m) identical(m$moderator, "W") && length(m$route) == 3, model$index$moderated)[[1]]
+  expect_equal(found$others, "Z")
+  b <- fit$paths
+  expect_equal(index_at(fit, found, "Z"), unname(b["X \u00d7 W", "M"] * (b["M", "Y"] + c(-1, 0, 1) * b["M \u00d7 Z", "Y"])))
+  titles <- vapply(result$findings, function(f) f$title, "")
+  expect_true("Indirect effect dengan moderator di lebih dari satu ruas" %in% titles)
+  expect_false("Moderated mediation belum terbukti" %in% titles)
+})

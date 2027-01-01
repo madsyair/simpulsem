@@ -112,3 +112,26 @@ test_that("F-29: analisis lengkap menjelaskan asumsinya dan tetap dua bahasa", {
   plain <- run_analysis(nonlinear_data(200), nonlinear_model(), list(bootstrap = 200))
   expect_true("Bandingkan dengan PLSc" %in% vapply(plain$findings, function(f) f$title, ""))
 })
+
+test_that("F-29: komponen higher-order construct yang mustahil membuat solusinya tidak layak", {
+  set.seed(49)
+  found <- FALSE
+  for (k in 1:40) {
+    n <- 100
+    parts <- matrix(rnorm(3 * n), n) %*% chol(matrix(.95, 3, 3) + diag(.05, 3))
+    whole <- drop(scale(rowSums(parts)))
+    x <- drop(.4 * whole + sqrt(.84) * rnorm(n))
+    y <- drop(.4 * whole + sqrt(.84) * rnorm(n))
+    data <- do.call(cbind, lapply(list(x, parts[, 1], parts[, 2], parts[, 3], y), function(v) .6 * v + .8 * matrix(rnorm(3 * n), n)))
+    names <- c("X", "A", "B", "C", "Y")
+    data <- stats::setNames(as.data.frame(data), unlist(lapply(names, paste0, 1:3)))
+    model <- pls_model(c(lapply(names, function(v) construct(v, paste0(v, 1:3))), list(list(name = "H", mode = "formative", components = c("A", "B", "C")))),
+                       list(c("X", "H"), c("H", "Y")))
+    fit <- tryCatch(estimate_pls(data, model, consistent = TRUE), simpulsem_user_error = function(e) NULL)
+    if (is.null(fit) || !any(abs(fit$lower$correlation) > 1 + 1e-8)) next
+    found <- TRUE
+    expect_true(length(inadmissible_reasons(fit)) > 0)
+    expect_false(is_usable(fit))
+  }
+  expect_true(found)
+})

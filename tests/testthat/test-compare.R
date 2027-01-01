@@ -19,7 +19,7 @@ test_that("F-26: BIC dan Akaike weight sama dengan studi kasus SmartPLS 4", {
   table <- rival_summary(estimate_pls(reputation()$data, models[[1]]), fits, NULL, NULL, NULL)$bic
   table <- table[table$construct == "CUSL", ]
   expect_published(table$bic, c(-261.602, -261.603, -245.038))
-  # CUSA: Hair dkk. (2027), PLS-SEM Using R, bab 6.
+  # CUSA: Hair dkk. (2026), PLS-SEM Using R, edisi 2, bab 6.
   table_cusa <- rival_summary(estimate_pls(reputation()$data, models[[1]]), fits, NULL, NULL, NULL)$bic
   table_cusa <- table_cusa[table_cusa$construct == "CUSA", ]
   expect_published(table_cusa$bic, c(-102.206, -93.965, -97.401))
@@ -147,4 +147,18 @@ test_that("FR-043 FR-047: hasil lewat jembatan web dan skrip R sama dengan run_a
   eval(parse(text = code), scope)
   expect_equal(scope$result$tables$bic, direct$tables$bic)
   expect_equal(scope$result$tables$rivals, direct$tables$rivals)
+})
+
+test_that("F-26, F-24: R2 = 1 dan model yang sama persis ditangani", {
+  set.seed(6)
+  data <- data.frame(X = rnorm(60), Z = rnorm(60))
+  data$Y <- data$X + data$Z
+  one <- function(paths) pls_model(lapply(names(data), function(v) construct(v, v)), paths)
+  model <- one(list(c("X", "Y"), c("Z", "Y")))
+  expect_true(is.na(bic_values(estimate_pls(data, model))))
+  example <- example_survey(80)
+  result <- run_analysis(example$data, example$model, list(bootstrap = 0), rivals = list(Kembar = example$model))
+  text <- paste(vapply(result$findings, function(f) f$text, ""), collapse = " ")
+  expect_match(text, "sama dengan prediksi")
+  expect_false(grepl("NaN|Inf", text))
 })
