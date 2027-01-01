@@ -72,7 +72,7 @@ or, with pak, `pak::pak("madsyair/simpulsem")`. To cross-check results against c
 - Weights, loadings, paths, R², f², and SRMR are tested against the R package [cSEM](https://github.com/FloSchuberth/cSEM); reliability and HTMT against [seminr](https://github.com/sem-in-r/seminr).
 - Higher-order constructs match seminr's two-stage approach. Interactions equal a regression on the construct scores; the product term is not standardized again, so the coefficient is the change in slope per standard deviation of the moderator.
 - MICOM and IPMA match cSEM's `testMICOM()` and `doIPMA()`.
-- NCA effect sizes and bottleneck tables match the R package [NCA](https://cran.r-project.org/package=NCA). Redundancy analysis matches a two-construct Mode B model in cSEM.
+- NCA effect sizes and bottleneck tables match the R package [NCA](https://cran.r-project.org/package=NCA). Redundancy analysis matches the published SmartPLS results for the corporate reputation model to three decimals.
 - CVPAT leads to the same conclusion as the authors' own code on their corporate reputation example. The losses differ slightly, because SimpulSEM predicts from the first constructs in the model and their code from the direct predictors.
 - The Gaussian copula was checked by simulation. It works poorly when scores are close to normal or a construct has one question, so SimpulSEM skips those paths and says why.
 - The browser gives the same numbers as R for the same random seed, whatever the number of CPU cores.

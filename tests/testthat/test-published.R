@@ -75,3 +75,15 @@ test_that("F-11: MICOM sama dengan Henseler, Ringle & Sarstedt (2016)", {
   expect_published(micom$mean, c(-0.0641, 0.0595, 0.0720, -0.0967, -0.0597, -0.0542, -0.0227, -0.0098), 4)
   expect_published(micom$variance, c(0.1938, 0.1386, -0.1025, 0.2331, -0.0662, 0.0155, 0.0418, 0.1580), 4)
 })
+
+test_that("F-23: redundancy analysis sama dengan SmartPLS 4", {
+  case <- reputation()
+  drivers <- c(ATTR = 0.874, CSOR = 0.857, PERF = 0.811, QUAL = 0.805)
+  model <- case$model
+  constructs <- lapply(model$constructs, function(name) {
+    c(construct(name, model$indicators[[name]], model$mode[[name]]), if (name %in% names(drivers)) list(global = paste0(tolower(name), "_global")))
+  })
+  paths <- lapply(seq_len(nrow(model$index$edges)), function(k) model$constructs[model$index$edges[k, ]])
+  table <- redundancy_summary(estimate_pls(case$data, pls_model(constructs, paths)), list(level = 0.95))
+  expect_published(table$estimate[match(names(drivers), table$construct)], drivers)
+})

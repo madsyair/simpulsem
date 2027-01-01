@@ -8,7 +8,9 @@ pls_model(constructs, paths, interactions = NULL)
 }
 \arguments{
 \item{constructs}{Daftar konstruk. Setiap unsur adalah \code{list} berisi \code{name},
-\code{mode} (\code{"reflective"} atau \code{"formative"}), dan \code{indicators}.}
+\code{mode} (\code{"reflective"} atau \code{"formative"}), dan \code{indicators}. Konstruk
+formatif boleh memuat \code{global}, yaitu kolom pertanyaan keseluruhan untuk
+redundancy analysis.}
 
 \item{paths}{Daftar pasangan \code{c(dari, ke)}.}
 
