@@ -72,10 +72,9 @@ construct_scores <- function(fit) fit$z %*% fit$weights
 # koefisiennya langsung menyatakan perubahan slope per 1 SD moderator.
 fit_interactions <- function(fit) {
   model <- fit$model
-  terms <- model$interactions[!duplicated(model$interactions$term), ]
+  terms <- unique_terms(model$interactions)
   scores <- construct_scores(fit)
-  products <- scores[, terms$predictor, drop = FALSE] * scores[, terms$moderator, drop = FALSE]
-  colnames(products) <- terms$term
+  products <- term_products(scores, terms)
   means <- colMeans(products)
   spread <- apply(products, 2, stats::sd)
   if (any(spread < sqrt(.Machine$double.eps))) {
@@ -199,7 +198,7 @@ parameter_values <- function(fit) {
     loadings = c(fit$loadings[index$cells], fit$lower$loadings[index$lower_cells]),
     weights = c(fit$weights[index$cells], fit$lower$weights[index$lower_cells]),
     htmt = c(pair_values(fit, index$pairs), pair_values(fit$lower, index$lower_pairs)),
-    slopes = simple_slopes(fit),
+    slopes = simple_slopes(fit), differences = slope_differences(fit),
     moderated = moderated_indexes(fit), conditional = conditional_effects(fit)
   )
   if (is.null(fit$model$copula)) values else c(values, copula_parameters(fit$model, construct_scores(fit)))
@@ -226,13 +225,37 @@ print.pls_fit <- function(x, ...) {
 # Slope X terhadap Y saat moderator berada di -1 SD, rerata, dan +1 SD. Untuk
 # quadratic effect: turunan b1 X + b2 X^2 di ketiga nilai X. Bila satu
 # prediktor punya beberapa moderator, moderator lain dianggap di reratanya.
+# Interaksi tiga arah punya empat slope, lihat three_way_slopes().
 simple_slopes <- function(fit) {
   table <- fit$model$interactions
   if (is.null(table)) return(numeric(0))
   unlist(lapply(seq_len(nrow(table)), function(k) {
+    if (!is.na(table$second[k])) return(three_way_slopes(fit, table[k, ]))
     multiplier <- if (table$predictor[k] == table$moderator[k]) 2 else 1
     fit$paths[table$predictor[k], table$target[k]] + SLOPE_LEVELS * multiplier * fit$paths[table$term[k], table$target[k]]
   }))
+}
+
+# Koefisien X, X × W, X × Z, dan X × W × Z terhadap Y.
+three_way_coefficients <- function(fit, row) {
+  nodes <- c(match(row$predictor, fit$model$nodes), interaction_node(fit$model, row$predictor, row$moderator, row$target),
+             interaction_node(fit$model, row$predictor, row$second, row$target), match(row$term, fit$model$nodes))
+  fit$paths[nodes, row$target]
+}
+
+# Slope X pada W dan Z sebesar +1 atau -1 SD, menurut urutan THREE_WAY_LEVELS:
+# b1 + b4 W + b5 Z + b7 W Z (F-28; Dawson, 2014).
+three_way_slopes <- function(fit, row) {
+  as.vector(cbind(1, THREE_WAY_LEVELS, THREE_WAY_LEVELS[, 1] * THREE_WAY_LEVELS[, 2]) %*% three_way_coefficients(fit, row))
+}
+
+# Selisih keenam pasang slope itu; urutannya sama dengan SLOPE_PAIRS.
+slope_differences <- function(fit) {
+  table <- fit$model$interactions
+  as.numeric(unlist(lapply(which(is_three_way(table %||% list(second = NULL))), function(k) {
+    slopes <- three_way_slopes(fit, table[k, ])
+    slopes[SLOPE_PAIRS[1, ]] - slopes[SLOPE_PAIRS[2, ]]
+  })))
 }
 
 # Koefisien setiap ruas rute dan perubahannya per 1 SD moderator (F-25).

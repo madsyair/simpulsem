@@ -91,7 +91,7 @@ comparable_paths <- function(groups) {
   # Higher-order construct juga bergantung pada komponennya.
   involved <- function(name) {
     row <- model$interactions[model$interactions$term == name, ][1, ]
-    base <- if (NROW(row) && !is.na(row$term)) c(row$predictor, row$moderator) else name
+    base <- if (NROW(row) && !is.na(row$term)) stats::na.omit(c(row$predictor, row$moderator, row$second)) else name
     c(base, unlist(lapply(base, function(item) intersect(model$indicators[[item]], model$measured$parts))))
   }
   edges <- lapply(seq_len(nrow(model$index$edges)), function(k) model$nodes[model$index$edges[k, ]])

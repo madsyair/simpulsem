@@ -194,7 +194,7 @@ interaction_part <- function(fit, scores, target, training) {
   table <- fit$model$interactions
   part <- 0
   for (k in which(table$target == target)) {
-    product <- scores[, table$predictor[k]] * scores[, table$moderator[k]]
+    product <- term_products(scores, table[k, ])[, 1]
     part <- part + (product - mean(product[training])) * fit$paths[table$term[k], target]
   }
   part

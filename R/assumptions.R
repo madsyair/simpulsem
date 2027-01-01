@@ -18,9 +18,7 @@ full_collinearity <- function(fit) {
 linearity_tests <- function(fit) {
   model <- fit$model
   scores <- construct_scores(fit)
-  terms <- model$interactions[!duplicated(model$interactions$term), ]
-  products <- vapply(seq_len(NROW(terms)), function(k) scores[, terms$predictor[k]] * scores[, terms$moderator[k]], numeric(fit$n))
-  nodes <- cbind(scores, matrix(products, fit$n, dimnames = list(NULL, terms$term)))
+  nodes <- cbind(scores, if (!is.null(model$interactions)) term_products(scores, unique_terms(model$interactions)))
   targets <- colnames(model$structure)[colSums(model$structure) > 0]
   p <- vapply(targets, function(target) {
     source <- rownames(model$structure)[model$structure[, target] > 0]

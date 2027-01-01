@@ -85,9 +85,13 @@ csem_syntax <- function(model) {
   measurement <- vapply(seq_along(lv), function(j) {
     paste(lv[j], operator[j], paste(iv[model$block[[j]]], collapse = " + "))
   }, "")
-  terms <- model$interactions[!duplicated(model$interactions$term), ]
+  terms <- if (!is.null(model$interactions)) unique_terms(model$interactions)
   position <- function(names) match(names, model$constructs)
-  products <- if (is.null(terms)) character(0) else paste(lv[position(terms$predictor)], lv[position(terms$moderator)], sep = ".")
+  products <- if (is.null(terms)) {
+    character(0)
+  } else {
+    paste0(lv[position(terms$predictor)], ".", lv[position(terms$moderator)], ifelse(is_three_way(terms), paste0(".", lv[position(terms$second)]), ""))
+  }
   node <- c(lv, products)
   structural <- vapply(which(colSums(model$structure) > 0), function(j) {
     paste(node[j], "~", paste(node[model$structure[, j] > 0], collapse = " + "))
@@ -128,8 +132,9 @@ estimate_csem <- function(fit) {
   endogenous <- match(names(fit$r2), fit$model$constructs)
   f2 <- csem_effect_sizes(fit, reference, syntax)
   flip <- ifelse(colSums(weights * fit$weights) < 0, -1, 1)
-  terms <- fit$model$interactions[!duplicated(fit$model$interactions$term), ]
-  node_flip <- c(flip, flip[match(terms$predictor, fit$model$constructs)] * flip[match(terms$moderator, fit$model$constructs)])
+  terms <- if (!is.null(fit$model$interactions)) unique_terms(fit$model$interactions)
+  sign_of <- function(names) flip[match(names, fit$model$constructs)]
+  node_flip <- c(flip, if (!is.null(terms)) sign_of(terms$predictor) * sign_of(terms$moderator) * ifelse(is_three_way(terms), sign_of(terms$second), 1))
   estimates <- list(weights = scale_columns(weights, flip), loadings = scale_columns(loadings * fit$model$outer, flip),
                     paths = paths * tcrossprod(node_flip), r2 = result$R2[syntax$lv[endogenous]])
   if (!is.null(f2)) estimates$f2 <- f2

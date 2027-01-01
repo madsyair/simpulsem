@@ -44,7 +44,7 @@ web_model <- function(links, names, modes, sizes, higher, from, to, terms, globa
     Map(function(name, mode, member, is_higher, global) {
       c(list(name = name, mode = mode, global = if (nzchar(global)) global), stats::setNames(list(member), if (is_higher) "components" else "indicators"))
     }, names, modes, members, higher, globals),
-    Map(c, from, to), if (!all(is.na(terms))) unname(split(terms, rep(seq_len(length(terms) / 3), each = 3)))
+    Map(c, from, to), if (!all(is.na(terms))) lapply(unname(split(terms, rep(seq_len(length(terms) / 4), each = 4))), function(part) part[nzchar(part)])
   )
 }
 
@@ -62,7 +62,8 @@ web_rival <- function(position, name, links, names, modes, sizes, higher, from, 
 # sehingga perhitungan yang dibatalkan tidak mencampuri hasil sebelumnya.
 # Dipanggil di setiap pekerja paralel.
 # `links` berisi anggota setiap konstruk: indikator, atau nama komponen bila
-# `higher` benar. `terms` berisi tiga nama per interaksi. `member` berisi 1, 2,
+# `higher` benar. `terms` berisi empat nama per interaksi: prediktor, moderator,
+# tujuan, dan moderator kedua atau "". `member` berisi 1, 2,
 # dan seterusnya, atau NA, per responden. `group` berisi nama kolom, kelompok
 # yang dibandingkan, lalu labelnya (misalnya 1, 2, Laki-laki, Perempuan).
 # `low` dan `high` adalah batas jawaban setiap indikator, NA bila tidak diketahui.
@@ -163,6 +164,8 @@ web_present <- function(preparation = NULL) {
     table <- fit$model$interactions
     result$interactions <- if (!is.null(table)) lapply(seq_len(nrow(table)), function(k) {
       row <- as.list(table[k, ])
+      if (is_three_way(row)) return(c(row, list(lines = three_way_lines(fit, table[k, ]))))
+      row$second <- NULL
       effects <- c(fit$paths[c(row$predictor, row$moderator, row$term), row$target], fit$product_mean[[row$term]])
       c(row, list(effects = as.list(unname(effects))))
     }) else list()
@@ -177,6 +180,19 @@ web_present <- function(preparation = NULL) {
                                    if (!is.null(final$groups) && is.null(final$groups$failed)) list(name = final$groups$name, labels = final$codes), final$models)
     result
   })
+}
+
+# Tinggi (pada X rata-rata) dan slope keempat garis grafik interaksi tiga arah.
+# Hasil kali dikurangi reratanya, seperti di fit_interactions().
+three_way_lines <- function(fit, row) {
+  w <- THREE_WAY_LEVELS[, 1]
+  z <- THREE_WAY_LEVELS[, 2]
+  node <- function(a, b) fit$model$nodes[interaction_node(fit$model, a, b, row$target)]
+  pairs <- c(node(row$predictor, row$moderator), node(row$predictor, row$second), node(row$moderator, row$second))
+  beta <- fit$paths[, row$target]
+  height <- w * beta[[row$moderator]] + z * beta[[row$second]] + w * z * beta[[pairs[3]]] - sum(beta[c(pairs, row$term)] * fit$product_mean[c(pairs, row$term)])
+  slope <- three_way_slopes(fit, row)
+  lapply(seq_along(w), function(k) list(moderator = w[k], second = z[k], height = height[k], slope = slope[k]))
 }
 
 # Bahan grafik NCA dan cIPMA.
@@ -209,7 +225,8 @@ model_script <- function(model, name) {
   edges <- which(model$inner > 0, arr.ind = TRUE)
   table <- model$interactions
   terms <- if (!is.null(table)) {
-    paste0("    c(", text(table$predictor), ", ", text(table$moderator), ", ", text(table$target), ")", collapse = ",\n")
+    paste0("    c(", text(table$predictor), ", ", text(table$moderator), ", ", text(table$target),
+           ifelse(is_three_way(table), paste0(", ", text(table$second)), ""), ")", collapse = ",\n")
   }
   paths <- paste0("    c(", text(model$constructs[edges[, 1]]), ", ", text(model$constructs[edges[, 2]]), ")")
   c(paste(name, "<- pls_model("), "  constructs = list(", paste(constructs, collapse = ",\n"), "  ),",

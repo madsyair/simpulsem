@@ -42,7 +42,7 @@ function toolbarContent(selection, construct) {
     };
     return [button(t('Reverse', 'Balik arah'), reverse), remove, ...(can(state.settings.method, 'interactions') ? [interactionChoices(selection)] : [])];
   }
-  if (selection.type === 'interaction') return [element('span', {}, `${edit.termName(model(), construct)} → ${construct[2]}`), remove];
+  if (selection.type === 'interaction') return [element('span', {}, `${edit.termName(model(), construct)} → ${construct[2]}`), remove, secondChoices(construct)];
   if (selection.type === 'indicator') return [element('span', {}, selection.name), remove];
   const input = element('input', { value: construct.name, maxLength: 60, 'aria-label': t('Construct name', 'Nama konstruk') });
   const rename = guarded(async () => {
@@ -101,6 +101,21 @@ function interactionChoices({ from, to }) {
   };
   return element('details', { hidden: !options.length }, element('summary', {}, t('Add moderation or quadratic effect', 'Tambah moderasi atau quadratic effect')),
     element('ul', { className: 'plain' }, ...options.map((name) => element('li', {}, element('button', { type: 'button', onclick: guarded(() => add(name)) }, text(name))))));
+}
+
+/** Moderator kedua untuk interaksi dua arah terpilih (interaksi tiga arah). */
+function secondChoices(interaction) {
+  const options = edit.secondModerators(model(), interaction);
+  const add = (second) => {
+    const before = model();
+    const next = edit.addThreeWay(before, ...interaction, second);
+    const added = next.paths.length - before.paths.length + next.interactions.length - before.interactions.length - 1;
+    state.selection = { type: 'interaction', name: edit.interactionKey([...interaction, second]) };
+    changeStructure(next);
+    if (added) toast(t(`${plural(added, 'path or two-way interaction', 'paths and two-way interactions')} added too, because a three-way interaction needs them.`, `${added} jalur atau interaksi dua arah ikut ditambahkan karena diperlukan untuk interaksi tiga arah.`), { action: undoAction });
+  };
+  return element('details', { hidden: !options.length }, element('summary', {}, t('Add a second moderator (three-way interaction)', 'Tambah moderator kedua (interaksi tiga arah)')),
+    element('ul', { className: 'plain' }, ...options.map((name) => element('li', {}, element('button', { type: 'button', onclick: guarded(() => add(name)) }, t(`Also moderated by ${name}`, `Dimoderasi juga oleh ${name}`))))));
 }
 
 export function placeToolbar() {

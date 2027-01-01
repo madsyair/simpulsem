@@ -600,6 +600,39 @@ test('tiga kelompok: dipilih sebagian atau semua, diuji sekaligus, lalu per pasa
   assert.equal(await page.locator('#group-pair').isVisible(), false);
 });
 
+test('interaksi tiga arah: ditambahkan dari panah moderasi, dihitung, digambar, dan disimpan', async () => {
+  const practice = path.join(import.meta.dirname, '../app/manual/survey.csv');
+  await page.setInputFiles('#csv-input', practice);
+  await page.waitForFunction(() => /200 respondents/.test(document.querySelector('#data-summary').textContent));
+  await page.click('#data-notices button:has-text("Yes, treat as missing")');
+  const raw = await savedOld();
+  const block = (name, x, y) => ({ name, mode: 'reflective', indicators: Object.keys(raw.raw).filter((column) => column.startsWith(name)).slice(0, 3), x, y });
+  await openProject({ ...raw, comparison: null, rivals: [], model: { constructs: [block('QUA', 0, 200), block('IMA', 0, 0), block('SAT', 0, 400), block('LOY', 500, 200)], paths: [['QUA', 'LOY'], ['IMA', 'LOY']], interactions: [['QUA', 'IMA', 'LOY']] },
+    settings: { ...raw.settings, bootstrap: 200, ipma: 'none', nca: 'none', copula: false } });
+  await page.locator('#board .interaction').first().focus();
+  await page.keyboard.press('Enter');
+  await page.click('#toolbar summary:has-text("three-way")');
+  await page.click('#toolbar button:has-text("Also moderated by SAT")');
+  assert.match(await page.textContent('body'), /3 paths and two-way interactions added too/);
+  assert.equal(await page.locator('#board .interaction').count(), 4);
+  await shot('33-tiga-arah-model');
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+  await page.click('#guide-action');
+  const text = await page.textContent('#view-results');
+  assert.match(text, /Three-way interaction/);
+  assert.match(text, /With 200 respondents and 80% power/);
+  assert.equal(await page.locator('#table-slope_differences tbody tr').count(), 6);
+  assert.equal(await page.locator('#table-slopes svg').count(), 4);
+  assert.equal(await page.locator('#table-slopes svg').last().locator('path[fill=none][stroke-width="2.5"]').count(), 4);
+  await page.locator('#table-slopes svg').last().scrollIntoViewIfNeeded();
+  await shot('34-tiga-arah-slope');
+  const project = await savedOld();
+  assert.deepEqual(project.model.interactions.at(-1), ['QUA', 'IMA', 'LOY', 'SAT']);
+  await openProject(project);
+  assert.equal(await page.locator('#board .interaction').count(), 4);
+});
+
 // ---- Editor data ----
 const sheetCell = (row, column) => page.locator(`#sheet-grid [data-at="${row},${column}"]`);
 const applied = () => page.click('#tool-apply');

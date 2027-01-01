@@ -11,7 +11,9 @@
 #' @param paths Daftar pasangan `c(dari, ke)`.
 #' @param interactions Daftar vektor `c(prediktor, moderator, tujuan)` untuk
 #'   moderasi, atau `c(X, X, tujuan)` untuk quadratic effect. Prediktor dan
-#'   moderator masing-masing harus punya jalur ke tujuan.
+#'   moderator masing-masing harus punya jalur ke tujuan. Interaksi tiga arah
+#'   ditulis `c(prediktor, moderator, tujuan, moderator_kedua)` dan memerlukan
+#'   ketiga interaksi dua arahnya.
 #' @return Objek kelas `pls_model`.
 #' @examples
 #' pls_model(
@@ -93,23 +95,39 @@ component_model <- function(model, names, modes, indicators, parts) {
 
 # Istilah interaksi ditambahkan sebagai prediktor baru di `structure`. Istilah
 # ini tidak ikut algoritma PLS, yang memakai `inner` (F-09).
-interaction_name <- function(predictor, moderator) {
-  ifelse(predictor == moderator, paste0(predictor, "\u00b2"), paste(predictor, "\u00d7", moderator))
+interaction_name <- function(predictor, moderator, second = rep(NA, length(predictor))) {
+  name <- ifelse(predictor == moderator, paste0(predictor, "\u00b2"), paste(predictor, "\u00d7", moderator))
+  three <- !is.na(second)
+  name[three] <- paste(name[three], "\u00d7", second[three])
+  name
+}
+
+# Setiap istilah sekali saja, walau memengaruhi beberapa konstruk tujuan.
+unique_terms <- function(interactions) interactions[!duplicated(interactions$term), ]
+
+# Hasil kali skor setiap istilah interaksi; satu kolom per istilah.
+term_products <- function(scores, terms) {
+  products <- scores[, terms$predictor, drop = FALSE] * scores[, terms$moderator, drop = FALSE]
+  three <- which(is_three_way(terms))
+  products[, three] <- products[, three, drop = FALSE] * scores[, terms$second[three], drop = FALSE]
+  colnames(products) <- terms$term
+  products
 }
 
 add_interactions <- function(model, interactions) {
   if (!length(interactions)) return(model)
   parts <- lapply(interactions, function(part) trimws(as.character(unlist(part))))
   for (part in parts) check_interaction(model, part)
-  table <- as.data.frame(do.call(rbind, parts))
-  names(table) <- c("predictor", "moderator", "target")
+  check_lower_order(parts)
+  table <- as.data.frame(do.call(rbind, lapply(parts, `length<-`, 4)))
+  names(table) <- c("predictor", "moderator", "target", "second")
   # X × M dan M × X adalah istilah yang sama.
-  key <- apply(table[1:2], 1, function(pair) paste(sort(pair), collapse = "\r"))
+  key <- vapply(parts, function(part) paste(sort(part[-3]), collapse = "\r"), "")
   if (anyDuplicated(paste(key, table$target, sep = "\r"))) {
     stop_user(say("The same interaction appears twice.", "Ada interaksi yang sama dua kali."))
   }
   first <- match(key, key)
-  table$term <- interaction_name(table$predictor, table$moderator)[first]
+  table$term <- interaction_name(table$predictor, table$moderator, table$second)[first]
   terms <- unique(table$term)
   if (length(terms) < length(unique(key))) {
     stop_user(say("Two different interactions would get the same name. Rename one of the constructs.",
@@ -136,16 +154,34 @@ check_interaction <- function(model, part) {
     stop_user(say("Use the higher-order construct instead of its component in an interaction: ",
                   "Dalam interaksi, pakai higher-order construct-nya, bukan komponennya: "), quote_list(component))
   }
-  if (length(part) != 3 || !all(part %in% model$constructs)) {
+  if (!length(part) %in% 3:4 || !all(part %in% model$constructs)) {
     stop_user(say("An interaction refers to a construct that does not exist: ", "Interaksi merujuk ke konstruk yang tidak ada: "), quote_list(part))
   }
-  sources <- unique(part[1:2])
+  if (length(part) == 4 && anyDuplicated(part[-3])) {
+    stop_user(say("A three-way interaction needs three different constructs: ", "Interaksi tiga arah memerlukan tiga konstruk yang berbeda: "), quote_list(part[-3]))
+  }
+  sources <- unique(part[-3])
   if (!all(model$inner[sources, part[3]] > 0)) {
     stop_user(say(
       "An interaction needs the main effects too. Add a path from %s to \"%s\".",
       "Interaksi memerlukan main effect-nya juga. Tambahkan jalur dari %s ke \"%s\".",
       quote_list(sources[model$inner[sources, part[3]] == 0]), part[3]
     ))
+  }
+}
+
+# Interaksi tiga arah tanpa ketiga interaksi dua arahnya akan menyerap pengaruh yang hilang (F-28).
+check_lower_order <- function(parts) {
+  two <- Filter(function(part) length(part) == 3, parts)
+  known <- vapply(two, function(part) paste(c(sort(part[1:2]), part[3]), collapse = "\r"), "")
+  for (part in Filter(function(part) length(part) == 4, parts)) {
+    needed <- utils::combn(part[-3], 2)
+    absent <- !apply(needed, 2, function(pair) paste(c(sort(pair), part[3]), collapse = "\r")) %in% known
+    if (any(absent)) {
+      stop_user(say("A three-way interaction on \"%s\" also needs these two-way interactions: ",
+                    "Interaksi tiga arah terhadap \"%s\" juga memerlukan interaksi dua arah berikut: ", part[3]),
+                quote_list(interaction_name(needed[1, absent], needed[2, absent])))
+    }
   }
 }
 
@@ -291,7 +327,8 @@ causal_order <- function(inner) {
 # rerata variabel lain. Hasilnya nama variabel itu; kosong bila tidak bersyarat.
 conditioned_on <- function(model, from, to) {
   table <- model$interactions
-  rows <- table[table$target == to & (table$predictor == from | table$moderator == from), ]
+  # Interaksi tiga arah selalu disertai interaksi dua arahnya, jadi tidak menambah nama.
+  rows <- table[table$target == to & !is_three_way(table) & (table$predictor == from | table$moderator == from), ]
   unique(ifelse(rows$predictor == from, rows$moderator, rows$predictor))
 }
 
@@ -314,14 +351,14 @@ indirect_routes <- function(inner) {
 # moderator (F-25). `terms` berisi nomor istilah interaksi di setiap ruas, NA bila
 # ruas itu tidak dimoderasi oleh moderator ini. `linear` berarti hanya satu ruas
 # yang dimoderasi, sehingga indirect effect berubah lurus menurut moderator dan
-# punya satu index. Rute yang memuat quadratic effect tidak ikut.
+# punya satu index. Rute yang memuat quadratic effect atau interaksi tiga arah tidak ikut.
 moderated_routes <- function(model) {
   if (is.null(model$interactions)) return(list())
   found <- lapply(model$routes, function(route) {
     from <- route[-length(route)]
     to <- route[-1]
     moderators <- Map(function(a, b) conditioned_on(model, a, b), from, to)
-    if (any(unlist(Map(`%in%`, from, moderators)))) return(NULL)
+    if (any(unlist(Map(`%in%`, from, moderators))) || any(mapply(in_three_way, from, to, MoreArgs = list(model = model)))) return(NULL)
     lapply(unique(unlist(moderators, use.names = FALSE)), function(moderator) {
       terms <- mapply(function(a, b) interaction_node(model, a, moderator, b), from, to, USE.NAMES = FALSE)
       list(route = route, moderator = moderator, from = match(from, model$nodes), to = match(to, model$nodes), terms = terms,
@@ -344,8 +381,15 @@ without_mirrors <- function(moderated, interactions) {
   moderated[sort(keep)]
 }
 
+# Apakah jalur ini dimoderasi oleh interaksi tiga arah?
+in_three_way <- function(from, to, model) {
+  table <- model$interactions
+  any(table$target == to & is_three_way(table) & (table$predictor == from | table$moderator == from | table$second == from))
+}
+
 interaction_node <- function(model, one, other, target) {
   table <- model$interactions
-  row <- which(table$target == target & ((table$predictor == one & table$moderator == other) | (table$predictor == other & table$moderator == one)))
+  same <- (table$predictor == one & table$moderator == other) | (table$predictor == other & table$moderator == one)
+  row <- which(table$target == target & !is_three_way(table) & same)
   if (length(row)) match(table$term[row], model$nodes) else NA_integer_
 }

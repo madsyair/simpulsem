@@ -203,3 +203,24 @@ test('F-23: pertanyaan global ikut model, hilang bila konstruknya reflektif, dan
   assert.equal(edit.keepIndicators(model, new Set(['a', 'b'])).constructs[0].global, undefined);
   assert.equal(edit.setMode(model, 'F', 'reflective').constructs[0].global, undefined);
 });
+
+test('interaksi tiga arah membawa jalur dan interaksi dua arahnya', () => {
+  const four = ['A', 'B', 'C', 'D'].reduce((next, name, k) => edit.addConstruct(next, [`${name}1`, `${name}2`], { x: k * 200, y: 0 }, name), edit.emptyModel());
+  const base = edit.addInteraction(edit.addPath(four, 'A', 'D'), 'A', 'B', 'D');
+  assert.deepEqual(edit.secondModerators(base, ['A', 'B', 'D']), ['C']);
+  const model = edit.addThreeWay(base, 'A', 'B', 'D', 'C');
+  assert.deepEqual(model.paths, [['A', 'D'], ['B', 'D'], ['C', 'D']]);
+  assert.deepEqual(model.interactions, [['A', 'B', 'D'], ['A', 'C', 'D'], ['B', 'C', 'D'], ['A', 'B', 'D', 'C']]);
+  assert.equal(edit.termName(model, ['C', 'A', 'D', 'B']), 'A × B × C');
+  assert.match(edit.threeWayProblem(model, 'B', 'C', 'D', 'A'), /already exists|sudah ada/);
+  assert.match(edit.threeWayProblem(base, 'A', 'B', 'D', 'D'), /different|berbeda/);
+  // Menghapus interaksi dua arah atau jalurnya ikut menghapus interaksi tiga arah; kebalikannya tidak.
+  assert.equal(edit.removeInteraction(model, edit.interactionKey(['B', 'C', 'D'])).interactions.length, 2);
+  assert.equal(edit.removeInteraction(model, edit.interactionKey(['A', 'B', 'D', 'C'])).interactions.length, 3);
+  assert.deepEqual(edit.removePath(model, 'C', 'D').interactions, [['A', 'B', 'D']]);
+  assert.deepEqual(edit.renameConstruct(model, 'C', 'Umur').interactions.at(-1), ['A', 'B', 'D', 'Umur']);
+  // Menggabungkan dua faktornya tidak menyisakan interaksi tiga arah.
+  const joined = edit.addHigher(model, ['A', 'B'], { x: 0, y: 0 }, 'H');
+  assert.deepEqual(joined.model.interactions, [['H', 'C', 'D']]);
+  assert.ok(joined.dropped.includes('A × B × C → D'));
+});

@@ -68,7 +68,7 @@ export async function loadExample() {
 /** Susunan model sebagai vektor datar untuk web_model(). */
 const modelArguments = (model) => ({
   links: model.constructs.flatMap((c) => c.components ?? c.indicators), higher: model.constructs.map((c) => Boolean(c.components)),
-  terms: model.interactions.length ? model.interactions.flat() : null,
+  terms: model.interactions.length ? model.interactions.flatMap(([x, m, y, second = '']) => [x, m, y, second]) : null,
   names: model.constructs.map((c) => c.name),
   modes: model.constructs.map((c) => c.mode),
   sizes: model.constructs.map((c) => (c.components ?? c.indicators).length),
