@@ -6,8 +6,9 @@ import test from 'node:test';
 import { checkData, outOfScale, shape, straightLiners } from '../../app/js/checks.js';
 import * as set from '../../app/js/dataset.js';
 import { toolOf } from '../../app/js/prepare/registry.js';
+import { buildAppend, buildJoin, nextPart } from '../../app/js/prepare/merge.js';
 import { quote, vector } from '../../app/js/prepare/rcode.js';
-import { idMaker, preparationCode, replay, withoutIdentities } from '../../app/js/prepare/replay.js';
+import { idMaker, mergedFiles, nextRow, preparationCode, replay, withoutIdentities } from '../../app/js/prepare/replay.js';
 import { columnOf, parseCell, roleOf } from '../../app/js/prepare/table.js';
 
 const column = (name, type, values) => ({ name, type, values });
@@ -36,10 +37,16 @@ const cells = (table, name) => table.cells[table.columns.find((c) => c.name === 
 function everything() {
   let d = sample();
   const at = (name) => id(d, name);
+  d = set.addRespondents(d, buildAppend(
+    [column('kp1', 'number', [3, -99]), column('Puas', 'text', ['setuju', null]), column('Umur', 'text', ['21,5', '33']), column('Kota', 'text', ['Solo', 'Medan']), column('Kelas', 'text', ['A "pagi"', null]), column('Nilai', 'number', [-99, 80.5])],
+    d, { file: 'kelas-b.csv', part: nextPart(d), newId: idMaker(d), firstRow: nextRow(d) },
+  ));
+  d = set.addStep(d, 'join', buildJoin([column('KOTA', 'text', ['solo ', 'Bali', 'Aceh', null]), column('UMR', 'number', [2.2, -99, 3.5, 1]), column('Pulau asal', 'text', ['Jawa', 'Bali', null, 'x'])], result(d),
+    { key: at('Kota'), otherKey: 'KOTA', file: 'kota.xlsx', part: nextPart(d), newId: idMaker(d) }).options);
   d = set.addStep(d, 'edit', { cells: [[1, at('KP1'), 2], [2, at('KP1'), -99], [4, at('Kota'), 'Solo'], [6, at('KP2'), 1.25]] });
-  d = set.addStep(d, 'addRows', { rows: [25, 26] });
+  d = set.addStep(d, 'addRows', { rows: [nextRow(d), nextRow(d) + 1] });
   d = set.addStep(d, 'addColumns', { ids: [idMaker(d)()], names: ['Catatan'], types: ['text'] });
-  d = set.addStep(d, 'edit', { cells: [[25, at('KP1'), 4], [25, at('KP2'), 2], [25, at('Catatan'), 'kata "baru"'], [25, at('Umur'), 40]] });
+  d = set.addStep(d, 'edit', { cells: [[27, at('KP1'), 4], [27, at('KP2'), 2], [27, at('Catatan'), 'kata "baru"'], [27, at('Umur'), 40]] });
   d = use(d, 'reverse', { columns: [at('KP1')], low: 1, high: 5 });
   d = set.addStep(d, 'variable', { columns: [at('Tanggal')], changes: { type: 'date' } });
   d = set.addStep(d, 'variable', { columns: [at('KP1_r')], changes: { name: 'KP1 balik', label: 'Pelayanan buruk' } });
@@ -68,6 +75,7 @@ test('semua alat: hasilnya ditulis bersama skrip R untuk diuji di R', () => {
   const table = result(safe);
   const files = {
     'prepare-data.csv': set.plainCsv(set.tableRows({ ...safe, rows: safe.cells[safe.columns[0].id] })),
+    ...Object.fromEntries(Object.entries(mergedFiles(safe, [-99])).map(([name, other]) => [`prepare-${name}`, set.plainCsv(set.tableRows(other))])),
     'prepare-script.R': `${preparationCode(safe, [-99], quote, vector)}\n`,
     'prepare-result.csv': set.plainCsv([['responden', ...table.columns.map((c) => c.name)], ...set.tableRows(table).slice(1).map((row, k) => [table.rows[k], ...row])]),
   };
@@ -305,4 +313,28 @@ test('N2: nomor 16 angka tidak berubah saat menjadi teks', () => {
   const numbers = [3201234567890121, 3201234567890122, 3201234567890126];
   const d = set.addStep(set.datasetFromColumns({ Nomor: numbers }), 'variable', { columns: ['c1'], changes: { type: 'text' } });
   assert.deepEqual(cells(result(d, []), 'Nomor'), numbers.map(String));
+});
+
+test('FR-035: gabung file menolak yang tidak jelas dan menghitung yang cocok', () => {
+  const d = sample();
+  const base = { file: 'b.csv', part: 2, newId: idMaker(d) };
+  const table = result(d);
+  assert.throws(() => buildAppend([column('Lain', 'number', [1])], table, { ...base, firstRow: 25 }), /same name/);
+  assert.throws(() => buildAppend([column('KP1', 'text', ['4', 'empat'])], table, { ...base, firstRow: 25 }), /row 2 of the new file: "empat"/);
+  const other = [column('Kota', 'text', ['Solo', 'SOLO']), column('X', 'number', [1, 2])];
+  assert.throws(() => buildJoin(other, table, { ...base, key: id(d, 'Kota'), otherKey: 'Kota' }), /not unique/);
+  const good = buildJoin([column('Kota', 'text', ['Solo', 'Ambon']), column('KP1', 'number', [1, 2])], table, { ...base, key: id(d, 'Kota'), otherKey: 'Kota' });
+  assert.deepEqual([good.matched, good.unmatched, good.extra], [8, 16, 1]);
+  assert.deepEqual(good.options.names, ['KP12'], 'nama yang sudah ada tidak ditimpa');
+});
+
+test('FR-035: identitas dari file kedua tidak ikut dibagikan', () => {
+  let d = set.datasetFromColumns({ KP1: [1, 2, 3] }, { Kelas: ['a', 'b', 'a'] });
+  d = set.addRespondents(d, buildAppend([column('KP1', 'number', [4]), column('Email', 'text', ['rahasia@x.id'])], result(d, []), { file: 'b.csv', part: 2, newId: idMaker(d), firstRow: nextRow(d) }));
+  d = set.addStep(d, 'join', buildJoin([column('Kelas', 'text', ['a']), column('Nama dosen', 'text', ['Bu Rahasia'])], result(d, []), { key: 'c2', otherKey: 'Kelas', file: 'c.csv', part: 3, newId: idMaker(d) }).options);
+  d = set.addStep(d, 'variable', { columns: [id(d, 'Nama dosen', [])], changes: { role: 'identifier' } });
+  const safe = withoutIdentities(d, []);
+  assert.ok(!/rahasia/i.test(JSON.stringify(safe) + preparationCode(safe, [], quote, vector)));
+  assert.deepEqual(result(safe, []).rows, [1, 2, 3, 4]);
+  assert.ok(set.validDataset(JSON.parse(JSON.stringify(d))));
 });

@@ -14,10 +14,12 @@ const memo = (key, tag, make) => {
 };
 
 const isActive = (step) => step.on !== false;
+/** Kolom baru berisi jawaban yang dimasukkan, bukan hasil hitungan. */
+const entersColumns = (key, options) => Boolean(toolOf(key).enters && toolOf(key).creates) && !options.derived;
 
 /** Kode missing value setiap kolom menurut keterangan kolomnya yang terakhir. */
-function columnCodes(steps) {
-  const codes = {};
+function columnCodes(columns, steps) {
+  const codes = Object.fromEntries(columns.filter((c) => c.missing?.length).map((c) => [c.id, c.missing]));
   for (const { tool, options } of steps) if (tool === 'variable' && options.changes.missing) for (const id of options.columns) codes[id] = options.changes.missing;
   return codes;
 }
@@ -40,9 +42,9 @@ function blankCodes(table, ids, codes, own, typed) {
  */
 export function replay(dataset, codes = []) {
   const active = dataset.steps.filter(isActive);
-  const own = columnCodes(active);
+  const own = columnCodes(dataset.columns, active);
   const codesKey = JSON.stringify([codes, own]);
-  const typed = new Set([...dataset.columns.map((c) => c.id), ...active.filter((s) => s.tool === 'addColumns' && !s.options.derived).flatMap((s) => s.options.ids)]);
+  const typed = new Set([...dataset.columns.map((c) => c.id), ...active.filter(({ tool, options }) => entersColumns(tool, options)).flatMap((s) => s.options.ids)]);
   let table = memo(dataset.cells, [dataset.columns, codesKey], () => {
     const size = Object.values(dataset.cells)[0].length;
     const start = { columns: dataset.columns, cells: dataset.cells, rows: Array.from({ length: size }, (_, k) => k + 1) };
@@ -53,7 +55,7 @@ export function replay(dataset, codes = []) {
     if (isActive(step)) {
       const before = table;
       const tool = toolOf(step.tool);
-      const options = tool.only ? memo(step.options, [before.columns], () => tool.only(step.options, (id) => Boolean(columnOf(before, id)))) : step.options;
+      const options = tool.only ? memo(step.options, [before.columns], () => tool.only(step.options, (id) => Boolean(columnOf(before, id)) || Boolean(tool.creates?.(step.options).includes(id)))) : step.options;
       if (tool.only && !tool.uses(options).length) continue;
       try {
         table = memo(step, [before, codesKey, step.options], () => {
@@ -80,7 +82,7 @@ export function idMaker(dataset) {
 
 /** Nomor responden baru yang belum pernah dipakai. */
 export function nextRow(dataset) {
-  return dataset.steps.filter((s) => s.tool === 'addRows').flatMap((s) => s.options.rows).reduce((most, row) => Math.max(most, row), Object.values(dataset.cells)[0].length) + 1;
+  return dataset.steps.filter((s) => toolOf(s.tool).adds).flatMap((s) => s.options.rows).reduce((most, row) => Math.max(most, row), Object.values(dataset.cells)[0].length) + 1;
 }
 
 /** Semua kolom yang pernah ada dan berperan identitas pada kemunculan terakhirnya, beserta salinannya. */
@@ -127,11 +129,14 @@ export function withoutIdentities(dataset, codes, also = new Set()) {
   return { ...dataset, columns: dataset.columns.filter((c) => !hidden.has(c.id)), cells: Object.fromEntries(Object.entries(dataset.cells).filter(([id]) => !hidden.has(id))), steps };
 }
 
+/** File kedua yang dibaca kode R itu: { 'data-2.csv': tabel }. */
+export const mergedFiles = (dataset, codes) => Object.assign({}, ...replay(dataset, codes).trail.map(({ step, options, before }) => toolOf(step.tool).files?.(options, before) ?? {}));
+
 /** Kode R yang mengulang semua langkah dari data.csv. */
 export function preparationCode(dataset, codes, quote, vector) {
   const { trail } = replay(dataset, codes);
-  const own = columnCodes(dataset.steps.filter(isActive));
-  const typed = new Set([...dataset.columns.map((c) => c.id), ...trail.filter(({ step }) => step.tool === 'addColumns' && !step.options.derived).flatMap(({ step }) => step.options.ids)]);
+  const own = columnCodes(dataset.columns, dataset.steps.filter(isActive));
+  const typed = new Set([...dataset.columns.map((c) => c.id), ...trail.filter(({ step, options }) => entersColumns(step.tool, options)).flatMap(({ options }) => options.ids)]);
   const blank = (table, ids) => {
     const usable = ids.map((id) => columnOf(table, id)).filter((c) => c?.type === 'number');
     const general = usable.filter((c) => typed.has(c.id));

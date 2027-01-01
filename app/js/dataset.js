@@ -32,7 +32,7 @@ function answerStep(cells, ids, codes) {
 export function datasetFromFile({ columns, line, coded }, source) {
   const withIds = columns.map((c, k) => ({ id: `c${k + 1}`, ...c }));
   const dataset = {
-    source, columns: withIds.map(({ id, name, type }) => ({ id, name, type })),
+    source, columns: withIds.map(({ id, name, type, label, labels, missing, measure }) => ({ id, name, type, ...(label && { label }), ...(labels && { values: labels }), ...(missing && { missing }), ...(measure && { measure }) })),
     cells: Object.fromEntries(withIds.map(({ id, values }) => [id, values])), line: line ?? null, steps: [],
   };
   const likert = withIds.filter((c) => coded.includes(c.name)).map((c) => c.id);
@@ -68,6 +68,24 @@ export function addStep(dataset, tool, options, extra = {}) {
   }
   if (joins && tool === 'variable' && sameList(last.options.columns, options.columns)) return replaceLast({ ...options, changes: { ...last.options.changes, ...options.changes } });
   return { ...dataset, steps: [...dataset.steps, newStep(tool, options, extra)] };
+}
+
+/**
+ * Responden dari file kedua ditambahkan sebelum langkah lain, sehingga semua
+ * langkah, misalnya balik skor, juga berlaku untuk mereka. Jawaban Likert yang
+ * belum muncul di file pertama ikut diberi angka.
+ */
+export function addRespondents(dataset, options, extra = {}) {
+  const first = dataset.steps.findIndex((s) => s.tool !== 'append');
+  const at = first < 0 ? dataset.steps.length : first;
+  const steps = dataset.steps.map((step) => {
+    if (step.tool !== 'answers') return step;
+    const known = texts(Object.keys(step.options.codes));
+    const fresh = new Map(step.options.columns.flatMap((id) => (options.cells[id] ?? []).filter((v) => v !== null && !known.has(String(v).toLowerCase())).map((v) => [String(v).toLowerCase(), v])));
+    const codes = Object.fromEntries([...fresh].filter(([text]) => Object.hasOwn(LIKERT, text)).map(([text, v]) => [v, LIKERT[text]]));
+    return Object.keys(codes).length ? { ...step, options: { ...step.options, codes: { ...step.options.codes, ...codes } } } : step;
+  });
+  return { ...dataset, steps: [...steps.slice(0, at), newStep('append', options, extra), ...steps.slice(at)] };
 }
 
 // ---- Data untuk model ----
@@ -139,6 +157,11 @@ export function renames(before, after) {
 // ---- Memeriksa isi file ----
 const isText = (v) => typeof v === 'string';
 
+const DESCRIBED = ['label', 'values', 'missing', 'measure'];
+/** Keterangan kolom yang dibawa file SPSS ikut disimpan; yang bentuknya salah dibuang. */
+const cleanColumn = ({ id, name, type, ...about }) => ({ id, name, type,
+  ...Object.fromEntries(DESCRIBED.filter((key) => about[key] !== undefined && toolOf('variable').valid({ changes: { [key]: about[key] } })).map((key) => [key, about[key]])) });
+
 /** Dataset bersih dari file project, atau null bila bentuknya salah. */
 export function validDataset(stored) {
   const { columns, cells, steps, source, line } = stored ?? {};
@@ -158,7 +181,7 @@ export function validDataset(stored) {
   }
   return {
     source: { ...(isText(source?.file) && { file: source.file }), ...(isText(source?.sheet) && { sheet: source.sheet }) },
-    columns: columns.map(({ id, name, type }) => ({ id, name, type })), cells: Object.fromEntries(columns.map(({ id }) => [id, cells[id]])),
+    columns: columns.map(cleanColumn), cells: Object.fromEntries(columns.map(({ id }) => [id, cells[id]])),
     line: Array.isArray(line) && line.length === size && line.every(Number.isInteger) ? line : null, steps: clean,
   };
 }

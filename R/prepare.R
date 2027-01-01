@@ -24,6 +24,10 @@
 #' @param breaks,labels Batas yang makin besar, dan nama kelompoknya (satu lebih
 #'   banyak). Nilai yang sama dengan batas masuk ke kelompok di bawahnya.
 #' @param kind `"mean"`, `"sum"`, `"difference"`, atau `"log"`.
+#' @param other `data.frame` dari file kedua. Untuk `append_rows()`, kolom
+#'   bernama sama diisi dan kolom lain ditambahkan; untuk `join_columns()`,
+#'   kolomnya ditambahkan pada responden dengan isi `by` yang sama.
+#' @param by Nama kolom kunci, ada di kedua data dan tidak ganda di `other`.
 #' @param separator,choices Pemisah dan daftar pilihan pada jawaban ganda.
 #' @return `data.frame` yang sudah diubah.
 #' @examples
@@ -253,4 +257,29 @@ check_columns <- function(data, columns) {
 check_new <- function(data, names) {
   taken <- c(intersect(names, names(data)), names[duplicated(names)])
   if (length(taken)) stop_user(say("These column names are already used: ", "Nama kolom ini sudah dipakai: "), quote_list(unique(taken)))
+}
+
+#' @rdname prepare
+#' @export
+append_rows <- function(data, other, rows) {
+  if (length(rows) != nrow(other)) stop_user(say("`rows` must have one number per new respondent.", "`rows` harus punya satu nomor per responden baru."))
+  size <- nrow(data)
+  fresh <- setdiff(names(other), names(data))
+  data[fresh] <- lapply(other[fresh], function(x) rep(x[NA_integer_], size))
+  data <- add_rows(data, rows)
+  data[names(other)] <- Map(function(x, more) replace(x, size + seq_along(rows), more), data[names(other)], other)
+  data
+}
+
+#' @rdname prepare
+#' @export
+join_columns <- function(data, other, by) {
+  check_columns(data, by)
+  check_columns(other, by)
+  added <- setdiff(names(other), by)
+  check_new(data, added)
+  key <- function(x) tolower(trimws(if (is.numeric(x)) as_words(x) else x))
+  place <- match(key(data[[by]]), key(other[[by]]), incomparables = NA)
+  data[added] <- lapply(other[added], function(x) x[place])
+  data
 }

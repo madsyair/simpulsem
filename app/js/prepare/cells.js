@@ -64,7 +64,7 @@ export const edit = {
 };
 
 export const addRows = {
-  key: 'addRows', effect: 'rows', uses: () => [],
+  key: 'addRows', effect: 'rows', adds: true, uses: () => [],
   apply: (table, { rows }) => ({ ...table, rows: [...table.rows, ...rows], cells: Object.fromEntries(Object.entries(table.cells).map(([id, values]) => [id, [...values, ...rows.map(() => null)]])) }),
   sentence: ({ rows }) => t(`${plural(rows.length, 'respondent')} added`, `${rows.length} responden ditambahkan`),
   rcode: ({ rows }) => call('add_rows', vector(rows)),
