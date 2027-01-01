@@ -112,6 +112,8 @@ h$asumsi_simulasi <- list(
   metode30 = ulang_asumsi(200, metode = .3), metode50 = ulang_asumsi(200, metode = .5)
 )
 h$asumsi <- list(vif = full_collinearity(fit), p = linearity_tests(fit))
+fit_sc <- estimate_pls(data, moderasi)
+h$asumsi_sc <- list(vif = full_collinearity(fit_sc), r = stats::cor(construct_scores(fit_sc))["QUAL", "SC"])
 h$ukuran_kelompok <- c("1" = sum(data$servicetype == 1), "2" = sum(data$servicetype == 2))
 source("laporan/modular.R")
 h$modular <- ukur_modular()

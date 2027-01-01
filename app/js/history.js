@@ -33,7 +33,8 @@ export function preparationLines({ data, dataset, codes, versions: count }) {
   if (!data.trail.length) return first;
   const secret = secretColumns(dataset, codes);
   const { original, edits, emptied, late } = summariseSteps(data, dataset);
-  const lines = [...first, t(`Data prepared in SimpulSEM: ${plural(original, 'respondent')} in the original data, ${data.table.rows.length} after preparation${edits ? `, ${plural(edits, 'cell')} edited${emptied ? ` (${emptied} made blank)` : ''}` : ''}. Changes made outside SimpulSEM cannot be known.`,
+  const typed = !dataset.source.file;
+  const lines = [...first, ...(typed ? [t('The data were typed or pasted in SimpulSEM, so the edited cells include the first entry.', 'Data diketik atau ditempel di SimpulSEM, jadi sel yang disunting mencakup pengisian pertamanya.')] : []), t(`Data prepared in SimpulSEM: ${plural(original, 'respondent')} in the original data, ${data.table.rows.length} after preparation${edits ? `, ${plural(edits, 'cell')} edited${emptied ? ` (${emptied} made blank)` : ''}` : ''}. Changes made outside SimpulSEM cannot be known.`,
     `Data disiapkan di SimpulSEM: ${original} responden di data asli, ${data.table.rows.length} setelah persiapan${edits ? `, ${edits} sel disunting${emptied ? ` (${emptied} dikosongkan)` : ''}` : ''}. Perubahan di luar SimpulSEM tidak dapat diketahui.`)];
   for (const entry of data.trail) {
     const { step, before, after } = entry;

@@ -58,3 +58,13 @@ Temuan putaran 3 tertutup. Uji acak: 2.000 urutan, 0 beda.
 |---|---|---|
 | Kolom kosong di samping data terisi masih menebak judul saat paste (kedua pemeriksa) | major | Judul hanya ditebak bila seluruh tabel kosong; baris yang dilewati disebut isinya |
 | Batas n untuk full collinearity VIF terlalu longgar; paste tanpa teks tercatat; isian tertutup bilah tombol setelah galat | minor | Batas menjadi 3 responden per konstruk; diabaikan; isian digulirkan |
+
+## Putaran 5 (2027-01-01): GUI LOLOS, kode CHANGES-REQUESTED
+
+2.500 tempelan acak di browser: tidak ada jawaban yang bergeser.
+
+| Temuan | Tingkat | Tindakan |
+|---|---|---|
+| Paste mengubah angka tanpa pemberitahuan: 1.500 menjadi 1,5; 04071 menjadi 4071; nomor 16 digit dibulatkan | major | Nomor seperti itu menjadi Teks di kolom kosong dan ditolak di kolom berisi; 1.500 diberi peringatan dengan kedua artinya. Berlaku juga saat mengetik satu sel |
+| Data ketikan tampak seperti ratusan suntingan di bagian metode | minor | Disebut sebagai pengisian pertama |
+| Baris kosong di akhir blok tempelan dibuang | minor | Dibiarkan: kolom yang disalin utuh dari Excel membawa ribuan baris kosong |

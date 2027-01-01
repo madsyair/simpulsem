@@ -98,6 +98,11 @@ export function parseCell(input, type) {
   return { value: text };
 }
 
+/** Nomor yang berubah bila disimpan sebagai angka: nol di depan, nomor telepon berawalan +, atau lebih dari 15 digit. */
+export const isCode = (text) => /^\s*(0\d+|\+\d{6,}|[-+]?\d{16,})\s*$/.test(text);
+/** 1.500 dapat berarti satu setengah atau seribu lima ratus. */
+export const isUnclear = (text) => /^\s*[-+]?[1-9]\d{0,2}[.,]\d{3}\s*$/.test(text);
+
 export const typeHint = (type) => ({
   number: t('a number, e.g. 4 or 3.5', 'angka, misalnya 4 atau 3,5'), date: t('a date with the year first, e.g. 2027-01-31', 'tanggal dengan tahun di depan, misalnya 2027-01-31'),
   logical: t('yes or no', 'ya atau tidak'), text: t('text', 'teks'),

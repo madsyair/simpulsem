@@ -683,6 +683,14 @@ test('data baru diketik dari tabel kosong, dan 10.000 responden tetap lancar', a
   await page.evaluate(() => navigator.clipboard.writeText('0812\n0813'));
   await page.keyboard.press('Control+v');
   assert.equal(await sheetCell(0, 3).textContent(), '0812', 'nol di depan tidak hilang');
+  await page.evaluate(() => navigator.clipboard.writeText('500\n1.500'));
+  await sheetCell(0, 1).click();
+  await page.keyboard.press('Control+v');
+  assert.match(await page.textContent('#toast'), /"1.500" was read as 1.5/);
+  await page.evaluate(() => navigator.clipboard.writeText('04071\n5'));
+  await page.keyboard.press('Control+v');
+  assert.match(await page.textContent('#toast'), /"04071" would change/);
+  assert.equal(await sheetCell(0, 1).textContent(), '500');
   await page.click('#new-project');
   const wide = Array.from({ length: 200 }, (_, k) => `K${k}`);
   const rows = Array.from({ length: 10000 }, (_, i) => wide.map((_, k) => ((i * (k + 3)) % 5) + 1).join(','));

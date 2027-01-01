@@ -665,7 +665,7 @@ Dua keadaan dilewati dengan sengaja. Prediktor yang hanya bernilai dua, misalnya
 
 Pada data reputasi, *full collinearity* VIF tertinggi `r ang(max(h$asumsi$vif), 2)` (`r names(which.max(h$asumsi$vif))`), dan *p value* RESET terkecil `r ang(min(h$asumsi$p, na.rm = TRUE))` untuk `r names(which.min(h$asumsi$p))`. Tabel lengkapnya tampak pada @fig-asumsi.
 
-VIF itu jauh di atas pedoman, tetapi belum tentu berarti bias. Model ini memuat konstruk yang memang berdekatan isinya, seperti kualitas (QUAL), kompetensi (COMP), dan kesukaan (LIKE), sehingga yang satu mudah diramalkan dari yang lain. Dari korelasi saja, kedua sebab itu tidak dapat dibedakan. Karena itu, aplikasi menulis "Tinjau", menyebut kedua kemungkinan, dan menyarankan pemeriksaan cara pengumpulan datanya.
+VIF itu di atas pedoman, tetapi belum tentu berarti bias. Kualitas (QUAL) memang berdekatan isinya dengan kinerja, kompetensi, dan kesukaan, sehingga mudah diramalkan dari ketiganya. Contoh yang lebih tegas muncul ketika konstruk biaya berpindah (SC) dimasukkan untuk model moderasi di @sec-langkah-moderasi. Skor SC berkorelasi `r ang(h$asumsi_sc$r, 2)` dengan QUAL, dan VIF QUAL naik menjadi `r ang(h$asumsi_sc$vif[["QUAL"]], 2)`. Dua konstruk itu hampir membawa keterangan yang sama. Dari korelasi saja, kemiripan isi dan cara pengukuran yang sama tidak dapat dibedakan. Karena itu, aplikasi menulis "Tinjau", menyebut kedua kemungkinan, dan menyarankan pemeriksaan cara pengumpulan datanya.
 
 ![Tabel Pemeriksaan asumsi pada data reputasi.](layar/17-asumsi.png){#fig-asumsi width=100%}
 

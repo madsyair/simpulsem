@@ -4,7 +4,7 @@ import { addDataStep, addDataSteps } from './data-edit.js';
 import { byId, element, guarded, toast } from './dom.js';
 import { decimal, plural, t } from './language.js';
 import { idMaker, nextRow } from './prepare/replay.js';
-import { columnOf, freeName, parseCell, roleOf, textOf, typeHint } from './prepare/table.js';
+import { columnOf, freeName, isCode, isUnclear, parseCell, roleOf, textOf, typeHint } from './prepare/table.js';
 import { hasSeenResults, prepared, state } from './state.js';
 
 const ROW = 30;
@@ -165,11 +165,26 @@ export function renderSheet() {
 /** Kolom angka yang masih kosong menjadi teks bila yang pertama diisikan bukan angka, misalnya nama atau jenis kelamin. */
 function suitedTypes(current, entries) {
   const isEmpty = (id) => columnOf(current, id).type === 'number' && current.cells[id].every((v) => v === null);
-  // Nomor telepon dan NIM dapat berawalan nol, yang hilang bila dibaca sebagai angka.
-  const isWord = (id, text) => !parseCell(text, 'number') || (text.trim() && (/^\s*0\d/.test(text) || roleOf(current, columnOf(current, id)) === 'identifier'));
+  const isWord = (id, text) => !parseCell(text, 'number') || (text.trim() && (isCode(text) || roleOf(current, columnOf(current, id)) === 'identifier'));
   return new Set(entries.filter(([id, text]) => isWord(id, text) && isEmpty(id)).map(([id]) => id));
 }
 const typeNote = (ids) => (ids.size ? t(`Now a text column: ${[...ids].map((id) => columnOf(table(), id).name).join(', ')}.`, `Sekarang bertipe Teks: ${[...ids].map((id) => columnOf(table(), id).name).join(', ')}.`) : undefined);
+/** Isi yang sesuai tipe kolomnya, atau null. Nomor seperti 04071 ditolak di kolom angka, bukan diubah diam-diam menjadi 4071. */
+function fitting(text, column, type = column.type) {
+  if (type === 'number' && isCode(text)) {
+    throw new Error(t(`"${text.trim()}" would change if stored as a number in ${column.name}. Change the type of ${column.name} to Text under Variables first, or type it without the leading sign or zero.`,
+      `"${text.trim()}" akan berubah bila disimpan sebagai angka di ${column.name}. Ubah dahulu tipe ${column.name} menjadi Teks di Variabel, atau ketik tanpa nol atau tanda di depannya.`));
+  }
+  return parseCell(text, type);
+}
+/** Peringatan bila titik atau koma mungkin dimaksudkan sebagai pemisah ribuan. */
+function unclearNote(entries) {
+  const found = entries.find(([column, text]) => column.type === 'number' && isUnclear(text));
+  if (!found) return '';
+  const [whole, rest] = found[1].trim().split(/[.,]/);
+  const read = decimal(String(Number(`${whole}.${rest}`)));
+  return t(`"${found[1].trim()}" was read as ${read}. If it means ${whole}${rest}, undo and enter it without the separator.`, `"${found[1].trim()}" dibaca sebagai ${read}. Bila maksudnya ${whole}${rest}, tekan Undo lalu isi tanpa pemisah ribuan.`);
+}
 const typeSteps = (ids) => (ids.size ? [['variable', { columns: [...ids], changes: { type: 'text' } }]] : []);
 
 /** Menyimpan isian; yang tidak sesuai tipe ditolak dengan alasan. */
@@ -179,11 +194,11 @@ function write(cells) {
   const types = suitedTypes(current, cells.map(([, id, text]) => [id, text]));
   for (const [position, id, text] of cells) {
     const column = columnOf(current, id);
-    const parsed = parseCell(text, types.has(id) ? 'text' : column.type);
+    const parsed = fitting(text, column, types.has(id) ? 'text' : column.type);
     if (!parsed) throw new Error(t(`"${text}" does not fit ${column.name}. Enter ${typeHint(column.type)}.`, `"${text}" tidak sesuai untuk ${column.name}. Isi ${typeHint(column.type)}.`));
     if (parsed.value !== current.cells[id][position]) changed.push([current.rows[position], id, parsed.value]);
   }
-  if (changed.length) addDataSteps([...typeSteps(types), ['edit', { cells: changed }]], { message: typeNote(types) });
+  if (changed.length) addDataSteps([...typeSteps(types), ['edit', { cells: changed }]], { message: [typeNote(types), unclearNote(cells.map(([, id, text]) => [columnOf(current, id), text]))].filter(Boolean).join(' ') || undefined });
   return changed.length;
 }
 
@@ -284,7 +299,7 @@ function paste(text) {
   const isSlip = (c) => head[c] && !parseCell(head[c], 'number') && overNumbers(null, c);
   const types = suitedTypes(current, pasted.flatMap((row) => columns.flatMap((column, c) => (!hasHead && isSlip(c) ? [] : [[column.id, row[c] ?? '']]))));
   const cells = pasted.flatMap((row, r) => columns.map((column, c) => {
-    const parsed = parseCell(row[c] ?? '', types.has(column.id) ? 'text' : column.type);
+    const parsed = fitting(row[c] ?? '', column, types.has(column.id) ? 'text' : column.type);
     const place = r < places.length ? current.rows[places[r]] : fresh[r - places.length];
     if (!parsed) {
       const hint = r === 0 && isSlip(c) ? t(' If the first row holds titles, copy the block without it.', ' Bila baris pertama berisi judul, salin bloknya tanpa baris itu.') : '';
@@ -296,7 +311,8 @@ function paste(text) {
   view.at = { row: top + pasted.length - 1, column: left + width - 1 };
   view.from = { row: top, column: left };
   renderSheet();
-  const note = typeNote(types) ? ` ${typeNote(types)}` : '';
+  const unclear = unclearNote(pasted.flatMap((row) => columns.filter((c) => !types.has(c.id)).map((column) => [column, row[columns.indexOf(column)] ?? ''])));
+  const note = [typeNote(types), unclear].filter(Boolean).map((text) => ` ${text}`).join('');
   toast(t(`${plural(cells.length, 'cell')} pasted${fresh.length ? `, ${plural(fresh.length, 'respondent')} added` : ''}.${hasHead ? ` The first row was read as titles and skipped: ${head.join(', ')}.` : ''}${note}`,
     `${cells.length} sel ditempel${fresh.length ? `, ${fresh.length} responden ditambahkan` : ''}.${hasHead ? ` Baris pertama dibaca sebagai judul dan dilewati: ${head.join(', ')}.` : ''}${note}`));
 }

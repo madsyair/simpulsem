@@ -50,7 +50,7 @@ for (const [file, kind] of [['/tmp/rep.json', 'utama'], ['/tmp/mod.json', 'moder
   }
   // Jendela ditinggikan supaya satu tabel tampil utuh tanpa digulir.
   await page.setViewportSize({ width: 1000, height: 2600 });
-  for (const [name, selector] of kind === 'utama' ? [['06-ipma', '#table-ipma'], ['07-kelompok', '#table-group_micom'], ['11-selisih', '#table-group_paths']] : [['09-slopes', '#table-slopes']]) {
+  for (const [name, selector] of kind === 'utama' ? [['06-ipma', '#table-ipma'], ['07-kelompok', '#table-group_micom'], ['11-selisih', '#table-group_paths'], ['17-asumsi', '#table-assumptions']] : [['09-slopes', '#table-slopes']]) {
     await top(selector);
     await shot(name, selector);
     if (name === '06-ipma') await page.locator('#table-ipma svg').last().screenshot({ path: 'laporan/layar/06-ipma.png' });
@@ -63,10 +63,6 @@ const letak = judul.replaceAll('"', '').split(',').indexOf('comp_2');
 const kotor = isi.map((baris, k) => { const sel = baris.split(','); if (k === 4) sel[letak] = '55'; return [`Responden ${k + 1}`, ...sel].join(','); });
 writeFileSync('/tmp/kotor.csv', [`Nama,${judul}`, ...kotor].join('\n'));
 await page.setViewportSize({ width: 1100, height: 760 });
-await page.click('nav [data-view=results]');
-await page.setViewportSize({ width: 1100, height: 2600 });
-await top('#table-assumptions');
-await shot('17-asumsi', '#table-assumptions');
 await page.setViewportSize({ width: 1100, height: 760 });
 await page.click('nav [data-view=data]');
 await page.click('#new-project');

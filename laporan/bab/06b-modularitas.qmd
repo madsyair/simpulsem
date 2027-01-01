@@ -185,7 +185,8 @@ Mulai bagian ini, semua yang diuraikan adalah **rencana**. Pada @fig-rencana, ko
 
 | Versi | Perubahan arsitektur | Fitur yang langsung memakainya |
 |:--|:-------------|:-----------|
-| 0.5 | Kontrak metode, dengan PLS sebagai metode pertama; kontrak pembaca data; satu modul seretan | *Drag and drop* menyeluruh, membaca SPSS, menggabung file, skala per kolom untuk IPMA, *necessary condition analysis* (NCA), *Gaussian copula* |
+| 0.5 | Kontrak metode, dengan PLS sebagai metode pertama; kontrak pembaca data; satu modul seretan | *Drag and drop* menyeluruh, membaca SPSS, menggabung file, skala per kolom untuk IPMA |
+| 0.5.1 | Tidak ada kontrak baru | *Necessary condition analysis* (NCA), *Gaussian copula* |
 | 0.6 | Metode kedua menguji kontraknya | *Generalized structured component analysis* (GSCA) |
 | 0.7 | Keluarga metode berbasis faktor; kontrak keluaran | SEM berbasis kovarians (CB-SEM) |
 | 0.8 | Tidak ada kontrak baru | *Finite mixture* PLS (FIMIX) |
