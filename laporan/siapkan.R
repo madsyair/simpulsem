@@ -31,7 +31,7 @@ kode <- function(file, nama, baris = NULL) {
 tabel <- function(x, kolom = names(x), digit = 3, caption = NULL) {
   bulat <- vapply(x, function(v) is.integer(v) || (is.numeric(v) && all(v == round(v), na.rm = TRUE) && any(abs(v) > 1, na.rm = TRUE)), NA)
   rata <- ifelse(vapply(x, is.numeric, NA), "r", "l")
-  panah <- function(v) gsub("->", "→", gsub("<->", "↔", as.character(v), fixed = TRUE), fixed = TRUE)
+  panah <- function(v) gsub("->", "→", gsub("<->", "–", as.character(v), fixed = TRUE), fixed = TRUE)
   x[] <- lapply(seq_along(x), function(j) if (!is.numeric(x[[j]])) panah(x[[j]]) else if (bulat[j]) ang(x[[j]], 0) else ang(x[[j]], digit))
   knitr::kable(x, format = "pipe", col.names = kolom, align = rata, row.names = FALSE, caption = caption)
 }

@@ -254,7 +254,7 @@ nyata <- rt[rt$p <= 0.05, ]
 
 Kolom `servicetype` memisahkan pelanggan prabayar (nilai 1, `r h$ukuran_kelompok[["1"]]` responden) dan kontrak (nilai 2, `r h$ukuran_kelompok[["2"]]` responden). Sebelum membandingkan jalur, perlu dipastikan bahwa kedua kelompok membicarakan hal yang sama. Bila "loyal" tersusun dari unsur yang berbeda di kedua kelompok, selisih koefisiennya seperti selisih antara 30 derajat Celsius dan 86 derajat Fahrenheit. Karena itu, fungsi `compare_groups()` memeriksa *measurement invariance* dengan MICOM lebih dahulu [@henseler2016], lalu menguji selisih jalur dengan *permutation test* [@chindibbern2010] dan bootstrap MGA [@henseler2009].
 
-![Hasil MICOM untuk pelanggan prabayar (1) dan kontrak (2). Kolom berikutnya tampil bila tabel digeser.](layar/07-kelompok.png){#fig-layar-kelompok width=85%}
+![Hasil MICOM untuk pelanggan prabayar (1) dan kontrak (2). Kolom berikutnya tampil bila tabel digeser.](layar/07-kelompok.png){#fig-layar-kelompok width=85% fig-pos='H'}
 
 Pada @fig-layar-kelompok, nilai *p* terkecil untuk *c* adalah `r ang(min(mic$c_p, na.rm = TRUE))`, dan semua nilai *p* untuk rata-rata serta varians juga di atas 0,05 (semua kolomnya ada pada @tbl-tl-micom). Setiap konstruk mencapai invariance penuh, sehingga jalur boleh dibandingkan. CUSA tidak punya nilai *p* untuk *c* karena konstruk satu indikator memakai weight yang sama di kedua kelompok. Langkah pertama MICOM, yaitu kesamaan pertanyaan dan pengodean, tidak dapat diperiksa program dan diserahkan kepada pengguna.
 
@@ -267,7 +267,7 @@ tabel(g[c("parameter", "first", "second", "difference", "p", "p_mga")],
       kolom = c("Jalur", "Prabayar", "Kontrak", "Selisih", "p (permutation)", "p (MGA)"))
 ```
 
-![Selisih jalur antarkelompok di aplikasi. Kolom berikutnya tampil bila tabel digeser.](layar/11-selisih.png){#fig-layar-selisih width=66%}
+![Selisih jalur antarkelompok di aplikasi. Kolom berikutnya tampil bila tabel digeser.](layar/11-selisih.png){#fig-layar-selisih width=66% fig-pos='H'}
 
 Tidak ada satu pun dari `r nrow(gp)` jalur langsung yang selisihnya signifikan menurut permutation test; nilai *p* terkecilnya `r ang(min(gp$p))` (@tbl-demo-selisih). Tampilannya di aplikasi ada pada @fig-layar-selisih. Ketiga jalur pada tabel itu paling dekat dengan batas. Untuk LIKE → CUSL dan CUSA → CUSL, bootstrap MGA memberi nilai *p* sedikit di bawah 0,05. Aplikasi menyebut ketidaksepakatan itu, menyatakan bahwa yang diikuti adalah permutation test, dan meminta perbedaannya dianggap belum terbukti.
 

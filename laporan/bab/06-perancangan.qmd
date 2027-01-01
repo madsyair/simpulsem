@@ -18,7 +18,7 @@ Bab ini menjelaskan susunan SimpulSEM dan alasan di balik susunannya. Dalam urut
 
 ## Arsitektur {#sec-arsitektur}
 
-Aplikasi statistik di web lazimnya mengirim data ke server, lalu server mengirim kembali hasilnya. SimpulSEM membalik arahnya: yang dikirim adalah engine hitungnya, sedangkan data tetap di tempat. Setelah engine itu sampai, komputer pengguna mengerjakan semuanya sendiri.
+Aplikasi statistik di web lazimnya mengirim data ke server, lalu server mengirim kembali hasilnya. SimpulSEM membalik arahnya: yang dikirim adalah engine-nya, sedangkan data tetap di tempat. Setelah engine itu sampai, komputer pengguna mengerjakan semuanya sendiri.
 
 Ada dua program di dalamnya, yang dipisahkan oleh satu jembatan sempit. Antarmuka ditulis dalam JavaScript dan berjalan di utas utama browser. *Engine* statistik ditulis dalam R dan berjalan di *web worker*, yaitu utas latar yang tidak menghambat tampilan. R dapat hidup di browser karena WebR mengompilasi R menjadi WebAssembly [@webr], format instruksi yang dijalankan browser di dalam ruang tertutup dengan kecepatan mendekati program asli [@haas2017]. Susunannya tampak pada @fig-arsitektur.
 
@@ -61,7 +61,7 @@ Keputusan yang mahal diubah dicatat sebagai *architecture decision record* (ADR)
 
 Versi awal memakai server R dengan antrean. Rancangan itu menuntut token akses, penyimpanan data responden di cakram server, dan server yang cukup kuat ketika satu kelas menghitung bersamaan. Alternatifnya adalah meminta setiap mahasiswa memasang R, yang justru ingin dihindari. WebAssembly menghapus kedua masalah itu: kode R yang sama berjalan di perangkat pengguna tanpa pemasangan. Keuntungan tambahannya ada pada pengujian. Engine diuji di R biasa dengan perangkat uji R, lalu file yang sama digabungkan menjadi `engine.R` untuk browser oleh `scripts/build.mjs`.
 
-Biayanya nyata. Kunjungan pertama mengunduh sekitar 20 MB dalam keadaan terkompresi (sekitar 29 MB sebelum dikompresi), dan pengguna dengan internet lambat merasakannya. Setiap pekerja memuat R sendiri dan memakai sekitar 100 MB memori, sehingga banyaknya pekerja dibatasi enam, atau dua pada perangkat dengan memori 4 GB atau kurang. Perangkat lama akan menghitung lebih lambat, dan server tidak dapat membantunya.
+Biayanya nyata. Kunjungan pertama mengunduh sekitar 20 MB dalam keadaan terkompresi (sekitar 29 MB sebelum dikompresi, tanpa manual), dan pengguna dengan internet lambat merasakannya. Setiap pekerja memuat R sendiri dan memakai sekitar 100 MB memori, sehingga banyaknya pekerja dibatasi enam, atau dua pada perangkat dengan memori 4 GB atau kurang. Perangkat lama akan menghitung lebih lambat, dan server tidak dapat membantunya.
 
 ### Mengapa R dasar
 

@@ -141,7 +141,7 @@ Bukti di atas berlaku untuk kode pada hari bukti itu dikumpulkan. Satu perubahan
 #| label: tbl-ev-uji
 #| tbl-cap: "Banyaknya uji otomatis menurut tempat berjalannya."
 tabel(data.frame(
-  tempat = c("Mesin R", "Logika antarmuka", "Browser", "Desktop"),
+  tempat = c("Engine R", "Logika antarmuka", "Browser", "Desktop"),
   n = as.character(ev_uji),
   isi = c("Rumus, data, model, penilaian, jembatan web, arsitektur", "Model, tata letak, project file, bahasa",
           "Alur lengkap dari file sampai laporan, papan ketik, tanpa internet", "Menghitung tanpa internet dan menyimpan pekerjaan")
@@ -185,6 +185,7 @@ Uji otomatis menjawab pertanyaan yang sudah terpikirkan. Agen pemeriksa dipakai 
 | 0.3 | 1 | *Blocker* dan *major* | Konstruk berarah tidak stabil dinyatakan setara; kegagalan *bootstrap* kelompok tidak dilaporkan |
 | 0.3 | 2 | 1 *major* | Temuan kelompok hilang bila hanya data gabungan yang tidak layak |
 | 0.3 | 3 | Tidak ada (2 *minor*) | Saran jumlah sampel dan cakupan uji arsitektur |
+| 0.3 | Pemeriksaan laporan | 1 *blocker*, beberapa *major* | IPMA yang ditahan membuat seluruh hasil gagal tampil di browser |
 
 : Temuan berat pada setiap putaran tinjauan. {#tbl-ev-tinjauan}
 
@@ -192,7 +193,7 @@ Kisah tanda konstruk paling banyak memberi pelajaran. Arah skor PLS boleh dibali
 
 Menulis laporan ini juga berfungsi sebagai tinjauan. Ketika PLSpredict harus dijelaskan langkah demi langkah, terlihat bahwa kode tetap memakai *fold* yang tidak konvergen. Ketika arsitekturnya digambar, terlihat bahwa lapisan engine saling bergantung dua arah. Keduanya sudah diperbaiki dan diberi uji.
 
-Untuk 0.3, putaran kedua memastikan bahwa penataan lapisan engine tidak mengubah hasil hitung pada lima model, kecuali *p value* langkah 3 MICOM yang memang sengaja diubah, tetapi masih menemukan satu *major* dan lima *minor*. Semuanya sudah diperbaiki disertai uji. Putaran ketiga menyatakan perubahan ini lolos: temuan putaran kedua tertutup dan hasil hitung tidak berubah. Dua temuan *minor* baru dari putaran itu diperbaiki sesudahnya.
+Untuk 0.3, putaran kedua memastikan bahwa penataan lapisan engine tidak mengubah hasil hitung pada lima model, kecuali *p value* langkah 3 MICOM yang memang sengaja diubah, tetapi masih menemukan satu *major* dan lima *minor*. Semuanya sudah diperbaiki disertai uji. Putaran ketiga menyatakan perubahan ini lolos: temuan putaran kedua tertutup dan hasil hitung tidak berubah. Dua temuan *minor* baru dari putaran itu diperbaiki sesudahnya. Pemeriksaan laporan sesudah putaran ketiga masih menemukan satu *blocker* di jembatan web: bila IPMA ditahan, seluruh hasil gagal tampil di browser. Kesalahan itu sudah diperbaiki, diberi uji, dan diperiksa ulang.
 
 ## Pemenuhan kebutuhan {#sec-ev-kebutuhan}
 

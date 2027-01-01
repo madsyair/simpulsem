@@ -42,3 +42,7 @@ Empat pemeriksa memeriksa naskah terhadap kode (sekaligus meninjau kode), hasil,
 | Teori: alasan pencerminan pada bootstrap MGA keliru | major | ditulis ulang: mencerminkan kemencengan, tidak mengoreksi bias |
 | Hasil: status putaran 3, klaim sisa selisih interval, jumlah temuan berat | major | diperbaiki |
 | Bahasa: kolom tabel Word pecah, tanpa nomor halaman dan daftar isi, screenshot kecil, istilah bercampur, sumber ambang f² | major | diperbaiki; lebar kolom, daftar, dan nomor halaman dibuat `rapikan_docx.py` |
+
+# Laporan pengembangan, putaran 2
+
+Kode **LOLOS**: K1, K3, K4 dan CSV pada K2 tertutup. Naskah belum lolos karena isi satu halaman PDF keluar dari kertas, panah hilang di Tabel 4.7, dan tabel tinjauan belum memuat blocker K1. Ketiganya diperbaiki, begitu pula nomor baris Excel yang melompati baris kosong. Gerbang `laporan/periksa.py` kini memeriksa isi yang keluar dari halaman.

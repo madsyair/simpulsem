@@ -6,6 +6,9 @@ const MAX_UNZIPPED = 300 * 1024 ** 2;
 const END_OF_DIRECTORY = 0x06054b50;
 const DAY = 86400000;
 
+// Di atas ini satu sel yang tersesat jauh di bawah akan membuat jutaan baris kosong.
+const MOST_ROWS = 200000;
+
 export const isWorkbook = (bytes) => bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 3 && bytes[3] === 4;
 
 const damaged = () => new Error(t('This Excel file cannot be read. Open it in Excel, choose Save As CSV, then open the CSV here.', 'File Excel ini tidak dapat dibaca. Buka di Excel, pilih Save As CSV, lalu buka CSV-nya di sini.'));
@@ -80,7 +83,7 @@ export async function workbookToCsv(bytes) {
     const uncomputed = all(sheet, 'c').filter((cell) => cell.getAttribute('t') !== 'str' && all(cell, 'f').length && !all(cell, 'v')[0]?.textContent).length;
     info = { sheet: sheets[0].getAttribute('name'), sheets: sheets.length, uncomputed };
     const dates = dateStyles(await read('xl/styles.xml'));
-    rows = all(sheet, 'row').map((row) => {
+    const found = all(sheet, 'row').map((row) => {
       const cells = [];
       all(row, 'c').forEach((cell, k) => {
         const type = cell.getAttribute('t');
@@ -91,6 +94,15 @@ export async function workbookToCsv(bytes) {
       });
       return Array.from(cells, (value) => value ?? '');
     });
+    // Excel tidak menulis baris kosong; tempatnya dikembalikan supaya nomor
+    // baris di pesan sama dengan di Excel.
+    const numbers = all(sheet, 'row').map((row, k) => Number(row.getAttribute('r') ?? k + 1));
+    const last = numbers.reduce((most, number, k) => (found[k].some((value) => value.trim() !== '') ? Math.max(most, number) : most), 0);
+    if (last > MOST_ROWS) rows = found;
+    else {
+      rows = Array.from({ length: last }, () => []);
+      found.forEach((row, k) => { if (numbers[k] <= last) rows[numbers[k] - 1] = row; });
+    }
   } catch (error) {
     console.warn(error);
     throw damaged();
@@ -100,7 +112,6 @@ export async function workbookToCsv(bytes) {
   const width = filled.reduce((most, row) => Math.max(most, row.length), 0);
   const quote = (value) => `"${value.replaceAll('"', '""').replace(/\s*[\r\n]+\s*/g, ' ')}"`;
   // Tanda kutip hanya untuk teks, supaya angka tetap dibaca sebagai angka.
-  // Baris kosong dipertahankan supaya nomor baris di pesan sama dengan di Excel.
   const csv = rows.map((row) => Array.from({ length: width }, (_, k) => row[k] ?? '').map((value) => (/^-?[\d.]*(E[-+]?\d+)?$/i.test(value) ? value : quote(value))).join(',')).join('\n');
   return { csv: new TextEncoder().encode(csv), ...info };
 }

@@ -22,7 +22,7 @@ Pertama, tidak ada pengamatan terhadap pengguna sungguhan. Aplikasi yang hitunga
 
 Kedua, metode yang tersedia belum lengkap. Peneliti yang memerlukan PLSc untuk model berinteraksi, perbandingan tiga kelompok, NCA, atau analisis heterogenitas masih memerlukan perangkat lain.
 
-Ketiga, versi `r h$versi` lolos tinjauan independen pada putaran ketiga, tetapi pemeriksanya agen sejenis, dan dua perbaikan *minor* terakhir belum ditinjau ulang. Laporan gerbang mutu juga belum dibuat ulang untuk versi ini (@sec-harness).
+Ketiga, versi `r h$versi` lolos tinjauan independen pada putaran ketiga, tetapi pemeriksanya agen sejenis, dan pemeriksaan laporan sesudahnya masih menemukan satu *blocker* di jembatan web, yang kemudian diperbaiki dan diberi uji. Kesalahan lain yang belum ditemukan tetap mungkin ada. Laporan gerbang mutu juga belum dibuat ulang untuk versi ini (@sec-harness).
 
 Di luar itu, aplikasi tidak dapat memperbaiki rancangan penelitian. Koefisien yang dihitung dengan benar dari data yang buruk tetap tidak menjawab pertanyaan penelitian, dan hubungan dalam satu survei tidak menunjukkan sebab-akibat.
 

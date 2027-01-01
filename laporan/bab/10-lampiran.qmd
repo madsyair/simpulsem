@@ -5,6 +5,7 @@
 @tbl-lamp-matriks menjawab pertanyaan praktis: bila sebuah rumus diragukan, file mana yang harus dibuka. Lokasi fungsi dan banyaknya uji dibaca dari kode ketika laporan dirakit, sehingga tabel ini mengikuti perubahan kode. Satu uji dapat memeriksa beberapa rumus dan dihitung pada setiap rumus yang disebut dalam namanya.
 
 ```{r}
+#| tbl-colwidths: [20, 36, 14, 30]
 #| label: tbl-lamp-matriks
 #| tbl-cap: "Penelusuran F-01 sampai F-14 ke fungsi dan uji."
 lamp <- list(

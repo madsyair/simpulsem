@@ -42,7 +42,7 @@ local function jaga(blok)
     local t = nil
     if b.t == 'Table' then t = b
     elseif b.t == 'Div' and b.identifier:match('^tbl%-') then b:walk{Table = function(x) t = x end} end
-    if t then local n = tinggi(t); if n <= 34 then hasil:insert(ruang(n)) end
+    if t then local n = tinggi(t); if n <= 42 then hasil:insert(ruang(n)) end
     elseif b.t == 'RawBlock' and b.text:match('^%s*\\needspace') and #hasil > 0 and hasil[#hasil].t == 'Header' then
       local h = hasil:remove(#hasil); hasil:insert(b); hasil:insert(h); goto lanjut
     end

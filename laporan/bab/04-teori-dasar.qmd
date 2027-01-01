@@ -656,7 +656,7 @@ td_i <- function(nama) paste0("[", td_p(nama, "bawah"), "; ", td_p(nama, "atas")
 td_nol <- td_c$parameter[td_c$bawah <= 0 & td_c$atas >= 0]
 ```
 
-Pola pada @tbl-td-plsc sejalan dengan contoh tadi: COMP dan LIKE berkorelasi, jalur dari LIKE menguat, dan jalur dari COMP melemah. Jalur COMP ke CUSA turun dari `r td_p("COMP -> CUSA", "biasa")` menjadi `r td_p("COMP -> CUSA", "konsisten")`, dengan interval `r td_i("COMP -> CUSA")`. Jalur COMP ke CUSL berubah tanda menjadi `r td_p("COMP -> CUSL", "konsisten")`, dengan interval `r td_i("COMP -> CUSL")`. Jalur yang intervalnya memuat nol pada PLSc: `r if (length(td_nol)) paste(td_nol, collapse = ", ") else "tidak ada"`. Besarnya koreksi mengikuti $\rho_A$: `r paste0(td_rel$konstruk, " ", ang(td_rel$rho_a), collapse = ", ")`.
+Pola pada @tbl-td-plsc sejalan dengan contoh tadi: COMP dan LIKE berkorelasi, jalur dari LIKE menguat, dan jalur dari COMP melemah. Jalur COMP ke CUSA turun dari `r td_p("COMP -> CUSA", "biasa")` menjadi `r td_p("COMP -> CUSA", "konsisten")`, dengan interval `r td_i("COMP -> CUSA")`. Jalur COMP ke CUSL berubah tanda menjadi `r td_p("COMP -> CUSL", "konsisten")`, dengan interval `r td_i("COMP -> CUSL")`. Jalur yang intervalnya memuat nol pada PLSc: `r if (length(td_nol)) paste(gsub("->", "→", td_nol, fixed = TRUE), collapse = ", ") else "tidak ada"`. Besarnya koreksi mengikuti $\rho_A$: `r paste0(td_rel$konstruk, " ", ang(td_rel$rho_a), collapse = ", ")`.
 
 ### Bukti kebenaran dan batas
 
