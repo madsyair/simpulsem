@@ -160,7 +160,7 @@ test_that("F-26, F-24: R2 = 1 dan model yang sama persis ditangani", {
   result <- run_analysis(example$data, example$model, list(bootstrap = 0), rivals = list(Kembar = example$model))
   text <- paste(vapply(result$findings, function(f) f$text, ""), collapse = " ")
   expect_match(text, "sama dengan prediksi")
-  expect_false(grepl("NaN|Inf", text))
+  expect_false(grepl("NaN|Inf|p = \u2013", text))
 })
 
 test_that("F-26: nama tujuan yang berbeda hanya meniadakan BIC, bukan CVPAT", {

@@ -2,7 +2,8 @@
 CROSSCHECK_TOLERANCE <- 1e-4
 CSEM_TOLERANCE <- 1e-9
 # Bila ada interaksi, cSEM menghitung semua persamaan struktural dari momen yang
-# pembaginya n, bukan n - 1 (F-09). Jalur ke konstruk lain pun berselisih, tepat (n - 1)/n kali.
+# pembaginya n, bukan n - 1, sedangkan variansnya tetap 1 (F-09). Selisihnya
+# sebanding dengan 1/n dan membesar bila prediktornya tumpang tindih (VIF).
 INTERACTION_TOLERANCE <- 2
 
 #' Memeriksa hasil dengan paket cSEM
@@ -62,7 +63,7 @@ crosscheck_csem <- function(fit) {
 # Weight dan loading tidak memakai momen itu, jadi tetap diperiksa ketat.
 crosscheck_tolerance <- function(fit, name) {
   moments <- !is.null(fit$model$interactions) && name %in% c("paths", "r2")
-  CROSSCHECK_TOLERANCE + if (moments) INTERACTION_TOLERANCE / fit$n else 0
+  CROSSCHECK_TOLERANCE + if (moments) INTERACTION_TOLERANCE / fit$n * max(1, fit$vif, na.rm = TRUE) else 0
 }
 
 crosscheck_result <- function(status, difference, message) {

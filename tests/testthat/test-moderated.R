@@ -116,3 +116,19 @@ test_that("F-25: batas interval di dekat nol dijelaskan dengan ya atau tidak", {
   expect_equal(with_exclusion(table)$excludes, c("ya", "tidak"))
   expect_equal(with_exclusion(table[1:2]), table[1:2])
 })
+
+test_that("F-25: index bersama memakai nilai yang ada bila moderator lainnya bernilai dua", {
+  set.seed(7)
+  n <- 400
+  s <- data.frame(X = rnorm(n), W = rnorm(n), Z = rep(c(0, 0, 0, 1), n / 4))
+  s$M <- with(s, .3 * X + .4 * X * W) + .8 * rnorm(n)
+  s$Y <- with(s, .2 * M + .4 * M * Z) + .8 * rnorm(n)
+  model <- pls_model(lapply(names(s), function(v) construct(v, v)), list(c("X", "M"), c("W", "M"), c("M", "Y"), c("Z", "Y")), list(c("X", "W", "M"), c("M", "Z", "Y")))
+  fit <- estimate_pls(s, model)
+  m <- Filter(function(m) identical(m$moderator, "W") && length(m$route) == 3, model$index$moderated)[[1]]
+  levels <- two_levels(fit, "Z")
+  b <- fit$paths
+  expected <- b["X \u00d7 W", "M"] * (b["M", "Y"] + levels * b["M \u00d7 Z", "Y"])
+  expect_equal(index_at(fit, m, "Z", levels), unname(expected))
+  expect_match(joint_index_text(fit, m), paste(number_text(expected[1]), "di kelompok rendahnya"), fixed = TRUE)
+})

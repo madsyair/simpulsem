@@ -266,14 +266,15 @@ moderated_indexes <- function(fit) {
   }, 0)
 }
 
-# Index sebuah rute ketika moderator di ruas lain berada di -1 SD, rerata, dan +1 SD.
-index_at <- function(fit, m, other) {
+# Index sebuah rute ketika moderator di ruas lain berada di -1 SD, rerata, dan +1 SD,
+# atau pada `levels`.
+index_at <- function(fit, m, other, levels = SLOPE_LEVELS) {
   terms <- vapply(seq_along(m$from), function(k) {
     interaction_node(fit$model, fit$model$nodes[m$from[k]], other, fit$model$nodes[m$to[k]])
   }, 0L)
   slopes <- route_slopes(fit, m)
   shift <- ifelse(is.na(terms), 0, fit$paths[cbind(terms, m$to)])
-  vapply(SLOPE_LEVELS, function(level) prod(ifelse(is.na(m$terms), slopes$base + level * shift, slopes$change)), 0)
+  vapply(levels, function(level) prod(ifelse(is.na(m$terms), slopes$base + level * shift, slopes$change)), 0)
 }
 
 # Indirect effect saat moderator di -1 SD, rerata, dan +1 SD; moderator lain di reratanya.

@@ -42,8 +42,8 @@ export const pls = {
     if (higher) lines.push(t('Higher-order constructs estimated with the disjoint two-stage approach.', 'Higher-order construct diestimasi dengan disjoint two-stage approach.'));
     if (interactions.length) lines.push(t('Interactions and quadratic effects estimated with the two-stage approach: products of standardized construct scores, not standardized again.',
       'Interaksi dan quadratic effect diestimasi dengan two-stage approach: hasil kali skor konstruk baku, tanpa distandardisasi ulang.'));
-    if (interactions.some((row) => row.second)) lines.push(t('Three-way interactions include all main effects and two-way interactions; slopes are compared at ±1 SD of both moderators with the Holm correction (Dawson, 2014).',
-      'Interaksi tiga arah memuat semua main effect dan interaksi dua arahnya; slope dibandingkan pada ±1 SD kedua moderator dengan koreksi Holm (Dawson, 2014).'));
+    if (interactions.some((row) => row.second)) lines.push(t(`Three-way interactions include all main effects and two-way interactions; slopes are compared at ±1 SD of both moderators${settings.bootstrap ? ' with the Holm correction' : ''} (Dawson, 2014).`,
+      `Interaksi tiga arah memuat semua main effect dan interaksi dua arahnya; slope dibandingkan pada ±1 SD kedua moderator${settings.bootstrap ? ' dengan koreksi Holm' : ''} (Dawson, 2014).`));
     if (settings.bootstrap) {
       const [samples, level] = [formatCount(settings.bootstrap), formatNumber(settings.level * 100, 0)];
       lines.push(t(`Bootstrapping with ${samples} samples, ${level}% percentile intervals, construct signs set by the sum of their indicators in every sample, random seed ${settings.seed}.`,

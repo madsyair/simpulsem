@@ -110,8 +110,8 @@ actual_slopes_text <- function(fit, row) {
     sprintf("%s %s, %s %s: %s", moderators[1], level[[1]][cell[i, 1]], moderators[2], level[[2]][cell[i, 2]],
             number_text(b[1] + b[2] * at[1] + b[3] * at[2] + b[4] * at[1] * at[2]))
   }, "")
-  say("%s has only two values, so read these slopes instead of those at \u22121 SD and +1 SD: %s.",
-      "%s hanya punya dua nilai, jadi bacalah slope ini sebagai ganti slope pada \u22121 SD dan +1 SD: %s.",
+  say("%s has only two values, so read these slopes instead of those at \u22121 SD and +1 SD: %s. The tests of slope differences still use \u22121 SD and +1 SD.",
+      "%s hanya punya dua nilai, jadi bacalah slope ini sebagai ganti slope pada \u22121 SD dan +1 SD: %s. Uji selisih slope tetap memakai \u22121 SD dan +1 SD.",
       quote_list(moderators[binary]), paste(texts, collapse = "; "))
 }
 
@@ -239,8 +239,9 @@ moderation_module <- function() {
       ), slope_differences = list(
         title = say("Slope differences (three-way interaction)", "Selisih slope (interaksi tiga arah)"),
         note = say(
-          "Difference between two slopes, first minus second. The Holm p value corrects for the six pairs; decide from theory which pairs matter.",
-          "Selisih dua slope, yang pertama dikurangi yang kedua. P value Holm mengoreksi keenam pasangan; tentukan dari teori pasangan mana yang penting."
+          "Difference between two slopes, first minus second. With bootstrapping, the Holm p value corrects for the six pairs; decide from theory which pairs matter.",
+          paste("Selisih dua slope, yang pertama dikurangi yang kedua. Bila bootstrapping dipakai, p value Holm mengoreksi keenam pasangan;",
+                "tentukan dari teori pasangan mana yang penting.")
         ),
         columns = append(utils::modifyList(parameter_columns(), list(estimate = column(say("Difference", "Selisih")))), list(p_holm = column("p value (Holm)", "p")), 5)
       ))

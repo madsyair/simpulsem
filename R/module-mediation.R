@@ -39,11 +39,18 @@ has_three_way <- function(route, model) any(mapply(in_three_way, route[-length(r
 # Index terhadap satu moderator pada tiga tingkat setiap moderator di ruas lain.
 joint_index_text <- function(fit, m) {
   paste(vapply(m$others, function(other) {
+    groups <- two_levels(fit, other)
+    if (!is.null(groups)) {
+      values <- index_at(fit, m, other, groups)
+      return(say("The index of %1$s for \"%2$s\" itself depends on \"%3$s\": %4$s in its lower group and %5$s in its higher group",
+                 "Index %1$s terhadap \"%2$s\" sendiri bergantung pada \"%3$s\": %4$s di kelompok rendahnya dan %5$s di kelompok tingginya",
+                 quote_each(route_label(m$route)), m$moderator, other, number_text(values[1]), number_text(values[2])))
+    }
     values <- index_at(fit, m, other)
-    say("the index of %1$s for \"%2$s\" itself depends on \"%3$s\": %4$s at \u22121 SD, %5$s at the average, and %6$s at +1 SD",
-        "index %1$s terhadap \"%2$s\" sendiri bergantung pada \"%3$s\": %4$s pada \u22121 SD, %5$s pada rata-rata, dan %6$s pada +1 SD",
+    say("The index of %1$s for \"%2$s\" itself depends on \"%3$s\": %4$s at \u22121 SD, %5$s at the average, and %6$s at +1 SD",
+        "Index %1$s terhadap \"%2$s\" sendiri bergantung pada \"%3$s\": %4$s pada \u22121 SD, %5$s pada rata-rata, dan %6$s pada +1 SD",
         quote_each(route_label(m$route)), m$moderator, other, number_text(values[1]), number_text(values[2]), number_text(values[3]))
-  }, ""), collapse = "; ")
+  }, ""), collapse = ". ")
 }
 
 has_quadratic <- function(route, model) any(unlist(Map(function(a, b) a %in% conditioned_on(model, a, b), route[-length(route)], route[-1])))
@@ -130,7 +137,7 @@ judge_conditional <- function(fit, bootstrap, routes) {
       paste("%s. The table tests the index only at the average of the other moderator, so a result that is not significant there",
             "does not mean that the indirect effect is the same at every level."),
       paste("%s. Tabel hanya menguji index pada rata-rata moderator lainnya, jadi hasil yang tidak signifikan di sana",
-            "tidak berarti indirect effect-nya sama di semua tingkat."), paste(joint, collapse = "; ")
+            "tidak berarti indirect effect-nya sama di semua tingkat."), paste(joint, collapse = ". ")
     ), "moderated"),
     if (length(tangled)) finding("info", say("Indirect effects with a three-way interaction", "Indirect effect yang memuat interaksi tiga arah"), say(
       "%s: this effect changes with two moderators at once, so the number in the table holds only at their average. SimpulSEM does not test how it changes.",

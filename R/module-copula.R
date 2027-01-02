@@ -26,7 +26,7 @@ copula_tables <- function() {
       ),
       paste(
         "Setiap prediktor diperiksa sendiri-sendiri. Suku copula yang berbeda dari nol adalah peringatan, bukan bukti: penyebab di luar model dapat",
-        "menimbulkannya, tetapi kesalahan pengukuran dan jawaban yang menumpuk di ujung skala juga bisa, dan keduanya lazim di survei. Bandingkan kedua",
+        "menimbulkannya, tetapi measurement error dan jawaban yang menumpuk di ujung skala juga bisa, dan keduanya lazim di survei. Bandingkan kedua",
         "koefisien dan laporkan keduanya. Power menunjukkan apakah data Anda cukup tidak normal dan cukup banyak untuk menangkap endogenitas."
       )
     ),
@@ -80,7 +80,7 @@ judge_copula <- function(result) {
           "scale give the same signal. Report both coefficients, and look for a missing control variable."
         ),
         paste(
-          "Ada kemungkinan endogenitas pada %s. Mungkin ada penyebab di luar model yang memengaruhi kedua konstruk, tetapi kesalahan pengukuran dan jawaban",
+          "Ada kemungkinan endogenitas pada %s. Mungkin ada penyebab di luar model yang memengaruhi kedua konstruk, tetapi measurement error dan jawaban",
           "yang menumpuk di ujung skala memberi tanda yang sama. Laporkan kedua koefisiennya, dan cari variabel kontrol yang belum masuk."
         ),
         paste0(rows$parameter[found], " (", number_text(rows$original[found]), say(" becomes ", " menjadi "), number_text(rows$corrected[found]), ")", collapse = ", ")

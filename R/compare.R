@@ -150,6 +150,7 @@ rival_summary <- function(fit, rivals, jobs, draws, prediction) {
   fits <- rivals$fits
   able <- vapply(fits, function(other) is.null(other$failed) && same_respondents(fit, other), NA)
   shared <- lapply(fits, function(other) if (is.null(other$failed)) shared_targets(fit, other) else character(0))
+  same <- vapply(fits, function(other) predicts_same(fit, other), NA)
   bic <- if (!is_corrected(fit)) bic_table(fit, fits[able], shared[able], rivals$name)
   cvpat <- if (!is.null(prediction)) do.call(rbind, lapply(unique(jobs$rival), function(k) {
     squared <- draws[jobs$rival == k]
@@ -158,8 +159,8 @@ rival_summary <- function(fit, rivals, jobs, draws, prediction) {
   }))
   list(name = rivals$name, models = names(fits), bic = bic, cvpat = cvpat, corrected = is_corrected(fit),
        refused = Filter(Negate(is.null), Map(function(other, targets) refusal(fit, other, targets), fits, shared)),
-       renamed = if (!is_corrected(fit)) names(fits)[able & lengths(shared) == 0 & vapply(fits, function(other) predicts_same(fit, other), NA)],
-       untested = setdiff(names(fits)[able & lengths(shared) > 0], cvpat$rival))
+       renamed = if (!is_corrected(fit)) names(fits)[able & lengths(shared) == 0 & same],
+       untested = setdiff(names(fits)[able & (lengths(shared) > 0 | same)], cvpat$rival))
 }
 
 bic_table <- function(fit, fits, shared, name) {

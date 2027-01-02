@@ -99,6 +99,7 @@ judge_rivals <- function(rivals) {
     overall <- lapply(split(rows, rows$from), function(part) part[nrow(part), ]) # baris keseluruhan ada di akhir
     main <- cvpat_sentence(overall$exogenous, name)
     if (is.null(overall$direct)) return(paste0(main, "."))
+    if (is.na(overall$direct$p) && is.na(overall$exogenous$p)) return(paste0(main, "."))
     if (cvpat_winner(overall$direct) == cvpat_winner(overall$exogenous)) {
       return(say("%s. Predicting from direct predictors leads to the same conclusion (%s).", "%s. Prediksi dari prediktor langsung memberi kesimpulan yang sama (%s).",
                  main, p_equation(overall$direct$p)))
@@ -110,10 +111,10 @@ judge_rivals <- function(rivals) {
         main, cvpat_sentence(overall$direct, name))
   }, "")
   substr(lines, 1, 1) <- toupper(substr(lines, 1, 1))
-  list(finding("info", say("Which model predicts new respondents better (CVPAT)", "Model yang lebih baik memprediksi responden baru (CVPAT)"), say(
-    "%s A difference that is not significant does not prove that the models predict equally well.",
-    "%s Perbedaan yang tidak signifikan bukan bukti bahwa kedua model sama baiknya.", paste(lines, collapse = " ")
-  ), "rivals"))
+  caution <- say("A difference that is not significant does not prove that the models predict equally well.",
+                 "Perbedaan yang tidak signifikan bukan bukti bahwa kedua model sama baiknya.")
+  list(finding("info", say("Which model predicts new respondents better (CVPAT)", "Model yang lebih baik memprediksi responden baru (CVPAT)"),
+               paste(c(lines, if (!all(is.na(table$p))) caution), collapse = " "), "rivals"))
 }
 
 judge_comparison <- function(result) {

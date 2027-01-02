@@ -145,4 +145,9 @@ test_that("F-27: permutasi yang terlalu sedikit untuk koreksi Holm diperingatkan
   set <- list(pairs = vector("list", 6), tested = TRUE, samples = 100, level = .95)
   expect_match(judge_holm_resolution(set)[[1]]$text, "paling sedikit 120")
   expect_length(judge_holm_resolution(utils::modifyList(set, list(samples = 500))), 0)
+  # 120 permutasi cukup, kecuali bila sebagian dibuang.
+  set$samples <- 120
+  expect_length(judge_holm_resolution(set), 0)
+  set$pairs <- rep(list(list(dropped = 5)), 6)
+  expect_match(judge_holm_resolution(set)[[1]]$text, "115 permutasi yang layak")
 })

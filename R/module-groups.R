@@ -259,11 +259,13 @@ judge_dropped <- function(groups) {
 # p value terkecil setelah koreksi Holm adalah pasangan / (permutasi + 1).
 judge_holm_resolution <- function(groups) {
   pairs <- length(groups$pairs)
-  if (!pairs || !groups$tested || pairs / (groups$samples + 1) <= 1 - groups$level) return(list())
+  # Permutasi yang dibuang tidak ikut menentukan p value terkecil.
+  dropped <- max(0, unlist(lapply(groups$pairs, function(pair) pair$dropped)))
+  if (!pairs || !groups$tested || pairs / (groups$samples - dropped + 1) <= 1 - groups$level) return(list())
   list(finding("warn", say("Too few permutations for this many groups", "Permutasi terlalu sedikit untuk kelompok sebanyak ini"), say(
-    "With %d pairs, %d permutations can never give a significant Holm p value. Use at least %d.",
-    "Dengan %d pasangan, %d permutasi tidak mungkin memberi p value Holm yang signifikan. Pakai paling sedikit %d.",
-    as.integer(pairs), as.integer(groups$samples), as.integer(ceiling(pairs / (1 - groups$level)))
+    "With %d pairs, %d usable permutations can never give a significant Holm p value. At least %d usable permutations are needed; choose more samples.",
+    "Dengan %d pasangan, %d permutasi yang layak tidak mungkin memberi p value Holm yang signifikan. Perlu paling sedikit %d yang layak; tambah sampelnya.",
+    as.integer(pairs), as.integer(groups$samples - dropped), as.integer(ceiling(pairs / (1 - groups$level)))
   ), "group_paths"))
 }
 
