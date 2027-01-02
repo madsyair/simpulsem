@@ -19,8 +19,9 @@ test('aplikasi, manual, dan contoh fungsi tidak memakai data reputasi perusahaan
 
 test('setiap file data di repo tercatat asal dan lisensinya', { skip: !existsSync(path.join(root, '.git')) }, () => {
   const known = [/^app\/manual\/survey(?:-2)?\.csv$/, /^e2e\/survey\.xlsx$/, /^tests\/testthat\/fixtures\/prepare-[a-z0-9-]+\.csv$/,
-    /^tests\/js\/fixtures\/(?:contoh|lebar|tanpa-sambungan)\.z?sav$/, /^laporan\/data\/(?:hasil\.rds|(?:plsc_simulasi(?:_ulang)?|kelompok_simulasi)\.csv)$/];
+    /^tests\/js\/fixtures\/(?:contoh|lebar|tanpa-sambungan)\.z?sav$/];
   const data = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n')
     .filter((file) => /\.(?:csv|tsv|xlsx?|z?sav|rds|rda|rdata|zip|splsm|dta)$/i.test(file));
+  assert.equal(execFileSync('git', ['ls-files', 'laporan'], { cwd: root, encoding: 'utf8' }), '', 'laporan tidak masuk GitHub');
   assert.deepEqual(data.filter((file) => !known.some((pattern) => pattern.test(file))), [], 'catat dahulu di DATA.md');
 });

@@ -8,7 +8,7 @@ Security and corrections. Results are identical to 0.5.2 for the same settings a
 - Desktop: only links to this project open in the browser.
 - Downloads: every release lists SHA-256 checksums, and the manual shows how to check a download before you open it. `SECURITY.md` tells how to report a problem.
 - Releases and the website are built with fewer permissions, from pinned actions, and only from this repository.
-- The results file behind the project report no longer contains prediction errors per respondent, from which answers could be worked back.
+- The project report is no longer part of the repository. Its results file in 0.5.1 held prediction errors per respondent, from which answers could be worked back.
 - PLSc with interactions: the release simulation was repeated with 5000 new data sets per case. The 5% test rejects a true zero 5.6 to 6.3% of the time, within the 3 to 7% set beforehand; two cases had been just above 7% with 1000 data sets.
 - Manual: how to start clean after the example, a second moderator step by step, significance by the interval instead of the p value, charts that stay readable on a phone, and clearer marks in the pictures.
 

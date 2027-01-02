@@ -57,4 +57,5 @@
 - Tinjauan keamanan, privasi, manual, dan laporan oleh empat agen; temuannya diperbaiki di branch `versi-0.5.3`. 0.5.2 tidak dirilis sendiri.
 - `laporan/data/hasil.rds` 0.5.1 dan branch `versi-0.5.2` memuat galat prediksi per responden. File baru bersih dan dijaga `test-data-terbit.R`. Riwayat git dibiarkan (keputusan pemilik proyek, 2027-01-02).
 - Alur GitHub Actions: izin tulis hanya pada pekerjaan tanpa npm, action dipin ke SHA, rilis menyertakan `SHA256SUMS.txt`. Alur rilis desktop baru teruji penuh saat tag berikutnya dibuat.
+- Laporan tidak masuk GitHub (keputusan pemilik proyek, 2027-01-02): `laporan/` diabaikan git, cadangannya `../laporan`.
 - Perlu dinyalakan pemilik di pengaturan GitHub: perlindungan `main` dan tag `v*`, secret scanning dan push protection, pelaporan kerentanan pribadi.

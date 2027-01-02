@@ -44,7 +44,7 @@ Chrome sendiri dapat dipakai lewat `SIMPULSEM_CHROME=/path/ke/chrome`. Uji deskt
 | `R/webapp.R` | Jembatan ke browser: `web_estimate`, `web_job`, `web_store`, `web_result`, `web_present` |
 | `app/js/` | Antarmuka. `methods/pls.js` daftar pengaturan, `model.js` operasi model, `report.js` penyajian hasil |
 | `harness/` | Kebutuhan, rumus F-xx, teori, ADR, tinjauan, rencana, alat |
-| `laporan/` | Laporan Quarto. Baca `laporan/PETUNJUK.md` sebelum mengubahnya |
+| `laporan/` | Laporan Quarto, **tidak masuk GitHub** (keputusan pemilik, 2027-01-02): diabaikan git, hanya di komputer pemilik, cadangannya `../laporan`. Baca `laporan/PETUNJUK.md` sebelum mengubahnya, lalu perbarui cadangannya |
 
 ## Aturan yang dijaga uji
 

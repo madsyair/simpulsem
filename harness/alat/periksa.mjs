@@ -3,7 +3,7 @@
 // node harness/alat/periksa.mjs --tanpa-browser
 // node harness/alat/periksa.mjs --lengkap  ditambah R CMD check dan pemeriksaan laporan (perlu xelatex dan quarto)
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -22,7 +22,7 @@ const langkah = [
 const folder = mkdtempSync(path.join(tmpdir(), 'simpulsem-cek-'));
 if (pilihan.has('--lengkap')) {
   langkah.push(['R CMD check', ...R(`rcmdcheck::rcmdcheck(args = '--no-manual', check_dir = '${folder.replaceAll('\\', '/')}', error_on = 'warning')`)]);
-  langkah.push(['laporan', python, ['laporan/periksa.py', '--render']]);
+  if (existsSync('laporan/periksa.py')) langkah.push(['laporan', python, ['laporan/periksa.py', '--render']]);
 }
 let gagal = '';
 for (const [nama, perintah, isi] of langkah) {
