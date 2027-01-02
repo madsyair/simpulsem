@@ -1,6 +1,7 @@
 // Membaca file SPSS .sav dan .zsav (System File Format, menurut uraian format di
 // dokumentasi GNU PSPP). Tidak memakai pustaka luar dan tidak mengenal layar.
 import { t } from '../language.js';
+import { inflate, MAX_UNZIPPED } from '../zip.js';
 
 const clearly = (message) => Object.assign(new Error(message), { isClear: true });
 const damaged = () => clearly(t('This SPSS file cannot be read or is incomplete. Copy it again, or open it in SPSS or PSPP and save it again as .sav.', 'File SPSS ini tidak dapat dibaca atau tidak lengkap. Salin ulang filenya, atau buka di SPSS atau PSPP lalu simpan ulang sebagai .sav.'));
@@ -16,6 +17,8 @@ const DATE_TIMES = new Set([22, 41]); // DATETIME, YMDHMS
 const TIMES = new Set([21, 25, 40]); // TIME, DTIME, MTIME
 const MEASURES = { 1: 'nominal', 2: 'ordinal', 3: 'interval' };
 const PAGES = { 2: 'windows-1252', 3: 'windows-1252', 4: 'windows-1252', 65001: 'utf-8', 20127: 'utf-8', 28591: 'windows-1252' };
+
+const MOST_WIDTH = 255; // teks yang lebih panjang dipecah menjadi beberapa variabel
 
 const two = (n) => String(Math.trunc(n)).padStart(2, '0');
 const clock = (seconds) => `${two(seconds / 3600)}:${two((seconds / 60) % 60)}:${two(seconds % 60)}`;
@@ -67,6 +70,8 @@ function readDictionary(reader) {
       const hasLabel = reader.int();
       const missing = reader.int();
       const format = reader.int();
+      // Angka di luar batas format berarti file rusak; tanpa ini lebar palsu memakan seluruh memori.
+      if (width < -1 || width > MOST_WIDTH || Math.abs(missing) > 3) throw damaged();
       reader.skip(4);
       const name = reader.raw(8);
       let label = null;
@@ -121,8 +126,6 @@ function* elements(reader, bias, isPacked) {
   }
 }
 
-const inflate = async (bytes) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
-
 /** Data .zsav: blok zlib yang didaftar di bagian akhirnya. */
 async function unpackBlocks(reader) {
   reader.skip(8);
@@ -132,7 +135,13 @@ async function unpackBlocks(reader) {
   list.at = trailer + 20;
   const blocks = Array.from({ length: list.int() }, () => { list.long(); const start = list.long(); list.int(); return { start, size: list.int() }; });
   const parts = [];
-  for (const { start, size } of blocks) { list.at = start; parts.push(await inflate(list.raw(size))); }
+  let left = MAX_UNZIPPED;
+  for (const { start, size } of blocks) {
+    list.at = start;
+    const part = await inflate(list.raw(size), left, 'deflate');
+    left -= part.length;
+    parts.push(part);
+  }
   const all = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
   let at = 0;
   for (const part of parts) { all.set(part, at); at += part.length; }
@@ -165,6 +174,7 @@ export async function readSpss(bytes) {
     const { slots, labels, more } = readDictionary(reader);
     const { text, unknownPage } = decoderOf(more, reader.little);
     const variables = slots.filter(Boolean);
+    if (!variables.length) throw damaged();
     const longNames = more[13] ? pairs(text(more[13].data)) : new Map();
     const longWidths = more[14] ? pairs(text(more[14].data)) : new Map();
     for (const { list, slots: places } of labels) for (const place of places) if (slots[place]) slots[place].values.push(...list);

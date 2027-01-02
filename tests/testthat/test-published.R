@@ -112,7 +112,7 @@ test_that("F-09: koefisien, standard error, dan simple slopes sama dengan contoh
   # Tanda SC terbalik di contoh itu: arah skor konstruk memang sembarang.
   expect_equal(paths$estimate[1:6], c(0.161973459525514, 0.423951302833396, -0.0167603454143465, 0.319514155880456, 0.462712356881953, 0.0724151860301351),
                tolerance = 1e-6)
-  # SmartPLS 3 membakukan skor dengan pembagi n - 1 sebelum mengalikannya.
+  # SmartPLS 3 membakukan skor dengan pembagi n, SimpulSEM dengan n - 1, sebelum mengalikannya.
   expect_equal(paths$estimate[7] * sqrt(343 / 344), -0.0718544900101258, tolerance = 1e-5)
   expect_lt(max(abs(paths$se / c(0.0654, 0.0594, 0.0595, 0.0573, 0.0464, 0.0576, 0.0315) - 1)), 0.1)
   expect_lt(max(abs(result$tables$slopes$se / c(0.0398, 0.0464, 0.0686) - 1)), 0.1)

@@ -62,7 +62,7 @@ Chrome sendiri dapat dipakai lewat `SIMPULSEM_CHROME=/path/ke/chrome`. Uji deskt
 - `seminr` punya `estimate_pls()` dan `predict_pls()` juga. Pakai `simpulsem::` bila keduanya dimuat.
 - `path_label()` atas vektor kosong menghasilkan satu label, bukan nol.
 - Uji browser memakai satu halaman berurutan; jangan mengandalkan keadaan dari uji sebelumnya.
-- Nomor versi ada di `CITATION.cff`, `DESCRIPTION`, `R/analysis.R`, `package.json`, `package-lock.json`, `app/index.html`, dan `e2e/app.test.mjs`. Tag rilis harus sama dengan `package.json`.
+- Nomor versi ada di `CITATION.cff`, `DESCRIPTION`, `R/analysis.R`, `package.json`, `package-lock.json`, dan `app/index.html`. Tag rilis harus sama dengan `package.json`.
 - Setelah mengubah contoh roxygen, jalankan `Rscript -e "roxygen2::roxygenise()"`.
 
 ## Bahan luar

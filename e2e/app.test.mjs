@@ -156,6 +156,14 @@ test('hasil contoh sama dengan R, tampil lengkap, dan laporannya memuat gambar',
   const [, width] = /<svg[^>]* width="([\d.]+)"/.exec(report);
   assert.ok(Number(width) > 300, `lebar gambar ${width}`);
   assert.match(report, /Bootstrapping with 500 samples/);
+  // Laporan yang dibuka dari file pun tidak boleh menjalankan skrip, dan gambarnya tetap berwarna.
+  const opened = await page.context().newPage();
+  const blocked = [];
+  opened.on('console', (message) => blocked.push(message.text()));
+  await opened.setContent(report.replace('</body>', '<script>document.title = "jalan"</script></body>'));
+  assert.notEqual(await opened.title(), 'jalan');
+  assert.equal(blocked.filter((line) => !/script/i.test(line)).length, 0, blocked.join('; '));
+  await opened.close();
   assert.match(await saved(() => page.click('text=Download all tables')), /From,To,Coefficient[\s\S]*,0\.41383/);
   assert.match(await savedScript(), /crosscheck_csem/);
   await page.click('#table-paths >> text=Copy table');
@@ -307,7 +315,7 @@ test('tombol yang hilang memindahkan fokus, dan Esc membatalkan seretan indikato
   await page.mouse.up();
   assert.equal(await page.locator('.ghost').count(), 0);
   await page.click('#about');
-  assert.match(await page.textContent('#about-dialog'), /Version 0\.5\.2/);
+  assert.match(await page.textContent('#about-dialog'), new RegExp(`Version ${JSON.parse(readFileSync('package.json', 'utf8')).version}`));
   await shot('8-tentang');
   await page.click('#about-close');
 });
@@ -950,6 +958,23 @@ test('file Excel dibuka langsung, dan gambar diunduh sebagai PNG', async () => {
   await page.click('nav [data-view=model]');
   const png = await saved(() => page.click('#save-image'), null);
   assert.equal(png.subarray(1, 4).toString(), 'PNG');
+});
+
+test('file Excel dengan alamat sel palsu ditolak cepat, bukan membekukan halaman', async () => {
+  const [message, time] = await page.evaluate(async () => {
+    const { zip } = await import('./js/zip.js');
+    const { workbookToCsv } = await import('./js/readers/excel.js');
+    const file = await zip({
+      'xl/workbook.xml': '<workbook xmlns:r="r"><sheets><sheet name="A" r:id="r1"/></sheets></workbook>',
+      'xl/_rels/workbook.xml.rels': '<R><Relationship Id="r1" Type="x/worksheet" Target="s.xml"/></R>',
+      'xl/s.xml': '<w><row r="1"><c r="A1" t="str"><v>a</v></c><c r="ZZZZZZ1" t="str"><v>b</v></c></row><row r="2"><c r="A2"><v>1</v></c></row></w>',
+    });
+    const start = performance.now();
+    const text = await workbookToCsv(new Uint8Array(await file.arrayBuffer())).then(() => 'dibaca', (error) => error.message);
+    return [text, performance.now() - start];
+  });
+  assert.match(message, /cannot be read/);
+  assert.ok(time < 2000, `${time} ms`);
 });
 
 test('SPSS dibuka beserta keterangannya; file kedua menambah responden dan kolom; IPMA memakai skala kolom', async () => {

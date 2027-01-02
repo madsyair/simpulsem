@@ -49,7 +49,7 @@ export async function shootTools(tools) {
   await tick(['QUA1', 'QUA2', 'QUA3', 'IMA1', 'IMA2', 'IMA3']);
   await page.fill('#tool-low', '1');
   await page.fill('#tool-high', '7');
-  await take('44', ['#tool-columns', '#tool-high', '#tool-apply']);
+  await take('44', ['#tool-columns', ['#tool-low', '#tool-high'], '#tool-apply']);
   await cancel();
 
   await tool('recode');
@@ -86,7 +86,7 @@ export async function shootTools(tools) {
   await page.selectOption('#tool-operator', '>=');
   await page.fill('#tool-values', '20');
   await page.fill('#tool-reason', t('the study is about adults of 20 and over', 'penelitian ini tentang orang dewasa 20 tahun ke atas'));
-  await take('41', ['#tool-operator', '#tool-preview']);
+  await take('41', [['#tool-column', '#tool-operator', '#tool-values'], '#tool-preview']);
   await cancel();
 
   await tool('sparse');
@@ -106,6 +106,7 @@ export async function shootTools(tools) {
   await tick(['SAT4']);
   await page.fill('#tool-low', '1');
   await page.fill('#tool-high', '7');
+  await take('23', ['#tool-columns', ['#tool-low', '#tool-high'], '#tool-preview', '#tool-apply']);
   await page.click('#tool-apply');
 
   // Redundancy analysis dengan pertanyaan global di file kedua.
@@ -147,7 +148,7 @@ export async function shootResults(tools) {
   await take('52', ['#consistent', '#guide-action']);
   await page.selectOption('#consistent', { index: 0 });
   await select();
-  await take('50', ['#undo', '#toolbar']);
+  await take('50', [['#undo', '#arrange', '#fit'], '#toolbar']);
   await page.keyboard.press('Escape');
 
   await page.selectOption('#ipma', '1-7');

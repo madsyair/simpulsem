@@ -9,7 +9,7 @@ const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 't
 createServer((request, response) => {
   let file = path.join(root, decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
   if (existsSync(file) && statSync(file).isDirectory()) file = path.join(file, 'index.html');
-  if (!file.startsWith(root) || !existsSync(file)) return response.writeHead(404).end();
+  if (!file.startsWith(root + path.sep) || !existsSync(file)) return response.writeHead(404).end();
   response.writeHead(200, { 'Content-Type': TYPES[path.extname(file).slice(1)] ?? 'application/octet-stream' });
   return createReadStream(file).pipe(response);
 }).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}`));

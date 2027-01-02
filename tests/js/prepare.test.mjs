@@ -305,6 +305,12 @@ test('arsip yang mengembang melebihi ukuran tertulisnya ditolak', async () => {
   await assert.rejects(unpack({ ...entries.get('a'), size: 100 }), /lebih besar/);
 });
 
+test('angka jawaban yang rusak di file project ditolak', async () => {
+  const { answers } = await import('../../app/js/prepare/cells.js');
+  assert.equal(answers.valid({ codes: { Setuju: 4 } }), true);
+  for (const codes of [null, 'x', { Setuju: '4); system("x"); c(1' }, { Setuju: null }]) assert.equal(answers.valid({ codes }), false);
+});
+
 test('keterangan kolom yang bentuknya salah ditolak', () => {
   const broken = (changes) => set.validDataset({ ...sample(), steps: [{ tool: 'variable', options: { columns: ['c2'], changes } }] });
   assert.ok(broken({ missing: [9] }));

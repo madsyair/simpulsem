@@ -146,3 +146,9 @@ test_that("U4: responden kosong dan casewise deletion dilaporkan apa adanya", {
   casewise <- estimate_pls(example$data, example$model, missing = "casewise")
   expect_match(judge_missing(casewise)[[1]]$text, "20 dari 100")
 })
+
+test_that("nama yang dirancang jahat tetap teks biasa di laporan Quarto", {
+  expect_identical(markdown("a\n\n# b"), "a # b")
+  text <- markdown("`r system('x')` <script> {{< env HOME >}} [a](b) $x$")
+  expect_false(grepl("(?<!\\\\)[`<>{}\\[\\]$]", text, perl = TRUE))
+})

@@ -6,7 +6,7 @@ h1{font-size:1.8rem;line-height:1.2;margin:0;color:#14506b}h2{margin:3rem 0 .6re
 a{color:#14506b}figure{margin:1rem 0}figure img{display:block;width:100%;height:auto;border:1px solid #cdd7dd;border-radius:8px}
 figure.flow img{width:auto;max-width:100%;margin:0 auto;border:0}figure.flow figcaption{margin-top:.6rem;font-size:.92rem}ol.marks{list-style:none;margin:.8rem 0 0;padding:0}ol.marks li{display:flex;gap:.6rem;margin:.35rem 0}ol.marks b{flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:#c2185b;color:#fff;text-align:center;line-height:1.6rem;font-size:.9rem}
 table{border-collapse:collapse;margin:.8rem 0}th,td{padding:.35rem .9rem .35rem 0;border-bottom:1px solid #cdd7dd;text-align:left}dt{font-weight:700;margin-top:1rem}dd{margin:.15rem 0 0}
-nav ol{columns:2;column-gap:2rem;padding-left:0}nav li{margin-left:2.1rem}@media(max-width:600px){nav ol{columns:1}}@media print{@page{size:A4;margin:16mm}:root{font-size:11pt}figure img{width:74%}figure.flow img{width:auto;max-width:100%;max-height:118mm}h1{font-size:1.5rem}nav ol{margin:.4rem 0}body,main{background:#fff;padding:0;max-width:none}section{break-inside:avoid}h2,h3{break-after:avoid;margin-top:1.1rem}h2.part{break-before:page;border:0}pre{white-space:pre-wrap}header a{display:none}}</style></head>
+nav ol{columns:2;column-gap:2rem;padding-left:0}nav li{margin-left:2.1rem}@media screen and (max-width:800px){nav ol{columns:1}figure.flow div{overflow-x:auto}figure.flow img{max-width:none}}@media print{@page{size:A4;margin:16mm}:root{font-size:11pt}figure img{width:74%}figure.flow img{width:auto;max-width:100%;max-height:118mm}h1{font-size:1.5rem}nav ol{margin:.4rem 0}body,main{background:#fff;padding:0;max-width:none}section{break-inside:avoid}h2,h3{break-after:avoid;margin-top:1.1rem}h2.part{break-before:page;border:0}pre{white-space:pre-wrap}header a{display:none}}</style></head>
 <body><main>
 <header><img src="../icon.svg" alt=""><h1>SimpulSEM step by step</h1><a href="id.html">Bahasa Indonesia</a></header>
 <p>This manual takes you from installing SimpulSEM and opening a survey file to a PLS-SEM report. For a first analysis, the first two parts are enough; look up the others when you need them. All practice data are made up. The pictures come from the app itself; the pink numbers match the notes under each picture.</p>
@@ -22,7 +22,7 @@ nav ol{columns:2;column-gap:2rem;padding-left:0}nav li{margin-left:2.1rem}@media
        <tr><td>Desktop app (ZIP)</td><td>the computer has no internet, or the data are confidential</td><td>to download the ZIP</td></tr>
        <tr><td>R package</td><td>you work in R and want everything in a script</td><td>when installing</td></tr></table>
        <p>New to PLS-SEM? Take the first one and go straight to the part "Your first analysis".</p>
-<figure class="flow"><img src="en/flow-install.svg" width="470" height="470" alt="Flow chart: choose the R package, the desktop app, or the browser"><figcaption>Go to: <a href="#step-2">2. In the browser, nothing to install</a> · <a href="#step-3">3. Install it from the browser</a> · <a href="#step-4">4. Desktop app on Windows</a> · <a href="#step-5">5. Desktop app on macOS</a> · <a href="#step-6">6. Desktop app on Linux</a> · <a href="#step-67">67. Install the R package</a></figcaption></figure>
+<figure class="flow"><div><img src="en/flow-install.svg" width="470" height="470" alt="Flow chart: choose the R package, the desktop app, or the browser"></div><figcaption>Go to: <a href="#step-2">2. In the browser, nothing to install</a> · <a href="#step-3">3. Install it from the browser</a> · <a href="#step-4">4. Desktop app on Windows</a> · <a href="#step-5">5. Desktop app on macOS</a> · <a href="#step-6">6. Desktop app on Linux</a> · <a href="#step-67">67. Install the R package</a></figcaption></figure>
 </section>
 <section id="step-2">
 <h3><span>2</span>In the browser, nothing to install</h3>
@@ -31,6 +31,7 @@ nav ol{columns:2;column-gap:2rem;padding-left:0}nav li{margin-left:2.1rem}@media
        <li>Press <b>Try the example data</b>, then <b>Calculate</b>. If results appear, your browser is ready.</li></ol>
        <p>After that the same address also opens without internet. A new version is fetched when you are online and reload the page.</p>
        <p>Your work is saved in this browser only. Clearing the browsing data deletes it, and so does closing a private window. Use <b>Save project</b> to keep a file.</p>
+       <p>On a shared computer, such as in a lab, the next person can open your work. Save your file, then press <b>Start over</b> on the Data page before you leave.</p>
 
 </section>
 <section id="step-3">
@@ -46,8 +47,9 @@ nav ol{columns:2;column-gap:2rem;padding-left:0}nav li{margin-left:2.1rem}@media
 <ol><li>Open the <a href="https://github.com/madsyair/simpulsem/releases/latest">latest release</a> and scroll to <b>Assets</b>.</li>
        <li>Download <code>SimpulSEM-win32-x64.zip</code>, about 200 MB.</li>
        <li>Right-click the ZIP and choose <b>Extract All</b>. Do not open the app from inside the ZIP: it needs the other files in the folder.</li>
-       <li>Open the folder <code>SimpulSEM-win32-x64</code> and double-click <code>SimpulSEM.exe</code>.</li>
-       <li>Windows may show "Windows protected your PC", because the app has no digital signature yet. Check that you downloaded it from the page above, then press <b>More info → Run anyway</b>.</li></ol>
+       <li>Open the folder <code>SimpulSEM-win32-x64</code>. If it contains a folder with the same name, open that one. Double-click <code>SimpulSEM.exe</code>.</li>
+       <li>Windows may show "Windows protected your PC", because the app has no digital signature yet. Check the file first (see below). Only when the codes match, press <b>More info → Run anyway</b>.</li></ol>
+       <p><b>Check the file.</b> In the folder with the ZIP, open PowerShell and run:<pre>Get-FileHash SimpulSEM-win32-x64.zip</pre>Compare the code with the line for that file in <code>SHA256SUMS.txt</code> on the release page; capital letters make no difference. If the codes differ, do not open the app. Delete the ZIP and download it again.</p>
        <p>For a shortcut, right-click <code>SimpulSEM.exe</code> and send it to the desktop. To remove the app, delete the folder.</p>
 
 </section>
@@ -55,7 +57,8 @@ nav ol{columns:2;column-gap:2rem;padding-left:0}nav li{margin-left:2.1rem}@media
 <h3><span>5</span>Desktop app on macOS</h3>
 <ol><li>Open the Apple menu and choose <b>About This Mac</b>. "Chip: Apple M…" means Apple silicon; "Processor: Intel" means Intel.</li>
        <li>From the <a href="https://github.com/madsyair/simpulsem/releases/latest">latest release</a>, download <code>SimpulSEM-darwin-arm64.zip</code> for Apple silicon or <code>SimpulSEM-darwin-x64.zip</code> for Intel, about 150 MB.</li>
-       <li>Double-click the ZIP, then drag <code>SimpulSEM.app</code> to <b>Applications</b>.</li>
+       <li>Check the file. In Terminal, type <code>shasum -a 256 </code>, drag the ZIP into the window, and press Enter. Compare the code with <code>SHA256SUMS.txt</code> on the release page. If the codes differ, do not open the app; download it again.</li>
+       <li>Double-click the ZIP, open the folder that appears, then drag <code>SimpulSEM.app</code> to <b>Applications</b>.</li>
        <li>Open it. macOS blocks it the first time, because the app has no digital signature yet.</li>
        <li>Go to <b>System Settings → Privacy &amp; Security</b>, scroll down to the message about SimpulSEM, and press <b>Open Anyway</b>.</li></ol>
        <p>To remove the app, move it from Applications to the Trash.</p>
@@ -64,7 +67,8 @@ nav ol{columns:2;column-gap:2rem;padding-left:0}nav li{margin-left:2.1rem}@media
 <section id="step-6">
 <h3><span>6</span>Desktop app on Linux</h3>
 <ol><li>Download <code>SimpulSEM-linux-x64.zip</code> from the <a href="https://github.com/madsyair/simpulsem/releases/latest">latest release</a>, about 150 MB.</li>
-       <li>In a terminal, go to the download folder and run:<pre>unzip SimpulSEM-linux-x64.zip
+       <li>In a terminal, go to the download folder. Run the first line and compare the code with <code>SHA256SUMS.txt</code> on the release page; continue only when they match:<pre>sha256sum SimpulSEM-linux-x64.zip
+unzip SimpulSEM-linux-x64.zip
 cd SimpulSEM-linux-x64
 ./SimpulSEM</pre></li></ol>
        <p>Recent Ubuntu versions restrict the sandbox that this kind of app needs. If the app does not start and the terminal mentions <code>chrome-sandbox</code>, install SimpulSEM from the browser instead (<a href="#step-3">step 3</a>). It also works offline.</p>
@@ -80,11 +84,12 @@ cd SimpulSEM-linux-x64
 
 </section>
 <h2 id="part-2" class="part">Your first analysis</h2>
-<p>An analysis has three steps, the same three as the buttons at the top of the app. Dashed arrows are ways back: you will use them often, and that is normal.</p><figure class="flow"><img src="en/flow-work.svg" width="748" height="413" alt="Flow chart: from opening a file to writing the report"></figure>
+<p>An analysis has three steps, the same three as the buttons at the top of the app. Dashed arrows are ways back: you will use them often, and that is normal.</p><figure class="flow"><div><img src="en/flow-work.svg" width="748" height="413" alt="Flow chart: from opening a file to writing the report"></div></figure>
 <section id="step-8">
 <h3><span>8</span>Open SimpulSEM</h3>
 <p>Open <a href="https://madsyair.github.io/simpulsem/">madsyair.github.io/simpulsem</a> in Chrome or Edge. There is nothing to install and no account to create. The first visit downloads about 20 MB. After that the app also works without internet.</p>
        <p>To follow this manual, download the practice file <a href="survey.csv" download>survey.csv</a>. It has 200 made-up respondents and four topics: quality (QUA), image (IMA), satisfaction (SAT), and loyalty (LOY).</p>
+       <p>Already tried the example data? Go to the <b>Data</b> step and press <b>Start over</b>, so the example model does not carry over.</p>
 <figure><img src="en/01.jpg" width="1280" height="720" loading="lazy" alt="Start screen">
 <ol class="marks"><li><b>1</b><span>Choose your own Excel, CSV, or SPSS file, or the practice file.</span></li><li><b>2</b><span>Or start with a finished example.</span></li><li><b>3</b><span>Switch between English and Bahasa Indonesia at any time.</span></li></ol></figure>
 </section>
@@ -94,7 +99,7 @@ cd SimpulSEM-linux-x64
        <p>After you open the file, SimpulSEM shows what it read. In the practice file, −99 means "no answer". Press <b>Yes, treat as missing</b>.</p>
        <p>Answers in words instead of numbers? See <a href="#step-23">step 23</a>.</p>
 <figure><img src="en/02.jpg" width="1280" height="720" loading="lazy" alt="Data check">
-<ol class="marks"><li><b>1</b><span>Check the number of respondents and columns.</span></li><li><b>2</b><span>Decide whether an unusual number means "no answer".</span></li><li><b>3</b><span>Check that Min and Max fit your scale, e.g. 1 to 7.</span></li><li><b>4</b><span>Columns with text, such as a timestamp, are not used.</span></li></ol></figure>
+<ol class="marks"><li><b>1</b><span>Check the number of respondents and columns.</span></li><li><b>2</b><span>Decide whether an unusual number means "no answer".</span></li><li><b>3</b><span>Columns with text, such as a timestamp, are not used.</span></li><li><b>4</b><span>Check that Min and Max fit your scale, e.g. 1 to 7.</span></li></ol></figure>
 </section>
 <section id="step-10">
 <h3><span>10</span>Create the constructs</h3>
@@ -111,7 +116,7 @@ cd SimpulSEM-linux-x64
 </section>
 <section id="step-12">
 <h3><span>12</span>Draw the paths</h3>
-<p>Each path is one hypothesis: "Quality affects Satisfaction". In the practice file, draw Quality → Satisfaction, Image → Satisfaction, and Satisfaction → Loyalty. The diagram arranges itself. Made a mistake? Press <b>Undo</b>.</p>
+<p>Each path is one hypothesis: "Quality is positively related to Satisfaction". In the practice file, draw Quality → Satisfaction, Image → Satisfaction, and Satisfaction → Loyalty. The diagram arranges itself. Made a mistake? Press <b>Undo</b>.</p>
 <figure><img src="en/05.jpg" width="1280" height="720" loading="lazy" alt="Drawing a path">
 <ol class="marks"><li><b>1</b><span>Drag the orange dot of the first construct …</span></li><li><b>2</b><span>… and drop it on the second construct.</span></li><li><b>3</b><span>Or choose From and To, then press Add path.</span></li></ol></figure>
 </section>
@@ -144,7 +149,7 @@ cd SimpulSEM-linux-x64
 <section id="step-17">
 <h3><span>17</span>Then read the structural model</h3>
 <p>In the practice file, Quality → Satisfaction has a coefficient of 0.428 with a 95% confidence interval from 0.309 to 0.542. The interval does not contain zero, so the path is significant and positive. Its f² of 0.242 is a medium effect.</p>
-       <p>Further down you will find R², indirect effects (mediation), PLSpredict, and SRMR. The <strong>Assumption checks</strong> table separates what the data can show, what PLS-SEM does not require, and what only your study design can answer.</p>
+       <p>Further down you will find R², indirect effects (mediation), PLSpredict, and SRMR. The <strong>Assumption checks</strong> table, near the top of the page, separates what the data can show, what PLS-SEM does not require, and what only your study design can answer.</p>
 <figure><img src="en/10.jpg" width="1280" height="720" loading="lazy" alt="Path coefficients">
 <ol class="marks"><li><b>1</b><span>Coefficient, standard error, p value, interval, f², and VIF.</span></li><li><b>2</b><span>Copy the table and paste it into Excel or Word.</span></li></ol></figure>
 </section>
@@ -216,7 +221,7 @@ cd SimpulSEM-linux-x64
 <section id="step-27">
 <h3><span>27</span>Check everything at once</h3>
 <p>The next steps use a second practice file, <a href="survey-2.csv" download>survey-2.csv</a>. It is also made up, and contains mistakes on purpose: a typing error, a respondent who stopped halfway, and two people who sent the form twice.</p>
-       <ol><li>Open the file and press <b>Yes, treat as missing</b> for −99.</li><li>Choose <b>Prepare data → Check everything</b>.</li><li>Read each finding. The buttons below it take you to the cell or open the right tool.</li></ol>
+       <ol><li>Save your first project (<a href="#step-19">step 19</a>), then press <b>Start over</b>.</li><li>Open the new file and press <b>Yes, treat as missing</b> for −99.</li><li>Choose <b>Prepare data → Check everything</b>.</li><li>Read each finding. The buttons below it take you to the cell or open the right tool.</li></ol>
        <p>A finding is a question, not a verdict. Look at the original questionnaire before you change an answer.</p>
 <figure><img src="en/36.jpg" width="1280" height="720" loading="lazy" alt="Findings of the data check">
 <ol class="marks"><li><b>1</b><span>What was found and for which respondents.</span></li></ol></figure>
@@ -229,7 +234,7 @@ cd SimpulSEM-linux-x64
 </section>
 <section id="step-29">
 <h3><span>29</span>Reverse a negative question</h3>
-<p>A question such as "I am often disappointed" points the other way from the rest. Choose <b>Reverse scores</b>, tick the question, and check the scale. The result is a new column, which replaces the original in your model. Every tool works like this: choose, look at the preview, then apply.</p>
+<p>A question such as "I am often disappointed" points the other way from the rest. Choose <b>Reverse scores</b>, tick the question, and check the scale. In the second practice file, that is SAT4. The result is a new column, which replaces the original in your model. Every tool works like this: choose, look at the preview, then apply.</p>
 <figure><img src="en/23.jpg" width="1280" height="720" loading="lazy" alt="Reversing scores">
 <ol class="marks"><li><b>1</b><span>Tick the negatively worded questions.</span></li><li><b>2</b><span>Enter the lowest and highest answer printed in the questionnaire.</span></li><li><b>3</b><span>Compare before and after.</span></li><li><b>4</b><span>Apply when it looks right.</span></li></ol></figure>
 </section>
@@ -271,7 +276,7 @@ cd SimpulSEM-linux-x64
 </section>
 <section id="step-35">
 <h3><span>35</span>Keep only some respondents</h3>
-<ol><li>Choose <b>Prepare data → Keep only some respondents</b>.</li><li>Choose the column and the condition. In the picture: Age is at least 20.</li><li>Check who would be removed.</li><li>Write the reason, then press <b>Apply</b>. The reason appears in your report.</li></ol>
+<ol><li>Choose <b>Prepare data → Keep only some respondents</b>.</li><li>Choose the column and the condition. In the picture: Age is at least 20.</li><li>Check who would be removed.</li><li>Scroll down in the dialog, write the reason, then press <b>Apply</b>. The reason appears in your report.</li></ol>
        <p>Respondents who left the column blank are removed too.</p>
 <figure><img src="en/41.jpg" width="1280" height="720" loading="lazy" alt="Keeping some respondents">
 <ol class="marks"><li><b>1</b><span>The condition.</span></li><li><b>2</b><span>Who will be removed.</span></li></ol></figure>
@@ -311,7 +316,7 @@ cd SimpulSEM-linux-x64
 <ol class="marks"><li><b>1</b><span>The downloads.</span></li></ol></figure>
 </section>
 <h2 id="part-5" class="part">A closer reading of the results, and settings</h2>
-
+<p>Unless stated otherwise, the steps from here on use the project from your first analysis. Open it again with <b>Open project</b>.</p>
 <section id="step-41">
 <h3><span>41</span>Read the assumption checks</h3>
 <p>Supervisors and reviewers often ask about normality and other assumptions. Open <b>Assumption checks</b> in the contents and read the table row by row. Not every row is a requirement: PLS-SEM does not need normally distributed data, for example, while independent respondents are a matter of your sampling and cannot be tested here.</p>
@@ -335,7 +340,7 @@ cd SimpulSEM-linux-x64
 <section id="step-44">
 <h3><span>44</span>Read a mediation</h3>
 <p>Mediation means that one construct affects another through a third. You need not switch anything on: every route in your model is calculated. To judge the type of mediation, also draw the direct path; the picture adds Quality → Loyalty.</p>
-       <ol><li>Open <b>Specific indirect effects</b>. If the interval of a route does not contain zero, there is an indirect effect.</li><li>Look at the direct path in <b>Path coefficients</b>.</li><li>Combine the two:<table><tr><th>Indirect effect</th><th>Direct path</th><th>Name</th></tr><tr><td>significant</td><td>not significant</td><td>indirect-only mediation</td></tr><tr><td>significant</td><td>significant, same sign</td><td>complementary mediation</td></tr><tr><td>significant</td><td>significant, opposite sign</td><td>competitive mediation</td></tr><tr><td>not significant</td><td>either</td><td>no mediation shown</td></tr></table>The last column of the table already gives this name.</li></ol>
+       <ol><li>Open <b>Specific indirect effects</b>. If the interval of a route does not contain zero, there is an indirect effect.</li><li>Look at the direct path in <b>Path coefficients</b>.</li><li>Combine the two:<table><tr><th>Indirect effect</th><th>Direct path</th><th>Name</th></tr><tr><td>significant</td><td>not significant</td><td>indirect-only mediation</td></tr><tr><td>significant</td><td>significant, same sign</td><td>complementary mediation</td></tr><tr><td>significant</td><td>significant, opposite sign</td><td>competitive mediation</td></tr><tr><td>not significant</td><td>either</td><td>no mediation shown</td></tr></table>The last column of the table already gives this name. Without a direct path, the app says the type is unknown.</li></ol>
        <p><b>Total effects</b> adds the direct and all indirect effects.</p>
 <figure><img src="en/53.jpg" width="1280" height="720" loading="lazy" alt="Specific indirect effects">
 <ol class="marks"><li><b>1</b><span>One row per route, with its interval.</span></li></ol></figure>
@@ -343,7 +348,7 @@ cd SimpulSEM-linux-x64
 <section id="step-45">
 <h3><span>45</span>Can the model predict new respondents?</h3>
 <p>R² describes the respondents you already have. <b>PLSpredict</b> and <b>CVPAT</b> build the model on part of the respondents and predict the others. Both are always calculated.</p>
-       <ol><li>In PLSpredict, check <b>Q²predict</b>. Above zero means better than guessing the average.</li><li>Compare <b>RMSE PLS</b> with <b>RMSE LM</b> for each indicator of your main outcome. Lower for all indicators: high predictive power. For most: medium. For a few: low.</li><li>In CVPAT, a negative difference with a p value of at most 0.05 means your model predicts better than the benchmark. Beating the indicator average is the minimum; beating the linear model is stronger.</li></ol>
+       <ol><li>In PLSpredict, check <b>Q²predict</b>. Above zero means better than guessing the average.</li><li>Compare <b>RMSE PLS</b> with <b>RMSE LM</b> for each indicator of your main outcome. Count only indicators with Q²predict above zero. Lower for all indicators: high predictive power. For half or more: medium. For fewer than half: low. For none: weaker than linear regression.</li><li>In CVPAT, a negative difference with a p value of at most 0.05 means your model predicts better than the benchmark. Beating the indicator average is the minimum; beating the linear model is stronger.</li></ol>
 <figure><img src="en/54.jpg" width="1280" height="720" loading="lazy" alt="PLSpredict and CVPAT">
 <ol class="marks"><li><b>1</b><span>Prediction error for each indicator.</span></li><li><b>2</b><span>The test against the benchmarks.</span></li></ol></figure>
 </section>
@@ -353,7 +358,7 @@ cd SimpulSEM-linux-x64
        <table><tr><th>Setting</th><th>Meaning</th></tr>
        <tr><td>Weighting scheme</td><td>How neighbouring constructs are weighed while the scores are calculated. Path is recommended; the differences are usually small.</td></tr>
        <tr><td>Missing values</td><td>Mean replacement keeps every respondent. Casewise deletion drops anyone with a blank answer in the model.</td></tr>
-       <tr><td>Confidence level</td><td>95% is usual: a path is significant when p is at most 0.05.</td></tr>
+       <tr><td>Confidence level</td><td>95% is usual: a path is significant when its 95% interval excludes zero. The p value usually agrees but can differ slightly; follow the interval.</td></tr>
        <tr><td>Random seed</td><td>The starting number of the random draws. The same seed gives the same result; report it.</td></tr></table>
 <figure><img src="en/49.jpg" width="1280" height="720" loading="lazy" alt="Advanced settings">
 <ol class="marks"><li><b>1</b><span>The advanced settings.</span></li></ol></figure>
@@ -362,15 +367,15 @@ cd SimpulSEM-linux-x64
 <h3><span>47</span>Use consistent PLS (PLSc)</h3>
 <p>Questionnaire answers contain measurement error, which usually makes paths look weaker than they are. PLSc corrects for this. Use it when your constructs are reflective and you see each as one common factor behind its indicators.</p>
        <ol><li>Under <b>Method</b>, choose <b>Consistent PLS (PLSc)</b>.</li><li>Press <b>Calculate</b>.</li><li>Compare the loadings and paths with the standard result, and report which method you used.</li></ol>
-       <p>Choose the method from theory, not because one of them makes a path significant. If SimpulSEM reports an inadmissible solution, see "When something goes wrong".</p>
+       <p>Choose the method from theory, not because one of them makes a path significant. If SimpulSEM reports an inadmissible solution, see "When something goes wrong". The IPMA, NCA, and Gaussian copula need standard PLS-SEM.</p>
 <figure><img src="en/52.jpg" width="1280" height="720" loading="lazy" alt="Choosing PLSc">
 <ol class="marks"><li><b>1</b><span>Choose PLSc here.</span></li><li><b>2</b><span>Calculate again.</span></li></ol></figure>
 </section>
 <h2 id="part-6" class="part">Moderation, curves, and higher-order constructs</h2>
-<p>The steps from here on are optional. Choose by your research question, not by what the menu offers. If the theory does not ask the question, leave the analysis out.</p><figure class="flow"><img src="en/flow-analyses.svg" width="568" height="464" alt="Chart: eight research questions and the analysis that answers each"><figcaption>Go to: <a href="#step-44">44. Read a mediation</a> · <a href="#step-48">48. Add moderation</a> · <a href="#step-51">51. Add and read a quadratic effect</a> · <a href="#step-54">54. Build a higher-order construct</a> · <a href="#step-56">56. Compare two groups</a> · <a href="#step-60">60. Read the IPMA</a> · <a href="#step-61">61. Find what must be in place first (NCA)</a> · <a href="#step-64">64. Save a competing model</a></figcaption></figure>
+<p>The steps from here on are optional. Choose by your research question, not by what the menu offers. If the theory does not ask the question, leave the analysis out.</p><figure class="flow"><div><img src="en/flow-analyses.svg" width="568" height="464" alt="Chart: eight research questions and the analysis that answers each"></div><figcaption>Go to: <a href="#step-44">44. Read a mediation</a> · <a href="#step-48">48. Add moderation</a> · <a href="#step-51">51. Add and read a quadratic effect</a> · <a href="#step-54">54. Build a higher-order construct</a> · <a href="#step-56">56. Compare two groups</a> · <a href="#step-60">60. Read the IPMA</a> · <a href="#step-61">61. Find what must be in place first (NCA)</a> · <a href="#step-64">64. Save a competing model</a></figcaption></figure>
 <section id="step-48">
 <h3><span>48</span>Add moderation</h3>
-<p>Moderation means that the strength of a relationship depends on another construct. Click the path, then open <b>Add moderation or quadratic effect</b> and choose the moderator. SimpulSEM adds the path from the moderator to the outcome too, because both are needed. Press <b>Calculate</b> again.</p>
+<p>Moderation means that the strength of a relationship depends on another construct. Click the path, then open <b>Add moderation or quadratic effect</b> and choose the moderator. SimpulSEM adds the path from the moderator to the outcome too, because both are needed. Press <b>Recalculate</b>; the Calculate button changes its name once there are results.</p>
        <p>For a curved relationship, choose <b>Quadratic effect</b> from the same list.</p>
 <figure><img src="en/13.jpg" width="1280" height="720" loading="lazy" alt="A selected path with the moderation list">
 <ol class="marks"><li><b>1</b><span>Click the path whose strength may change.</span></li><li><b>2</b><span>Choose the moderator.</span></li></ol></figure>
@@ -397,7 +402,7 @@ cd SimpulSEM-linux-x64
 </section>
 <section id="step-52">
 <h3><span>52</span>Add a second moderator</h3>
-<p>A three-way interaction asks whether a moderation itself depends on another construct. Add a moderation first. Then click its purple arrow, open <b>Add a second moderator</b>, and choose the construct. SimpulSEM adds the paths and two-way interactions that are needed.</p>
+<p>A three-way interaction asks whether a moderation itself depends on another construct. Add a moderation first. In the practice file, click the path Satisfaction → Loyalty and choose <b>Moderated by Quality</b>. Then click the new purple arrow, open <b>Add a second moderator</b>, and choose Image. SimpulSEM adds the paths and two-way interactions that are needed. If the option does not appear, no other construct can moderate that path.</p>
        <p>Use this only when your theory predicts it. These effects are usually small, so you need many respondents; the results warn you when the sample is too small.</p>
 <figure><img src="en/30.jpg" width="1280" height="720" loading="lazy" alt="A selected moderation">
 <ol class="marks"><li><b>1</b><span>Click the arrow of the moderation.</span></li><li><b>2</b><span>Choose the second moderator.</span></li></ol></figure>
@@ -410,7 +415,7 @@ cd SimpulSEM-linux-x64
 </section>
 <section id="step-54">
 <h3><span>54</span>Build a higher-order construct</h3>
-<p>A higher-order construct is a broad concept made up of several constructs. Create the components first. Then open <b>Higher-order construct</b> under Paths, tick the components, and type a name. Press <b>Combine</b>. Their paths move to the new construct.</p>
+<p>A higher-order construct is a broad concept made up of several constructs. Create the components first. Then open <b>Higher-order construct</b> under Paths, tick the components, and type a name. Press <b>Combine</b>. Their paths move to the new construct. A moderation between two components is not moved; add a new one if you still need it.</p>
 <figure><img src="en/15.jpg" width="1280" height="720" loading="lazy" alt="Form for a higher-order construct">
 <ol class="marks"><li><b>1</b><span>Tick at least two components.</span></li><li><b>2</b><span>Type a name for the broad concept.</span></li><li><b>3</b><span>Press Combine.</span></li></ol></figure>
 </section>
@@ -438,7 +443,7 @@ cd SimpulSEM-linux-x64
 </section>
 <section id="step-58">
 <h3><span>58</span>Compare three to five groups</h3>
-<p>If your column has more than two groups, tick the others under the first two, or press <b>Choose all groups</b>. The practice file has two classes, so this picture uses a copy in which some respondents were moved to a class C.</p>
+<p>If your column has more than two groups, tick the others under the first two, or press <b>Choose all groups</b>. To try it, use the second practice file, <a href="survey-2.csv" download>survey-2.csv</a>, which has three classes. The picture uses a copy of the first file with some respondents moved to a class C, so your numbers will differ.</p>
 <figure><img src="en/34.jpg" width="1280" height="720" loading="lazy" alt="Choosing three groups">
 <ol class="marks"><li><b>1</b><span>The first two groups.</span></li><li><b>2</b><span>The other groups.</span></li></ol></figure>
 </section>
@@ -450,7 +455,8 @@ cd SimpulSEM-linux-x64
 </section>
 <section id="step-60">
 <h3><span>60</span>Read the IPMA</h3>
-<p>Each dot is a construct that leads to the target. Further right means more important, higher means better performance. Constructs in the shaded corner matter more than average but perform below average, so discuss them first. The map shows associations in your data; it does not promise what an action will achieve.</p>
+<p>First switch on the IPMA under <b>Extra analyses</b> by choosing the answer scale (<a href="#step-56">step 56</a>).</p>
+       <p>Each dot is a construct that leads to the target. Further right means more important, higher means better performance. Constructs in the shaded corner matter more than average but perform below average, so discuss them first. The map shows associations in your data; it does not promise what an action will achieve.</p>
 <figure><img src="en/19.jpg" width="1280" height="720" loading="lazy" alt="Importance-performance map">
 <ol class="marks"><li><b>1</b><span>The map for one target construct.</span></li></ol></figure>
 </section>
@@ -464,7 +470,7 @@ cd SimpulSEM-linux-x64
 <section id="step-62">
 <h3><span>62</span>Read the bottleneck table (NCA)</h3>
 <p>The NCA charts show whether a condition is necessary. The bottleneck table shows how much of it is needed.</p>
-       <ol><li>First look at the effect size and p value in the NCA table. A common guideline calls a condition necessary when the effect size is at least 0.10 and p is at most 0.05, and when theory supports it.</li><li>In <b>level needed</b>, each column is a target, from 0% to 100% of the range in your data. Choose a column and read downwards: each row shows the level that condition must reach. A dash means no minimum.</li><li>The second table shows the percentage of respondents who are still below that level.</li></ol>
+       <ol><li>First look at the effect size and p value in the NCA table. A common guideline calls a condition necessary when the effect size is at least 0.10 and p is below 0.05, and when theory supports it.</li><li>In <b>level needed</b>, each column is a target, from 0% to 100% of the range in your data. Choose a column and read downwards: each row shows the level that condition must reach. A dash means no minimum.</li><li>The second table shows the percentage of respondents who are still below that level.</li></ol>
 <figure><img src="en/59.jpg" width="1280" height="720" loading="lazy" alt="Bottleneck tables">
 <ol class="marks"><li><b>1</b><span>The level needed for each target.</span></li><li><b>2</b><span>Respondents still below it.</span></li></ol></figure>
 </section>
@@ -482,7 +488,7 @@ cd SimpulSEM-linux-x64
 </section>
 <section id="step-65">
 <h3><span>65</span>Read the model comparison</h3>
-<p><b>BIC</b> weighs how much is explained against the number of predictors; lower is better. The weight next to it tells how much the data favour each model among those compared. <b>CVPAT</b> tests which model predicts new respondents better. Neither can tell you which model is true, so choose the models from theory before you look.</p>
+<p><b>BIC</b> weighs how much is explained against the number of predictors; lower is better. A difference below 2 is too small to choose by. The <b>Akaike weight</b> column tells how much the data favour each model among those compared. <b>CVPAT</b> tests which model predicts new respondents better. Neither can tell you which model is true, so choose the models from theory before you look.</p>
 <figure><img src="en/33.jpg" width="1280" height="720" loading="lazy" alt="Model comparison">
 <ol class="marks"><li><b>1</b><span>BIC and weight of each model.</span></li></ol></figure>
 </section>
@@ -501,7 +507,7 @@ cd SimpulSEM-linux-x64
 <p>You need this if you work in R, or if you want to run the R script and the Quarto report that the app gives you.</p>
        <ol><li>Install <a href="https://cran.r-project.org/">R</a> 4.1 or newer. RStudio is convenient but not required.</li>
        <li>In R, run:<pre>install.packages("remotes")
-remotes::install_github("madsyair/simpulsem")</pre></li>
+remotes::install_github("madsyair/simpulsem@v0.5.3")</pre></li>
        <li>To cross-check your results with other packages, also run:<pre>install.packages(c("cSEM", "seminr"))</pre></li>
        <li>Check the installation. A table with one row per path should appear:<pre>library(simpulsem)
 example &lt;- example_survey()
@@ -515,6 +521,7 @@ result$answers</pre></li></ol>
        <li>Open <code>analysis.R</code> in RStudio, and set the working directory to its folder (<b>Session → Set Working Directory → To Source File Location</b>).</li>
        <li>Run the script from top to bottom. It repeats the data preparation, the model, and the analysis with the same random seed, so the numbers should equal those on the screen.</li>
        <li>The last part compares the result with the cSEM package.</li></ol>
+       <p><code>data.csv</code> in that folder is meant for R and keeps every answer as it was written. If the project came from someone else, do not open it in Excel: an answer that starts with = would run as a formula. To look at the data, save the prepared data from the app.</p>
 
 </section>
 <section id="step-69">
@@ -548,7 +555,7 @@ result$tables$paths</pre>
 <section id="step-71">
 <h3><span>71</span>For lecturers and IT staff: host it on campus</h3>
 <p>A campus address helps when a whole class opens the app at once.</p>
-       <ol><li>On a computer with Git and Node.js 22 or newer, run:<pre>git clone https://github.com/madsyair/simpulsem
+       <ol><li>On a computer with Git and Node.js 22 or newer, run:<pre>git clone --branch v0.5.3 https://github.com/madsyair/simpulsem
 cd simpulsem
 npm ci
 npm run build</pre></li>

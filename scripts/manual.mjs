@@ -11,18 +11,21 @@ const root = path.resolve(import.meta.dirname, '..');
 const target = path.join(root, 'app/manual');
 const PORT = process.env.PORT ?? '8125';
 
-/** Menandai bagian layar dengan nomor, lalu memotret. */
+/** Menandai bagian layar dengan nomor, lalu memotret. Tanda berupa array membingkai semua yang cocok sekaligus. */
 async function capture(page, folder, name, marks = []) {
   await page.evaluate((selectors) => {
     selectors.forEach((selector, k) => {
-      const nodes = [...document.querySelectorAll(selector)].filter((node) => node.getBoundingClientRect().width);
-      const box = nodes[0].getBoundingClientRect();
+      const nodes = [...document.querySelectorAll([selector].flat().join(','))].filter((node) => node.getBoundingClientRect().width);
+      const boxes = (Array.isArray(selector) ? nodes : nodes.slice(0, 1)).map((node) => node.getBoundingClientRect());
+      const [left, top] = ['left', 'top'].map((side) => Math.min(...boxes.map((one) => one[side])));
+      const box = { left, top, width: Math.max(...boxes.map((one) => one.right)) - left, height: Math.max(...boxes.map((one) => one.bottom)) - top };
       const frame = document.createElement('div');
       frame.className = 'manual-mark';
       frame.style.cssText = `position:fixed;z-index:99;pointer-events:none;left:${box.left - 4}px;top:${box.top - 4}px;width:${box.width + 8}px;height:${box.height + 8}px;border:3px solid #c2185b;border-radius:9px`;
       const badge = document.createElement('span');
       badge.textContent = k + 1;
-      badge.style.cssText = 'position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:#c2185b;color:#fff;font:700 15px/26px system-ui;text-align:center';
+      // Pada bagian yang kecil, nomornya di samping supaya tidak menutupinya.
+      badge.style.cssText = `position:absolute;left:${box.width < 40 ? -32 : -13}px;top:${box.width < 40 ? -3 : -13}px;width:26px;height:26px;border-radius:50%;background:#c2185b;color:#fff;font:700 15px/26px system-ui;text-align:center`;
       frame.append(badge);
       (document.querySelector('dialog[open]') ?? document.body).append(frame);
     });
@@ -74,7 +77,7 @@ async function shoot({ page, take, t, finished, scrollTo }) {
   const names = { QUA: t('Quality', 'Kualitas'), IMA: t('Image', 'Citra'), SAT: t('Satisfaction', 'Kepuasan'), LOY: t('Loyalty', 'Loyalitas') };
   for (const [code, name] of Object.entries(names)) {
     await page.click(`.construct[data-name="${code}"] ellipse`);
-    if (code === 'QUA') await take('04', ['#toolbar input', '#toolbar button[aria-pressed=true]', '.construct.selected .handle']);
+    if (code === 'QUA') await take('04', ['#toolbar input', ['#toolbar button[aria-pressed]'], '.construct.selected .handle']);
     await page.fill('#toolbar input', name);
     await page.press('#toolbar input', 'Enter');
   }
@@ -249,7 +252,7 @@ async function shootData({ page, take, t }) {
   await take('01', ['.choose-csv', '#load-example', '#language']);
   await page.setInputFiles('#csv-input', path.join(target, 'survey.csv'));
   await page.waitForSelector('#data-check:not([hidden])', { timeout: 60000 });
-  await take('02', ['#data-summary', '.notice.warn button', '#data-table', '#data-notices .notice:has(summary), #data-notices details.notice']);
+  await take('02', ['#data-summary', '.notice.warn button', '#data-notices .notice:has(summary), #data-notices details.notice', '#data-table']);
   await page.click('#data-notices .notice.warn button');
   const rows = Array.from({ length: 40 }, (_, i) => [0, 1, 2, 3].map((k) => ['STS', 'TS', 'S', 'SS'][(i * (k + 1) + (i % 3) * k) % 4]).join(','));
   rows[3] = 'STS,TS,Setju,S';
@@ -266,7 +269,7 @@ async function shootData({ page, take, t }) {
   await page.click('#data-notices .notice.warn button');
   await page.click('#tab-sheet');
   await page.click('#sheet-grid [data-at="3,2"]');
-  await take('20', ['#tab-sheet', '#sheet-bar', '#sheet-at', '#row-add']);
+  await take('20', ['#tab-sheet', '#sheet-bar', '#sheet-at', ['#row-add', '#row-drop', '#column-add', '#column-drop']]);
   await page.click('#tab-variables');
   await page.fill('#variables-table tbody tr:nth-child(2) td:nth-child(2) input', t('The staff are friendly', 'Petugasnya ramah'));
   await page.keyboard.press('Tab');
@@ -276,7 +279,6 @@ async function shootData({ page, take, t }) {
   await take('22', ['#prepare-menu summary', '#prepare-list']);
   await page.click(`#prepare-list button:has-text("${t('Reverse scores', 'Balik skor')}")`);
   await page.check('#tool-columns label:nth-child(3) input');
-  await take('23', ['#tool-columns', '#tool-low', '#tool-preview', '#tool-apply']);
   await page.click('#tool-apply');
   const second = ['ID,QUA1,QUA2,QUA3,Class', ...Array.from({ length: 24 }, (_, i) => `${201 + i},${3 + (i % 4)},${2 + (i % 5)},${3 + (i % 3)},C`)].join('\n');
   await page.setInputFiles('#merge-input', { name: t('class-c.csv', 'kelas-c.csv'), mimeType: 'text/csv', buffer: Buffer.from(second) });

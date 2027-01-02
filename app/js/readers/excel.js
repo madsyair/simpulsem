@@ -1,7 +1,7 @@
 // Membaca lembar pertama berkas .xlsx menjadi CSV, tanpa pustaka luar. Berkas
 // .xlsx adalah arsip ZIP berisi XML; browser sudah bisa membuka keduanya.
 import { t } from '../language.js';
-import { isZip, unpack, zip, zipEntries } from '../zip.js';
+import { isZip, MAX_UNZIPPED, unpack, zip, zipEntries } from '../zip.js';
 
 export const isWorkbook = isZip;
 
@@ -9,6 +9,7 @@ const DAY = 86400000;
 
 // Di atas ini satu sel yang tersesat jauh di bawah akan membuat jutaan baris kosong.
 const MOST_ROWS = 200000;
+const MOST_COLUMNS = 16384; // batas Excel; alamat sel di luar itu hanya ada di file rusak
 
 const damaged = () => new Error(t('This Excel file cannot be read. Open it in Excel, choose Save As CSV, then open the CSV here.', 'File Excel ini tidak dapat dibaca. Buka di Excel, pilih Save As CSV, lalu buka CSV-nya di sini.'));
 
@@ -16,6 +17,11 @@ const all = (node, tag) => [...node.getElementsByTagNameNS('*', tag)];
 
 /** "AB12" menjadi nomor kolom 27 (dimulai dari 0). */
 const columnOf = (reference) => [...reference.replace(/\d+$/, '')].reduce((sum, letter) => sum * 26 + letter.charCodeAt(0) - 64, 0) - 1;
+const placeOf = (reference) => {
+  const column = columnOf(reference);
+  if (!(column >= 0 && column < MOST_COLUMNS)) throw damaged();
+  return column;
+};
 
 /** Nomor gaya sel yang menampilkan tanggal atau jam. */
 function dateStyles(styles) {
@@ -41,6 +47,7 @@ export async function workbookToCsv(bytes) {
   try {
     const entries = zipEntries(bytes);
     if (!entries) throw damaged();
+    if ([...entries].reduce((sum, [name, { size }]) => sum + (name.endsWith('.xml') ? size : 0), 0) > MAX_UNZIPPED) throw damaged();
     const read = async (name) => (entries.has(name) ? new DOMParser().parseFromString(await unpack(entries.get(name)), 'application/xml') : null);
     const book = await read('xl/workbook.xml');
     const relations = new Map(all(await read('xl/_rels/workbook.xml.rels'), 'Relationship').map((node) => [node.getAttribute('Id'), node]));
@@ -64,7 +71,7 @@ export async function workbookToCsv(bytes) {
         const value = all(cell, 'v')[0]?.textContent ?? '';
         const text = { s: () => shared[Number(value)], inlineStr: () => plain(cell), str: () => value, b: () => (value === '1' ? 'TRUE' : 'FALSE'), e: () => '', d: () => value.slice(0, 16).replace('T', ' ') }[type]
           ?? (() => (value !== '' && dates.has(cell.getAttribute('s')) ? dateText(value, shift) : value));
-        cells[cell.hasAttribute('r') ? columnOf(cell.getAttribute('r')) : k] = text() ?? '';
+        cells[cell.hasAttribute('r') ? placeOf(cell.getAttribute('r')) : k] = text() ?? '';
       });
       return Array.from(cells, (value) => value ?? '');
     });

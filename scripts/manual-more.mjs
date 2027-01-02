@@ -14,10 +14,10 @@ export const moreSteps = [
     title: ['Check everything at once', 'Periksa semuanya sekaligus'],
     body: [
       `<p>The next steps use a second practice file, <a href="survey-2.csv" download>survey-2.csv</a>. It is also made up, and contains mistakes on purpose: a typing error, a respondent who stopped halfway, and two people who sent the form twice.</p>
-       <ol><li>Open the file and press <b>Yes, treat as missing</b> for −99.</li><li>Choose <b>Prepare data → Check everything</b>.</li><li>Read each finding. The buttons below it take you to the cell or open the right tool.</li></ol>
+       <ol><li>Save your first project ({{48}}), then press <b>Start over</b>.</li><li>Open the new file and press <b>Yes, treat as missing</b> for −99.</li><li>Choose <b>Prepare data → Check everything</b>.</li><li>Read each finding. The buttons below it take you to the cell or open the right tool.</li></ol>
        <p>A finding is a question, not a verdict. Look at the original questionnaire before you change an answer.</p>`,
       `<p>Langkah-langkah berikut memakai file latihan kedua, <a href="survey-2.csv" download>survey-2.csv</a>. Isinya juga buatan dan sengaja memuat kesalahan: satu salah ketik, satu responden yang berhenti di tengah jalan, dan dua orang yang mengirim formulir dua kali.</p>
-       <ol><li>Buka file itu, lalu tekan <b>Ya, jadikan missing value</b> untuk −99.</li><li>Pilih <b>Siapkan data → Periksa semuanya</b>.</li><li>Baca setiap temuan. Tombol di bawahnya membawa Anda ke selnya atau membuka alat yang sesuai.</li></ol>
+       <ol><li>Simpan dulu project pertama Anda ({{48}}), lalu tekan <b>Mulai baru</b>.</li><li>Buka file yang baru, lalu tekan <b>Ya, jadikan missing value</b> untuk −99.</li><li>Pilih <b>Siapkan data → Periksa semuanya</b>.</li><li>Baca setiap temuan. Tombol di bawahnya membawa Anda ke selnya atau membuka alat yang sesuai.</li></ol>
        <p>Temuan itu pertanyaan, belum keputusan. Lihat kuesioner aslinya sebelum mengubah jawaban.</p>`,
     ],
     image: '36', alt: ['Findings of the data check', 'Temuan pemeriksaan data'],
@@ -92,9 +92,9 @@ export const moreSteps = [
   {
     title: ['Keep only some respondents', 'Saring responden'],
     body: [
-      `<ol><li>Choose <b>Prepare data → Keep only some respondents</b>.</li><li>Choose the column and the condition. In the picture: Age is at least 20.</li><li>Check who would be removed.</li><li>Write the reason, then press <b>Apply</b>. The reason appears in your report.</li></ol>
+      `<ol><li>Choose <b>Prepare data → Keep only some respondents</b>.</li><li>Choose the column and the condition. In the picture: Age is at least 20.</li><li>Check who would be removed.</li><li>Scroll down in the dialog, write the reason, then press <b>Apply</b>. The reason appears in your report.</li></ol>
        <p>Respondents who left the column blank are removed too.</p>`,
-      `<ol><li>Pilih <b>Siapkan data → Saring responden</b>.</li><li>Pilih kolom dan syaratnya. Di gambar: Age paling sedikit 20.</li><li>Periksa siapa yang akan dihapus.</li><li>Tulis alasannya, lalu tekan <b>Terapkan</b>. Alasan itu masuk ke laporan Anda.</li></ol>
+      `<ol><li>Pilih <b>Siapkan data → Saring responden</b>.</li><li>Pilih kolom dan syaratnya. Di gambar: Age paling sedikit 20.</li><li>Periksa siapa yang akan dihapus.</li><li>Gulir ke bawah di kotak dialog, tulis alasannya, lalu tekan <b>Terapkan</b>. Alasan itu masuk ke laporan Anda.</li></ol>
        <p>Responden yang mengosongkan kolom itu juga dihapus.</p>`,
     ],
     image: '41', alt: ['Keeping some respondents', 'Menyaring responden'],
@@ -168,13 +168,13 @@ export const moreSteps = [
        <table><tr><th>Setting</th><th>Meaning</th></tr>
        <tr><td>Weighting scheme</td><td>How neighbouring constructs are weighed while the scores are calculated. Path is recommended; the differences are usually small.</td></tr>
        <tr><td>Missing values</td><td>Mean replacement keeps every respondent. Casewise deletion drops anyone with a blank answer in the model.</td></tr>
-       <tr><td>Confidence level</td><td>95% is usual: a path is significant when p is at most 0.05.</td></tr>
+       <tr><td>Confidence level</td><td>95% is usual: a path is significant when its 95% interval excludes zero. The p value usually agrees but can differ slightly; follow the interval.</td></tr>
        <tr><td>Random seed</td><td>The starting number of the random draws. The same seed gives the same result; report it.</td></tr></table>`,
       `<p>Buka <b>Lanjutan</b> di bagian Pengaturan analisis. Ubah hanya bila alasannya dapat Anda tulis di laporan.</p>
        <table><tr><th>Pengaturan</th><th>Arti</th></tr>
        <tr><td>Weighting scheme</td><td>Cara menimbang konstruk yang bertetangga saat skor dihitung. Path disarankan; perbedaannya biasanya kecil.</td></tr>
        <tr><td>Missing values</td><td>Mean replacement mempertahankan semua responden. Casewise deletion membuang siapa pun yang punya jawaban kosong di model.</td></tr>
-       <tr><td>Confidence level</td><td>95% adalah yang lazim: jalur signifikan bila p paling besar 0,05.</td></tr>
+       <tr><td>Confidence level</td><td>95% adalah yang lazim: jalur signifikan bila interval 95%-nya tidak memuat nol. p value biasanya sejalan, tetapi dapat sedikit berbeda; ikuti intervalnya.</td></tr>
        <tr><td>Random seed</td><td>Angka awal pengacakan. Seed yang sama memberi hasil yang sama; tulis di laporan.</td></tr></table>`,
     ],
     image: '49', alt: ['Advanced settings', 'Pengaturan lanjutan'],
@@ -185,10 +185,10 @@ export const moreSteps = [
     body: [
       `<p>Questionnaire answers contain measurement error, which usually makes paths look weaker than they are. PLSc corrects for this. Use it when your constructs are reflective and you see each as one common factor behind its indicators.</p>
        <ol><li>Under <b>Method</b>, choose <b>Consistent PLS (PLSc)</b>.</li><li>Press <b>Calculate</b>.</li><li>Compare the loadings and paths with the standard result, and report which method you used.</li></ol>
-       <p>Choose the method from theory, not because one of them makes a path significant. If SimpulSEM reports an inadmissible solution, see "When something goes wrong".</p>`,
+       <p>Choose the method from theory, not because one of them makes a path significant. If SimpulSEM reports an inadmissible solution, see "When something goes wrong". The IPMA, NCA, and Gaussian copula need standard PLS-SEM.</p>`,
       `<p>Jawaban kuesioner mengandung measurement error, yang biasanya membuat jalur tampak lebih lemah daripada sebenarnya. PLSc mengoreksinya. Pakai bila konstruk Anda reflektif dan Anda memandang setiap konstruk sebagai satu faktor bersama di balik indikatornya.</p>
        <ol><li>Di <b>Metode</b>, pilih <b>Consistent PLS (PLSc)</b>.</li><li>Tekan <b>Hitung</b>.</li><li>Bandingkan loading dan jalurnya dengan hasil standar, lalu tulis di laporan metode mana yang dipakai.</li></ol>
-       <p>Pilih metode dari teori, jangan karena salah satunya membuat jalur signifikan. Bila SimpulSEM menyebut solusi tidak layak, lihat "Bila ada masalah".</p>`,
+       <p>Pilih metode dari teori, jangan karena salah satunya membuat jalur signifikan. Bila SimpulSEM menyebut solusi tidak layak, lihat "Bila ada masalah". IPMA, NCA, dan Gaussian copula memerlukan PLS-SEM standar.</p>`,
     ],
     image: '52', alt: ['Choosing PLSc', 'Memilih PLSc'],
     marks: [['Choose PLSc here.', 'Pilih PLSc di sini.'], ['Calculate again.', 'Hitung lagi.']],
@@ -206,10 +206,10 @@ export const moreSteps = [
     title: ['Read a mediation', 'Baca mediasi'],
     body: [
       `<p>Mediation means that one construct affects another through a third. You need not switch anything on: every route in your model is calculated. To judge the type of mediation, also draw the direct path; the picture adds Quality → Loyalty.</p>
-       <ol><li>Open <b>Specific indirect effects</b>. If the interval of a route does not contain zero, there is an indirect effect.</li><li>Look at the direct path in <b>Path coefficients</b>.</li><li>Combine the two:<table><tr><th>Indirect effect</th><th>Direct path</th><th>Name</th></tr><tr><td>significant</td><td>not significant</td><td>indirect-only mediation</td></tr><tr><td>significant</td><td>significant, same sign</td><td>complementary mediation</td></tr><tr><td>significant</td><td>significant, opposite sign</td><td>competitive mediation</td></tr><tr><td>not significant</td><td>either</td><td>no mediation shown</td></tr></table>The last column of the table already gives this name.</li></ol>
+       <ol><li>Open <b>Specific indirect effects</b>. If the interval of a route does not contain zero, there is an indirect effect.</li><li>Look at the direct path in <b>Path coefficients</b>.</li><li>Combine the two:<table><tr><th>Indirect effect</th><th>Direct path</th><th>Name</th></tr><tr><td>significant</td><td>not significant</td><td>indirect-only mediation</td></tr><tr><td>significant</td><td>significant, same sign</td><td>complementary mediation</td></tr><tr><td>significant</td><td>significant, opposite sign</td><td>competitive mediation</td></tr><tr><td>not significant</td><td>either</td><td>no mediation shown</td></tr></table>The last column of the table already gives this name. Without a direct path, the app says the type is unknown.</li></ol>
        <p><b>Total effects</b> adds the direct and all indirect effects.</p>`,
       `<p>Mediasi berarti suatu konstruk memengaruhi konstruk lain lewat konstruk ketiga. Tidak ada yang perlu diaktifkan: semua rute di model dihitung. Untuk menilai jenis mediasinya, tarik juga jalur langsungnya; gambar ini menambahkan Kualitas → Loyalitas.</p>
-       <ol><li>Buka tabel <b>Specific indirect effects</b>. Bila interval suatu rute tidak memuat nol, ada indirect effect.</li><li>Lihat jalur langsungnya di <b>Path coefficients</b>.</li><li>Gabungkan keduanya:<table><tr><th>Indirect effect</th><th>Jalur langsung</th><th>Sebutannya</th></tr><tr><td>signifikan</td><td>tidak signifikan</td><td>indirect-only mediation</td></tr><tr><td>signifikan</td><td>signifikan, searah</td><td>complementary mediation</td></tr><tr><td>signifikan</td><td>signifikan, berlawanan arah</td><td>competitive mediation</td></tr><tr><td>tidak signifikan</td><td>apa pun</td><td>mediasi tidak terlihat</td></tr></table>Kolom terakhir tabel sudah menuliskan sebutannya.</li></ol>
+       <ol><li>Buka tabel <b>Specific indirect effects</b>. Bila interval suatu rute tidak memuat nol, ada indirect effect.</li><li>Lihat jalur langsungnya di <b>Path coefficients</b>.</li><li>Gabungkan keduanya:<table><tr><th>Indirect effect</th><th>Jalur langsung</th><th>Sebutannya</th></tr><tr><td>signifikan</td><td>tidak signifikan</td><td>indirect-only mediation</td></tr><tr><td>signifikan</td><td>signifikan, searah</td><td>complementary mediation</td></tr><tr><td>signifikan</td><td>signifikan, berlawanan arah</td><td>competitive mediation</td></tr><tr><td>tidak signifikan</td><td>apa pun</td><td>mediasi tidak terlihat</td></tr></table>Kolom terakhir tabel sudah menuliskan sebutannya. Tanpa jalur langsung, aplikasi menulis bahwa jenisnya tidak dapat ditentukan.</li></ol>
        <p><b>Total effects</b> menjumlahkan direct effect dan semua indirect effect.</p>`,
     ],
     image: '53', alt: ['Specific indirect effects', 'Specific indirect effects'],
@@ -219,9 +219,9 @@ export const moreSteps = [
     title: ['Can the model predict new respondents?', 'Dapatkah model memprediksi responden baru?'],
     body: [
       `<p>R² describes the respondents you already have. <b>PLSpredict</b> and <b>CVPAT</b> build the model on part of the respondents and predict the others. Both are always calculated.</p>
-       <ol><li>In PLSpredict, check <b>Q²predict</b>. Above zero means better than guessing the average.</li><li>Compare <b>RMSE PLS</b> with <b>RMSE LM</b> for each indicator of your main outcome. Lower for all indicators: high predictive power. For most: medium. For a few: low.</li><li>In CVPAT, a negative difference with a p value of at most 0.05 means your model predicts better than the benchmark. Beating the indicator average is the minimum; beating the linear model is stronger.</li></ol>`,
+       <ol><li>In PLSpredict, check <b>Q²predict</b>. Above zero means better than guessing the average.</li><li>Compare <b>RMSE PLS</b> with <b>RMSE LM</b> for each indicator of your main outcome. Count only indicators with Q²predict above zero. Lower for all indicators: high predictive power. For half or more: medium. For fewer than half: low. For none: weaker than linear regression.</li><li>In CVPAT, a negative difference with a p value of at most 0.05 means your model predicts better than the benchmark. Beating the indicator average is the minimum; beating the linear model is stronger.</li></ol>`,
       `<p>R² menggambarkan responden yang sudah Anda punya. <b>PLSpredict</b> dan <b>CVPAT</b> menyusun model dari sebagian responden, lalu memprediksi sisanya. Keduanya selalu dihitung.</p>
-       <ol><li>Di PLSpredict, periksa <b>Q²predict</b>. Di atas nol berarti lebih baik daripada menebak rata-rata.</li><li>Bandingkan <b>RMSE PLS</b> dengan <b>RMSE LM</b> untuk setiap indikator konstruk tujuan utama. Lebih kecil di semua indikator: daya prediksi tinggi. Di sebagian besar: sedang. Di sebagian kecil: rendah.</li><li>Di CVPAT, selisih negatif dengan p value paling besar 0,05 berarti model Anda memprediksi lebih baik daripada pembandingnya. Mengungguli rata-rata indikator adalah syarat minimum; mengungguli model linear lebih kuat.</li></ol>`,
+       <ol><li>Di PLSpredict, periksa <b>Q²predict</b>. Di atas nol berarti lebih baik daripada menebak rata-rata.</li><li>Bandingkan <b>RMSE PLS</b> dengan <b>RMSE LM</b> untuk setiap indikator konstruk tujuan utama. Hitung hanya indikator dengan Q²predict di atas nol. Lebih kecil di semua indikator: daya prediksi tinggi. Di separuh atau lebih: sedang. Di kurang dari separuh: rendah. Tidak satu pun: lebih lemah daripada regresi linear.</li><li>Di CVPAT, selisih negatif dengan p value paling besar 0,05 berarti model Anda memprediksi lebih baik daripada pembandingnya. Mengungguli rata-rata indikator adalah syarat minimum; mengungguli model linear lebih kuat.</li></ol>`,
     ],
     image: '54', alt: ['PLSpredict and CVPAT', 'PLSpredict dan CVPAT'],
     marks: [['Prediction error for each indicator.', 'Error prediksi untuk setiap indikator.'], ['The test against the benchmarks.', 'Uji terhadap pembandingnya.']],
@@ -252,9 +252,9 @@ export const moreSteps = [
     title: ['Read the bottleneck table (NCA)', 'Baca bottleneck table (NCA)'],
     body: [
       `<p>The NCA charts show whether a condition is necessary. The bottleneck table shows how much of it is needed.</p>
-       <ol><li>First look at the effect size and p value in the NCA table. A common guideline calls a condition necessary when the effect size is at least 0.10 and p is at most 0.05, and when theory supports it.</li><li>In <b>level needed</b>, each column is a target, from 0% to 100% of the range in your data. Choose a column and read downwards: each row shows the level that condition must reach. A dash means no minimum.</li><li>The second table shows the percentage of respondents who are still below that level.</li></ol>`,
+       <ol><li>First look at the effect size and p value in the NCA table. A common guideline calls a condition necessary when the effect size is at least 0.10 and p is below 0.05, and when theory supports it.</li><li>In <b>level needed</b>, each column is a target, from 0% to 100% of the range in your data. Choose a column and read downwards: each row shows the level that condition must reach. A dash means no minimum.</li><li>The second table shows the percentage of respondents who are still below that level.</li></ol>`,
       `<p>Grafik NCA menunjukkan apakah suatu syarat harus ada. Bottleneck table menunjukkan seberapa banyak yang diperlukan.</p>
-       <ol><li>Lihat dulu effect size dan p value di tabel NCA. Pedoman yang lazim: suatu kondisi harus ada bila effect size-nya paling sedikit 0,10, p paling besar 0,05, dan teori mendukungnya.</li><li>Di tabel <b>tingkat yang diperlukan</b>, setiap kolom adalah sasaran, dari 0% sampai 100% rentang di data Anda. Pilih satu kolom, lalu baca ke bawah: setiap baris menunjukkan tingkat yang harus dicapai kondisi itu. Tanda strip berarti tidak ada batas minimum.</li><li>Tabel kedua menunjukkan persentase responden yang masih di bawah tingkat itu.</li></ol>`,
+       <ol><li>Lihat dulu effect size dan p value di tabel NCA. Pedoman yang lazim: suatu kondisi harus ada bila effect size-nya paling sedikit 0,10, p di bawah 0,05, dan teori mendukungnya.</li><li>Di tabel <b>tingkat yang diperlukan</b>, setiap kolom adalah sasaran, dari 0% sampai 100% rentang di data Anda. Pilih satu kolom, lalu baca ke bawah: setiap baris menunjukkan tingkat yang harus dicapai kondisi itu. Tanda strip berarti tidak ada batas minimum.</li><li>Tabel kedua menunjukkan persentase responden yang masih di bawah tingkat itu.</li></ol>`,
     ],
     image: '59', alt: ['Bottleneck tables', 'Bottleneck table'],
     marks: [['The level needed for each target.', 'Tingkat yang diperlukan untuk setiap sasaran.'], ['Respondents still below it.', 'Responden yang masih di bawahnya.']],

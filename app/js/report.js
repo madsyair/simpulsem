@@ -153,7 +153,9 @@ const reportTitle = ({ settings }) => t(`${methodOf(settings.method).title} repo
 export function reportHtml(result, diagram) {
   const page = document.implementation.createHTMLDocument(reportTitle(result));
   page.documentElement.lang = currentLanguage();
-  page.head.append(element('meta', { charset: 'utf-8' }), element('style', {}, REPORT_STYLE));
+  const policy = element('meta', { content: "default-src 'none'; style-src 'unsafe-inline'; img-src data:" });
+  policy.httpEquiv = 'Content-Security-Policy'; // laporan tidak memerlukan skrip maupun internet
+  page.head.append(element('meta', { charset: 'utf-8' }), policy, element('style', {}, REPORT_STYLE));
   const picture = element('div');
   picture.innerHTML = diagram; // SVG buatan kanvas sendiri; semua teksnya sudah diloloskan
   const heading = (tag, text) => element(tag, {}, text);

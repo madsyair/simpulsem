@@ -20,7 +20,7 @@ Diperiksa 2 Januari 2027. Ini catatan pemeriksaan, bukan nasihat hukum.
 | `e2e/survey.xlsx`, `tests/testthat/fixtures/*.csv` | Dibuat untuk uji | GPL-3, milik proyek |
 | `tests/js/fixtures/contoh.sav`, `contoh.zsav`, `lebar.sav` | Dibuat untuk uji dengan pyreadstat | GPL-3, milik proyek |
 | `tests/js/fixtures/tanpa-sambungan.sav` | ReadStat, `sav_missing_continuations.sav` | MIT, teksnya di `LICENSE-ReadStat.txt` |
-| `laporan/data/hasil.rds`, `*_simulasi.csv` | Hasil hitungan; tidak memuat jawaban per responden | GPL-3, milik proyek |
+| `laporan/data/hasil.rds`, `plsc_simulasi*.csv`, `kelompok_simulasi.csv` | Hasil hitungan. Galat prediksi per responden dibuang sebelum disimpan, karena jawaban dapat dihitung balik darinya; dijaga `tests/testthat/test-data-terbit.R` | GPL-3, milik proyek |
 
 ## Data yang dipakai, tetapi tidak disebarkan
 
@@ -37,6 +37,7 @@ Package R yang dipakai sebagai pembanding berlisensi GPL: seminr, cSEM, seminrEx
 
 ## Catatan
 
-- Gambar `laporan/layar/12-isi-data.png` memperlihatkan jawaban sepuluh responden data reputasi pada sembilan kolom, dan `20-nca.png` memplot skor tiap responden. Keduanya bagian dari laporan, jadi sesuai aturan 1.
+- Gambar laporan yang memperlihatkan isi sel (`12-isi-data.png` sampai `16-riwayat.png`) memakai jawaban buatan; hanya nama kolomnya dari data reputasi. `20-nca.png` memplot skor konstruk tiap responden data reputasi, sesuai aturan 1.
+- **Kebocoran di 0.5.1, dibetulkan di 0.5.3.** `hasil.rds` versi 0.5.1 menyimpan galat prediksi 344 responden. Dari situ jawaban pada 10 dari 41 kolom data reputasi dapat dihitung balik. Gambar `12-isi-data.png` versi itu juga memperlihatkan jawaban sepuluh responden. File lama masih ada di riwayat git dan di tag `v0.5.1`; pemilik proyek memutuskan riwayatnya dibiarkan (2 Januari 2027).
 - Sampai 0.5.1, `test-published.R` memuat skor tiga responden. Sejak 0.5.2 diganti ringkasan seluruh data. Yang lama masih ada di riwayat git.
 - Calon pengganti yang dilihat: Sarstedt, Ringle & Iuklanov (2023), *Data in Brief*, doi 10.1016/j.dib.2023.109079, data osf.io/6hdxn, juga tentang reputasi perusahaan. Artikelnya CC BY-NC-ND 4.0, tetapi halaman OSF datanya tidak menyebut lisensi, jadi belum lebih terbuka.

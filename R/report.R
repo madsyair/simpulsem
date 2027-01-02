@@ -26,8 +26,8 @@ report_section <- function(result, stage) {
   invisible(text)
 }
 
-# Karakter yang punya arti di Markdown ditulis apa adanya.
-markdown <- function(text) gsub("([\\\\`*_{}|<>$\\[\\]])", "\\\\\\1", text, perl = TRUE)
+# Karakter yang punya arti di Markdown ditulis apa adanya; baris baru di dalam nama tidak boleh memulai judul atau blok.
+markdown <- function(text) gsub("([\\\\`*_{}|<>$\\[\\]])", "\\\\\\1", gsub("[[:space:]]+", " ", text), perl = TRUE)
 
 markdown_table <- function(table, status) {
   cells <- Map(function(values, type, flags) {

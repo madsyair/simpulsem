@@ -3,4 +3,5 @@ dist
 dist-desktop
 *.tar.gz
 *.Rcheck
+testthat-problems.rds
 .claude/settings.local.json

@@ -10,9 +10,11 @@ const pictured = [
     title: ['Open SimpulSEM', 'Buka SimpulSEM'],
     body: [
       `<p>Open <a href="https://madsyair.github.io/simpulsem/">madsyair.github.io/simpulsem</a> in Chrome or Edge. There is nothing to install and no account to create. The first visit downloads about 20 MB. After that the app also works without internet.</p>
-       <p>To follow this manual, download the practice file <a href="survey.csv" download>survey.csv</a>. It has 200 made-up respondents and four topics: quality (QUA), image (IMA), satisfaction (SAT), and loyalty (LOY).</p>`,
+       <p>To follow this manual, download the practice file <a href="survey.csv" download>survey.csv</a>. It has 200 made-up respondents and four topics: quality (QUA), image (IMA), satisfaction (SAT), and loyalty (LOY).</p>
+       <p>Already tried the example data? Go to the <b>Data</b> step and press <b>Start over</b>, so the example model does not carry over.</p>`,
       `<p>Buka <a href="https://madsyair.github.io/simpulsem/">madsyair.github.io/simpulsem</a> di Chrome atau Edge. Tidak perlu instalasi dan tidak perlu akun. Kunjungan pertama men-download sekitar 20 MB. Setelah itu aplikasi juga berjalan tanpa internet.</p>
-       <p>Untuk mengikuti manual ini, download file latihan <a href="survey.csv" download>survey.csv</a>. Isinya 200 responden buatan dengan empat topik: kualitas (QUA), citra (IMA), kepuasan (SAT), dan loyalitas (LOY).</p>`,
+       <p>Untuk mengikuti manual ini, download file latihan <a href="survey.csv" download>survey.csv</a>. Isinya 200 responden buatan dengan empat topik: kualitas (QUA), citra (IMA), kepuasan (SAT), dan loyalitas (LOY).</p>
+       <p>Sudah mencoba data contoh? Buka tahap <b>Data</b>, lalu tekan <b>Mulai baru</b>, supaya model contohnya tidak ikut terbawa.</p>`,
     ],
     image: '01', alt: ['Start screen', 'Tampilan awal'],
     marks: [
@@ -35,8 +37,8 @@ const pictured = [
     marks: [
       ['Check the number of respondents and columns.', 'Cocokkan jumlah responden dan kolom.'],
       ['Decide whether an unusual number means "no answer".', 'Tentukan apakah angka yang janggal berarti "tidak menjawab".'],
-      ['Check that Min and Max fit your scale, e.g. 1 to 7.', 'Pastikan Min dan Max sesuai skala Anda, misalnya 1 sampai 7.'],
       ['Columns with text, such as a timestamp, are not used.', 'Kolom berisi teks, misalnya timestamp, tidak dipakai.'],
+      ['Check that Min and Max fit your scale, e.g. 1 to 7.', 'Pastikan Min dan Max sesuai skala Anda, misalnya 1 sampai 7.'],
     ],
   },
   {
@@ -95,7 +97,7 @@ const pictured = [
   {
     title: ['Draw the paths', 'Tarik jalur'],
     body: [
-      `<p>Each path is one hypothesis: "Quality affects Satisfaction". In the practice file, draw Quality → Satisfaction, Image → Satisfaction, and Satisfaction → Loyalty. The diagram arranges itself. Made a mistake? Press <b>Undo</b>.</p>`,
+      `<p>Each path is one hypothesis: "Quality is positively related to Satisfaction". In the practice file, draw Quality → Satisfaction, Image → Satisfaction, and Satisfaction → Loyalty. The diagram arranges itself. Made a mistake? Press <b>Undo</b>.</p>`,
       `<p>Setiap jalur adalah satu hipotesis: "Kualitas berhubungan positif dengan Kepuasan". Pada file latihan, tarik Kualitas → Kepuasan, Citra → Kepuasan, dan Kepuasan → Loyalitas. Diagram tertata otomatis. Salah langkah? Tekan <b>Undo</b>.</p>`,
     ],
     image: '05', alt: ['Drawing a path', 'Menarik jalur'],
@@ -161,9 +163,9 @@ const pictured = [
     title: ['Then read the structural model', 'Lalu baca model struktural'],
     body: [
       `<p>In the practice file, Quality → Satisfaction has a coefficient of 0.428 with a 95% confidence interval from 0.309 to 0.542. The interval does not contain zero, so the path is significant and positive. Its f² of 0.242 is a medium effect.</p>
-       <p>Further down you will find R², indirect effects (mediation), PLSpredict, and SRMR. The <strong>Assumption checks</strong> table separates what the data can show, what PLS-SEM does not require, and what only your study design can answer.</p>`,
+       <p>Further down you will find R², indirect effects (mediation), PLSpredict, and SRMR. The <strong>Assumption checks</strong> table, near the top of the page, separates what the data can show, what PLS-SEM does not require, and what only your study design can answer.</p>`,
       `<p>Pada file latihan, Kualitas → Kepuasan punya koefisien 0,428 dengan confidence interval 95% dari 0,309 sampai 0,542. Interval itu tidak memuat nol, jadi jalurnya signifikan dan positif. f² sebesar 0,242 termasuk effect size sedang.</p>
-       <p>Di bawahnya ada R², indirect effect (mediasi), PLSpredict, dan SRMR. Tabel <strong>Pemeriksaan asumsi</strong> memisahkan yang dapat ditunjukkan data, yang bukan syarat PLS-SEM, dan yang hanya dapat dijawab desain penelitian Anda.</p>`,
+       <p>Di bawahnya ada R², indirect effect (mediasi), PLSpredict, dan SRMR. Tabel <strong>Pemeriksaan asumsi</strong>, di bagian atas halaman, memisahkan yang dapat ditunjukkan data, yang bukan syarat PLS-SEM, dan yang hanya dapat dijawab desain penelitian Anda.</p>`,
     ],
     image: '10', alt: ['Path coefficients', 'Path coefficients'],
     marks: [
@@ -188,9 +190,9 @@ const pictured = [
   {
     title: ['Add moderation', 'Tambah moderasi'],
     body: [
-      `<p>Moderation means that the strength of a relationship depends on another construct. Click the path, then open <b>Add moderation or quadratic effect</b> and choose the moderator. SimpulSEM adds the path from the moderator to the outcome too, because both are needed. Press <b>Calculate</b> again.</p>
+      `<p>Moderation means that the strength of a relationship depends on another construct. Click the path, then open <b>Add moderation or quadratic effect</b> and choose the moderator. SimpulSEM adds the path from the moderator to the outcome too, because both are needed. Press <b>Recalculate</b>; the Calculate button changes its name once there are results.</p>
        <p>For a curved relationship, choose <b>Quadratic effect</b> from the same list.</p>`,
-      `<p>Moderasi berarti kuat-lemahnya suatu hubungan bergantung pada konstruk lain. Klik jalurnya, buka <b>Tambah moderasi atau quadratic effect</b>, dan pilih moderatornya. SimpulSEM juga menambahkan jalur dari moderator ke konstruk tujuan karena keduanya diperlukan. Tekan <b>Hitung</b> lagi.</p>
+      `<p>Moderasi berarti kuat-lemahnya suatu hubungan bergantung pada konstruk lain. Klik jalurnya, buka <b>Tambah moderasi atau quadratic effect</b>, dan pilih moderatornya. SimpulSEM juga menambahkan jalur dari moderator ke konstruk tujuan karena keduanya diperlukan. Tekan <b>Hitung ulang</b>; tombol Hitung berganti nama setelah ada hasil.</p>
        <p>Untuk hubungan yang melengkung, pilih <b>Quadratic effect</b> di daftar yang sama.</p>`,
     ],
     image: '13', alt: ['A selected path with the moderation list', 'Jalur terpilih dengan daftar moderasi'],
@@ -228,9 +230,9 @@ const pictured = [
   {
     title: ['Add a second moderator', 'Tambah moderator kedua'],
     body: [
-      `<p>A three-way interaction asks whether a moderation itself depends on another construct. Add a moderation first. Then click its purple arrow, open <b>Add a second moderator</b>, and choose the construct. SimpulSEM adds the paths and two-way interactions that are needed.</p>
+      `<p>A three-way interaction asks whether a moderation itself depends on another construct. Add a moderation first. In the practice file, click the path Satisfaction → Loyalty and choose <b>Moderated by Quality</b>. Then click the new purple arrow, open <b>Add a second moderator</b>, and choose Image. SimpulSEM adds the paths and two-way interactions that are needed. If the option does not appear, no other construct can moderate that path.</p>
        <p>Use this only when your theory predicts it. These effects are usually small, so you need many respondents; the results warn you when the sample is too small.</p>`,
-      `<p>Interaksi tiga arah menanyakan apakah suatu moderasi juga bergantung pada konstruk lain. Tambahkan dulu moderasinya. Lalu klik panah ungunya, buka <b>Tambah moderator kedua</b>, dan pilih konstruknya. SimpulSEM ikut menambahkan jalur dan interaksi dua arah yang diperlukan.</p>
+      `<p>Interaksi tiga arah menanyakan apakah suatu moderasi juga bergantung pada konstruk lain. Tambahkan dulu moderasinya. Pada file latihan, klik jalur Kepuasan → Loyalitas dan pilih <b>Dimoderasi oleh Kualitas</b>. Lalu klik panah ungu yang baru, buka <b>Tambah moderator kedua</b>, dan pilih Citra. SimpulSEM ikut menambahkan jalur dan interaksi dua arah yang diperlukan. Bila pilihan itu tidak muncul, tidak ada konstruk lain yang dapat menjadi moderator di jalur tersebut.</p>
        <p>Pakai hanya bila teori Anda memperkirakannya. Pengaruh seperti ini biasanya kecil, jadi respondennya harus banyak; hasil perhitungan memberi peringatan bila sampelnya terlalu kecil.</p>`,
     ],
     image: '30', alt: ['A selected moderation', 'Moderasi yang dipilih'],
@@ -254,8 +256,8 @@ const pictured = [
   {
     title: ['Build a higher-order construct', 'Buat higher-order construct'],
     body: [
-      `<p>A higher-order construct is a broad concept made up of several constructs. Create the components first. Then open <b>Higher-order construct</b> under Paths, tick the components, and type a name. Press <b>Combine</b>. Their paths move to the new construct.</p>`,
-      `<p>Higher-order construct adalah konsep luas yang terdiri atas beberapa konstruk. Buat dulu komponennya. Kemudian buka <b>Higher-order construct</b> di bagian Jalur, centang komponennya, dan isi namanya. Tekan <b>Gabungkan</b>. Jalur komponen dipindahkan ke konstruk baru itu.</p>`,
+      `<p>A higher-order construct is a broad concept made up of several constructs. Create the components first. Then open <b>Higher-order construct</b> under Paths, tick the components, and type a name. Press <b>Combine</b>. Their paths move to the new construct. A moderation between two components is not moved; add a new one if you still need it.</p>`,
+      `<p>Higher-order construct adalah konsep luas yang terdiri atas beberapa konstruk. Buat dulu komponennya. Kemudian buka <b>Higher-order construct</b> di bagian Jalur, centang komponennya, dan isi namanya. Tekan <b>Gabungkan</b>. Jalur komponen dipindahkan ke konstruk baru itu. Moderasi yang memakai dua komponen sekaligus tidak ikut, jadi buat lagi bila masih diperlukan.</p>`,
     ],
     image: '15', alt: ['Form for a higher-order construct', 'Formulir higher-order construct'],
     marks: [
@@ -309,8 +311,8 @@ const pictured = [
   {
     title: ['Compare three to five groups', 'Bandingkan tiga sampai lima kelompok'],
     body: [
-      `<p>If your column has more than two groups, tick the others under the first two, or press <b>Choose all groups</b>. The practice file has two classes, so this picture uses a copy in which some respondents were moved to a class C.</p>`,
-      `<p>Bila kolom Anda memuat lebih dari dua kelompok, centang kelompok lainnya di bawah dua yang pertama, atau tekan <b>Pilih semua kelompok</b>. File latihan hanya punya dua kelas, jadi gambar ini memakai salinannya dengan sebagian responden dipindahkan ke kelas C.</p>`,
+      `<p>If your column has more than two groups, tick the others under the first two, or press <b>Choose all groups</b>. To try it, use the second practice file, <a href="survey-2.csv" download>survey-2.csv</a>, which has three classes. The picture uses a copy of the first file with some respondents moved to a class C, so your numbers will differ.</p>`,
+      `<p>Bila kolom Anda memuat lebih dari dua kelompok, centang kelompok lainnya di bawah dua yang pertama, atau tekan <b>Pilih semua kelompok</b>. Untuk mencobanya, pakai file latihan kedua, <a href="survey-2.csv" download>survey-2.csv</a>, yang punya tiga kelas. Gambar ini memakai salinan file pertama dengan sebagian responden dipindahkan ke kelas C, jadi angka Anda akan berbeda.</p>`,
     ],
     image: '34', alt: ['Choosing three groups', 'Memilih tiga kelompok'],
     marks: [
@@ -332,8 +334,10 @@ const pictured = [
   {
     title: ['Read the IPMA', 'Baca IPMA'],
     body: [
-      `<p>Each dot is a construct that leads to the target. Further right means more important, higher means better performance. Constructs in the shaded corner matter more than average but perform below average, so discuss them first. The map shows associations in your data; it does not promise what an action will achieve.</p>`,
-      `<p>Setiap titik adalah konstruk yang menuju konstruk tujuan. Makin ke kanan makin penting, makin ke atas makin baik performance-nya. Konstruk di sudut berwarna lebih penting dari rata-rata tetapi performance-nya di bawah rata-rata, jadi bahaslah lebih dulu. Peta ini menunjukkan hubungan di data Anda, bukan jaminan hasil suatu tindakan.</p>`,
+      `<p>First switch on the IPMA under <b>Extra analyses</b> by choosing the answer scale ({{17}}).</p>
+       <p>Each dot is a construct that leads to the target. Further right means more important, higher means better performance. Constructs in the shaded corner matter more than average but perform below average, so discuss them first. The map shows associations in your data; it does not promise what an action will achieve.</p>`,
+      `<p>Nyalakan dulu IPMA di <b>Analisis tambahan</b> dengan memilih skala jawaban ({{17}}).</p>
+       <p>Setiap titik adalah konstruk yang menuju konstruk tujuan. Makin ke kanan makin penting, makin ke atas makin baik performance-nya. Konstruk di sudut berwarna lebih penting dari rata-rata tetapi performance-nya di bawah rata-rata, jadi bahaslah lebih dulu. Peta ini menunjukkan hubungan di data Anda, bukan jaminan hasil suatu tindakan.</p>`,
     ],
     image: '19', alt: ['Importance-performance map', 'Importance-performance map'],
     marks: [['The map for one target construct.', 'Peta untuk satu konstruk tujuan.']],
@@ -353,8 +357,8 @@ const pictured = [
   {
     title: ['Read the model comparison', 'Baca perbandingan modelnya'],
     body: [
-      `<p><b>BIC</b> weighs how much is explained against the number of predictors; lower is better. The weight next to it tells how much the data favour each model among those compared. <b>CVPAT</b> tests which model predicts new respondents better. Neither can tell you which model is true, so choose the models from theory before you look.</p>`,
-      `<p><b>BIC</b> menimbang besarnya varians yang dijelaskan dengan banyaknya prediktor; makin kecil makin baik. Bobot di sampingnya menunjukkan seberapa kuat data mendukung setiap model di antara yang dibandingkan. <b>CVPAT</b> menguji model mana yang lebih baik memprediksi responden baru. Keduanya tidak dapat menunjukkan model mana yang benar, jadi pilih modelnya dari teori sebelum melihat hasil.</p>`,
+      `<p><b>BIC</b> weighs how much is explained against the number of predictors; lower is better. A difference below 2 is too small to choose by. The <b>Akaike weight</b> column tells how much the data favour each model among those compared. <b>CVPAT</b> tests which model predicts new respondents better. Neither can tell you which model is true, so choose the models from theory before you look.</p>`,
+      `<p><b>BIC</b> menimbang besarnya varians yang dijelaskan dengan banyaknya prediktor; makin kecil makin baik. Selisih di bawah 2 terlalu kecil untuk memilih. Kolom <b>Akaike weight</b> menunjukkan seberapa kuat data mendukung setiap model di antara yang dibandingkan. <b>CVPAT</b> menguji model mana yang lebih baik memprediksi responden baru. Keduanya tidak dapat menunjukkan model mana yang benar, jadi pilih modelnya dari teori sebelum melihat hasil.</p>`,
     ],
     image: '33', alt: ['Model comparison', 'Perbandingan model'],
     marks: [
@@ -432,8 +436,8 @@ const pictured = [
   {
     title: ['Reverse a negative question', 'Balik skor pertanyaan negatif'],
     body: [
-      `<p>A question such as "I am often disappointed" points the other way from the rest. Choose <b>Reverse scores</b>, tick the question, and check the scale. The result is a new column, which replaces the original in your model. Every tool works like this: choose, look at the preview, then apply.</p>`,
-      `<p>Pertanyaan seperti "Saya sering kecewa" berlawanan arah dengan pertanyaan lainnya. Pilih <b>Balik skor</b>, centang pertanyaannya, dan periksa skalanya. Hasilnya kolom baru yang menggantikan kolom asal di model Anda. Semua alat bekerja seperti ini: pilih, lihat pratinjaunya, lalu terapkan.</p>`,
+      `<p>A question such as "I am often disappointed" points the other way from the rest. Choose <b>Reverse scores</b>, tick the question, and check the scale. In the second practice file, that is SAT4. The result is a new column, which replaces the original in your model. Every tool works like this: choose, look at the preview, then apply.</p>`,
+      `<p>Pertanyaan seperti "Saya sering kecewa" berlawanan arah dengan pertanyaan lainnya. Pilih <b>Balik skor</b>, centang pertanyaannya, dan periksa skalanya. Di file latihan kedua, pertanyaan itu SAT4. Hasilnya kolom baru yang menggantikan kolom asal di model Anda. Semua alat bekerja seperti ini: pilih, lihat pratinjaunya, lalu terapkan.</p>`,
     ],
     image: '23', alt: ['Reversing scores', 'Membalik skor'],
     marks: [
@@ -491,7 +495,11 @@ const parts = [
   },
   { title: ['Save your work and arrange the model', 'Simpan pekerjaan dan tata model'], steps: take('48', '25', '50') },
   { title: ['Prepare the data', 'Siapkan data'], steps: take('46', '12', '20', '21', '22', '36', '44', '23', '37', '38', '39', '40', '45', '41', '42', '43', '26', '24', '47') },
-  { title: ['A closer reading of the results, and settings', 'Hasil lebih rinci dan pengaturan'], steps: take('55', '28', '61', '53', '54', '49', '52') },
+  { title: ['A closer reading of the results, and settings', 'Hasil lebih rinci dan pengaturan'], steps: take('55', '28', '61', '53', '54', '49', '52'),
+    body: [
+      '<p>Unless stated otherwise, the steps from here on use the project from your first analysis. Open it again with <b>Open project</b>.</p>',
+      '<p>Kecuali disebut lain, mulai dari sini semua langkah memakai project dari analisis pertama. Buka lagi dengan <b>Buka project</b>.</p>',
+    ] },
   {
     title: ['Moderation, curves, and higher-order constructs', 'Moderasi, kurva, dan higher-order construct'], steps: take('13', '14', '29', '57', '30', '31', '15', '16'),
     body: [
@@ -533,7 +541,7 @@ h1{font-size:1.8rem;line-height:1.2;margin:0;color:#14506b}h2{margin:3rem 0 .6re
 a{color:#14506b}figure{margin:1rem 0}figure img{display:block;width:100%;height:auto;border:1px solid #cdd7dd;border-radius:8px}
 figure.flow img{width:auto;max-width:100%;margin:0 auto;border:0}figure.flow figcaption{margin-top:.6rem;font-size:.92rem}ol.marks{list-style:none;margin:.8rem 0 0;padding:0}ol.marks li{display:flex;gap:.6rem;margin:.35rem 0}ol.marks b{flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:#c2185b;color:#fff;text-align:center;line-height:1.6rem;font-size:.9rem}
 table{border-collapse:collapse;margin:.8rem 0}th,td{padding:.35rem .9rem .35rem 0;border-bottom:1px solid #cdd7dd;text-align:left}dt{font-weight:700;margin-top:1rem}dd{margin:.15rem 0 0}
-nav ol{columns:2;column-gap:2rem;padding-left:0}nav li{margin-left:2.1rem}@media(max-width:600px){nav ol{columns:1}}@media print{@page{size:A4;margin:16mm}:root{font-size:11pt}figure img{width:74%}figure.flow img{width:auto;max-width:100%;max-height:118mm}h1{font-size:1.5rem}nav ol{margin:.4rem 0}body,main{background:#fff;padding:0;max-width:none}section{break-inside:avoid}h2,h3{break-after:avoid;margin-top:1.1rem}h2.part{break-before:page;border:0}pre{white-space:pre-wrap}header a{display:none}}`;
+nav ol{columns:2;column-gap:2rem;padding-left:0}nav li{margin-left:2.1rem}@media screen and (max-width:800px){nav ol{columns:1}figure.flow div{overflow-x:auto}figure.flow img{max-width:none}}@media print{@page{size:A4;margin:16mm}:root{font-size:11pt}figure img{width:74%}figure.flow img{width:auto;max-width:100%;max-height:118mm}h1{font-size:1.5rem}nav ol{margin:.4rem 0}body,main{background:#fff;padding:0;max-width:none}section{break-inside:avoid}h2,h3{break-after:avoid;margin-top:1.1rem}h2.part{break-before:page;border:0}pre{white-space:pre-wrap}header a{display:none}}`;
 
 export function manualPage(language) {
   const pick = ([en, id]) => (language === 'id' ? id : en);
@@ -549,7 +557,7 @@ ${step.flow ? flow(step.flow) : ''}${step.image ? figure(step) : ''}
   const flow = ({ file, alt, steps: related }) => {
     const [, width, height] = readFileSync(path.join(import.meta.dirname, `../app/manual/${language}/${file}.svg`), 'utf8').match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
     const links = (related ?? []).map((step) => `<a href="#step-${number(step)}">${number(step)}. ${pick(step.title)}</a>`).join(' · ');
-    return `<figure class="flow"><img src="${language}/${file}.svg" width="${Math.round(width * 4 / 3)}" height="${Math.round(height * 4 / 3)}" alt="${pick(alt)}">${links ? `<figcaption>${pick(['Go to', 'Langsung ke'])}: ${links}</figcaption>` : ''}</figure>`;
+    return `<figure class="flow"><div><img src="${language}/${file}.svg" width="${Math.round(width * 4 / 3)}" height="${Math.round(height * 4 / 3)}" alt="${pick(alt)}"></div>${links ? `<figcaption>${pick(['Go to', 'Langsung ke'])}: ${links}</figcaption>` : ''}</figure>`;
   };
   const figure = (step) => `<figure><img src="${language}/${step.image}.jpg" width="1280" height="720" loading="lazy" alt="${pick(step.alt)}">
 <ol class="marks">${step.marks.map((mark, m) => `<li><b>${m + 1}</b><span>${pick(mark)}</span></li>`).join('')}</ol></figure>`;

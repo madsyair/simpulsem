@@ -6,7 +6,7 @@ h1{font-size:1.8rem;line-height:1.2;margin:0;color:#14506b}h2{margin:3rem 0 .6re
 a{color:#14506b}figure{margin:1rem 0}figure img{display:block;width:100%;height:auto;border:1px solid #cdd7dd;border-radius:8px}
 figure.flow img{width:auto;max-width:100%;margin:0 auto;border:0}figure.flow figcaption{margin-top:.6rem;font-size:.92rem}ol.marks{list-style:none;margin:.8rem 0 0;padding:0}ol.marks li{display:flex;gap:.6rem;margin:.35rem 0}ol.marks b{flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:#c2185b;color:#fff;text-align:center;line-height:1.6rem;font-size:.9rem}
 table{border-collapse:collapse;margin:.8rem 0}th,td{padding:.35rem .9rem .35rem 0;border-bottom:1px solid #cdd7dd;text-align:left}dt{font-weight:700;margin-top:1rem}dd{margin:.15rem 0 0}
-nav ol{columns:2;column-gap:2rem;padding-left:0}nav li{margin-left:2.1rem}@media(max-width:600px){nav ol{columns:1}}@media print{@page{size:A4;margin:16mm}:root{font-size:11pt}figure img{width:74%}figure.flow img{width:auto;max-width:100%;max-height:118mm}h1{font-size:1.5rem}nav ol{margin:.4rem 0}body,main{background:#fff;padding:0;max-width:none}section{break-inside:avoid}h2,h3{break-after:avoid;margin-top:1.1rem}h2.part{break-before:page;border:0}pre{white-space:pre-wrap}header a{display:none}}</style></head>
+nav ol{columns:2;column-gap:2rem;padding-left:0}nav li{margin-left:2.1rem}@media screen and (max-width:800px){nav ol{columns:1}figure.flow div{overflow-x:auto}figure.flow img{max-width:none}}@media print{@page{size:A4;margin:16mm}:root{font-size:11pt}figure img{width:74%}figure.flow img{width:auto;max-width:100%;max-height:118mm}h1{font-size:1.5rem}nav ol{margin:.4rem 0}body,main{background:#fff;padding:0;max-width:none}section{break-inside:avoid}h2,h3{break-after:avoid;margin-top:1.1rem}h2.part{break-before:page;border:0}pre{white-space:pre-wrap}header a{display:none}}</style></head>
 <body><main>
 <header><img src="../icon.svg" alt=""><h1>Memakai SimpulSEM langkah demi langkah</h1><a href="en.html">English</a></header>
 <p>Manual ini memandu Anda dari memasang SimpulSEM dan membuka file kuesioner sampai laporan PLS-SEM. Untuk analisis pertama, dua bagian awal sudah cukup; buka bagian lain saat diperlukan. Semua data latihannya buatan. Gambarnya diambil dari aplikasinya langsung; nomor merah muda sesuai dengan keterangan di bawah setiap gambar.</p>
@@ -22,7 +22,7 @@ nav ol{columns:2;column-gap:2rem;padding-left:0}nav li{margin-left:2.1rem}@media
        <tr><td>Aplikasi desktop (ZIP)</td><td>komputernya tanpa internet, atau datanya rahasia</td><td>untuk men-download ZIP</td></tr>
        <tr><td>Paket R</td><td>terbiasa dengan R dan ingin semuanya tertulis di script</td><td>saat memasang</td></tr></table>
        <p>Baru mengenal PLS-SEM? Ambil cara pertama, lalu langsung ke bagian "Analisis pertama Anda".</p>
-<figure class="flow"><img src="id/flow-install.svg" width="470" height="471" alt="Gambar alur: memilih paket R, aplikasi desktop, atau browser"><figcaption>Langsung ke: <a href="#step-2">2. Di browser, tanpa instalasi</a> · <a href="#step-3">3. Instal dari browser</a> · <a href="#step-4">4. Aplikasi desktop di Windows</a> · <a href="#step-5">5. Aplikasi desktop di macOS</a> · <a href="#step-6">6. Aplikasi desktop di Linux</a> · <a href="#step-67">67. Pasang paket R</a></figcaption></figure>
+<figure class="flow"><div><img src="id/flow-install.svg" width="470" height="471" alt="Gambar alur: memilih paket R, aplikasi desktop, atau browser"></div><figcaption>Langsung ke: <a href="#step-2">2. Di browser, tanpa instalasi</a> · <a href="#step-3">3. Instal dari browser</a> · <a href="#step-4">4. Aplikasi desktop di Windows</a> · <a href="#step-5">5. Aplikasi desktop di macOS</a> · <a href="#step-6">6. Aplikasi desktop di Linux</a> · <a href="#step-67">67. Pasang paket R</a></figcaption></figure>
 </section>
 <section id="step-2">
 <h3><span>2</span>Di browser, tanpa instalasi</h3>
@@ -31,6 +31,7 @@ nav ol{columns:2;column-gap:2rem;padding-left:0}nav li{margin-left:2.1rem}@media
        <li>Tekan <b>Coba dengan data contoh</b>, lalu <b>Hitung</b>. Bila hasilnya muncul, browser Anda siap dipakai.</li></ol>
        <p>Setelah itu alamat yang sama juga terbuka tanpa internet. Versi baru diambil saat Anda online dan me-reload halaman.</p>
        <p>Pekerjaan Anda hanya tersimpan di browser ini. Menghapus data browser akan menghapusnya, begitu pula menutup jendela privat. Pakai <b>Simpan project</b> untuk menyimpannya sebagai file.</p>
+       <p>Di komputer bersama, misalnya di lab, orang berikutnya dapat membuka pekerjaan Anda. Simpan file-nya, lalu tekan <b>Mulai baru</b> di halaman Data sebelum pergi.</p>
 
 </section>
 <section id="step-3">
@@ -46,8 +47,9 @@ nav ol{columns:2;column-gap:2rem;padding-left:0}nav li{margin-left:2.1rem}@media
 <ol><li>Buka <a href="https://github.com/madsyair/simpulsem/releases/latest">rilis terbaru</a>, lalu gulir ke <b>Assets</b>.</li>
        <li>Download <code>SimpulSEM-win32-x64.zip</code>, sekitar 200 MB.</li>
        <li>Klik kanan file ZIP itu, lalu pilih <b>Extract All</b>. Jangan membuka aplikasinya dari dalam ZIP karena file lain di folder itu juga diperlukan.</li>
-       <li>Buka folder <code>SimpulSEM-win32-x64</code>, lalu klik dua kali <code>SimpulSEM.exe</code>.</li>
-       <li>Windows mungkin menampilkan "Windows protected your PC" karena aplikasi ini belum punya tanda tangan digital. Pastikan file-nya Anda download dari halaman di atas, lalu tekan <b>More info → Run anyway</b>.</li></ol>
+       <li>Buka folder <code>SimpulSEM-win32-x64</code>. Bila di dalamnya ada folder dengan nama yang sama, buka folder itu. Klik dua kali <code>SimpulSEM.exe</code>.</li>
+       <li>Windows mungkin menampilkan "Windows protected your PC" karena aplikasi ini belum punya tanda tangan digital. Periksa dulu file-nya (lihat di bawah). Hanya bila kodenya sama, tekan <b>More info → Run anyway</b>.</li></ol>
+       <p><b>Periksa file-nya.</b> Di folder tempat ZIP itu, buka PowerShell, lalu jalankan:<pre>Get-FileHash SimpulSEM-win32-x64.zip</pre>Cocokkan kodenya dengan baris file itu di <code>SHA256SUMS.txt</code> di halaman rilis; huruf besar dan kecil tidak berpengaruh. Bila kodenya berbeda, jangan buka aplikasinya. Hapus ZIP itu, lalu download ulang.</p>
        <p>Untuk membuat shortcut, klik kanan <code>SimpulSEM.exe</code> dan kirim ke desktop. Untuk menghapus aplikasinya, hapus foldernya.</p>
 
 </section>
@@ -55,7 +57,8 @@ nav ol{columns:2;column-gap:2rem;padding-left:0}nav li{margin-left:2.1rem}@media
 <h3><span>5</span>Aplikasi desktop di macOS</h3>
 <ol><li>Buka menu Apple, lalu pilih <b>About This Mac</b>. "Chip: Apple M…" berarti Apple silicon; "Processor: Intel" berarti Intel.</li>
        <li>Dari <a href="https://github.com/madsyair/simpulsem/releases/latest">rilis terbaru</a>, download <code>SimpulSEM-darwin-arm64.zip</code> untuk Apple silicon atau <code>SimpulSEM-darwin-x64.zip</code> untuk Intel, sekitar 150 MB.</li>
-       <li>Klik dua kali file ZIP itu, lalu drag <code>SimpulSEM.app</code> ke <b>Applications</b>.</li>
+       <li>Periksa file-nya. Di Terminal, ketik <code>shasum -a 256 </code>, drag file ZIP ke jendela itu, lalu tekan Enter. Cocokkan kodenya dengan <code>SHA256SUMS.txt</code> di halaman rilis. Bila berbeda, jangan buka aplikasinya; download ulang.</li>
+       <li>Klik dua kali file ZIP itu, buka folder yang muncul, lalu drag <code>SimpulSEM.app</code> ke <b>Applications</b>.</li>
        <li>Buka aplikasinya. Pada kali pertama macOS menahannya karena aplikasi ini belum punya tanda tangan digital.</li>
        <li>Buka <b>System Settings → Privacy &amp; Security</b>, gulir ke pesan tentang SimpulSEM, lalu tekan <b>Open Anyway</b>.</li></ol>
        <p>Untuk menghapus aplikasinya, pindahkan dari Applications ke Trash.</p>
@@ -64,7 +67,8 @@ nav ol{columns:2;column-gap:2rem;padding-left:0}nav li{margin-left:2.1rem}@media
 <section id="step-6">
 <h3><span>6</span>Aplikasi desktop di Linux</h3>
 <ol><li>Download <code>SimpulSEM-linux-x64.zip</code> dari <a href="https://github.com/madsyair/simpulsem/releases/latest">rilis terbaru</a>, sekitar 150 MB.</li>
-       <li>Di terminal, masuk ke folder download, lalu jalankan:<pre>unzip SimpulSEM-linux-x64.zip
+       <li>Di terminal, masuk ke folder download. Jalankan baris pertama dan cocokkan kodenya dengan <code>SHA256SUMS.txt</code> di halaman rilis; lanjutkan hanya bila sama:<pre>sha256sum SimpulSEM-linux-x64.zip
+unzip SimpulSEM-linux-x64.zip
 cd SimpulSEM-linux-x64
 ./SimpulSEM</pre></li></ol>
        <p>Ubuntu versi baru membatasi sandbox yang diperlukan aplikasi semacam ini. Bila aplikasinya tidak terbuka dan terminal menyebut <code>chrome-sandbox</code>, instal SimpulSEM dari browser saja (<a href="#step-3">langkah 3</a>). Cara itu juga berjalan offline.</p>
@@ -80,11 +84,12 @@ cd SimpulSEM-linux-x64
 
 </section>
 <h2 id="part-2" class="part">Analisis pertama Anda</h2>
-<p>Satu analisis terdiri atas tiga tahap, sama dengan tiga tombol di bagian atas aplikasi. Panah putus-putus adalah jalan kembali. Anda akan sering memakainya, dan itu wajar.</p><figure class="flow"><img src="id/flow-work.svg" width="728" height="396" alt="Gambar alur: dari membuka file sampai menulis laporan"></figure>
+<p>Satu analisis terdiri atas tiga tahap, sama dengan tiga tombol di bagian atas aplikasi. Panah putus-putus adalah jalan kembali. Anda akan sering memakainya, dan itu wajar.</p><figure class="flow"><div><img src="id/flow-work.svg" width="728" height="396" alt="Gambar alur: dari membuka file sampai menulis laporan"></div></figure>
 <section id="step-8">
 <h3><span>8</span>Buka SimpulSEM</h3>
 <p>Buka <a href="https://madsyair.github.io/simpulsem/">madsyair.github.io/simpulsem</a> di Chrome atau Edge. Tidak perlu instalasi dan tidak perlu akun. Kunjungan pertama men-download sekitar 20 MB. Setelah itu aplikasi juga berjalan tanpa internet.</p>
        <p>Untuk mengikuti manual ini, download file latihan <a href="survey.csv" download>survey.csv</a>. Isinya 200 responden buatan dengan empat topik: kualitas (QUA), citra (IMA), kepuasan (SAT), dan loyalitas (LOY).</p>
+       <p>Sudah mencoba data contoh? Buka tahap <b>Data</b>, lalu tekan <b>Mulai baru</b>, supaya model contohnya tidak ikut terbawa.</p>
 <figure><img src="id/01.jpg" width="1280" height="720" loading="lazy" alt="Tampilan awal">
 <ol class="marks"><li><b>1</b><span>Pilih file Excel, CSV, atau SPSS Anda sendiri atau file latihan.</span></li><li><b>2</b><span>Atau mulai dari contoh yang sudah jadi.</span></li><li><b>3</b><span>Ganti bahasa kapan saja.</span></li></ol></figure>
 </section>
@@ -94,7 +99,7 @@ cd SimpulSEM-linux-x64
        <p>Setelah file dibuka, SimpulSEM menampilkan apa yang terbaca. Pada file latihan, −99 berarti "tidak menjawab". Tekan <b>Ya, jadikan missing value</b>.</p>
        <p>Jawabannya berupa kata? Lihat <a href="#step-23">langkah 23</a>.</p>
 <figure><img src="id/02.jpg" width="1280" height="720" loading="lazy" alt="Pemeriksaan data">
-<ol class="marks"><li><b>1</b><span>Cocokkan jumlah responden dan kolom.</span></li><li><b>2</b><span>Tentukan apakah angka yang janggal berarti "tidak menjawab".</span></li><li><b>3</b><span>Pastikan Min dan Max sesuai skala Anda, misalnya 1 sampai 7.</span></li><li><b>4</b><span>Kolom berisi teks, misalnya timestamp, tidak dipakai.</span></li></ol></figure>
+<ol class="marks"><li><b>1</b><span>Cocokkan jumlah responden dan kolom.</span></li><li><b>2</b><span>Tentukan apakah angka yang janggal berarti "tidak menjawab".</span></li><li><b>3</b><span>Kolom berisi teks, misalnya timestamp, tidak dipakai.</span></li><li><b>4</b><span>Pastikan Min dan Max sesuai skala Anda, misalnya 1 sampai 7.</span></li></ol></figure>
 </section>
 <section id="step-10">
 <h3><span>10</span>Buat konstruk</h3>
@@ -144,7 +149,7 @@ cd SimpulSEM-linux-x64
 <section id="step-17">
 <h3><span>17</span>Lalu baca model struktural</h3>
 <p>Pada file latihan, Kualitas → Kepuasan punya koefisien 0,428 dengan confidence interval 95% dari 0,309 sampai 0,542. Interval itu tidak memuat nol, jadi jalurnya signifikan dan positif. f² sebesar 0,242 termasuk effect size sedang.</p>
-       <p>Di bawahnya ada R², indirect effect (mediasi), PLSpredict, dan SRMR. Tabel <strong>Pemeriksaan asumsi</strong> memisahkan yang dapat ditunjukkan data, yang bukan syarat PLS-SEM, dan yang hanya dapat dijawab desain penelitian Anda.</p>
+       <p>Di bawahnya ada R², indirect effect (mediasi), PLSpredict, dan SRMR. Tabel <strong>Pemeriksaan asumsi</strong>, di bagian atas halaman, memisahkan yang dapat ditunjukkan data, yang bukan syarat PLS-SEM, dan yang hanya dapat dijawab desain penelitian Anda.</p>
 <figure><img src="id/10.jpg" width="1280" height="720" loading="lazy" alt="Path coefficients">
 <ol class="marks"><li><b>1</b><span>Koefisien, standard error, p value, interval, f², dan VIF.</span></li><li><b>2</b><span>Copy tabel, lalu paste di Excel atau Word.</span></li></ol></figure>
 </section>
@@ -216,7 +221,7 @@ cd SimpulSEM-linux-x64
 <section id="step-27">
 <h3><span>27</span>Periksa semuanya sekaligus</h3>
 <p>Langkah-langkah berikut memakai file latihan kedua, <a href="survey-2.csv" download>survey-2.csv</a>. Isinya juga buatan dan sengaja memuat kesalahan: satu salah ketik, satu responden yang berhenti di tengah jalan, dan dua orang yang mengirim formulir dua kali.</p>
-       <ol><li>Buka file itu, lalu tekan <b>Ya, jadikan missing value</b> untuk −99.</li><li>Pilih <b>Siapkan data → Periksa semuanya</b>.</li><li>Baca setiap temuan. Tombol di bawahnya membawa Anda ke selnya atau membuka alat yang sesuai.</li></ol>
+       <ol><li>Simpan dulu project pertama Anda (<a href="#step-19">langkah 19</a>), lalu tekan <b>Mulai baru</b>.</li><li>Buka file yang baru, lalu tekan <b>Ya, jadikan missing value</b> untuk −99.</li><li>Pilih <b>Siapkan data → Periksa semuanya</b>.</li><li>Baca setiap temuan. Tombol di bawahnya membawa Anda ke selnya atau membuka alat yang sesuai.</li></ol>
        <p>Temuan itu pertanyaan, belum keputusan. Lihat kuesioner aslinya sebelum mengubah jawaban.</p>
 <figure><img src="id/36.jpg" width="1280" height="720" loading="lazy" alt="Temuan pemeriksaan data">
 <ol class="marks"><li><b>1</b><span>Yang ditemukan dan pada responden mana.</span></li></ol></figure>
@@ -229,7 +234,7 @@ cd SimpulSEM-linux-x64
 </section>
 <section id="step-29">
 <h3><span>29</span>Balik skor pertanyaan negatif</h3>
-<p>Pertanyaan seperti "Saya sering kecewa" berlawanan arah dengan pertanyaan lainnya. Pilih <b>Balik skor</b>, centang pertanyaannya, dan periksa skalanya. Hasilnya kolom baru yang menggantikan kolom asal di model Anda. Semua alat bekerja seperti ini: pilih, lihat pratinjaunya, lalu terapkan.</p>
+<p>Pertanyaan seperti "Saya sering kecewa" berlawanan arah dengan pertanyaan lainnya. Pilih <b>Balik skor</b>, centang pertanyaannya, dan periksa skalanya. Di file latihan kedua, pertanyaan itu SAT4. Hasilnya kolom baru yang menggantikan kolom asal di model Anda. Semua alat bekerja seperti ini: pilih, lihat pratinjaunya, lalu terapkan.</p>
 <figure><img src="id/23.jpg" width="1280" height="720" loading="lazy" alt="Membalik skor">
 <ol class="marks"><li><b>1</b><span>Centang pertanyaan yang bernada negatif.</span></li><li><b>2</b><span>Isi jawaban terendah dan tertinggi yang tertulis di kuesioner.</span></li><li><b>3</b><span>Bandingkan sebelum dan sesudahnya.</span></li><li><b>4</b><span>Terapkan bila sudah benar.</span></li></ol></figure>
 </section>
@@ -271,7 +276,7 @@ cd SimpulSEM-linux-x64
 </section>
 <section id="step-35">
 <h3><span>35</span>Saring responden</h3>
-<ol><li>Pilih <b>Siapkan data → Saring responden</b>.</li><li>Pilih kolom dan syaratnya. Di gambar: Age paling sedikit 20.</li><li>Periksa siapa yang akan dihapus.</li><li>Tulis alasannya, lalu tekan <b>Terapkan</b>. Alasan itu masuk ke laporan Anda.</li></ol>
+<ol><li>Pilih <b>Siapkan data → Saring responden</b>.</li><li>Pilih kolom dan syaratnya. Di gambar: Age paling sedikit 20.</li><li>Periksa siapa yang akan dihapus.</li><li>Gulir ke bawah di kotak dialog, tulis alasannya, lalu tekan <b>Terapkan</b>. Alasan itu masuk ke laporan Anda.</li></ol>
        <p>Responden yang mengosongkan kolom itu juga dihapus.</p>
 <figure><img src="id/41.jpg" width="1280" height="720" loading="lazy" alt="Menyaring responden">
 <ol class="marks"><li><b>1</b><span>Syaratnya.</span></li><li><b>2</b><span>Siapa yang akan dihapus.</span></li></ol></figure>
@@ -311,7 +316,7 @@ cd SimpulSEM-linux-x64
 <ol class="marks"><li><b>1</b><span>Daftar unduhannya.</span></li></ol></figure>
 </section>
 <h2 id="part-5" class="part">Hasil lebih rinci dan pengaturan</h2>
-
+<p>Kecuali disebut lain, mulai dari sini semua langkah memakai project dari analisis pertama. Buka lagi dengan <b>Buka project</b>.</p>
 <section id="step-41">
 <h3><span>41</span>Baca pemeriksaan asumsi</h3>
 <p>Pembimbing dan reviewer sering menanyakan normalitas dan asumsi lain. Buka <b>Pemeriksaan asumsi</b> di daftar isi dan baca tabelnya baris demi baris. Tidak semua baris adalah syarat: PLS-SEM, misalnya, tidak memerlukan data berdistribusi normal, sedangkan kebebasan antarresponden ditentukan cara Anda mengambil sampel dan tidak dapat diuji di sini.</p>
@@ -335,7 +340,7 @@ cd SimpulSEM-linux-x64
 <section id="step-44">
 <h3><span>44</span>Baca mediasi</h3>
 <p>Mediasi berarti suatu konstruk memengaruhi konstruk lain lewat konstruk ketiga. Tidak ada yang perlu diaktifkan: semua rute di model dihitung. Untuk menilai jenis mediasinya, tarik juga jalur langsungnya; gambar ini menambahkan Kualitas → Loyalitas.</p>
-       <ol><li>Buka tabel <b>Specific indirect effects</b>. Bila interval suatu rute tidak memuat nol, ada indirect effect.</li><li>Lihat jalur langsungnya di <b>Path coefficients</b>.</li><li>Gabungkan keduanya:<table><tr><th>Indirect effect</th><th>Jalur langsung</th><th>Sebutannya</th></tr><tr><td>signifikan</td><td>tidak signifikan</td><td>indirect-only mediation</td></tr><tr><td>signifikan</td><td>signifikan, searah</td><td>complementary mediation</td></tr><tr><td>signifikan</td><td>signifikan, berlawanan arah</td><td>competitive mediation</td></tr><tr><td>tidak signifikan</td><td>apa pun</td><td>mediasi tidak terlihat</td></tr></table>Kolom terakhir tabel sudah menuliskan sebutannya.</li></ol>
+       <ol><li>Buka tabel <b>Specific indirect effects</b>. Bila interval suatu rute tidak memuat nol, ada indirect effect.</li><li>Lihat jalur langsungnya di <b>Path coefficients</b>.</li><li>Gabungkan keduanya:<table><tr><th>Indirect effect</th><th>Jalur langsung</th><th>Sebutannya</th></tr><tr><td>signifikan</td><td>tidak signifikan</td><td>indirect-only mediation</td></tr><tr><td>signifikan</td><td>signifikan, searah</td><td>complementary mediation</td></tr><tr><td>signifikan</td><td>signifikan, berlawanan arah</td><td>competitive mediation</td></tr><tr><td>tidak signifikan</td><td>apa pun</td><td>mediasi tidak terlihat</td></tr></table>Kolom terakhir tabel sudah menuliskan sebutannya. Tanpa jalur langsung, aplikasi menulis bahwa jenisnya tidak dapat ditentukan.</li></ol>
        <p><b>Total effects</b> menjumlahkan direct effect dan semua indirect effect.</p>
 <figure><img src="id/53.jpg" width="1280" height="720" loading="lazy" alt="Specific indirect effects">
 <ol class="marks"><li><b>1</b><span>Satu baris untuk setiap rute, dengan intervalnya.</span></li></ol></figure>
@@ -343,7 +348,7 @@ cd SimpulSEM-linux-x64
 <section id="step-45">
 <h3><span>45</span>Dapatkah model memprediksi responden baru?</h3>
 <p>R² menggambarkan responden yang sudah Anda punya. <b>PLSpredict</b> dan <b>CVPAT</b> menyusun model dari sebagian responden, lalu memprediksi sisanya. Keduanya selalu dihitung.</p>
-       <ol><li>Di PLSpredict, periksa <b>Q²predict</b>. Di atas nol berarti lebih baik daripada menebak rata-rata.</li><li>Bandingkan <b>RMSE PLS</b> dengan <b>RMSE LM</b> untuk setiap indikator konstruk tujuan utama. Lebih kecil di semua indikator: daya prediksi tinggi. Di sebagian besar: sedang. Di sebagian kecil: rendah.</li><li>Di CVPAT, selisih negatif dengan p value paling besar 0,05 berarti model Anda memprediksi lebih baik daripada pembandingnya. Mengungguli rata-rata indikator adalah syarat minimum; mengungguli model linear lebih kuat.</li></ol>
+       <ol><li>Di PLSpredict, periksa <b>Q²predict</b>. Di atas nol berarti lebih baik daripada menebak rata-rata.</li><li>Bandingkan <b>RMSE PLS</b> dengan <b>RMSE LM</b> untuk setiap indikator konstruk tujuan utama. Hitung hanya indikator dengan Q²predict di atas nol. Lebih kecil di semua indikator: daya prediksi tinggi. Di separuh atau lebih: sedang. Di kurang dari separuh: rendah. Tidak satu pun: lebih lemah daripada regresi linear.</li><li>Di CVPAT, selisih negatif dengan p value paling besar 0,05 berarti model Anda memprediksi lebih baik daripada pembandingnya. Mengungguli rata-rata indikator adalah syarat minimum; mengungguli model linear lebih kuat.</li></ol>
 <figure><img src="id/54.jpg" width="1280" height="720" loading="lazy" alt="PLSpredict dan CVPAT">
 <ol class="marks"><li><b>1</b><span>Error prediksi untuk setiap indikator.</span></li><li><b>2</b><span>Uji terhadap pembandingnya.</span></li></ol></figure>
 </section>
@@ -353,7 +358,7 @@ cd SimpulSEM-linux-x64
        <table><tr><th>Pengaturan</th><th>Arti</th></tr>
        <tr><td>Weighting scheme</td><td>Cara menimbang konstruk yang bertetangga saat skor dihitung. Path disarankan; perbedaannya biasanya kecil.</td></tr>
        <tr><td>Missing values</td><td>Mean replacement mempertahankan semua responden. Casewise deletion membuang siapa pun yang punya jawaban kosong di model.</td></tr>
-       <tr><td>Confidence level</td><td>95% adalah yang lazim: jalur signifikan bila p paling besar 0,05.</td></tr>
+       <tr><td>Confidence level</td><td>95% adalah yang lazim: jalur signifikan bila interval 95%-nya tidak memuat nol. p value biasanya sejalan, tetapi dapat sedikit berbeda; ikuti intervalnya.</td></tr>
        <tr><td>Random seed</td><td>Angka awal pengacakan. Seed yang sama memberi hasil yang sama; tulis di laporan.</td></tr></table>
 <figure><img src="id/49.jpg" width="1280" height="720" loading="lazy" alt="Pengaturan lanjutan">
 <ol class="marks"><li><b>1</b><span>Pengaturan lanjutannya.</span></li></ol></figure>
@@ -362,15 +367,15 @@ cd SimpulSEM-linux-x64
 <h3><span>47</span>Pakai consistent PLS (PLSc)</h3>
 <p>Jawaban kuesioner mengandung measurement error, yang biasanya membuat jalur tampak lebih lemah daripada sebenarnya. PLSc mengoreksinya. Pakai bila konstruk Anda reflektif dan Anda memandang setiap konstruk sebagai satu faktor bersama di balik indikatornya.</p>
        <ol><li>Di <b>Metode</b>, pilih <b>Consistent PLS (PLSc)</b>.</li><li>Tekan <b>Hitung</b>.</li><li>Bandingkan loading dan jalurnya dengan hasil standar, lalu tulis di laporan metode mana yang dipakai.</li></ol>
-       <p>Pilih metode dari teori, jangan karena salah satunya membuat jalur signifikan. Bila SimpulSEM menyebut solusi tidak layak, lihat "Bila ada masalah".</p>
+       <p>Pilih metode dari teori, jangan karena salah satunya membuat jalur signifikan. Bila SimpulSEM menyebut solusi tidak layak, lihat "Bila ada masalah". IPMA, NCA, dan Gaussian copula memerlukan PLS-SEM standar.</p>
 <figure><img src="id/52.jpg" width="1280" height="720" loading="lazy" alt="Memilih PLSc">
 <ol class="marks"><li><b>1</b><span>Pilih PLSc di sini.</span></li><li><b>2</b><span>Hitung lagi.</span></li></ol></figure>
 </section>
 <h2 id="part-6" class="part">Moderasi, kurva, dan higher-order construct</h2>
-<p>Mulai dari sini semua langkah bersifat opsional. Pilih menurut pertanyaan penelitian, bukan menurut yang tersedia di menu. Bila teorinya tidak menanyakannya, analisis itu tidak perlu dijalankan.</p><figure class="flow"><img src="id/flow-analyses.svg" width="568" height="464" alt="Gambar: delapan pertanyaan penelitian dan analisis yang menjawabnya"><figcaption>Langsung ke: <a href="#step-44">44. Baca mediasi</a> · <a href="#step-48">48. Tambah moderasi</a> · <a href="#step-51">51. Tambah dan baca quadratic effect</a> · <a href="#step-54">54. Buat higher-order construct</a> · <a href="#step-56">56. Bandingkan dua kelompok</a> · <a href="#step-60">60. Baca IPMA</a> · <a href="#step-61">61. Cari yang harus ada lebih dulu (NCA)</a> · <a href="#step-64">64. Simpan model pembanding</a></figcaption></figure>
+<p>Mulai dari sini semua langkah bersifat opsional. Pilih menurut pertanyaan penelitian, bukan menurut yang tersedia di menu. Bila teorinya tidak menanyakannya, analisis itu tidak perlu dijalankan.</p><figure class="flow"><div><img src="id/flow-analyses.svg" width="568" height="464" alt="Gambar: delapan pertanyaan penelitian dan analisis yang menjawabnya"></div><figcaption>Langsung ke: <a href="#step-44">44. Baca mediasi</a> · <a href="#step-48">48. Tambah moderasi</a> · <a href="#step-51">51. Tambah dan baca quadratic effect</a> · <a href="#step-54">54. Buat higher-order construct</a> · <a href="#step-56">56. Bandingkan dua kelompok</a> · <a href="#step-60">60. Baca IPMA</a> · <a href="#step-61">61. Cari yang harus ada lebih dulu (NCA)</a> · <a href="#step-64">64. Simpan model pembanding</a></figcaption></figure>
 <section id="step-48">
 <h3><span>48</span>Tambah moderasi</h3>
-<p>Moderasi berarti kuat-lemahnya suatu hubungan bergantung pada konstruk lain. Klik jalurnya, buka <b>Tambah moderasi atau quadratic effect</b>, dan pilih moderatornya. SimpulSEM juga menambahkan jalur dari moderator ke konstruk tujuan karena keduanya diperlukan. Tekan <b>Hitung</b> lagi.</p>
+<p>Moderasi berarti kuat-lemahnya suatu hubungan bergantung pada konstruk lain. Klik jalurnya, buka <b>Tambah moderasi atau quadratic effect</b>, dan pilih moderatornya. SimpulSEM juga menambahkan jalur dari moderator ke konstruk tujuan karena keduanya diperlukan. Tekan <b>Hitung ulang</b>; tombol Hitung berganti nama setelah ada hasil.</p>
        <p>Untuk hubungan yang melengkung, pilih <b>Quadratic effect</b> di daftar yang sama.</p>
 <figure><img src="id/13.jpg" width="1280" height="720" loading="lazy" alt="Jalur terpilih dengan daftar moderasi">
 <ol class="marks"><li><b>1</b><span>Klik jalur yang kekuatannya mungkin berubah.</span></li><li><b>2</b><span>Pilih moderatornya.</span></li></ol></figure>
@@ -397,7 +402,7 @@ cd SimpulSEM-linux-x64
 </section>
 <section id="step-52">
 <h3><span>52</span>Tambah moderator kedua</h3>
-<p>Interaksi tiga arah menanyakan apakah suatu moderasi juga bergantung pada konstruk lain. Tambahkan dulu moderasinya. Lalu klik panah ungunya, buka <b>Tambah moderator kedua</b>, dan pilih konstruknya. SimpulSEM ikut menambahkan jalur dan interaksi dua arah yang diperlukan.</p>
+<p>Interaksi tiga arah menanyakan apakah suatu moderasi juga bergantung pada konstruk lain. Tambahkan dulu moderasinya. Pada file latihan, klik jalur Kepuasan → Loyalitas dan pilih <b>Dimoderasi oleh Kualitas</b>. Lalu klik panah ungu yang baru, buka <b>Tambah moderator kedua</b>, dan pilih Citra. SimpulSEM ikut menambahkan jalur dan interaksi dua arah yang diperlukan. Bila pilihan itu tidak muncul, tidak ada konstruk lain yang dapat menjadi moderator di jalur tersebut.</p>
        <p>Pakai hanya bila teori Anda memperkirakannya. Pengaruh seperti ini biasanya kecil, jadi respondennya harus banyak; hasil perhitungan memberi peringatan bila sampelnya terlalu kecil.</p>
 <figure><img src="id/30.jpg" width="1280" height="720" loading="lazy" alt="Moderasi yang dipilih">
 <ol class="marks"><li><b>1</b><span>Klik panah moderasinya.</span></li><li><b>2</b><span>Pilih moderator kedua.</span></li></ol></figure>
@@ -410,7 +415,7 @@ cd SimpulSEM-linux-x64
 </section>
 <section id="step-54">
 <h3><span>54</span>Buat higher-order construct</h3>
-<p>Higher-order construct adalah konsep luas yang terdiri atas beberapa konstruk. Buat dulu komponennya. Kemudian buka <b>Higher-order construct</b> di bagian Jalur, centang komponennya, dan isi namanya. Tekan <b>Gabungkan</b>. Jalur komponen dipindahkan ke konstruk baru itu.</p>
+<p>Higher-order construct adalah konsep luas yang terdiri atas beberapa konstruk. Buat dulu komponennya. Kemudian buka <b>Higher-order construct</b> di bagian Jalur, centang komponennya, dan isi namanya. Tekan <b>Gabungkan</b>. Jalur komponen dipindahkan ke konstruk baru itu. Moderasi yang memakai dua komponen sekaligus tidak ikut, jadi buat lagi bila masih diperlukan.</p>
 <figure><img src="id/15.jpg" width="1280" height="720" loading="lazy" alt="Formulir higher-order construct">
 <ol class="marks"><li><b>1</b><span>Centang paling sedikit dua komponen.</span></li><li><b>2</b><span>Isi nama konsep luasnya.</span></li><li><b>3</b><span>Tekan Gabungkan.</span></li></ol></figure>
 </section>
@@ -438,7 +443,7 @@ cd SimpulSEM-linux-x64
 </section>
 <section id="step-58">
 <h3><span>58</span>Bandingkan tiga sampai lima kelompok</h3>
-<p>Bila kolom Anda memuat lebih dari dua kelompok, centang kelompok lainnya di bawah dua yang pertama, atau tekan <b>Pilih semua kelompok</b>. File latihan hanya punya dua kelas, jadi gambar ini memakai salinannya dengan sebagian responden dipindahkan ke kelas C.</p>
+<p>Bila kolom Anda memuat lebih dari dua kelompok, centang kelompok lainnya di bawah dua yang pertama, atau tekan <b>Pilih semua kelompok</b>. Untuk mencobanya, pakai file latihan kedua, <a href="survey-2.csv" download>survey-2.csv</a>, yang punya tiga kelas. Gambar ini memakai salinan file pertama dengan sebagian responden dipindahkan ke kelas C, jadi angka Anda akan berbeda.</p>
 <figure><img src="id/34.jpg" width="1280" height="720" loading="lazy" alt="Memilih tiga kelompok">
 <ol class="marks"><li><b>1</b><span>Dua kelompok pertama.</span></li><li><b>2</b><span>Kelompok lainnya.</span></li></ol></figure>
 </section>
@@ -450,7 +455,8 @@ cd SimpulSEM-linux-x64
 </section>
 <section id="step-60">
 <h3><span>60</span>Baca IPMA</h3>
-<p>Setiap titik adalah konstruk yang menuju konstruk tujuan. Makin ke kanan makin penting, makin ke atas makin baik performance-nya. Konstruk di sudut berwarna lebih penting dari rata-rata tetapi performance-nya di bawah rata-rata, jadi bahaslah lebih dulu. Peta ini menunjukkan hubungan di data Anda, bukan jaminan hasil suatu tindakan.</p>
+<p>Nyalakan dulu IPMA di <b>Analisis tambahan</b> dengan memilih skala jawaban (<a href="#step-56">langkah 56</a>).</p>
+       <p>Setiap titik adalah konstruk yang menuju konstruk tujuan. Makin ke kanan makin penting, makin ke atas makin baik performance-nya. Konstruk di sudut berwarna lebih penting dari rata-rata tetapi performance-nya di bawah rata-rata, jadi bahaslah lebih dulu. Peta ini menunjukkan hubungan di data Anda, bukan jaminan hasil suatu tindakan.</p>
 <figure><img src="id/19.jpg" width="1280" height="720" loading="lazy" alt="Importance-performance map">
 <ol class="marks"><li><b>1</b><span>Peta untuk satu konstruk tujuan.</span></li></ol></figure>
 </section>
@@ -464,7 +470,7 @@ cd SimpulSEM-linux-x64
 <section id="step-62">
 <h3><span>62</span>Baca bottleneck table (NCA)</h3>
 <p>Grafik NCA menunjukkan apakah suatu syarat harus ada. Bottleneck table menunjukkan seberapa banyak yang diperlukan.</p>
-       <ol><li>Lihat dulu effect size dan p value di tabel NCA. Pedoman yang lazim: suatu kondisi harus ada bila effect size-nya paling sedikit 0,10, p paling besar 0,05, dan teori mendukungnya.</li><li>Di tabel <b>tingkat yang diperlukan</b>, setiap kolom adalah sasaran, dari 0% sampai 100% rentang di data Anda. Pilih satu kolom, lalu baca ke bawah: setiap baris menunjukkan tingkat yang harus dicapai kondisi itu. Tanda strip berarti tidak ada batas minimum.</li><li>Tabel kedua menunjukkan persentase responden yang masih di bawah tingkat itu.</li></ol>
+       <ol><li>Lihat dulu effect size dan p value di tabel NCA. Pedoman yang lazim: suatu kondisi harus ada bila effect size-nya paling sedikit 0,10, p di bawah 0,05, dan teori mendukungnya.</li><li>Di tabel <b>tingkat yang diperlukan</b>, setiap kolom adalah sasaran, dari 0% sampai 100% rentang di data Anda. Pilih satu kolom, lalu baca ke bawah: setiap baris menunjukkan tingkat yang harus dicapai kondisi itu. Tanda strip berarti tidak ada batas minimum.</li><li>Tabel kedua menunjukkan persentase responden yang masih di bawah tingkat itu.</li></ol>
 <figure><img src="id/59.jpg" width="1280" height="720" loading="lazy" alt="Bottleneck table">
 <ol class="marks"><li><b>1</b><span>Tingkat yang diperlukan untuk setiap sasaran.</span></li><li><b>2</b><span>Responden yang masih di bawahnya.</span></li></ol></figure>
 </section>
@@ -482,7 +488,7 @@ cd SimpulSEM-linux-x64
 </section>
 <section id="step-65">
 <h3><span>65</span>Baca perbandingan modelnya</h3>
-<p><b>BIC</b> menimbang besarnya varians yang dijelaskan dengan banyaknya prediktor; makin kecil makin baik. Bobot di sampingnya menunjukkan seberapa kuat data mendukung setiap model di antara yang dibandingkan. <b>CVPAT</b> menguji model mana yang lebih baik memprediksi responden baru. Keduanya tidak dapat menunjukkan model mana yang benar, jadi pilih modelnya dari teori sebelum melihat hasil.</p>
+<p><b>BIC</b> menimbang besarnya varians yang dijelaskan dengan banyaknya prediktor; makin kecil makin baik. Selisih di bawah 2 terlalu kecil untuk memilih. Kolom <b>Akaike weight</b> menunjukkan seberapa kuat data mendukung setiap model di antara yang dibandingkan. <b>CVPAT</b> menguji model mana yang lebih baik memprediksi responden baru. Keduanya tidak dapat menunjukkan model mana yang benar, jadi pilih modelnya dari teori sebelum melihat hasil.</p>
 <figure><img src="id/33.jpg" width="1280" height="720" loading="lazy" alt="Perbandingan model">
 <ol class="marks"><li><b>1</b><span>BIC dan bobot setiap model.</span></li></ol></figure>
 </section>
@@ -501,7 +507,7 @@ cd SimpulSEM-linux-x64
 <p>Paket ini diperlukan bila Anda bekerja dengan R, atau ingin menjalankan R script dan laporan Quarto yang diberikan aplikasi.</p>
        <ol><li>Pasang <a href="https://cran.r-project.org/">R</a> 4.1 atau lebih baru. RStudio memudahkan, tetapi tidak wajib.</li>
        <li>Di R, jalankan:<pre>install.packages("remotes")
-remotes::install_github("madsyair/simpulsem")</pre></li>
+remotes::install_github("madsyair/simpulsem@v0.5.3")</pre></li>
        <li>Untuk memeriksa hasil dengan paket lain, jalankan juga:<pre>install.packages(c("cSEM", "seminr"))</pre></li>
        <li>Uji pemasangannya. Seharusnya muncul tabel dengan satu baris per jalur:<pre>library(simpulsem)
 set_language("id")
@@ -516,6 +522,7 @@ hasil$answers</pre></li></ol>
        <li>Buka <code>analysis.R</code> di RStudio, lalu arahkan working directory ke foldernya (<b>Session → Set Working Directory → To Source File Location</b>).</li>
        <li>Jalankan script dari atas ke bawah. Persiapan data, model, dan analisis diulang dengan random seed yang sama, jadi angkanya seharusnya sama dengan di layar.</li>
        <li>Bagian terakhir membandingkan hasilnya dengan paket cSEM.</li></ol>
+       <p><code>data.csv</code> di folder itu dibuat untuk R dan menyimpan setiap jawaban persis seperti aslinya. Bila project-nya berasal dari orang lain, jangan membukanya di Excel: jawaban yang diawali = akan dijalankan sebagai formula. Untuk melihat datanya, simpan data yang sudah siap dari aplikasi.</p>
 
 </section>
 <section id="step-69">
@@ -550,7 +557,7 @@ hasil$tables$paths</pre>
 <section id="step-71">
 <h3><span>71</span>Untuk dosen dan staf TI: pasang di server kampus</h3>
 <p>Alamat kampus membantu bila satu kelas membuka aplikasi bersamaan.</p>
-       <ol><li>Di komputer yang punya Git dan Node.js 22 atau lebih baru, jalankan:<pre>git clone https://github.com/madsyair/simpulsem
+       <ol><li>Di komputer yang punya Git dan Node.js 22 atau lebih baru, jalankan:<pre>git clone --branch v0.5.3 https://github.com/madsyair/simpulsem
 cd simpulsem
 npm ci
 npm run build</pre></li>
