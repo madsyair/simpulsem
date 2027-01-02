@@ -24,6 +24,7 @@ node harness/alat/periksa.mjs            # gerbang cepat: lint, uji R, uji JS, r
 node harness/alat/periksa.mjs --lengkap  # ditambah R CMD check dan laporan
 node --test --test-name-pattern="NCA" e2e/app.test.mjs   # satu uji browser (rakit dahulu)
 npm run manual                           # manual dan screenshot dua bahasa, lalu npm run build
+sh scripts/manual-flows.sh                # gambar alur manual dari TikZ
 Rscript harness/alat/identik.R ../simpulsem-lama .       # angka versi lama tidak berubah
 Rscript harness/alat/cocokkan-smartpls.R ../bahan        # dibandingkan dengan file hasil SmartPLS
 ```
@@ -67,3 +68,5 @@ Chrome sendiri dapat dipakai lewat `SIMPULSEM_CHROME=/path/ke/chrome`. Uji deskt
 ## Bahan luar
 
 File SmartPLS milik pengguna ada di folder `bahan/` di sebelah repo. Lisensinya tidak disebut: pakai untuk membandingkan saja, **jangan disalin ke repo**. Angka hasil bacanya boleh menjadi acuan uji.
+
+Aturan pemilik proyek (2027-01-02): data tanpa lisensi terbuka, termasuk data reputasi perusahaan, hanya untuk uji coba dan evaluasi; laporan boleh memakainya. Jangan disebarkan ulang dan jangan dipakai di manual, bantuan, contoh fungsi, atau aplikasi: di sana pakai data simulasi. Daftar sumber dan lisensinya di `DATA.md`; dijaga `tests/js/data.test.mjs`.

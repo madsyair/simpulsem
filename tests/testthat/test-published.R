@@ -94,12 +94,16 @@ simple_reputation <- function(moderated = FALSE) {
 }
 
 test_that("F-01: skor konstruk sama dengan CRP_dataset_std.csv dari pls-sem.net", {
-  # Semua 336 baris sudah dicocokkan (selisih terbesar 6e-10); di sini tiga baris pertama. File itu membakukan dengan pembagi n.
+  # Semua 336 baris dicocokkan oleh alat cocokkan-smartpls.R (selisih terbesar 6e-10). Datanya tidak boleh disebarkan
+  # ulang (DATA.md), jadi di sini hanya ringkasan file itu: korelasi, momen ketiga, dan momen keempat.
+  # File itu membakukan dengan pembagi n.
   scores <- construct_scores(estimate_pls(reputation()$data, simple_reputation(), missing = "casewise"))
   expect_identical(nrow(scores), 336L)
-  published <- rbind(c(-0.400551731, -1.570770026, -0.375374408, -1.164809961), c(1.068070125, 1.034623136, 1.317589366, 1.166567857),
-                     c(-1.066587296, 0.36641764, 0.471107479, 0.724694324))
-  expect_equal(unname(scores[1:3, c("COMP", "LIKE", "CUSA", "CUSL")] * sqrt(336 / 335)), published, tolerance = 1e-8)
+  scores <- unname(scores[, c("COMP", "LIKE", "CUSA", "CUSL")]) * sqrt(336 / 335)
+  correlations <- c(0.646063867949, 0.431945595757, 0.449536663653, 0.531315608379, 0.611890591332, 0.691985349963)
+  expect_equal(stats::cor(scores)[lower.tri(diag(4))], correlations, tolerance = 1e-8)
+  expect_equal(colMeans(scores^3), c(-0.447145548300, -0.275952770445, -0.769246249381, -1.005031775446), tolerance = 1e-8)
+  expect_equal(colMeans(scores^4), c(2.73021531053, 2.36197898725, 3.72932298598, 3.57073346269), tolerance = 1e-8)
 })
 
 test_that("F-09: koefisien, standard error, dan simple slopes sama dengan contoh SmartPLS 3", {

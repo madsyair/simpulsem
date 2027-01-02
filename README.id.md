@@ -15,7 +15,7 @@ Semua perhitungan berlangsung di browser Anda dengan R versi WebAssembly. Data t
 3. Kelompokkan indikator menjadi konstruk, lalu hubungkan konstruk sesuai hipotesis.
 4. Tekan **Hitung**, lalu baca hasil dari atas ke bawah: pengukuran dahulu, baru hubungan antarkonstruk.
 
-**[Manual langkah demi langkah dengan screenshot](https://madsyair.github.io/simpulsem/manual/id.html)**
+**[Manual langkah demi langkah dengan screenshot, dari instalasi sampai laporan](https://madsyair.github.io/simpulsem/manual/id.html)**
 
 Jawaban teks seperti "Sangat setuju" atau singkatan Anda sendiri dapat diubah menjadi angka di aplikasi.
 
@@ -118,3 +118,5 @@ Copy isi `dist/` ke web server apa pun yang memakai HTTPS. Server hanya membagik
 ## Lisensi
 
 GPL-3 atau lebih baru. Algoritma inti dikembangkan dari [PLS Studio](https://github.com/Nicholas-Martin007/R-SEM-PLS) karya Nicholas Martin (GPL-3). Aplikasi menyertakan [WebR](https://docs.r-wasm.org/webr/) dan R. SimpulSEM tidak berafiliasi dengan SmartPLS GmbH.
+
+Data latihan di aplikasi dan manual adalah data simulasi. Data reputasi perusahaan dari Hair dkk. (2022) hanya dipakai untuk menguji dan mengevaluasi engine, lewat package R seminr, dan tidak disebarkan di sini. Satu file uji SPSS berasal dari [ReadStat](https://github.com/WizardMac/ReadStat) (MIT). Sumber dan ketentuannya: [DATA.md](DATA.md).

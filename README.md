@@ -17,7 +17,7 @@ All computation happens on your device, using R compiled to WebAssembly. Your da
 3. Group indicators into constructs and connect the constructs according to your hypotheses.
 4. Press **Calculate** and read the results from top to bottom: measurement first, then the relationships.
 
-**[Step-by-step manual with screenshots](https://madsyair.github.io/simpulsem/manual/en.html)**
+**[Step-by-step manual with screenshots, from installation to report](https://madsyair.github.io/simpulsem/manual/en.html)**
 
 Text answers such as "Strongly agree" or your own abbreviations can be turned into numbers in the app.
 
@@ -119,3 +119,5 @@ Copy the contents of `dist/` to any HTTPS web server. The server only hands out 
 ## License
 
 GPL-3 or later. The core algorithm was developed from [PLS Studio](https://github.com/Nicholas-Martin007/R-SEM-PLS) by Nicholas Martin (GPL-3). The app bundles [WebR](https://docs.r-wasm.org/webr/) and R. SimpulSEM is not affiliated with SmartPLS GmbH.
+
+The practice data in the app and the manual are simulated. The corporate reputation data of Hair et al. (2022) are used only to test and evaluate the engine, through the R package seminr, and are not distributed here. One SPSS test file comes from [ReadStat](https://github.com/WizardMac/ReadStat) (MIT). Sources and terms: [DATA.md](DATA.md) (in Indonesian).
