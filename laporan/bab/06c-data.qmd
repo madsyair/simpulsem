@@ -10,9 +10,9 @@ Karena itu, aplikasi menyimpan resepnya. Isi asli file tidak pernah diubah. Seti
 
 ![Isi asli tetap 55. Data untuk model lahir dari langkah yang dijalankan berurutan, dan langkah yang sama ditulis sebagai R script.](gambar/riwayat){#fig-riwayat width=100%}
 
-Mengulang semua langkah setiap kali satu sel disunting terdengar boros. Hasil setiap langkah karena itu diingat selama masukannya sama, sehingga menambah langkah kesepuluh hanya menjalankan langkah kesepuluh. Kolom yang tidak berubah juga dipakai bersama, tidak disalin. Inti pengulangannya ada pada [Algoritma](#alg-replay).
+Mengulang semua langkah setiap kali satu sel disunting terdengar boros. Hasil setiap langkah karena itu diingat selama masukannya sama sehingga menambah langkah kesepuluh hanya menjalankan langkah kesepuluh. Kolom yang tidak berubah juga dipakai bersama, tidak disalin. Inti pengulangannya ada pada [Algoritma](#algo-replay).
 
-::: {.algoritma #alg-replay judul="Menjalankan riwayat langkah"}
+::: {.algoritma #algo-replay judul="Menjalankan riwayat langkah"}
 **Masukan**: isi asli, kode missing value, dan daftar langkah.
 
 **Keluaran**: tabel akhir, atau nomor langkah yang gagal beserta alasannya.
@@ -53,7 +53,7 @@ kode("R/prepare.R", "reverse_score")
 
 Kolom asalnya tidak ditimpa. Hasilnya kolom baru, dan di model kolom asal digantikan hasilnya secara otomatis. Membalik kolom yang sudah hasil pembalikan ditolak, sebab pembalikan kedua hanya mengembalikan skor semula.
 
-Setiap kolom juga punya keterangan atau *metadata*: nama, bunyi pertanyaan, tipe data, peran, skala pengukuran, batas skala, label nilai, dan kode missing value (@fig-variabel). Tipe data dan skala pengukuran dipisahkan karena menjawab hal yang berbeda. Kode 1 dan 2 untuk jenis kelamin bertipe angka, tetapi skalanya nominal, sehingga rata-ratanya tidak bermakna.
+Setiap kolom juga punya keterangan atau *metadata*: nama, bunyi pertanyaan, tipe data, peran, skala pengukuran, batas skala, label nilai, dan kode missing value (@fig-variabel). Tipe data dan skala pengukuran dipisahkan karena menjawab hal yang berbeda. Kode 1 dan 2 untuk jenis kelamin bertipe angka, tetapi skalanya nominal sehingga rata-ratanya tidak bermakna.
 
 ![Tabel Variabel. Tanda tanya berarti tebakan aplikasi dari isi kolom, yang menunggu keputusan pengguna.](layar/13-variabel.png){#fig-variabel width=100%}
 
@@ -111,11 +111,11 @@ Menyembunyikan satu kolom ternyata jauh lebih sulit daripada kedengarannya. Dala
 
 - langkah sunting yang mencatat nilai lama dan baru;
 - kolom salinan hasil ubah kode;
-- kolom yang diganti nama dari "Nama" menjadi "Responden", sehingga tidak lagi dikenali;
+- kolom yang diganti nama dari "Nama" menjadi "Responden" sehingga tidak lagi dikenali;
 - kolom e-mail yang semua selnya dikosongkan, padahal isi aslinya masih ikut tersimpan;
 - paket analisis yang dibuat sebelum kolomnya dinyatakan sebagai identitas.
 
-Perbaikannya mengubah pendekatan. Data yang dibagikan tidak lagi dibuat dengan membuang bagian yang diketahui, tetapi disusun ulang dari langkah yang benar-benar berlaku. Penghapusan berdasarkan nama ditulis ulang menjadi daftar nomor responden. Status identitas dikunci sejak pertama kali dikenali, dan hanya pengguna yang dapat mencabutnya. Pengenalannya tetap tebakan: kolom identitas bernama tidak lazim dan berisi teks bebas dapat lolos, sehingga pengguna tetap perlu memeriksa.
+Perbaikannya mengubah pendekatan. Data yang dibagikan tidak lagi dibuat dengan membuang bagian yang diketahui, tetapi disusun ulang dari langkah yang benar-benar berlaku. Penghapusan berdasarkan nama ditulis ulang menjadi daftar nomor responden. Status identitas dikunci sejak pertama kali dikenali, dan hanya pengguna yang dapat mencabutnya. Pengenalannya tetap tebakan: kolom identitas bernama tidak lazim dan berisi teks bebas dapat lolos sehingga pengguna tetap perlu memeriksa.
 
 ## File dari tempat lain {#sec-file-lain}
 
@@ -127,7 +127,7 @@ Menambah kolom menurut urutan baris adalah kesalahan yang paling berbahaya, kare
 
 ![Dialog gabung file menyebut akibatnya sebelum diterapkan.](layar/19-gabung.png){#fig-gabung width=100%}
 
-Menambah baris punya jebakan lain. Bila kelas A sudah dibalik skornya, kelas B harus dibalik juga. Maka responden baru dimasukkan di awal riwayat, sebelum semua langkah lain, sehingga setiap langkah berlaku untuk semua orang. Kedua alat ditulis ke R script dan file tambahannya ikut di dalam paket unduhan.
+Menambah baris punya jebakan lain. Bila kelas A sudah dibalik skornya, kelas B harus dibalik juga. Maka responden baru dimasukkan di awal riwayat, sebelum semua langkah lain sehingga setiap langkah berlaku untuk semua orang. Kedua alat ditulis ke R script dan file tambahannya ikut di dalam paket unduhan.
 
 ## Format file sendiri {#sec-format-file}
 
@@ -144,7 +144,7 @@ Sejak versi 0.4, aplikasi memakai dua format file. Keduanya arsip ZIP, seperti `
 
 Alasannya umur simpan. Bila SimpulSEM kelak tidak ada lagi, data dan modelnya tetap dapat dibaca dengan program pembuka ZIP dan penyunting teks. Setiap file di dalam arsip membawa nilai pemeriksa (CRC-32), jadi file yang rusak ditolak, bukan dibaca sebagian. Isi arsip diperlakukan sebagai masukan yang tidak dapat dipercaya: bentuk setiap langkah diperiksa, dan teks dari file tidak dapat menyisipkan kode ke R script.
 
-Hasil analisis dapat diunduh sebagai paket berisi R script, data, dan laporan dalam bentuk Quarto [@quarto] serta R Markdown. Laporan itu menghitung ulang semuanya ketika dirender, sehingga angka di dalamnya tidak dapat berbeda dari kodenya.
+Hasil analisis dapat diunduh sebagai paket berisi R script, data, dan laporan dalam bentuk Quarto [@quarto] serta R Markdown. Laporan itu menghitung ulang semuanya ketika dirender sehingga angka di dalamnya tidak dapat berbeda dari kodenya.
 
 ## Batas {#sec-data-batas}
 

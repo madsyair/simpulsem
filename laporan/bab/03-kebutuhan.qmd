@@ -48,7 +48,7 @@ Kelompok ketiga (@tbl-fr-lanjut) berisi analisis lanjut yang ditambahkan pada ve
 
 : Kebutuhan analisis lanjut {#tbl-fr-lanjut}
 
-Kelompok terakhir (@tbl-fr-luaran) menyangkut keluaran dan cara aplikasi dijalankan. FR-012 sampai FR-016 dan FR-020 merupakan permintaan langsung pemilik proyek. Untuk FR-020, susunan engine juga dijaga uji otomatis (`test-architecture.R`): setiap file hanya boleh memakai lapisannya sendiri atau lapisan di bawahnya, sehingga perubahan di lapisan atas tidak merembet ke inti hitung. Rinciannya dibahas di @sec-modularitas.
+Kelompok terakhir (@tbl-fr-luaran) menyangkut keluaran dan cara aplikasi dijalankan. FR-012 sampai FR-016 dan FR-020 merupakan permintaan langsung pemilik proyek. Untuk FR-020, susunan engine juga dijaga uji otomatis (`test-architecture.R`): setiap file hanya boleh memakai lapisannya sendiri atau lapisan di bawahnya sehingga perubahan di lapisan atas tidak merembet ke inti hitung. Rinciannya dibahas di @sec-modularitas.
 
 | ID | Kebutuhan | Kriteria penerimaan |
 |------|-----------------|------------------------|
@@ -114,9 +114,9 @@ Aplikasi menerima file `.csv`, `.txt`, `.tsv`, `.xlsx`, `.sav`, atau `.zsav` ber
 
 Kolom indikator harus berupa angka. Jawaban Likert yang dikenali diubah menjadi angka secara otomatis, sedangkan jawaban teks lain diberi angka oleh pengguna lewat dialog. Jawaban kosong boleh berupa sel kosong atau kode yang disebutkan pengguna, lalu ditangani dengan *mean replacement* atau *casewise deletion*. Engine menolak data dengan responden terpakai kurang dari 10, indikator tanpa nilai, atau indikator yang jawabannya sama untuk semua responden. Batas itu hanya syarat agar perhitungan dapat dijalankan; kecukupan ukuran sampel dinilai terpisah di hasil analisis.
 
-Untuk perbandingan kelompok diperlukan satu kolom tambahan berisi teks atau angka, dengan 2 sampai 12 kelompok berbeda. Pengguna memilih dua di antaranya. IPMA memerlukan skala jawaban, misalnya 1 sampai 7, skala setiap kolom dari tabel Variabel, atau batas yang diambil dari data.
+Untuk perbandingan kelompok diperlukan satu kolom tambahan berisi teks atau angka, dengan 2 sampai 12 kelompok berbeda. Pengguna memilih dua sampai lima di antaranya. IPMA memerlukan skala jawaban, misalnya 1 sampai 7, skala setiap kolom dari tabel Variabel, atau batas yang diambil dari data.
 
-Demonstrasi dan pengujian memakai data reputasi perusahaan `corp_rep_data` dari paket seminr [@seminr], yang memuat `r h$n` responden. Data ini dipilih karena buku @hair2022 dan dokumentasi SmartPLS memakai kasus yang sama, sehingga angkanya dapat dibandingkan dengan angka terbit.
+Demonstrasi dan pengujian memakai data reputasi perusahaan `corp_rep_data` dari paket seminr [@seminr], yang memuat `r h$n` responden. Data ini dipilih karena buku @hair2022 dan dokumentasi SmartPLS memakai kasus yang sama sehingga angkanya dapat dibandingkan dengan angka terbit. Izin penyebaran ulang data itu tidak dinyatakan oleh pemiliknya. Karena itu, data tersebut hanya dipakai untuk pengujian, evaluasi, dan laporan ini, dan tidak disertakan di aplikasi maupun repositori. Manual dan contoh bawaan memakai data simulasi. Sumber dan lisensi setiap data dicatat di `DATA.md`.
 
 ## Perangkat keras dan perangkat lunak {#sec-perangkat}
 
@@ -130,7 +130,7 @@ Kebutuhan pengguna dibuat serendah mungkin dan bergantung pada bentuk aplikasi y
 
 : Kebutuhan perangkat pengguna {#tbl-perangkat-pengguna}
 
-Aplikasi memakai paling banyak enam pekerja paralel, dan hanya dua bila browser melaporkan memori 4 GB atau kurang. Uji browser otomatis dijalankan pada Chromium. Safari belum diuji, sehingga manual hanya menyarankan Chrome atau Edge. Untuk server kampus, yang diperlukan hanya server web ber-HTTPS yang membagikan isi folder `dist/`.
+Aplikasi memakai paling banyak enam pekerja paralel, dan hanya dua bila browser melaporkan memori 4 GB atau kurang. Uji browser otomatis dijalankan pada Chromium. Safari belum diuji sehingga manual hanya menyarankan Chrome atau Edge. Untuk server kampus, yang diperlukan hanya server web ber-HTTPS yang membagikan isi folder `dist/`.
 
 Kebutuhan pengembang lebih banyak karena mencakup pengujian dan pengemasan (@tbl-perangkat-pengembang). Versi pada tabel mengikuti `DESCRIPTION`, `package.json`, dan alur kerja GitHub.
 

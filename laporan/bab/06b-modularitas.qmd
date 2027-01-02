@@ -18,7 +18,7 @@ ambil <- function(tb, file, kolom) tb[tb$file == file, kolom]
 
 ## Apa gunanya modul {#sec-gagasan-modul}
 
-Misalkan ada 8 analisis, dan hasil setiap analisis harus muncul di 3 tempat: layar, laporan HTML, dan CSV. Bila setiap tempat ditulis khusus untuk setiap analisis, ada 8 × 3 = 24 sambungan. Analisis kesembilan menambah tiga sambungan baru, dan masing-masing dapat terlupa. Sekarang misalkan semua analisis menyerahkan hasil dalam bentuk yang sama. Setiap analisis cukup disambungkan sekali ke bentuk itu, begitu juga setiap tempat, sehingga sambungannya 8 + 3 = 11. Analisis kesembilan hanya menambah satu.
+Misalkan ada 8 analisis, dan hasil setiap analisis harus muncul di 3 tempat: layar, laporan HTML, dan CSV. Bila setiap tempat ditulis khusus untuk setiap analisis, ada 8 × 3 = 24 sambungan. Analisis kesembilan menambah tiga sambungan baru, dan masing-masing dapat terlupa. Sekarang misalkan semua analisis menyerahkan hasil dalam bentuk yang sama. Setiap analisis cukup disambungkan sekali ke bentuk itu, begitu juga setiap tempat sehingga sambungannya 8 + 3 = 11. Analisis kesembilan hanya menambah satu.
 
 Bentuk yang sama itu disebut *kontrak*, dan bagian yang mematuhinya disebut modul. Cara kerjanya mirip stopkontak: lampu dan kipas tidak perlu saling mengenal karena keduanya hanya mengenal colokan. Ada satu hal yang tidak tercakup oleh perumpamaan itu. Stopkontak tidak peduli alat apa yang dipasang, sedangkan kontrak perangkat lunak sering kurang lengkap, lalu orang tergoda membuat jalan pintas. Karena itu, membagi kode menjadi banyak file belum berarti modular. Tiga puluh file yang semuanya saling memanggil sama sulitnya diubah dengan satu file besar.
 
@@ -53,7 +53,7 @@ Kontrak modul analisis ditulis dalam satu fungsi pendek:
 kode("R/modules.R", "module")
 ```
 
-Fungsi ini tidak menghitung apa pun. Gunanya memastikan setiap modul mempunyai tujuh unsur dengan nama yang sama. Unsur yang tidak diisi memakai `none`, fungsi yang mengembalikan daftar kosong, sehingga pemanggil tidak perlu bertanya apakah unsur itu ada. Arti setiap unsur ada pada @tbl-kontrak. Argumen `result` memuat hasil estimasi, bootstrap, prediksi, serta hasil kelompok dan IPMA bila diminta.
+Fungsi ini tidak menghitung apa pun. Gunanya memastikan setiap modul mempunyai tujuh unsur dengan nama yang sama. Unsur yang tidak diisi memakai `none` (fungsi yang mengembalikan daftar kosong) sehingga pemanggil tidak perlu bertanya apakah unsur itu ada. Arti setiap unsur ada pada @tbl-kontrak. Argumen `result` memuat hasil estimasi, bootstrap, prediksi, serta hasil kelompok dan IPMA bila diminta.
 
 | Unsur | Isi | Dipakai oleh |
 |:------|:-----------|:---------|
@@ -86,7 +86,7 @@ Kontrak saja tidak mencegah dua bagian saling bertentangan. Misalkan tabel menan
 kode("R/thresholds.R", "vif_status")
 ```
 
-Tanda di sel tabel dan kalimat temuan sama-sama memanggil `vif_status()`, sehingga mengubah ambang cukup di satu tempat. Prinsip yang sama berlaku untuk bahasa: kedua teks ditulis berdampingan di tempat dipakai (@sec-antarmuka).
+Tanda di sel tabel dan kalimat temuan sama-sama memanggil `vif_status()` sehingga mengubah ambang cukup di satu tempat. Prinsip yang sama berlaku untuk bahasa: kedua teks ditulis berdampingan di tempat dipakai (@sec-antarmuka).
 
 ## Jejak satu analisis: IPMA {#sec-jejak-ipma}
 
@@ -120,7 +120,7 @@ Hasil pemeriksaannya campuran. Untuk tabel dan temuan, janji itu ditepati: tidak
 
 ## Modularitas yang diukur {#sec-ukur-modular}
 
-Arah ketergantungan dapat dihitung, sehingga tidak perlu dipercaya begitu saja. Caranya: daftar semua fungsi yang dibuat setiap file, cari nama-nama itu di file lain, lalu catat siapa memakai siapa. Untuk JavaScript, baris `import` sudah memuat keterangan itu.
+Arah ketergantungan dapat dihitung sehingga tidak perlu dipercaya begitu saja. Caranya: daftar semua fungsi yang dibuat setiap file, cari nama-nama itu di file lain, lalu catat siapa memakai siapa. Untuk JavaScript, baris `import` sudah memuat keterangan itu.
 
 Pengukuran pertama dilakukan pada 1 Januari 2027, setelah kontrak modul dipakai sejak versi 0.2. Hasilnya tidak sesuai dengan anggapan pengembang. ADR-008 mencatat tujuh pemakaian ke arah atas dan satu putaran yang melibatkan 18 file. Salah satunya, `groups.R` di lapisan hitung memakai `complete_settings()` yang saat itu berada di `analysis.R`, jauh di atasnya. Kontraknya ada, tetapi batas antarlapisan hanya berupa kebiasaan, dan kebiasaan tidak memberi tahu ketika dilanggar.
 
@@ -156,7 +156,7 @@ Agar keadaan ini bertahan, pengukuran yang sama dijalankan sebagai uji otomatis 
 potongan("tests/testthat/test-architecture.R", "pemeriksaan arah dan putaran (potongan)", "links <- links[links$from != links$to, ]", "expect_identical(left, character(0))")
 ```
 
-Bagian pertama mencari pemakaian yang naik lapisan dan menyebut nama fungsinya bila ada. Bagian berikutnya melarang modul memakai modul lain dan pemanggilan lewat `simpulsem::`. Bagian terakhir mencari putaran dengan cara yang sama seperti [Algoritma](#alg-dag): buang berulang-ulang file yang tidak memakai file sisa lainnya; bila ada yang tidak dapat dibuang, di situ ada putaran. Aturan yang melarang model berputar ternyata berguna juga untuk kode yang memeriksanya.
+Bagian pertama mencari pemakaian yang naik lapisan dan menyebut nama fungsinya bila ada. Bagian berikutnya melarang modul memakai modul lain dan pemanggilan lewat `simpulsem::`. Bagian terakhir mencari putaran dengan cara yang sama seperti [Algoritma](#algo-dag): buang berulang-ulang file yang tidak memakai file sisa lainnya; bila ada yang tidak dapat dibuang, di situ ada putaran. Aturan yang melarang model berputar ternyata berguna juga untuk kode yang memeriksanya.
 
 ## Jejak kedua: pemeriksaan asumsi {#sec-jejak-asumsi}
 
@@ -176,7 +176,7 @@ kode("R/method.R", "analysis_method")
 kode("R/methods.R", "estimate_model")
 ```
 
-Hasil estimasi kemudian harus dapat menjawab dua permintaan. Permintaan pertama, `refit()`: hitung dirimu lagi pada sampel lain. *Bootstrap*, permutasi, dan PLSpredict hanya memerlukan itu, sehingga ketiganya tidak perlu tahu metode apa yang sedang dipakai. Permintaan kedua, `provides()`: sebutkan apa yang kamu punya. Modul IPMA memerlukan skor konstruk; bila metodenya tidak menyediakan skor, modul itu tidak dipasang. Pertanyaannya bukan "apakah ini PLS", melainkan "apakah ada skor".
+Hasil estimasi kemudian harus dapat menjawab dua permintaan. Permintaan pertama, `refit()`: hitung dirimu lagi pada sampel lain. *Bootstrap*, permutasi, dan PLSpredict hanya memerlukan itu sehingga ketiganya tidak perlu tahu metode apa yang sedang dipakai. Permintaan kedua, `provides()`: sebutkan apa yang kamu punya. Modul IPMA memerlukan skor konstruk; bila metodenya tidak menyediakan skor, modul itu tidak dipasang. Pertanyaannya bukan "apakah ini PLS", melainkan "apakah ada skor".
 
 Di JavaScript, metode membawa daftar menunya, alat kanvas yang berlaku, syarat model, dan kalimat untuk laporan. Halaman tidak lagi memuat menu PLS; menunya dibuat dari daftar itu.
 
@@ -184,7 +184,7 @@ Apakah kontrak ini benar-benar memisahkan? Ada dua cara membantahnya, dan keduan
 
 ## Satu modul seretan {#sec-seretan}
 
-Sebelumnya, setiap tempat yang dapat diseret menangani tetikusnya sendiri. Kode seperti itu sulit dijaga, karena pembatalan dengan Esc atau dukungan layar sentuh harus ditulis berulang-ulang. Sekarang seretan indikator, palet, kolom, dan langkah memakai satu modul, `drag.js` (ADR-011); memindahkan konstruk dan menarik jalur tetap ditangani kanvas. Sumber menyebut apa yang dibawanya, misalnya "indikator QUA1". Sasaran menyebut apa yang diterimanya. Ketika dilepas, sasaran memanggil fungsi yang sama dengan tombol dan formulir, sehingga pemeriksaan model dan Undo tidak ditulis dua kali (@fig-seret).
+Sebelumnya, setiap tempat yang dapat diseret menangani tetikusnya sendiri. Kode seperti itu sulit dijaga, karena pembatalan dengan Esc atau dukungan layar sentuh harus ditulis berulang-ulang. Sekarang seretan indikator, palet, kolom, dan langkah memakai satu modul, `drag.js` (ADR-011); memindahkan konstruk dan menarik jalur tetap ditangani kanvas. Sumber menyebut apa yang dibawanya, misalnya "indikator QUA1". Sasaran menyebut apa yang diterimanya. Ketika dilepas, sasaran memanggil fungsi yang sama dengan tombol dan formulir sehingga pemeriksaan model dan Undo tidak ditulis dua kali (@fig-seret).
 
 ![Indikator QUA1 sedang dibawa ke konstruk. Sasaran yang dapat menerimanya diberi garis tepi.](layar/18-seret.png){#fig-seret width=100%}
 
@@ -254,7 +254,7 @@ Pengguna CB-SEM akan membandingkan hasilnya dengan LISREL atau AMOS. Perbedaan k
 
 : Uji penerimaan yang direncanakan untuk CB-SEM. {#tbl-uji-cbsem}
 
-LISREL dan AMOS berbayar dan tidak dapat dijalankan dalam proyek ini, sehingga pembandingnya keluaran yang sudah diterbitkan. Karena itu, klaim yang kelak boleh dibuat terbatas pada contoh di @tbl-uji-cbsem.
+LISREL dan AMOS berbayar dan tidak dapat dijalankan dalam proyek ini sehingga pembandingnya keluaran yang sudah diterbitkan. Karena itu, klaim yang kelak boleh dibuat terbatas pada contoh di @tbl-uji-cbsem.
 
 ### FIMIX dan pelajaran dari NCA
 
@@ -262,7 +262,7 @@ NCA, *Gaussian copula*, dan FIMIX sudah punya paket R yang dirakit ke WebAssembl
 
 ### Daftar yang belum tersedia
 
-README aplikasi memuat daftar "Not yet", yaitu kemampuan SmartPLS yang belum ada. Daftar seperti itu mudah menjadi tempat janji, jadi setiap butirnya dinilai dengan tiga pertanyaan: apakah rumusnya sudah terbit, apakah ada paket R untuk membandingkan hasilnya, dan mesin mana yang dapat dipakai ulang (ADR-013). Semua butir dapat dikerjakan, tetapi tidak sama beratnya. *Redundancy analysis*, yang sudah selesai pada 0.5.1, hanya memerlukan satu regresi tambahan. PLSc dengan interaksi memerlukan koreksi momen yang lebih sering menghasilkan solusi tidak layak; bila simulasinya menunjukkan galat tipe I di luar 3 sampai 7%, fiturnya ditahan. Hasil simulasi itu, setelah fiturnya selesai pada 0.5.2, ada pada @tbl-tp-taraf. Sebuah butir baru dihapus dari daftar setelah hasilnya cocok dengan pembandingnya dan tinjauannya lolos.
+README aplikasi memuat daftar "Not yet", yaitu kemampuan SmartPLS yang belum ada. Daftar seperti itu mudah menjadi tempat janji, jadi setiap butirnya dinilai dengan tiga pertanyaan: apakah rumusnya sudah terbit, apakah ada paket R untuk membandingkan hasilnya, dan mesin mana yang dapat dipakai ulang (ADR-013). Semua butir dapat dikerjakan, tetapi tidak sama beratnya. *Redundancy analysis*, yang sudah selesai pada 0.5.1, hanya memerlukan satu regresi tambahan. PLSc dengan interaksi memerlukan koreksi momen yang lebih sering menghasilkan solusi tidak layak; bila simulasinya menunjukkan galat tipe I di luar 3 sampai 7%, fiturnya ditahan. Hasil simulasi itu, setelah fiturnya selesai pada 0.5.2, ada pada @tbl-tp-taraf; `r if (any(h$plsc_simulasi$plsc < 3 | h$plsc_simulasi$plsc > 7)) "sebagian keadaannya melewati batas itu sehingga keputusan menahan atau merilis fitur ini menunggu pemilik proyek" else "semua keadaannya berada di dalam batas itu"`. Sebuah butir baru dihapus dari daftar setelah hasilnya cocok dengan pembandingnya dan tinjauannya lolos.
 
 ### Ukuran kegagalan
 

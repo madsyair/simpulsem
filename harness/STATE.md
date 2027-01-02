@@ -43,3 +43,11 @@
 - FIMIX-PLS (0.8.0): data reputasi 336 responden beserta keanggotaan dua kelompok hasil SmartPLS, dapat dipakai sebagai pembanding. Filenya tidak disertakan di repo karena lisensinya tidak disebut.
 - Disetujui masuk 0.5.2 (2027-01-02): index of moderated mediation (F-08 dan F-09; contoh SmartPLS 0,029, p = 0,318) dan BIC beserta Akaike weights untuk membandingkan model (contoh SmartPLS −261,602; −261,603; −245,038).
 
+
+## Keadaan 0.5.2 (2027-01-02, pagi)
+
+- Data tanpa lisensi terbuka hanya untuk uji coba, evaluasi, dan laporan (keputusan pemilik proyek). Daftarnya di `DATA.md`, dijaga `tests/js/data.test.mjs`.
+- Pedoman penggunaan terdiri atas sembilan bagian: instal, analisis pertama (tanpa langkah opsional), simpan dan tata, siapkan data, hasil rinci dan pengaturan, moderasi dan higher-order, analisis tambahan, R, pengelola kampus. Urutannya ada di `parts` (`scripts/manual-text.mjs`); rujukan antarlangkah ditulis `{{nomor gambar}}` supaya nomornya ikut berubah. Tiga gambar alur TikZ ada di `scripts/manual-flows/`, dirakit dengan `sh scripts/manual-flows.sh`. File latihan kedua, `survey-2.csv`, juga simulasi (`scripts/manual-data.mjs`). `tests/js/manual.test.mjs` menolak manual yang melewatkan satu alat atau pengaturan. Sebagian gambar dapat dibuat ulang: `npm run manual -- id data`.
+- Instalasi desktop ditulis dari alur rilis dan README; belum dicoba di Windows, macOS, dan Linux.
+- **Belum diputuskan:** syarat rilis PLSc lanjutan (3 sampai 7%). Dengan 1000 ulangan, dua keadaan melewatinya: interaksi dua arah n = 200, loading 0,8 (7,1%) dan quadratic effect n = 200 (7,4%). PLS biasa pada data yang sama 7,9% dan 7,6%. Delapan keadaan lain 3,1 sampai 6,8%.
+- Laporan: awalan kunci algoritma menjadi `algo-`. Awalan `alg-` diambil alih Quarto sehingga semua algoritma bernomor 21; sekarang dijaga `laporan/periksa.py`.

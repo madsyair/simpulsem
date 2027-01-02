@@ -20,6 +20,7 @@ tp_pair <- h$operator$group_paths
 tp_kecil <- tp_omni[which.min(tp_omni$p), ]
 tp_pasang <- tp_pair[tp_pair$parameter == tp_kecil$parameter, ]
 tp_sim <- h$plsc_simulasi
+tp_luar <- tp_sim$plsc < 3 | tp_sim$plsc > 7
 tp_kel <- h$kelompok_simulasi
 ```
 
@@ -45,7 +46,9 @@ Satu angka tidak selalu cukup. Bila kedua ruas dimoderasi oleh $W$ yang sama, pe
 
 ### Algoritma dan kode
 
-::: {.algoritma #alg-tp-modmed judul="Index of moderated mediation"}
+[Algoritma](#algo-tp-modmed) merangkum langkahnya untuk semua rute.
+
+::: {.algoritma #algo-tp-modmed judul="Index of moderated mediation"}
 **Masukan:** koefisien jalur dan interaksi, $B$ *bootstrap sample*.
 
 **Keluaran:** *index* dan $\omega(-1),\omega(0),\omega(1)$ setiap rute, dengan interval.
@@ -148,7 +151,9 @@ Interaksi antara dua konstruk yang berbeda hanya memerlukan pangkat sampai dua, 
 
 Untuk *higher-order construct* reflektif, komponennya diperlakukan sebagai indikator biasa, lalu dikoreksi dua kali: sekali untuk kesalahan indikator di dalam komponen, sekali untuk komponen sebagai pengukur konstruk di atasnya. Untuk yang formatif, skornya ikut membawa kesalahan komponennya [@vanriel2017]. Prosedur tiga tahap di artikel itu memakai bobot dari skor yang masih bergalat. Hasilnya tepat bila semua komponen sama andalnya, tetapi implementasi terpisah kami menemukan bias bila reliabilitasnya berbeda jauh: jalur yang seharusnya 0,400 dan 0,600 menjadi 0,392 dan 0,588. Karena itu, engine menghitung bobot dari korelasi yang sudah dikoreksi, lalu menyusun ulang skornya dengan bobot tersebut. Pada kedua keadaan hasilnya tepat 0,400 dan 0,600.
 
-::: {.algoritma #alg-tp-plsc judul="PLSc untuk model bertahap"}
+Urutan koreksinya ditulis pada [Algoritma](#algo-tp-plsc).
+
+::: {.algoritma #algo-tp-plsc judul="PLSc untuk model bertahap"}
 **Masukan:** data, model dengan interaksi atau *higher-order construct*.
 
 **Keluaran:** koefisien yang dikoreksi.
@@ -186,7 +191,9 @@ tabel(data.frame(tp_sim$istilah, as.integer(tp_sim$n), tp_sim$loading, ang(tp_si
       c("Istilah", "n", "*Loading*", "PLSc", "PLS biasa"), digit = 1)
 ```
 
-TARAF_TEKS
+Dari `r nrow(tp_sim)` keadaan, `r sum(tp_luar)` berada di luar batas itu: `r paste0(tolower(tp_sim$istilah[tp_luar]), " dengan n = ", tp_sim$n[tp_luar], " (", ang(tp_sim$plsc[tp_luar], 1), "%)", collapse = " dan ")`. Menurut syarat yang ditulis di awal, hasil ini belum lolos.
+
+Seberapa jauh kelebihan itu dapat dipercaya? Persentase dari `r tp_sim$ulangan[1]` ulangan ikut bergoyang. Bila tarafnya tepat 7%, simpangan bakunya sekitar `r ang(100 * sqrt(0.07 * 0.93 / tp_sim$ulangan[1]), 1)` poin, jadi simulasi ini tidak dapat membedakan taraf sedikit di bawah 7% dari sedikit di atasnya. Goyangan yang sama juga berlaku bagi keadaan yang tampak lolos dengan selisih tipis. PLS biasa pada data yang sama menolak `r paste0(ang(tp_sim$pls[tp_luar], 1), "%", collapse = " dan ")`. Di kedua cara itu penolakannya serupa, jadi kelebihannya tidak khas koreksi PLSc. Pada `r max(tp_sim$n)` responden, penolakan PLSc berkisar dari `r ang(min(tp_sim$plsc[tp_sim$n == max(tp_sim$n)]), 1)` sampai `r ang(max(tp_sim$plsc[tp_sim$n == max(tp_sim$n)]), 1)`%. Syaratnya tidak diubah setelah hasil terlihat. Mengulang simulasi dengan ulangan lebih banyak akan mempersempit ketidakpastian itu, tetapi tidak menjamin hasilnya masuk batas.
 
 Dua batas tersisa. Galat konstruk dianggap saling bebas; bila pertanyaan dua konstruk memakai kalimat yang mirip, anggapan itu gagal. Pada sampel kecil atau indikator lemah, korelasi terkoreksi dapat melewati 1. Aplikasi menyebutnya solusi tidak layak dan tidak memotongnya diam-diam.
 
@@ -268,7 +275,7 @@ kode("R/many-groups.R", "omnibus_chunk")
 
 ### Hasil dan bukti
 
-Tiga operator terbesar beranggotakan `r h$ukuran_operator[[1]]`, `r h$ukuran_operator[[2]]`, dan `r h$ukuran_operator[[3]]` responden. Dari `r nrow(tp_omni)` jalur, `r sum(tp_omni$p < 0.05)` memberi *p value* uji menyeluruh di bawah 0,05, dengan yang terkecil pada `r gsub("->", "→", tp_kecil$parameter)` (*p* = `r ang(tp_kecil$p)`). Pasangannya ada pada @tbl-tp-pasang.
+Tiga operator terbesar beranggotakan `r h$ukuran_operator[[1]]`, `r h$ukuran_operator[[2]]`, dan `r h$ukuran_operator[[3]]` responden. Dari `r nrow(tp_omni)` jalur, `r sum(tp_omni$p < 0.05)` memberi *p value* uji menyeluruh di bawah 0,05, dengan yang terkecil pada `r gsub("->", "→", tp_kecil$parameter)` (*p* = `r ang(tp_kecil$p)`). Uji menyeluruh tidak dikoreksi menurut banyaknya jalur. Dengan jalur sebanyak itu, satu *p value* kecil dapat muncul karena kebetulan, jadi temuan ini baru petunjuk. Pasangannya ada pada @tbl-tp-pasang.
 
 ```{r}
 #| label: tbl-tp-pasang
@@ -288,4 +295,6 @@ tabel(data.frame(tp_kel$keadaan, tp_kel$ukuran, ang(tp_kel$menyeluruh, 1), ang(t
       c("Keadaan", "Ukuran kelompok", "Uji menyeluruh", "Ada pasangan, tanpa koreksi", "Ada pasangan, Holm"))
 ```
 
-KELOMPOK_TEKS
+Uji menyeluruh menolak `r ang(min(tp_kel$menyeluruh), 1)` sampai `r ang(max(tp_kel$menyeluruh), 1)`% dari `r tp_kel$ulangan[1]` ulangan, jadi tetap dekat dengan 5% walaupun ukuran kelompoknya timpang. Kolom berikutnya memperlihatkan akibat menguji ketiga pasangan tanpa koreksi: paling sedikit satu perbedaan palsu muncul pada `r ang(min(tp_kel$tanpa), 1)` sampai `r ang(max(tp_kel$tanpa), 1)`% ulangan. Angka itu sedikit di bawah hitungan 14% di awal bagian ini karena ketiga pasangan memakai responden yang sama sehingga tidak saling bebas. Koreksi Holm menurunkannya menjadi paling tinggi `r ang(max(tp_kel$holm), 1)`%.
+
+Keadaan ketiga sengaja dibuat sulit: kelompok terkecil punya jawaban ekstrem lebih banyak. Permutasi menganggap label kelompok dapat ditukar, dan anggapan itu tidak berlaku bila sebaran kelompoknya berbeda. Penolakannya memang yang tertinggi di tabel, tetapi belum jauh dari 5%. Simulasi ini hanya mencakup tiga kelompok dengan satu susunan jalur; empat dan lima kelompok belum diperiksa dengan cara yang sama.

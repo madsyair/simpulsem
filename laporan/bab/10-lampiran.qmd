@@ -2,7 +2,7 @@
 
 ## Matriks penelusuran rumus {#sec-lamp-matriks}
 
-@tbl-lamp-matriks menjawab pertanyaan praktis: bila sebuah rumus diragukan, file mana yang harus dibuka. Lokasi fungsi dan banyaknya uji dibaca dari kode ketika laporan dirakit, sehingga tabel ini mengikuti perubahan kode. Satu uji dapat memeriksa beberapa rumus dan dihitung pada setiap rumus yang disebut dalam namanya.
+@tbl-lamp-matriks menjawab pertanyaan praktis: bila sebuah rumus diragukan, file mana yang harus dibuka. Lokasi fungsi dan banyaknya uji dibaca dari kode ketika laporan dirakit sehingga tabel ini mengikuti perubahan kode. Satu uji dapat memeriksa beberapa rumus dan dihitung pada setiap rumus yang disebut dalam namanya.
 
 ```{r}
 #| tbl-colwidths: [20, 36, 14, 30]
@@ -69,7 +69,7 @@ F-16, jawaban seragam, tidak ada di tabel karena hanya dihitung di JavaScript (`
 
 ## Daftar istilah {#sec-lamp-istilah}
 
-@tbl-lamp-istilah memuat istilah yang paling sering muncul, diambil dari `harness/glossary.md`. Istilah Inggris dipertahankan bila padanannya belum umum, supaya pembaca dapat mencocokkannya dengan literatur.
+@tbl-lamp-istilah memuat istilah yang paling sering muncul, diambil dari `harness/glossary.md`. Istilah Inggris dipertahankan bila padanannya belum umum supaya pembaca dapat mencocokkannya dengan literatur.
 
 ```{r}
 #| label: tbl-lamp-istilah
@@ -112,7 +112,14 @@ Paket desktop dibuat dengan perintah berikut. Dua kata terakhirnya adalah sistem
 npm run desktop -- win32 x64
 ```
 
-Laporan ini dirakit dalam empat tahap: menghitung angka, memotret aplikasi, menggambar diagram, lalu merender naskah. Aplikasi harus sudah dirakit sebelum dipotret.
+Dua simulasi taraf uji di @sec-teori-perluasan dijalankan terpisah karena lama, lalu hasilnya disimpan di `laporan/data/`. Keduanya hanya perlu diulang bila engine-nya berubah.
+
+```sh
+Rscript laporan/simulasi-plsc.R 1000 300 3
+Rscript laporan/simulasi-kelompok.R
+```
+
+Laporan ini kemudian dirakit dalam empat tahap: menghitung angka, memotret aplikasi, menggambar diagram, lalu merender naskah. Aplikasi harus sudah dirakit sebelum dipotret.
 
 ```sh
 Rscript laporan/hitung.R
