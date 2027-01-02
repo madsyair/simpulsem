@@ -1,3 +1,17 @@
+# SimpulSEM 0.5.3 (2027-01-02)
+
+Security and corrections. Results are identical to 0.5.2 for the same settings and random seed.
+
+- Damaged or malicious files: Excel and SPSS files with false sizes, and ZIP archives that expand without limit, are refused at once. They could freeze the page.
+- The HTML report carries its own security policy, so a script hidden in a project file cannot run or load anything from the report.
+- Damaged coding of text answers in a project file is refused, and line breaks in names no longer change the layout of the Quarto report.
+- Desktop: only links to this project open in the browser.
+- Downloads: every release lists SHA-256 checksums, and the manual shows how to check a download before you open it. `SECURITY.md` tells how to report a problem.
+- Releases and the website are built with fewer permissions, from pinned actions, and only from this repository.
+- The results file behind the project report no longer contains prediction errors per respondent, from which answers could be worked back.
+- PLSc with interactions: the release simulation was repeated with 5000 new data sets per case. The 5% test rejects a true zero 5.6 to 6.3% of the time, within the 3 to 7% set beforehand; two cases had been just above 7% with 1000 data sets.
+- Manual: how to start clean after the example, a second moderator step by step, significance by the interval instead of the p value, charts that stay readable on a phone, and clearer marks in the pictures.
+
 # SimpulSEM 0.5.2 (2027-01-02)
 
 - Moderated mediation: when a moderator changes one leg of an indirect effect, the results show that indirect effect at low, average, and high moderator values, with the index of moderated mediation and its bootstrap interval.

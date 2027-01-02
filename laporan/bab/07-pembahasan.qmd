@@ -95,9 +95,9 @@ Pengguna memilih file CSV. Fungsi `readTable()` memilih pembaca CSV, yang mengir
 
 Data memuat `r h$n` responden. Aplikasi menemukan angka −99 pada kolom yang jawaban lainnya berada di antara 1 dan 7, lalu menanyakan artinya. Pertanyaan ini penting. Misalnya, empat responden menjawab 5, 6, 7, dan −99. Rata-ratanya menjadi −20,25, padahal tiga orang yang menjawab rata-rata memberi 6. Satu kode yang salah baca sudah cukup untuk merusak rata-rata, dan korelasi ikut rusak. Setelah pengguna menekan "Ya, jadikan missing value", `r utama$sample$n_missing` sel pada indikator model dianggap kosong. Tidak ada responden yang dibuang: `r utama$sample$n_used` dari `r utama$sample$n_total` dipakai, dan sel kosong diganti rata-rata indikatornya.
 
-Kolom `serviceprovider` diberi kode P2 karena namanya terlalu panjang untuk gambar. Kolom `servicetype` berisi dua nilai, sehingga nanti dapat dipakai sebagai kelompok. Isi setiap sel dapat dilihat dan disunting di tabel yang sama (@fig-isi-data); cara perubahannya dicatat dibahas di @sec-data-editor.
+Kolom `serviceprovider` diberi kode P2 karena namanya terlalu panjang untuk gambar. Kolom `servicetype` berisi dua nilai sehingga nanti dapat dipakai sebagai kelompok. Isi setiap sel dapat dilihat dan disunting di tabel yang sama (@fig-isi-data); cara perubahannya dicatat dibahas di @sec-data-editor.
 
-![Tabel Isi data. Ringkasan di bawahnya mengikuti kolom yang dipilih.](layar/12-isi-data.png){#fig-isi-data width=100%}
+![Tabel Isi data. Jawaban di gambar ini buatan; hanya nama kolomnya yang sama dengan data reputasi.](layar/12-isi-data.png){#fig-isi-data width=100%}
 
 ## Langkah 2: menyusun model {#sec-langkah-model}
 
@@ -177,7 +177,7 @@ tabel(lemah[c("indicator", "weight", "weight_lower", "weight_upper", "loading", 
       kolom = c("Indikator", "Weight", "Batas bawah", "Batas atas", "Loading", "VIF"))
 ```
 
-Ada `r nrow(lemah)` indikator seperti itu dari `r nrow(formatif)` indikator formatif. Aplikasi memberi status "tinjau", bukan "perbaiki", dan menyarankan agar indikator itu tidak langsung dihapus. Loading semuanya di atas 0,50, jadi indikator tersebut tetap berkaitan dengan konstruknya walaupun sumbangannya tidak terpisah jelas dari indikator lain. Menghapus satu aspek dari konstruk formatif juga mengubah arti konstruknya. VIF tertinggi di antara indikator formatif adalah `r ang(max(formatif$vif), 2)`, sehingga multikolinearitas bukan penjelasan utamanya.
+Ada `r nrow(lemah)` indikator seperti itu dari `r nrow(formatif)` indikator formatif. Aplikasi memberi status "tinjau", bukan "perbaiki", dan menyarankan agar indikator itu tidak langsung dihapus. Loading semuanya di atas 0,50, jadi indikator tersebut tetap berkaitan dengan konstruknya walaupun sumbangannya tidak terpisah jelas dari indikator lain. Menghapus satu aspek dari konstruk formatif juga mengubah arti konstruknya. VIF tertinggi di antara indikator formatif adalah `r ang(max(formatif$vif), 2)` sehingga multikolinearitas bukan penjelasan utamanya.
 
 Validitas konvergen konstruk formatif dinilai dengan *redundancy analysis*. Data ini menyediakan pertanyaan global untuk keperluan itu, misalnya `qual_global`. Setelah pertanyaan itu dipilih, keempat konstruk memperoleh koefisien antara `r ang(min(h$tambahan$tables$redundancy$estimate))` dan `r ang(max(h$tambahan$tables$redundancy$estimate))`, semuanya di atas 0,708 (@sec-tb-redundansi).
 
@@ -223,9 +223,9 @@ med$parameter <- panah(med$parameter)
 tabel(med[c("parameter", "estimate", "lower", "upper", "type")], kolom = c("Rute", "Indirect effect", "Batas bawah", "Batas atas", "Jenis mediasi"))
 ```
 
-Hubungan LIKE dengan CUSL berlangsung lewat dua jalan yang searah: langsung dan melalui kepuasan. Jenisnya *complementary*. Untuk COMP, *direct effect*-nya tidak signifikan, sedangkan indirect effect-nya signifikan, sehingga jenisnya *indirect-only*. Sebutan "full mediation" yang lazim untuk pola ini perlu dipakai dengan hati-hati, sebab jalur langsung yang tidak signifikan tidak sama dengan jalur langsung yang tidak ada.
+Hubungan LIKE dengan CUSL berlangsung lewat dua jalan yang searah: langsung dan melalui kepuasan. Jenisnya *complementary*. Untuk COMP, *direct effect*-nya tidak signifikan, sedangkan indirect effect-nya signifikan sehingga jenisnya *indirect-only*. Sebutan "full mediation" yang lazim untuk pola ini perlu dipakai dengan hati-hati, sebab jalur langsung yang tidak signifikan tidak sama dengan jalur langsung yang tidak ada.
 
-Rute signifikan dari empat konstruk penggerak diberi keterangan "jenisnya tidak dapat ditentukan tanpa jalur langsung". Model memang tidak memuat jalur dari QUAL ke CUSL, misalnya, sehingga tidak ada direct effect untuk dibandingkan. Aplikasi memilih mengatakan hal itu daripada menebak jenisnya. Data ini juga dikumpulkan dengan satu survei, jadi urutan "suka, lalu puas, lalu loyal" berasal dari teori dan tidak dibuktikan oleh perhitungan.
+Rute signifikan dari empat konstruk penggerak diberi keterangan "jenisnya tidak dapat ditentukan tanpa jalur langsung". Misalnya, model memang tidak memuat jalur dari QUAL ke CUSL sehingga tidak ada direct effect untuk dibandingkan. Aplikasi memilih mengatakan hal itu daripada menebak jenisnya. Data ini juga dikumpulkan dengan satu survei, jadi urutan "suka, lalu puas, lalu loyal" berasal dari teori dan tidak dibuktikan oleh perhitungan.
 
 ## Langkah 8: daya prediksi {#sec-langkah-prediksi}
 
@@ -258,7 +258,7 @@ Kolom `servicetype` memisahkan pelanggan prabayar (nilai 1, `r h$ukuran_kelompok
 
 ![Hasil MICOM untuk pelanggan prabayar (1) dan kontrak (2). Kolom berikutnya tampil bila tabel digeser.](layar/07-kelompok.png){#fig-layar-kelompok width=85% fig-pos='H'}
 
-Pada @fig-layar-kelompok, nilai *p* terkecil untuk *c* adalah `r ang(min(mic$c_p, na.rm = TRUE))`, dan semua nilai *p* untuk rata-rata serta varians juga di atas 0,05 (semua kolomnya ada pada @tbl-tl-micom). Setiap konstruk mencapai invariance penuh, sehingga jalur boleh dibandingkan. CUSA tidak punya nilai *p* untuk *c* karena konstruk satu indikator memakai weight yang sama di kedua kelompok. Langkah pertama MICOM, yaitu kesamaan pertanyaan dan pengodean, tidak dapat diperiksa program dan diserahkan kepada pengguna.
+Pada @fig-layar-kelompok, nilai *p* terkecil untuk *c* adalah `r ang(min(mic$c_p, na.rm = TRUE))`, dan semua nilai *p* untuk rata-rata serta varians juga di atas 0,05 (semua kolomnya ada pada @tbl-tl-micom). Setiap konstruk mencapai invariance penuh sehingga jalur boleh dibandingkan. CUSA tidak punya nilai *p* untuk *c* karena konstruk satu indikator memakai weight yang sama di kedua kelompok. Langkah pertama MICOM, yaitu kesamaan pertanyaan dan pengodean, tidak dapat diperiksa program dan diserahkan kepada pengguna.
 
 ```{r}
 #| label: tbl-demo-selisih
@@ -273,7 +273,7 @@ tabel(g[c("parameter", "first", "second", "difference", "p", "p_mga")],
 
 Tidak ada satu pun dari `r nrow(gp)` jalur langsung yang selisihnya signifikan menurut permutation test; nilai *p* terkecilnya `r ang(min(gp$p))` (@tbl-demo-selisih). Tampilannya di aplikasi ada pada @fig-layar-selisih. Ketiga jalur pada tabel itu paling dekat dengan batas. Untuk LIKE → CUSL dan CUSA → CUSL, bootstrap MGA memberi nilai *p* sedikit di bawah 0,05. Aplikasi menyebut ketidaksepakatan itu, menyatakan bahwa yang diikuti adalah permutation test, dan meminta perbedaannya dianggap belum terbukti.
 
-Arah sebaliknya juga terjadi. Permutation test menemukan selisih pada `r nrow(nyata)` dari `r nrow(rt)` indirect effect, yaitu `r paste(panah(nyata$parameter), collapse = " dan ")`, tetapi bootstrap MGA tidak menguatkannya. Ada alasan untuk berhati-hati. Bila tidak ada perbedaan sama sekali, dari `r nrow(rt)` uji pada batas 5% rata-rata masih muncul sekitar satu hasil "signifikan" karena kebetulan. Kelompok prabayar juga kecil, sehingga perbedaan yang sebenarnya ada mudah terlewat.
+Arah sebaliknya juga terjadi. Permutation test menemukan selisih pada `r nrow(nyata)` dari `r nrow(rt)` indirect effect, yaitu `r paste(panah(nyata$parameter), collapse = " dan ")`, tetapi bootstrap MGA tidak menguatkannya. Ada alasan untuk berhati-hati. Bila tidak ada perbedaan sama sekali, dari `r nrow(rt)` uji pada batas 5% rata-rata masih muncul sekitar satu hasil "signifikan" karena kebetulan. Kelompok prabayar juga kecil sehingga perbedaan yang sebenarnya ada mudah terlewat.
 
 ## Langkah 10: importance-performance map {#sec-langkah-ipma}
 
@@ -292,7 +292,7 @@ Dengan CUSL sebagai tujuan, LIKE mempunyai importance `r ipv("LIKE", "importance
 
 Makna importance perlu dibatasi. Menurut model, skor loyalitas yang diperkirakan lebih tinggi `r ipv("LIKE", "importance", 2)` poin untuk skor LIKE yang lebih tinggi 1 poin. Angka ini menggambarkan hubungan di data survei dan bukan janji hasil sebuah program perbaikan.
 
-QUAL tidak ada pada peta, padahal konstruk itu penggerak terkuat. Sebabnya, weight `qual_4` sedikit negatif (`r ang(t1$indicators$weight[t1$indicators$indicator == "qual_4"])`), sehingga skor QUAL tidak dapat dinyatakan sebagai rata-rata berbobot pada skala 0 sampai 100. Aplikasi menyebut alasan itu. Pembaca yang hanya melihat gambar dapat mengira mutu layanan tidak penting, jadi keterangan ini perlu ikut dilaporkan. Rata-rata pada peta pun dihitung tanpa QUAL.
+QUAL tidak ada pada peta, padahal konstruk itu penggerak terkuat. Sebabnya, weight `qual_4` sedikit negatif (`r ang(t1$indicators$weight[t1$indicators$indicator == "qual_4"])`) sehingga skor QUAL tidak dapat dinyatakan sebagai rata-rata berbobot pada skala 0 sampai 100. Aplikasi menyebut alasan itu. Pembaca yang hanya melihat gambar dapat mengira mutu layanan tidak penting, jadi keterangan ini perlu ikut dilaporkan. Rata-rata pada peta pun dihitung tanpa QUAL.
 
 ## Langkah 11: moderasi {#sec-langkah-moderasi}
 
@@ -312,9 +312,9 @@ Koefisien interaksinya `r ang(bi$estimate)` dengan interval `r selang(bi$lower, 
 
 ![Simple slope CUSA terhadap CUSL pada tiga tingkat biaya berpindah.](layar/09-slopes.png){#fig-layar-slopes width=75%}
 
-Hubungan kepuasan dengan loyalitas tetap positif di ketiga tingkat, tetapi melandai dari `r ang(sl$estimate[1])` menjadi `r ang(sl$estimate[3])`. Satu tafsir yang masuk akal: pelanggan yang sulit berpindah cenderung bertahan walaupun kurang puas, sehingga loyalitasnya tidak terlalu mengikuti kepuasan. Tafsir itu berasal dari teori. Perhitungan hanya menunjukkan bahwa kemiringannya berbeda.
+Hubungan kepuasan dengan loyalitas tetap positif di ketiga tingkat, tetapi melandai dari `r ang(sl$estimate[1])` menjadi `r ang(sl$estimate[3])`. Satu tafsir yang masuk akal: pelanggan yang sulit berpindah cenderung bertahan walaupun kurang puas sehingga loyalitasnya tidak terlalu mengikuti kepuasan. Tafsir itu berasal dari teori. Perhitungan hanya menunjukkan bahwa kemiringannya berbeda.
 
-Ada dua catatan. R² CUSL hanya naik dari `r r2(t1$r2, "CUSL")` menjadi `r r2(mod$r2, "CUSL")`, dan kenaikan itu mencakup sumbangan SC sendiri. Effect size interaksinya `r ang(bi$f2)`, yang menurut pedoman khusus interaksi di aplikasi tergolong sedang, tetapi tetap kecil secara mutlak. Selain itu, aplikasi memberi status "tinjau" untuk validitas diskriminan COMP dan SC. HTMT-nya `r ang(mod$htmt$estimate[mod$htmt$parameter == "COMP <-> SC"])`, sebelum dibulatkan sedikit di bawah 0,85, tetapi batas atas intervalnya, `r ang(mod$htmt$upper[mod$htmt$parameter == "COMP <-> SC"])`, melampaui 0,90. Pemisahan kompetensi dan biaya berpindah belum meyakinkan, sehingga model ini perlu dibaca lebih hati-hati daripada model utama.
+Ada dua catatan. R² CUSL hanya naik dari `r r2(t1$r2, "CUSL")` menjadi `r r2(mod$r2, "CUSL")`, dan kenaikan itu mencakup sumbangan SC sendiri. Effect size interaksinya `r ang(bi$f2)`, yang menurut pedoman khusus interaksi di aplikasi tergolong sedang, tetapi tetap kecil secara mutlak. Selain itu, aplikasi memberi status "tinjau" untuk validitas diskriminan COMP dan SC. HTMT-nya `r ang(mod$htmt$estimate[mod$htmt$parameter == "COMP <-> SC"])`, sebelum dibulatkan sedikit di bawah 0,85, tetapi batas atas intervalnya, `r ang(mod$htmt$upper[mod$htmt$parameter == "COMP <-> SC"])`, melampaui 0,90. Pemisahan kompetensi dan biaya berpindah belum meyakinkan sehingga model ini perlu dibaca lebih hati-hati daripada model utama.
 
 Setelah ada interaksi, koefisien CUSA → CUSL (`r koef(mj, "CUSA", "CUSL")`) hanya berlaku pada rata-rata SC. Kalimat contoh dari aplikasi pun berubah menjadi: "`r gsub("\"", "", h$moderasi$sentences[grepl("^CUSA berhubungan", h$moderasi$sentences)])`" IPMA tidak tersedia untuk model ini dengan alasan yang sama.
 
@@ -352,4 +352,4 @@ Demonstrasi ini memperlihatkan bahwa satu project dapat membawa pengguna dari fi
 
 Dari sisi kode, tiga pilihan rancangan paling terasa manfaatnya. Pemisahan estimasi, sampel ulang, dan penyajian membuat penggantian bahasa serta pembatalan tidak merusak hasil. Kontrak modul (@sec-modularitas) membuat analisis yang berlainan, dari HTMT sampai MICOM, tampil dengan bentuk yang sama. Penjaga `is_sound()` mencegah jalur ditafsirkan sebelum pengukurannya layak.
 
-Keterbatasannya perlu dinyatakan dengan jelas. Kasus ini hanya satu data dengan `r h$n` responden, dan pengukurannya memang sudah baik, jadi jalur penolakan dalam kode tidak diperagakan di sini. Demonstrasi dijalankan oleh pengembang, sehingga belum menunjukkan apakah mahasiswa dapat melakukannya sendiri. Temuan berbasis ambang, seperti label daya prediksi CUSA, dapat berubah karena selisih kecil. Kesimpulan tentang reputasi, kepuasan, dan loyalitas di bab ini juga terbatas pada hubungan antarvariabel dalam satu survei.
+Keterbatasannya perlu dinyatakan dengan jelas. Kasus ini hanya satu data dengan `r h$n` responden, dan pengukurannya memang sudah baik, jadi jalur penolakan dalam kode tidak diperagakan di sini. Demonstrasi dijalankan oleh pengembang sehingga belum menunjukkan apakah mahasiswa dapat melakukannya sendiri. Temuan berbasis ambang, seperti label daya prediksi CUSA, dapat berubah karena selisih kecil. Kesimpulan tentang reputasi, kepuasan, dan loyalitas di bab ini juga terbatas pada hubungan antarvariabel dalam satu survei.

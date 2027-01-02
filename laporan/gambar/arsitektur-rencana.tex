@@ -22,11 +22,11 @@
 \node[rencana=20mm,right=3mm of m2](m3){\textbf{CB-SEM}\\0.7};
 \node[ada=155mm,below=of ds.south west,anchor=north west](mod){\textbf{Modul analisis}: tabel, isi, status, temuan.};
 \node[ada=155mm,below=of mod](job){\textbf{Pembagi pekerjaan paralel dan jembatan web}: \texttt{engine.js}, \texttt{webapp.R}};
-\node[ada=155mm,below=of job](inti){\textbf{Inti hitung} (R dasar): algoritma PLS, estimasi, bootstrap, permutasi, PLSpredict, IPMA, asumsi};
+\node[ada=155mm,below=of job](inti){\textbf{Inti hitung} (R dasar): algoritma PLS, estimasi, bootstrap, permutasi, PLSpredict, perbandingan model dan kelompok, IPMA, NCA, asumsi};
 \foreach \x in {p,t,m,o}\draw[garis](ui.south-|\x)--(\x);
 \draw[garis](p.south)--(p.south|-ds.north);\draw[garis](t.south)--(t.south|-ds.north);\draw[garis](m.south-|m1)--(m1);
 \draw[garis](ds)--(ds|-mod.north);\draw[garis](m1)--(m1|-mod.north);\draw[garis](m2)--(m2|-mod.north);\draw[garis](m3)--(m3|-mod.north);
 \draw[garis](mod)--(job);\draw[garis](job)--(inti);
-\node[ada=14mm,minimum height=5mm,below=6mm of inti.south west,anchor=north west](l1){};\node[ket,right=2mm of l1](k1){sudah ada di 0.5};
+\node[ada=14mm,minimum height=5mm,below=6mm of inti.south west,anchor=north west](l1){};\node[ket,right=2mm of l1](k1){sudah ada di 0.5.2};
 \node[rencana=14mm,minimum height=5mm,right=8mm of k1](l2){};\node[ket,right=2mm of l2]{rencana, dengan versi sasarannya};
 \end{tikzpicture}\end{document}

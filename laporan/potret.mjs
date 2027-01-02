@@ -1,5 +1,6 @@
 // Memotret aplikasi sungguhan dalam bahasa Indonesia untuk laporan.
 // Jalankan dari akar repo setelah npm run build dan Rscript laporan/potret.R.
+// `node laporan/potret.mjs data` hanya memotret tahap Data.
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
@@ -8,6 +9,7 @@ import { chromium } from 'playwright';
 // Folder kerja yang sama dengan laporan/potret.R.
 const TMP = process.env.SIMPULSEM_TMP ?? '/tmp';
 const PORT = '8131';
+const hanyaData = process.argv[2] === 'data';
 const waktu = {}; // lama menghitung di browser, dalam detik
 const server = spawn(process.execPath, ['scripts/serve.mjs'], { env: { ...process.env, PORT }, stdio: 'ignore' });
 await new Promise((done) => { setTimeout(done, 1000); });
@@ -26,7 +28,7 @@ const top = (selector) => page.evaluate((q) => document.querySelector(q).scrollI
 await page.setInputFiles('#csv-input', `${TMP}/rep.csv`);
 await page.waitForSelector('#data-check:not([hidden])', { timeout: 90000 });
 await shot('01-data');
-for (const [file, kind] of [[`${TMP}/rep.json`, 'utama'], [`${TMP}/mod.json`, 'moderasi']]) {
+for (const [file, kind] of hanyaData ? [] : [[`${TMP}/rep.json`, 'utama'], [`${TMP}/mod.json`, 'moderasi']]) {
   await page.setInputFiles('#project-input', file);
   await page.waitForSelector('#view-model:not([hidden])');
   await page.click('#arrange');
@@ -59,12 +61,21 @@ for (const [file, kind] of [[`${TMP}/rep.json`, 'utama'], [`${TMP}/mod.json`, 'm
   }
   await page.setViewportSize({ width: 1000, height: 620 });
 }
-// Tahap Data: file yang sama dengan satu salah ketik dan kolom nama buatan.
-const [judul, ...isi] = readFileSync(`${TMP}/rep.csv`, 'utf8').trim().split('\n');
-const letak = judul.replaceAll('"', '').split(',').indexOf('comp_2');
-const kotor = isi.map((baris, k) => { const sel = baris.split(','); if (k === 4) sel[letak] = '55'; return [`Responden ${k + 1}`, ...sel].join(','); });
+// Tahap Data: tabelnya memperlihatkan isi sel, jadi jawabannya dibuat acak (benih tetap).
+// Dari data reputasi hanya nama kolomnya yang dipakai. Satu sel sengaja salah ketik.
+const judul = readFileSync(`${TMP}/rep.csv`, 'utf8').split('\n')[0];
+const kolom = judul.replaceAll('"', '').split(',');
+let benih = 42;
+const acak = () => { benih = (benih * 48271) % 2147483647; return benih / 2147483647; };
+const jawab = (nama, sikap) => {
+  if (/^service(type|provider)$/.test(nama)) return 1 + Math.floor(acak() * (nama === 'servicetype' ? 2 : 4));
+  return Math.min(7, Math.max(1, Math.round(sikap + 3 * (acak() - 0.5))));
+};
+const kotor = Array.from({ length: 344 }, (_, k) => {
+  const sikap = 2.5 + 4 * acak();
+  return [`Responden ${k + 1}`, ...kolom.map((nama) => (k === 4 && nama === 'comp_2' ? 55 : jawab(nama, sikap)))].join(',');
+});
 writeFileSync(`${TMP}/kotor.csv`, [`Nama,${judul}`, ...kotor].join('\n'));
-await page.setViewportSize({ width: 1100, height: 760 });
 await page.setViewportSize({ width: 1100, height: 760 });
 await page.click('nav [data-view=data]');
 await page.click('#new-project');
@@ -130,6 +141,7 @@ await page.mouse.move(papan[0] + 30, papan[1] + 20, { steps: 6 });
 await shot('18-seret');
 await page.keyboard.press('Escape');
 await page.mouse.up();
+if (hanyaData) { await browser.close(); server.kill(); process.exit(); }
 // Analisis tambahan: pertanyaan global, NCA, dan peta gabungannya dengan IPMA.
 await page.setInputFiles('#project-input', `${TMP}/rep.json`);
 await page.waitForSelector('#board .construct[data-name=CUSL]');

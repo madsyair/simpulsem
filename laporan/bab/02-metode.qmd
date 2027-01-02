@@ -1,6 +1,6 @@
 # Metode Pengembangan {#sec-metode}
 
-Penelitian biasanya menguji apakah suatu pernyataan benar. Proyek ini membuat sebuah alat, sehingga pertanyaannya bergeser: apakah alat itu menyelesaikan masalahnya, dan apa buktinya. Kerangka untuk pertanyaan seperti itu adalah penelitian desain (*design science*), yang menilai benda buatan, atau artefak, dari kegunaan dan ketelitian pembuatannya [@hevner2004]. Metodenya berlapis tiga. *Design Science Research Methodology* (DSRM) mengatur alur proyek, V-Model mengatur pekerjaan di dalam setiap versi, sedangkan *harness* dan *loop* mengatur pemeriksaan di dalam setiap langkah.
+Penelitian biasanya menguji apakah suatu pernyataan benar. Proyek ini membuat sebuah alat sehingga pertanyaannya bergeser: apakah alat itu menyelesaikan masalahnya, dan apa buktinya. Kerangka untuk pertanyaan seperti itu adalah penelitian desain (*design science*), yang menilai benda buatan, atau artefak, dari kegunaan dan ketelitian pembuatannya [@hevner2004]. Metodenya berlapis tiga. *Design Science Research Methodology* (DSRM) mengatur alur proyek, V-Model mengatur pekerjaan di dalam setiap versi, sedangkan *harness* dan *loop* mengatur pemeriksaan di dalam setiap langkah.
 
 ## Enam aktivitas DSRM {#sec-dsrm}
 
@@ -34,12 +34,13 @@ Alur DSRM diulang tujuh kali. Setiap ulangan menghasilkan satu *increment*, yait
 | 0.5 | Kontrak metode, *drag and drop* menyeluruh, file SPSS, gabung file, skala IPMA per kolom | Tidak ada | FR-032 sampai FR-036 |
 | 0.5.1 | NCA, cIPMA, *Gaussian copula*, *redundancy analysis*, CVPAT | F-21 sampai F-24 | FR-037 sampai FR-041 |
 | 0.5.2 | *Index of moderated mediation*, perbandingan model, tiga sampai lima kelompok, interaksi tiga arah, PLSc untuk interaksi dan *higher-order construct* | F-25 sampai F-29 | FR-042 sampai FR-047 |
+| 0.5.3 | Perbaikan keamanan dan data, tanpa rumus baru | Tidak ada | Tidak ada |
 
 : Cakupan setiap iterasi {#tbl-iterasi}
 
 Iterasi pertama memuat perubahan rancangan terbesar. Tinjauan putaran pertama menemukan enam *blocker* unik, di antaranya kode jawaban kosong yang ikut dihitung sebagai jawaban dan pekerjaan pengguna yang mudah hilang. Atas permintaan pemilik proyek untuk meringankan server, dan karena banyak temuan bersumber pada server hitung, server itu dihapus lalu diganti R versi WebAssembly (ADR-003). Pada iterasi ini, evaluasi sampai mengubah arsitektur.
 
-Iterasi kedua menambah analisis yang mengubah cara model dihitung, sehingga estimasi disusun bertahap dan setiap analisis dipindahkan ke modulnya sendiri (ADR-006). Iterasi ketiga memerlukan pengambilan sampel ulang jenis baru. Karena itu, pekerjaan paralel dibuat umum, tidak lagi khusus untuk *bootstrapping* (ADR-007), dan file engine disusun berlapis (@sec-modularitas). Iterasi keempat memindahkan penyiapan data ke dalam aplikasi. Di sini persoalannya bukan lagi rumus, melainkan jejak: setiap perubahan harus dapat diulang di R, terlihat di laporan, dan tidak membawa identitas responden (@sec-data-editor). Iterasi kelima tidak menambah rumus. Isinya persiapan: perhitungan PLS dipindahkan ke belakang satu kontrak agar GSCA dan CB-SEM kelak dapat dipasang (@sec-kontrak-metode), sedangkan pengguna memperoleh cara baru untuk memasukkan data dan menyusun model. Iterasi keenam kembali ke rumus: empat analisis pelengkap ditambahkan tanpa mengubah satu pun angka yang sudah ada (@sec-teori-tambahan). Iterasi ketujuh memperluas rumus yang sudah ada ke model yang lebih rumit (@sec-teori-perluasan). Implementasi pembandingnya ditulis terpisah dari teori yang sama, dan cara itu menemukan bias pada prosedur terbit yang semula diikuti engine (@sec-tp-plsc).
+Iterasi kedua menambah analisis yang mengubah cara model dihitung sehingga estimasi disusun bertahap dan setiap analisis dipindahkan ke modulnya sendiri (ADR-006). Iterasi ketiga memerlukan pengambilan sampel ulang jenis baru. Karena itu, pekerjaan paralel dibuat umum, tidak lagi khusus untuk *bootstrapping* (ADR-007), dan file engine disusun berlapis (@sec-modularitas). Iterasi keempat memindahkan penyiapan data ke dalam aplikasi. Di sini persoalannya bukan lagi rumus, melainkan jejak: setiap perubahan harus dapat diulang di R, terlihat di laporan, dan tidak membawa identitas responden (@sec-data-editor). Iterasi kelima tidak menambah rumus. Isinya persiapan: perhitungan PLS dipindahkan ke belakang satu kontrak agar GSCA dan CB-SEM kelak dapat dipasang (@sec-kontrak-metode), sedangkan pengguna memperoleh cara baru untuk memasukkan data dan menyusun model. Iterasi keenam kembali ke rumus: empat analisis pelengkap ditambahkan tanpa mengubah satu pun angka yang sudah ada (@sec-teori-tambahan). Iterasi ketujuh memperluas rumus yang sudah ada ke model yang lebih rumit (@sec-teori-perluasan). Implementasi pembandingnya ditulis terpisah dari teori yang sama, dan cara itu menemukan bias pada prosedur terbit yang semula diikuti engine (@sec-tp-plsc).
 
 ## V-Model di dalam setiap *increment* {#sec-vmodel}
 
@@ -75,7 +76,7 @@ Syarat lanjut dibagi menjadi delapan gerbang (@tbl-gerbang). Gerbang G5, G7, dan
 
 : Gerbang mutu dan syarat lolosnya {#tbl-gerbang}
 
-Laporan gerbang yang tersimpan (`harness/gate-report.md`, 31 Desember 2026, 12.15) dibuat menjelang rilis 0.1 dan belum seluruhnya lolos. G1 dan G3 lolos, sedangkan G2, G4, G6, dan G8 gagal; G5 dan G7 dilewati karena perintahnya sengaja tidak dijalankan pada saat itu. G2 gagal karena skrip verifikasi rumus tidak disimpan terpisah, walaupun uji turunannya ada. G4 gagal karena enam kebutuhan belum dilacak ke uji melalui namanya. G6 gagal karena pemeriksa belum memberi persetujuan, dan G8 mengikuti ketiganya. Laporan gerbang itu belum dibuat ulang untuk 0.2 sampai 0.5, jadi status lolos penuh tidak diklaim dalam laporan ini.
+Laporan gerbang yang tersimpan (`harness/gate-report.md`, 31 Desember 2026, 12.15) dibuat menjelang rilis 0.1 dan belum seluruhnya lolos. G1 dan G3 lolos, sedangkan G2, G4, G6, dan G8 gagal; G5 dan G7 dilewati karena perintahnya sengaja tidak dijalankan pada saat itu. G2 gagal karena skrip verifikasi rumus tidak disimpan terpisah, walaupun uji turunannya ada. G4 gagal karena enam kebutuhan belum dilacak ke uji melalui namanya. G6 gagal karena pemeriksa belum memberi persetujuan, dan G8 mengikuti ketiganya. Laporan gerbang itu belum dibuat ulang untuk 0.2 sampai 0.5.2, jadi status lolos penuh tidak diklaim dalam laporan ini.
 
 Selain gerbang lokal, setiap usulan perubahan ke cabang utama memicu pemeriksaan otomatis di GitHub: lint, pemeriksaan paket R, uji JavaScript, dan uji browser. Situs aplikasi diterbitkan otomatis hanya setelah pemeriksaan itu lulus di cabang utama.
 
@@ -83,9 +84,9 @@ Selain gerbang lokal, setiap usulan perubahan ke cabang utama memicu pemeriksaan
 
 *Loop* adalah putaran periksa, perbaiki, dan periksa lagi. Tanpa batas, putaran semacam ini dapat berjalan terus atau berhenti tanpa penjelasan. Karena itu, setiap *loop* memiliki syarat berhenti dan batas putaran. Temuan dibagi menjadi empat tingkat. *Blocker* berarti hasil salah, data hilang, atau ada celah keamanan nyata. *Major* berarti pengguna dapat tersesat atau kasus umum gagal. Dua tingkat lain, *minor* dan *nit*, tidak menahan penggabungan kode.
 
-Pada versi 0.1 dan 0.2 batasnya tiga putaran. Sejak 0.3, pemilik proyek menetapkan batas enam putaran untuk pemeriksaan teori sampai *output*. Langkahnya ditulis pada [Algoritma](#alg-loop).
+Pada versi 0.1 dan 0.2 batasnya tiga putaran. Sejak 0.3, pemilik proyek menetapkan batas enam putaran untuk pemeriksaan teori sampai *output*. Langkahnya ditulis pada [Algoritma](#algo-loop).
 
-::: {.algoritma #alg-loop judul="Putaran pemeriksaan dan perbaikan"}
+::: {.algoritma #algo-loop judul="Putaran pemeriksaan dan perbaikan"}
 **Masukan:** kode dan dokumen satu *increment*; daftar pemeriksa; batas putaran *K* = 6.
 
 **Keluaran:** putusan "siap digabung", atau PERINGATAN beserta daftar temuan yang belum lolos.
@@ -108,7 +109,7 @@ Pengembangan ini dibantu agen, yaitu model bahasa besar (*large language model*)
 
 Tiga agen pertama menghasilkan pembanding. Agen 1a menyusun landasan teori dari literatur, agen 1b menurunkan algoritmanya, dan agen 1c menulis kode dari algoritma itu saja tanpa melihat engine SimpulSEM. Ibarat dua orang yang menghitung soal yang sama secara terpisah, jawaban yang sama memperkecil kemungkinan salah langkah. Lima agen berikutnya memeriksa kode terhadap algoritma (2a), kode terhadap teori (2b), *output* terhadap ramalan teori (2c), kode terhadap rancangan (2d), serta ketepatan istilah (2e).
 
-Pemisahan bahan itu disengaja. Pemeriksa yang membaca alasan perancang dapat terbawa olehnya, sehingga agen 2a, 2b, dan 2d tidak menerima percakapan perancang, sedangkan agen 2c tidak melihat isi folder `R/`. Perbedaan angka harus ditelusuri sebabnya, tidak ditutup dengan melonggarkan toleransi.
+Pemisahan bahan itu disengaja. Pemeriksa yang membaca alasan perancang dapat terbawa olehnya sehingga agen 2a, 2b, dan 2d tidak menerima percakapan perancang, sedangkan agen 2c tidak melihat isi folder `R/`. Perbedaan angka harus ditelusuri sebabnya, tidak ditutup dengan melonggarkan toleransi.
 
 Setiap pemeriksa bekerja dengan gaya Sokratik: bertanya, menguji jawabannya dengan percobaan, lalu menyimpulkan apakah klaimnya bertahan. Ada tiga pertanyaan dasar, yaitu apa buktinya, apa asumsinya, dan contoh apa yang akan membantahnya. Misalnya, pemeriksa PLS-SEM bertanya apakah pesan "perhitungan selesai dengan wajar" berarti solusinya sah. Percobaannya menemukan solusi PLSc dengan VIF negatif yang tetap dinyatakan wajar. Sejak itu, aplikasi menahan tafsir bila solusinya tidak layak (*inadmissible*).
 

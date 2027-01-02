@@ -1,4 +1,4 @@
--- Blok ::: {.algoritma #alg-x judul="..."} diberi nomor otomatis dan kotak; rujukan [Algoritma](#alg-x) menjadi "Algoritma n".
+-- Blok ::: {.algoritma #algo-x judul="..."} diberi nomor otomatis dan kotak; rujukan [Algoritma](#algo-x) menjadi "Algoritma n".
 local nomor, n = {}, 0
 local function kumpulkan(d)
   if d.classes:includes('algoritma') then n = n + 1; nomor['#' .. d.identifier] = n end

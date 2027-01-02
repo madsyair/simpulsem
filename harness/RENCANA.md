@@ -5,14 +5,14 @@ Diperbarui 2027-01-02. Dasar: ADR-010 (metode lain), ADR-012, ADR-013, dan keput
 ## Posisi sekarang
 
 - 0.5.1 sudah digabung ke `main` (PR #8) dan dirilis: tag `v0.5.1` beserta aplikasi desktop untuk Windows, macOS, dan Linux.
-- Branch kerja berikutnya: `versi-0.5.2`, dari `main`.
+- 0.5.2 selesai dikerjakan di branch `versi-0.5.2` dan tidak dirilis sendiri; isinya dirilis bersama perbaikan keamanan sebagai 0.5.3 (branch `versi-0.5.3`).
 - Belum pernah diuji: Firefox, Safari, ponsel fisik, desktop macOS dan Windows di luar CI, dan mahasiswa sungguhan.
 
 ## Peta versi
 
 | Versi | Isi | Status |
 |---|---|---|
-| **0.5.2** | Index of moderated mediation, membandingkan model dengan BIC dan CVPAT, tiga kelompok atau lebih, interaksi tiga arah, PLSc dengan interaksi dan higher-order construct | berikutnya |
+| **0.5.2** | Index of moderated mediation, membandingkan model dengan BIC dan CVPAT, tiga kelompok atau lebih, interaksi tiga arah, PLSc dengan interaksi dan higher-order construct | selesai; dirilis sebagai 0.5.3 |
 | 0.6.0 | GSCA | arsitektur siap (ADR-010) |
 | 0.6.1 | CTA-PLS | |
 | 0.7.0 | CB-SEM dengan lavaan, dicocokkan dengan keluaran terbit LISREL dan AMOS | |

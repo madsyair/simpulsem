@@ -35,7 +35,7 @@ Buka https://madsyair.github.io/simpulsem/ dengan Chrome atau Edge. Kunjungan pe
   - macOS (Apple silicon): `SimpulSEM-darwin-arm64.zip`; macOS (Intel): `SimpulSEM-darwin-x64.zip`, lalu buka `SimpulSEM.app`
   - Linux: `SimpulSEM-linux-x64.zip`, lalu jalankan `SimpulSEM`
 
-  Ekstrak semua isinya sebelum membukanya. Aplikasi ini belum punya tanda tangan digital (code signing), jadi Windows menampilkan peringatan SmartScreen (pilih *More info* → *Run anyway*) dan macOS meminta izin lewat *System Settings → Privacy & Security*.
+  Ekstrak semua isinya sebelum membukanya. Cocokkan dulu kode SHA-256 file ZIP dengan `SHA256SUMS.txt` di halaman rilis (caranya ada di manual); bila berbeda, jangan dibuka. Aplikasi ini belum punya tanda tangan digital (code signing), jadi Windows menampilkan peringatan SmartScreen (pilih *More info* → *Run anyway*) dan macOS meminta izin lewat *System Settings → Privacy & Security*.
 
 ### 3. Sebagai paket R
 
@@ -43,7 +43,7 @@ Mesin statistiknya adalah paket R (R 4.1 atau lebih baru). Pasang dari GitHub:
 
 ```r
 install.packages("remotes")
-remotes::install_github("madsyair/simpulsem")
+remotes::install_github("madsyair/simpulsem@v0.5.3")
 ```
 
 atau, dengan pak, `pak::pak("madsyair/simpulsem")`. Untuk memeriksa silang hasil dengan cSEM dan seminr, pasang juga kedua paket itu: `install.packages(c("cSEM", "seminr"))`.
@@ -69,7 +69,7 @@ atau, dengan pak, `pak::pak("madsyair/simpulsem")`. Untuk memeriksa silang hasil
 
 - Path coefficient dan R² model reputasi perusahaan sama dengan yang diterbitkan Hair dkk. (2022) sampai tiga desimal.
 - Weight, loading, path, R², f², dan SRMR dibandingkan otomatis dengan package R [cSEM](https://github.com/FloSchuberth/cSEM); reliabilitas dan HTMT dengan [seminr](https://github.com/sem-in-r/seminr).
-- PLSc dengan interaksi cocok dengan cSEM, dengan selisih kecil karena pembaginya berbeda. PLSc dengan higher-order construct formatif menghasilkan nilai populasi Van Riel dkk. (2017).
+- PLSc dengan interaksi cocok dengan cSEM, dengan selisih kecil karena pembaginya berbeda. PLSc dengan higher-order construct formatif menghasilkan nilai populasi Van Riel dkk. (2017). Dalam simulasi dengan pengaruh yang sebenarnya nol (masing-masing 5000 set data, 100 atau 200 responden), uji 5%-nya menolak 5,6 sampai 6,3%, hampir sama dengan PLS-SEM standar. Bila respondennya sedikit, berhati-hatilah dengan interval yang hanya sedikit melewati nol.
 - MICOM dan IPMA cocok dengan `testMICOM()` dan `doIPMA()` di cSEM.
 - Effect size dan bottleneck table NCA sama dengan package R [NCA](https://cran.r-project.org/package=NCA). Redundancy analysis sama dengan hasil SmartPLS yang diterbitkan untuk model reputasi perusahaan sampai tiga desimal.
 - CVPAT memberi kesimpulan yang sama dengan kode penulisnya pada contoh reputasi perusahaan. Kode itu memprediksi dari prediktor langsung; loss yang ditampilkan SimpulSEM untuk cara itu berselisih paling banyak 0,01. SimpulSEM juga memprediksi dari konstruk paling awal di model, dan loss-nya sedikit berbeda.

@@ -49,7 +49,7 @@ Notasinya mengikuti @tbl-td-notasi, dengan tambahan pada @tbl-tl-notasi. Angka p
 
 ### Gagasan
 
-Pelanggan yang puas biasanya loyal. Namun, pelanggan yang sulit berpindah akan tetap tinggal, puas atau tidak, sehingga pada mereka kepuasan kurang menentukan. Biaya berpindah di sini tidak menambah atau mengurangi loyalitas begitu saja; ia mengubah *kekuatan* hubungan kepuasan dengan loyalitas. Variabel seperti itu disebut moderator.
+Pelanggan yang puas biasanya loyal. Namun, pelanggan yang sulit berpindah akan tetap tinggal, puas atau tidak. Pada mereka, kepuasan kurang menentukan. Biaya berpindah di sini tidak menambah atau mengurangi loyalitas begitu saja; ia mengubah *kekuatan* hubungan kepuasan dengan loyalitas. Variabel seperti itu disebut moderator.
 
 Misalnya, $\hat y=0{,}5x+0{,}2m-0{,}1xm$. Pada $m=0$, kenaikan $x$ sebesar satu menaikkan $\hat y$ sebesar 0,5. Pada $m=1$, suku terakhir mengurangi kenaikan itu menjadi 0,4, dan pada $m=-1$ menambahnya menjadi 0,6. Satu angka, yaitu −0,1, sudah memuat seluruh cerita: setiap $m$ naik satu, kemiringannya turun 0,1. Bila $m$ adalah $x$ sendiri, kemiringan berubah sepanjang $x$ dan hubungannya melengkung. Itulah *quadratic effect*.
 
@@ -90,7 +90,7 @@ dengan $R^2_{y(-p)}$ nilai R² tanpa interaksi dan $\mathrm{VIF}_p$ *variance in
 
 ### Algoritma dan kode
 
-::: {.algoritma #alg-tl-moderasi judul="Interaksi dengan two-stage approach"}
+::: {.algoritma #algo-tl-moderasi judul="Interaksi dengan two-stage approach"}
 **Masukan:** hasil estimasi model *main effect* dan daftar (prediktor, moderator, tujuan).
 
 **Keluaran:** jalur, R², f², dan *simple slope*.
@@ -103,13 +103,13 @@ dengan $R^2_{y(-p)}$ nilai R² tanpa interaksi dan $\mathrm{VIF}_p$ *variance in
 
 ```{r}
 #| results: asis
-tl_kode("fit_interactions", 13:18)
-tl_kode("simple_slopes", 4:7)
+tl_kode("fit_interactions", 8:13)
+tl_kode("simple_slopes", 4:8)
 ```
 
-`structural_model()` bekerja pada matriks korelasi, sehingga yang keluar adalah $\beta_3$. Pembagian dengan `spread` mengembalikannya menjadi $b_3$. Pada fungsi kedua, `multiplier` adalah angka 2 pada @eq-tl-slope; moderator lain, bila ada, dianggap di rata-ratanya.
+`structural_model()` bekerja pada matriks korelasi sehingga yang keluar adalah $\beta_3$. Pembagian dengan `spread` mengembalikannya menjadi $b_3$. Pada fungsi kedua, `multiplier` adalah angka 2 pada @eq-tl-slope; moderator lain, bila ada, dianggap di rata-ratanya. Interaksi tiga arah ditangani fungsi tersendiri (@sec-tp-tiga).
 
-*Weight* tidak dihitung ulang setelah interaksi masuk, jadi *main effect* dan interaksi membaca konstruk yang sama. Paket seminr memilih mengestimasi ulang [@seminr]. Model tanpa *main effect* ditolak, sebab koefisien interaksi akan menampung pengaruh yang bukan miliknya. Bila moderator hanya berisi dua nilai, $\pm1$ SD tidak diisi siapa pun, sehingga aplikasi menyebut kemiringan pada kedua nilai yang ada.
+*Weight* tidak dihitung ulang setelah interaksi masuk, jadi *main effect* dan interaksi membaca konstruk yang sama. Paket seminr memilih mengestimasi ulang [@seminr]. Model tanpa *main effect* ditolak, sebab koefisien interaksi akan menampung pengaruh yang bukan miliknya. Bila moderator hanya berisi dua nilai, $\pm1$ SD tidak diisi siapa pun sehingga aplikasi menyebut kemiringan pada kedua nilai yang ada.
 
 ### Hasil pada data contoh
 
@@ -164,7 +164,7 @@ dengan $v_c$ *weight* komponen dari tahap 2. Konstruk lain tetap memakai indikat
 
 ![Estimasi bertahap: komponen, model utama, lalu interaksi.](gambar/bertahap){#fig-tl-bertahap width=95%}
 
-**Mengapa bukan *repeated indicators*.** Cara lain memberi H semua indikator komponennya dan mengestimasi semuanya sekaligus. Bayangkan total belanja yang terdiri atas makanan dan transpor. Bila total dijelaskan dengan makanan, transpor, *dan* pendapatan, koefisien pendapatan pasti nol, karena dua yang pertama sudah menjumlah tepat menjadi total. Padahal, orang berpendapatan tinggi memang berbelanja lebih banyak. HOC yang dibentuk komponennya mengalami hal serupa. Bila *weight*-nya sebanding di setiap blok, $y_H=\sum_ck_cy_c$ untuk suatu konstanta $k_c$, sehingga untuk prediktor lain $x$
+**Mengapa bukan *repeated indicators*.** Cara lain memberi H semua indikator komponennya dan mengestimasi semuanya sekaligus. Bayangkan total belanja yang terdiri atas makanan dan transpor. Bila total dijelaskan dengan makanan, transpor, *dan* pendapatan, koefisien pendapatan pasti nol, karena dua yang pertama sudah menjumlah tepat menjadi total. Padahal, orang berpendapatan tinggi memang berbelanja lebih banyak. HOC yang dibentuk komponennya mengalami hal serupa. Bila *weight*-nya sebanding di setiap blok, $y_H=\sum_ck_cy_c$ untuk suatu konstanta $k_c$ sehingga untuk prediktor lain $x$
 
 $$
 R^2_H=1,\qquad
@@ -175,16 +175,16 @@ dengan $\tilde x$ sisa regresi $x$ pada semua komponen, yang menurut definisi ti
 
 ### Algoritma dan kode
 
-Langkahnya dirangkum pada [Algoritma](#alg-tl-hoc).
+Langkahnya dirangkum pada [Algoritma](#algo-tl-hoc).
 
-::: {.algoritma #alg-tl-hoc judul="Disjoint two-stage untuk higher-order construct"}
+::: {.algoritma #algo-tl-hoc judul="Disjoint two-stage untuk higher-order construct"}
 **Masukan:** data mentah satu sampel dan model dengan HOC.
 
 **Keluaran:** estimasi model utama beserta komponennya.
 
 1. Susun model tahap 1 (@eq-tl-waris), estimasi, dan hitung skor komponen.
 2. Tempelkan skor itu sebagai kolom data; estimasi model utama.
-3. Bila ada interaksi, lanjutkan dengan [Algoritma](#alg-tl-moderasi).
+3. Bila ada interaksi, lanjutkan dengan [Algoritma](#algo-tl-moderasi).
 4. Pada *bootstrapping* dan permutasi, ulangi semuanya untuk setiap sampel.
 :::
 
@@ -193,7 +193,7 @@ Langkahnya dirangkum pada [Algoritma](#alg-tl-hoc).
 tl_kode("fit_matrix", 1:6)
 ```
 
-Fungsi itu memanggil dirinya sendiri untuk tahap 1. *Bootstrapping* juga memanggil `fit_matrix()`, sehingga kedua tahap otomatis diulang di setiap sampel. Andaikan skor komponen dihitung sekali lalu dianggap data tetap, ketidakpastian *weight* komponen hilang dan *standard error* menjadi terlalu kecil.
+Fungsi itu memanggil dirinya sendiri untuk tahap 1. *Bootstrapping* juga memanggil `fit_matrix()` sehingga kedua tahap otomatis diulang di setiap sampel. Andaikan skor komponen dihitung sekali lalu dianggap data tetap, ketidakpastian *weight* komponen hilang dan *standard error* menjadi terlalu kecil.
 
 ### Hasil pada data contoh
 
@@ -222,7 +222,7 @@ Komponen dinilai seperti indikator. *Loading*-nya pada REPU `r ang(tl_komp$loadi
 
 Jalur dan *weight* komponen sama dengan *two-stage* seminr sampai $10^{-5}$, untuk HOC reflektif dan formatif. Contoh Sarstedt dkk. [-@sarstedt2019], dengan 347 responden, juga dihitung ulang: 29 angka terbitnya (jalur, R², *loading*, *weight*, reliabilitas, AVE, dan VIF) sama sampai tiga desimal. Datanya milik penulis artikel itu dan tidak disalin ke repositori sehingga pencocokan ini tidak termasuk uji otomatis. Data contoh memberi pemeriksaan tambahan. Menurut @eq-tl-waris, model tahap 1 untuk REPU sama persis dengan model dasar, jadi *weight* indikator COMP dan LIKE harus identik pada kedua analisis. Selisih terbesarnya `r if (tl_beda_w < 1e-6) "di bawah satu per sejuta" else ang(tl_beda_w, 6)`.
 
-Hanya satu tingkat yang didukung, dan komponen tidak boleh punya jalur sendiri. *Consistent* PLS tersedia sejak versi 0.5.2 (@sec-tp-plsc). Prosedur dua tahap cSEM berbeda, sehingga pemeriksaan silang dengannya tidak tersedia. PLSpredict tidak menilai HOC endogen karena tidak ada indikator teramatinya.
+Hanya satu tingkat yang didukung, dan komponen tidak boleh punya jalur sendiri. *Consistent* PLS tersedia sejak versi 0.5.2 (@sec-tp-plsc). Prosedur dua tahap cSEM berbeda sehingga pemeriksaan silang dengannya tidak tersedia. PLSpredict tidak menilai HOC endogen karena tidak ada indikator teramatinya.
 
 ## F-11: *Measurement invariance* (MICOM)
 
@@ -273,7 +273,7 @@ $$ {#eq-tl-ekor}
 
 Kedua ekor dihitung terpisah karena sebaran $d_{\text{varians}}$ miring bila ukuran kelompok timpang: simpangan yang wajar ke satu arah lebih jauh daripada ke arah lain.
 
-**Dua keadaan khusus.** Konstruk satu indikator selalu memberi $c=1$, karena dua skor dari satu indikator pasti sebanding. Hasil itu benar, tetapi tidak mengandung informasi, sehingga batas dan p value-nya dikosongkan. Keadaan kedua lebih berbahaya. Tanda skor komposit ditetapkan dengan aturan orientasi (F-01), dan pada blok yang indikatornya saling berlawanan aturan itu dapat memilih arah berbeda di setiap sampel. Sebaran $c^{*}$ lalu berpuncak dua, di dekat 1 dan di dekat −1. Kuantil bawahnya negatif, sehingga $c$ yang buruk pun lolos. Karena itu, konstruk ditandai "arah tidak stabil" bila
+**Dua keadaan khusus.** Konstruk satu indikator selalu memberi $c=1$, karena dua skor dari satu indikator pasti sebanding. Hasil itu benar, tetapi tidak mengandung informasi sehingga batas dan p value-nya dikosongkan. Keadaan kedua lebih berbahaya. Tanda skor komposit ditetapkan dengan aturan orientasi (F-01), dan pada blok yang indikatornya saling berlawanan aturan itu dapat memilih arah berbeda di setiap sampel. Sebaran $c^{*}$ lalu berpuncak dua, di dekat 1 dan di dekat −1. Kuantil bawahnya negatif sehingga $c$ yang buruk pun lolos. Karena itu, konstruk ditandai "arah tidak stabil" bila
 
 $$
 c<0\quad\text{atau}\quad\frac{\#\{c^{*}<0\}}{P}>\min(0{,}05,\;\alpha) .
@@ -283,7 +283,7 @@ Aturan ini pilihan aplikasi, bukan isi artikel MICOM. Mengambil nilai mutlak $c$
 
 ### Algoritma dan kode
 
-::: {.algoritma #alg-tl-permutasi judul="Permutasi bersama untuk MICOM dan selisih jalur"}
+::: {.algoritma #algo-tl-permutasi judul="Permutasi bersama untuk MICOM dan selisih jalur"}
 **Masukan:** data mentah kedua kelompok, model, $P$, *random seed*.
 
 **Keluaran:** $c$, $d_{\text{rata-rata}}$, $d_{\text{varians}}$, selisih jalur $d$, dan p value-nya.
@@ -304,7 +304,7 @@ tl_kode("permutation_p")
 tl_kode("tail_p")
 ```
 
-Baris terakhir fungsi pertama adalah @eq-tl-cmatriks untuk semua konstruk sekaligus. `composite_weights()` meneruskan *weight* HOC ke indikator mentah (@eq-tl-hoc), sehingga HOC diuji dengan rumus yang sama. `tail_p()` adalah @eq-tl-ekor. Nilai yang berselisih kurang dari $10^{-6}$ dihitung seri, karena iterasi PLS berhenti pada perubahan *weight* $10^{-7}$ dan susunan kelompok yang sama dapat memberi selisih sebesar itu.
+Baris terakhir fungsi pertama adalah @eq-tl-cmatriks untuk semua konstruk sekaligus. `composite_weights()` meneruskan *weight* HOC ke indikator mentah (@eq-tl-hoc) sehingga HOC diuji dengan rumus yang sama. `tail_p()` adalah @eq-tl-ekor. Nilai yang berselisih kurang dari $10^{-6}$ dihitung seri, karena iterasi PLS berhenti pada perubahan *weight* $10^{-7}$ dan susunan kelompok yang sama dapat memberi selisih sebesar itu.
 
 ### Hasil pada data contoh
 
@@ -323,7 +323,7 @@ tl_rendah <- tl_micom[which.min(tl_micom$c), ]
 tl_ketat <- tl_micom[which.min(tl_micom$c_p), ]
 ```
 
-Nilai $c$ terendah ada pada `r tl_rendah$construct` (`r ang(tl_rendah$c, 4)`), artinya `r persen(1 - tl_rendah$c^2)` varians satu skor tidak dijelaskan skor lainnya. Namun, pengacakan saja sudah menghasilkan $c^{*}$ di bawah `r ang(tl_rendah$c_limit, 4)` pada lima persen permutasi, sehingga nilai itu `r if (tl_rendah$c_p > tl_alfa) "masih wajar" else "tidak wajar"` ($p_c$ = `r tl_p(tl_rendah$c_p)`). Bandingkan dengan `r tl_ketat$construct`: $c$-nya `r ang(tl_ketat$c, 4)`, tetapi p value-nya paling kecil (`r tl_p(tl_ketat$c_p)`). Besarnya $c$ tidak dapat dinilai dengan satu ambang tetap; batasnya bergantung pada ketelitian *weight* setiap konstruk.
+Nilai $c$ terendah ada pada `r tl_rendah$construct` (`r ang(tl_rendah$c, 4)`), artinya `r persen(1 - tl_rendah$c^2)` varians satu skor tidak dijelaskan skor lainnya. Namun, pengacakan saja sudah menghasilkan $c^{*}$ di bawah `r ang(tl_rendah$c_limit, 4)` pada lima persen permutasi sehingga nilai itu `r if (tl_rendah$c_p > tl_alfa) "masih wajar" else "tidak wajar"` ($p_c$ = `r tl_p(tl_rendah$c_p)`). Bandingkan dengan `r tl_ketat$construct`: $c$-nya `r ang(tl_ketat$c, 4)`, tetapi p value-nya paling kecil (`r tl_p(tl_ketat$c_p)`). Besarnya $c$ tidak dapat dinilai dengan satu ambang tetap; batasnya bergantung pada ketelitian *weight* setiap konstruk.
 
 ### Bukti dan batas
 
@@ -345,7 +345,7 @@ Setelah dibulatkan ke empat desimal, selisih terbesar dari `r 3 * nrow(tl_b)` an
 
 Ada dua pembanding lain. `cSEM::testMICOM()` [@csem] memberi $c$ yang sama sampai $10^{-5}$ dan statistik langkah 3 sampai $10^{-4}$ pada data simulasi. Datanya dibakukan dahulu karena cSEM mengenakan *weight* baku pada satuan asli. Pembanding ketiga ditulis sendiri oleh proyek ini, tetapi oleh agen yang hanya menerima uraian algoritma dan tidak melihat kode engine (`tests/reference/referensi.R`). Uji `test-reference.R` memberi kedua program permutasi yang sama. Nilai $c$, p value-nya, dan semua statistik permutasi cocok, termasuk pada *Mode B*, *missing value*, dan kelompok 100 lawan 50. P value langkah 3 belum ikut dibandingkan di sana.
 
-Lolos uji bukan bukti kesetaraan. Pada kelompok kecil, *weight* sangat berderau, batasnya rendah, dan hampir semua $c$ lolos. Pengacakan juga menganggap anggota kedua kelompok dapat dipertukarkan, anggapan yang lebih kuat daripada $c=1$, sehingga perbedaan lain dapat ikut memicu penolakan. Konstruk yang sama buruknya di kedua kelompok tetap dapat lolos, jadi aplikasi menampilkan reliabilitas setiap kelompok secara terpisah.
+Lolos uji bukan bukti kesetaraan. Pada kelompok kecil, *weight* sangat berderau, batasnya rendah, dan hampir semua $c$ lolos. Pengacakan juga menganggap anggota kedua kelompok dapat dipertukarkan, anggapan yang lebih kuat daripada $c=1$. Akibatnya, perbedaan lain dapat ikut memicu penolakan. Konstruk yang sama buruknya di kedua kelompok tetap dapat lolos, jadi aplikasi menampilkan reliabilitas setiap kelompok secara terpisah.
 
 ## F-12: *Permutation test* untuk selisih jalur
 
@@ -357,7 +357,7 @@ Misalnya, kelompok pertama bernilai 1 dan 2, kelompok kedua 5 dan 6. Selisih rat
 
 ### Rumus dan turunan
 
-Statistiknya selisih jalur baku, atau selisih *specific indirect effect*, kedua kelompok. Untuk model PLS, semua pembagian terlalu banyak, sehingga diambil $P$ pembagian acak:
+Statistiknya selisih jalur baku, atau selisih *specific indirect effect*, kedua kelompok. Untuk model PLS, semua pembagian terlalu banyak sehingga diambil $P$ pembagian acak:
 
 $$
 d=\hat\theta^{(1)}-\hat\theta^{(2)},\qquad
@@ -370,7 +370,7 @@ Aplikasi juga menampilkan kuantil $\alpha/2$ dan $1-\alpha/2$ dari $d^{*}$. Bata
 
 ### Kode
 
-Algoritmanya [Algoritma](#alg-tl-permutasi), satu putaran bersama MICOM.
+Algoritmanya [Algoritma](#algo-tl-permutasi), satu putaran bersama MICOM.
 
 ```{r}
 #| results: asis
@@ -401,7 +401,7 @@ Kolom terakhir @tbl-tl-selisih milik F-13. P value permutasi terkecil ada pada `
 
 Dengan permutasi yang sama, implementasi pembanding memberi selisih yang sama sampai $10^{-5}$ dan p value yang sama. Pada data simulasi, jalur yang sengaja dibuat berbeda ditemukan. Pada 180 uji tanpa perbedaan, penolakan dibatasi paling banyak 20, sedangkan yang diharapkan 9. Simulasi sependek itu mendukung taraf 5%, tetapi tidak dapat menangkap penyimpangan kecil. Angka terbit untuk selisih jalur pada data ini tidak kami miliki.
 
-Uji ini sebenarnya menguji keterpertukaran, bukan hanya satu jalur. Bila varians berbeda dan ukuran kelompok timpang, tarafnya dapat meleset, sehingga aplikasi memperingatkan bila kelompok terbesar lebih dari dua kali yang terkecil. Peringatan lain muncul bila kelompok terkecil, dengan *power* 80%, hanya mampu mendeteksi jalur yang lebih besar dari 0,25.
+Uji ini sebenarnya menguji keterpertukaran, bukan hanya satu jalur. Bila varians berbeda dan ukuran kelompok timpang, tarafnya dapat meleset sehingga aplikasi memperingatkan bila kelompok terbesar lebih dari dua kali yang terkecil. Peringatan lain muncul bila kelompok terkecil, dengan *power* 80%, hanya mampu mendeteksi jalur yang lebih besar dari 0,25.
 
 ## F-13: *Bootstrap multigroup analysis*
 
@@ -425,7 +425,7 @@ $$
 \qquad p_{\text{MGA}}=2\min(\pi,\,1-\pi),
 $$ {#eq-tl-mga}
 
-dengan $I$ bernilai satu bila pernyataannya benar dan nol bila tidak. Pencerminan perlu karena *bootstrapping* meniru galat. Bila hasil *bootstrap* berekor panjang ke atas, taksiran asli pun sesekali jauh terlalu tinggi, sehingga nilai sebenarnya dapat jauh lebih rendah: ekor panjangnya berpindah ke bawah. Pencerminan terhadap rata-rata hanya membalik arah kemencengan itu. Pusatnya tetap, jadi bias tidak dikoreksi. Pada sebaran simetris, seperti contoh tadi, pencerminan tidak mengubah apa pun.
+dengan $I$ bernilai satu bila pernyataannya benar dan nol bila tidak. Pencerminan perlu karena *bootstrapping* meniru galat. Bila hasil *bootstrap* berekor panjang ke atas, taksiran asli pun sesekali jauh terlalu tinggi sehingga nilai sebenarnya dapat jauh lebih rendah: ekor panjangnya berpindah ke bawah. Pencerminan terhadap rata-rata hanya membalik arah kemencengan itu. Pusatnya tetap, jadi bias tidak dikoreksi. Pada sebaran simetris, seperti contoh tadi, pencerminan tidak mengubah apa pun.
 
 Setengah untuk seri adalah tambahan aplikasi. Misalkan $\pi_0$ bagian kemenangan dan $\tau$ bagian seri. Setelah kelompok ditukar, nilainya
 
@@ -437,9 +437,9 @@ Dengan demikian, $\min(\pi,1-\pi)$ tetap. Rumus aslinya satu sisi; pengali dua d
 
 ### Algoritma dan kode
 
-Langkahnya dirangkum pada [Algoritma](#alg-tl-mga).
+Langkahnya dirangkum pada [Algoritma](#algo-tl-mga).
 
-::: {.algoritma #alg-tl-mga judul="Bootstrap MGA untuk satu parameter"}
+::: {.algoritma #algo-tl-mga judul="Bootstrap MGA untuk satu parameter"}
 **Masukan:** hasil *bootstrap* yang layak dari kedua kelompok. **Keluaran:** p value dua sisi.
 
 1. Cerminkan kedua deret (@eq-tl-cermin) dan urutkan $u$.
@@ -466,7 +466,7 @@ Pada kebanyakan jalur di @tbl-tl-selisih, kedua p value berdekatan. Jalur yang s
 
 ### Bukti dan batas
 
-P value sama dengan hitungan langsung semua pasangan, sama dengan implementasi pembanding pada *bootstrap sample* yang sama, dan tidak berubah bila kelompok ditukar. Hasil cSEM tidak dijadikan patokan: paket itu memusatkan hasil *bootstrap* pada taksiran asli tanpa mencerminkannya [lihat @sarstedt2011], sehingga p value-nya berbeda bila sebarannya miring. Rumus 2009 di sini dibaca lewat kode seminr karena artikel aslinya tidak kami peroleh. Laporan penelitian sebaiknya menyebut versi rumus yang dipakai.
+P value sama dengan hitungan langsung semua pasangan, sama dengan implementasi pembanding pada *bootstrap sample* yang sama, dan tidak berubah bila kelompok ditukar. Hasil cSEM tidak dijadikan patokan: paket itu memusatkan hasil *bootstrap* pada taksiran asli tanpa mencerminkannya [lihat @sarstedt2011] sehingga p value-nya berbeda bila sebarannya miring. Rumus 2009 di sini dibaca lewat kode seminr karena artikel aslinya tidak kami peroleh. Laporan penelitian sebaiknya menyebut versi rumus yang dipakai.
 
 Pusat cerminannya rata-rata *bootstrap*, jadi bias PLS pada kelompok kecil ikut terbawa. Simulasi pendek di `harness/theory/T-13.md` menemukan uji dua sisi ini menolak lebih sering daripada 5% pada kelompok 160 lawan 40. Karena itu, uji ini hanya pendamping. Nilai $p_{\text{MGA}}=0$ berarti tidak ada pasangan yang berlawanan, bukan kepastian. Aplikasi juga memperingatkan bila banyak *bootstrap sample* suatu kelompok dibuang atau berbalik arah.
 
@@ -548,7 +548,7 @@ $$ {#eq-tl-linear}
 
 dengan $\mu_j$ *performance* dan $s_j$ simpangan baku skor baru. Skor itu hanya skor baku yang digeser dan diregangkan.
 
-***Importance*.** *Total effect* baku berbunyi "SD per SD", sedangkan peta memerlukan "poin per poin". Dengan @eq-tl-linear, koefisien jalur $i\to t$ dalam satuan poin adalah $b'_{it}=b_{it}\,s_t/s_i$. Bagaimana dengan rute yang melewati mediator? Misalnya, $b_{XM}=0{,}5$, $b_{MY}=0{,}4$, dan simpangan baku X, M, Y berturut-turut 20, 10, 25. Per ruas, $0{,}5\times10/20=0{,}25$ dan $0{,}4\times25/10=1$, sehingga hasil kalinya 0,25. Langsung dari ujung ke ujung, $0{,}5\times0{,}4\times25/20=0{,}25$ juga. Simpangan baku M lenyap karena muncul sekali di atas dan sekali di bawah. Untuk rute $i_0\to i_1\to\dots\to i_m$,
+***Importance*.** *Total effect* baku berbunyi "SD per SD", sedangkan peta memerlukan "poin per poin". Dengan @eq-tl-linear, koefisien jalur $i\to t$ dalam satuan poin adalah $b'_{it}=b_{it}\,s_t/s_i$. Bagaimana dengan rute yang melewati mediator? Misalnya, $b_{XM}=0{,}5$, $b_{MY}=0{,}4$, dan simpangan baku X, M, Y berturut-turut 20, 10, 25. Per ruas, $0{,}5\times10/20=0{,}25$ dan $0{,}4\times25/10=1$ sehingga hasil kalinya 0,25. Langsung dari ujung ke ujung, $0{,}5\times0{,}4\times25/20=0{,}25$ juga. Simpangan baku M lenyap karena muncul sekali di atas dan sekali di bawah. Untuk rute $i_0\to i_1\to\dots\to i_m$,
 
 $$
 \prod_{r=1}^{m}b_{i_{r-1}i_r}\frac{s_{i_r}}{s_{i_{r-1}}}
@@ -568,9 +568,9 @@ dengan $T$ *total effect* baku (@eq-td-total) dan $S$ matriks diagonal berisi $s
 
 ### Algoritma dan kode
 
-Langkahnya dirangkum pada [Algoritma](#alg-tl-ipma).
+Langkahnya dirangkum pada [Algoritma](#algo-tl-ipma).
 
-::: {.algoritma #alg-tl-ipma judul="Importance-performance map"}
+::: {.algoritma #algo-tl-ipma judul="Importance-performance map"}
 **Masukan:** hasil estimasi PLS biasa tanpa interaksi, data mentah, skala jawaban.
 
 **Keluaran:** *importance* dan *performance* setiap konstruk untuk setiap tujuan.
@@ -589,7 +589,7 @@ tl_kode("ipma_analysis", 12:22)
 
 `unit` adalah $g$ dan `spread` berisi $s_j$. Simpangan baku diambil dari `rescaled`, bukan data mentah; keduanya berbeda bila satu blok memuat skala 1–5 dan 1–7.
 
-Langkah 1 membedakan dua kejadian. Satu jawaban 55 pada skala 1–7 hampir pasti salah ketik, dan akan melebarkan rentang indikatornya, sehingga seluruh peta ditahan sampai data diperbaiki. Bila lebih dari 5% jawaban di luar skala, indikatornya memang berskala lain, misalnya umur. Rentang di data lalu dipakai untuk indikator itu, dengan peringatan. Ambang 5% ini pilihan praktis aplikasi.
+Langkah 1 membedakan dua kejadian. Satu jawaban 55 pada skala 1–7 hampir pasti salah ketik, dan akan melebarkan rentang indikatornya sehingga seluruh peta ditahan sampai data diperbaiki. Bila lebih dari 5% jawaban di luar skala, indikatornya memang berskala lain, misalnya umur. Rentang di data lalu dipakai untuk indikator itu, dengan peringatan. Ambang 5% ini pilihan praktis aplikasi.
 
 ### Hasil pada data contoh
 
@@ -623,7 +623,7 @@ Konstruk yang dikeluarkan karena *weight* negatif: `r tl_daftar(tl_hilang)`. Kon
 
 *Importance* dan *performance* sama dengan `cSEM::doIPMA()` sampai $10^{-5}$ pada data simulasi berskala 1–7, setelah *performance* cSEM diubah ke 0–100. Implementasi pembanding juga memberi angka yang sama, dan di sana koefisien poin per poin diperiksa terhadap regresi langsung antarskor 0–100. Angka terbit IPMA untuk data ini tidak kami miliki.
 
-IPMA bersifat deskriptif. Garis rata-rata bergantung pada konstruk yang kebetulan ada di model, sehingga titik di dekat garis tidak punya kategori yang kokoh. "Naik satu poin" adalah ramalan dari data pengamatan, bukan jaminan hasil tindakan, dan biaya perbaikan tidak masuk hitungan. IPMA tidak tersedia untuk *consistent* PLS, yang jalurnya tidak berpadanan dengan skor responden, maupun untuk model berinteraksi, yang *total effect*-nya berubah menurut moderator.
+IPMA bersifat deskriptif. Garis rata-rata bergantung pada konstruk yang kebetulan ada di model sehingga titik di dekat garis tidak punya kategori yang kokoh. "Naik satu poin" adalah ramalan dari data pengamatan, bukan jaminan hasil tindakan, dan biaya perbaikan tidak masuk hitungan. IPMA tidak tersedia untuk *consistent* PLS, yang jalurnya tidak berpadanan dengan skor responden, maupun untuk model berinteraksi, yang *total effect*-nya berubah menurut moderator.
 
 ## F-19 dan F-20: Pemeriksaan asumsi {#sec-tl-asumsi}
 
@@ -646,7 +646,7 @@ kode("R/assumptions.R", "full_collinearity")
 
 ### Linearitas: Ramsey RESET
 
-Koefisien jalur menggambarkan garis lurus. Misalnya, pelayanan yang membaik dari buruk ke cukup sangat menaikkan kepuasan, tetapi dari baik ke sempurna hampir tidak berpengaruh. Garis lurus akan meleset di kedua ujung dengan pola yang sama. Kuadrat prediktor menangkap pola itu. Uji RESET [@ramsey1969], yang dianjurkan untuk memeriksa ketahanan model struktural PLS-SEM [@sarstedt2020], menanyakan apakah kuadrat tersebut menambah penjelasan. Ada beberapa varian. Kami menambahkan kuadrat setiap prediktor, sedangkan varian lain menambahkan pangkat dari nilai taksiran, sehingga *p value* dari paket lain dapat berbeda bila variannya berbeda:
+Koefisien jalur menggambarkan garis lurus. Misalnya, pelayanan yang membaik dari buruk ke cukup sangat menaikkan kepuasan, tetapi dari baik ke sempurna hampir tidak berpengaruh. Garis lurus akan meleset di kedua ujung dengan pola yang sama. Kuadrat prediktor menangkap pola itu. Uji RESET [@ramsey1969], yang dianjurkan untuk memeriksa ketahanan model struktural PLS-SEM [@sarstedt2020], menanyakan apakah kuadrat tersebut menambah penjelasan. Ada beberapa varian. Kami menambahkan kuadrat setiap prediktor, sedangkan varian lain menambahkan pangkat dari nilai taksiran sehingga *p value* dari paket lain dapat berbeda bila variannya berbeda:
 
 $$
 F=\frac{(\mathrm{RSS}_0-\mathrm{RSS}_1)/q}{\mathrm{RSS}_1/(n-k_1)}.
@@ -656,7 +656,7 @@ $\mathrm{RSS}_0$ jumlah kuadrat sisaan persamaan semula, $\mathrm{RSS}_1$ setela
 
 ```{r}
 #| results: asis
-kode("R/assumptions.R", "linearity_tests", 8:21)
+kode("R/assumptions.R", "linearity_tests", 6:19)
 ```
 
 Dua keadaan dilewati dengan sengaja. Prediktor yang hanya bernilai dua, misalnya 0 dan 1, tidak mungkin melengkung, karena dua titik selalu dapat dihubungkan garis lurus. Kuadrat yang sudah dimasukkan pengguna sebagai *quadratic effect* juga tidak diuji ulang.
@@ -665,7 +665,7 @@ Dua keadaan dilewati dengan sengaja. Prediktor yang hanya bernilai dua, misalnya
 
 Pada data reputasi, *full collinearity* VIF tertinggi `r ang(max(h$asumsi$vif), 2)` (`r names(which.max(h$asumsi$vif))`), dan *p value* RESET terkecil `r ang(min(h$asumsi$p, na.rm = TRUE))` untuk `r names(which.min(h$asumsi$p))`. Tabel lengkapnya tampak pada @fig-asumsi.
 
-VIF itu di atas pedoman, tetapi belum tentu berarti bias. Kualitas (QUAL) memang berdekatan isinya dengan kinerja, kompetensi, dan kesukaan, sehingga mudah diramalkan dari ketiganya. Contoh yang lebih tegas muncul ketika konstruk biaya berpindah (SC) dimasukkan untuk model moderasi di @sec-langkah-moderasi. Skor SC berkorelasi `r ang(h$asumsi_sc$r, 2)` dengan QUAL, dan VIF QUAL naik menjadi `r ang(h$asumsi_sc$vif[["QUAL"]], 2)`. Dua konstruk itu hampir membawa keterangan yang sama. Dari korelasi saja, kemiripan isi dan cara pengukuran yang sama tidak dapat dibedakan. Karena itu, aplikasi menulis "Tinjau", menyebut kedua kemungkinan, dan menyarankan pemeriksaan cara pengumpulan datanya.
+VIF itu di atas pedoman, tetapi belum tentu berarti bias. Kualitas (QUAL) memang berdekatan isinya dengan kinerja, kompetensi, dan kesukaan sehingga mudah diramalkan dari ketiganya. Contoh yang lebih tegas muncul ketika konstruk biaya berpindah (SC) dimasukkan untuk model moderasi di @sec-langkah-moderasi. Skor SC berkorelasi `r ang(h$asumsi_sc$r, 2)` dengan QUAL, dan VIF QUAL naik menjadi `r ang(h$asumsi_sc$vif[["QUAL"]], 2)`. Dua konstruk itu hampir membawa keterangan yang sama. Dari korelasi saja, kemiripan isi dan cara pengukuran yang sama tidak dapat dibedakan. Karena itu, aplikasi menulis "Tinjau", menyebut kedua kemungkinan, dan menyarankan pemeriksaan cara pengumpulan datanya.
 
 ![Tabel Pemeriksaan asumsi pada data reputasi.](layar/17-asumsi.png){#fig-asumsi width=100%}
 

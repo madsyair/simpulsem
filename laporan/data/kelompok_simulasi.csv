@@ -1,0 +1,4 @@
+"keadaan","ukuran","ulangan","permutasi","menyeluruh","tanpa","holm","gagal"
+"Ukuran sama","100/100/100",1000,199,5.2,11.4,4.1,0
+"Ukuran timpang","50/100/200",1000,199,4,11.2,3.3,0
+"Ukuran timpang, kelompok terkecil berekor panjang","50/100/200",1000,199,6.2,12.9,4.6,0

@@ -51,7 +51,7 @@ s_a^2=\frac{1}{n-1}\sum_{i=1}^{n}(x_{ia}-\bar x_a)^2,\qquad
 R=\frac{1}{n-1}Z'Z .
 $$ {#eq-td-baku}
 
-Sel kosong harus ditangani lebih dahulu. *Casewise deletion* membuang responden yang jawabannya tidak lengkap. *Mean replacement*, pilihan bawaan, mengisi sel kosong dengan rata-rata indikator itu [lihat @hair2022]. Cara kedua tampak aman karena rata-ratanya tidak berubah, tetapi ada harganya. Misalnya, empat responden menjawab 2, 4, 6, dan kosong. Varians tiga jawaban yang ada adalah $(4+0+4)/2=4$. Setelah sel kosong diisi 4, jumlah kuadratnya tetap 8, tetapi pembaginya menjadi 3, sehingga varians turun menjadi 2,67. Data tampak lebih seragam daripada kenyataannya.
+Sel kosong harus ditangani lebih dahulu. *Casewise deletion* membuang responden yang jawabannya tidak lengkap. *Mean replacement*, pilihan bawaan, mengisi sel kosong dengan rata-rata indikator itu [lihat @hair2022]. Cara kedua tampak aman karena rata-ratanya tidak berubah, tetapi ada harganya. Misalnya, empat responden menjawab 2, 4, 6, dan kosong. Varians tiga jawaban yang ada adalah $(4+0+4)/2=4$. Setelah sel kosong diisi 4, jumlah kuadratnya tetap 8, tetapi pembaginya menjadi 3 sehingga varians turun menjadi 2,67. Data tampak lebih seragam daripada kenyataannya.
 
 Secara umum, nilai penggantinya adalah
 
@@ -146,7 +146,7 @@ $$ {#eq-td-mode}
 
 Tanda $\propto$ sudah cukup karena *weight* dinormalkan kembali dengan @eq-td-normal. Pada Mode A, misalnya, koefisien regresi sebenarnya adalah $Z_j'\tilde y_j/(\tilde y_j'\tilde y_j)$, tetapi penyebutnya sama untuk semua indikator dalam blok sehingga hilang saat normalisasi.
 
-**Bentuk yang dipakai kode: iterasi pada matriks korelasi.** Skor hanyalah jumlah berbobot indikator, sehingga varians dan kovariansnya dapat dihitung dari korelasi indikator, seperti pada contoh. Korelasi antarkonstruk adalah
+**Bentuk yang dipakai kode: iterasi pada matriks korelasi.** Skor hanyalah jumlah berbobot indikator sehingga varians dan kovariansnya dapat dihitung dari korelasi indikator, seperti pada contoh. Korelasi antarkonstruk adalah
 
 $$
 C=\frac{1}{n-1}Y'Y=\frac{1}{n-1}W'Z'ZW=W'RW .
@@ -165,11 +165,11 @@ $$
 \text{Mode B: } w_j\leftarrow R_{jj}^{-1}R_{j\cdot}WE_j .
 $$ {#eq-td-update}
 
-Faktor $n-1$ saling menghapus pada Mode B dan hanya menjadi konstanta pada Mode A. Kesetaraan kedua bentuk mengikuti induksi. Keduanya mulai dari $W$ yang sama. Bila pada suatu iterasi $W$-nya sama, maka $C$, $E$, pembaruan @eq-td-update, dan normalisasi @eq-td-normal juga sama, sehingga $W$ pada iterasi berikutnya sama. Kesetaraan ini eksak dan berlaku di setiap iterasi, tidak hanya di titik akhir.
+Faktor $n-1$ saling menghapus pada Mode B dan hanya menjadi konstanta pada Mode A. Kesetaraan kedua bentuk mengikuti induksi. Keduanya mulai dari $W$ yang sama. Bila pada suatu iterasi $W$-nya sama, maka $C$, $E$, pembaruan @eq-td-update, dan normalisasi @eq-td-normal juga sama sehingga $W$ pada iterasi berikutnya sama. Kesetaraan ini eksak dan berlaku di setiap iterasi, tidak hanya di titik akhir.
 
 Keuntungannya kecepatan. Iterasi pada skor mengolah matriks $n\times p$, sedangkan iterasi pada @eq-td-update mengolah matriks $p\times p$. Data responden cukup dibaca sekali untuk membentuk $R$. Hal ini penting karena *bootstrapping* mengulang algoritma ribuan kali.
 
-***Inner weight*.** *Weighting scheme* menentukan besarnya suara setiap tetangga. Misalnya, dua tetangga berkorelasi 0,8 dan 0,2 dengan suatu konstruk. Skema *centroid* hanya melihat tanda, jadi suaranya sama. Skema *factor* memberi suara sebesar korelasinya. Misalkan $A=D+D'$, sehingga $a_{ij}=1$ bila konstruk $i$ dan $j$ terhubung langsung, dan $c_{ij}$ unsur $C$:
+***Inner weight*.** *Weighting scheme* menentukan besarnya suara setiap tetangga. Misalnya, dua tetangga berkorelasi 0,8 dan 0,2 dengan suatu konstruk. Skema *centroid* hanya melihat tanda, jadi suaranya sama. Skema *factor* memberi suara sebesar korelasinya. Misalkan $A=D+D'$ sehingga $a_{ij}=1$ bila konstruk $i$ dan $j$ terhubung langsung, dan $c_{ij}$ unsur $C$:
 
 $$
 e_{ij}^{\text{factor}}=c_{ij}\,a_{ij},\qquad e_{ij}^{\text{centroid}}=\operatorname{sign}(c_{ij})\,a_{ij}.
@@ -192,11 +192,11 @@ Besaran di dalam tanda kurung adalah kovarians $y_j$ dengan $\sum_a z_{ia}$, yai
 
 ### Algoritma
 
-@fig-td-pls menggambarkan alurnya, dan [Algoritma](#alg-td-pls) merincinya.
+@fig-td-pls menggambarkan alurnya, dan [Algoritma](#algo-td-pls) merincinya.
 
 ![Alur algoritma PLS pada matriks korelasi.](gambar/algoritma-pls){#fig-td-pls width=42%}
 
-::: {.algoritma #alg-td-pls judul="Estimasi weight PLS"}
+::: {.algoritma #algo-td-pls judul="Estimasi weight PLS"}
 **Masukan:** $R$, matriks `outer`, $D$, mode setiap blok, skema, dan (opsional) weight awal.
 
 **Keluaran:** $W$, banyaknya iterasi, dan status konvergen.
@@ -248,7 +248,7 @@ Kesetaraan dengan iterasi skor tidak hanya diturunkan. Uji "F-01: iterasi skor d
 
 ## F-02: *Loading* dan model struktural
 
-Setelah skor terbentuk, model struktural tinggal regresi. Kesulitannya, para prediktor biasanya saling berkorelasi, sehingga hubungan tunggal masing-masing menghitung sebagian pengaruh dua kali.
+Setelah skor terbentuk, model struktural tinggal regresi. Kesulitannya, para prediktor biasanya saling berkorelasi sehingga hubungan tunggal masing-masing menghitung sebagian pengaruh dua kali.
 
 Misalnya, prediktor 1 dan 2 berkorelasi 0,5, dan korelasinya dengan tujuan 0,6 dan 0,4. Regresi berganda memberi $\beta_1=(0{,}6-0{,}5\cdot0{,}4)/0{,}75=0{,}533$ dan $\beta_2=(0{,}4-0{,}5\cdot0{,}6)/0{,}75=0{,}133$. Sekitar dua pertiga hubungan prediktor 2 ternyata menumpang pada prediktor 1. Bagian varians yang dijelaskan adalah $R^2=0{,}533\cdot0{,}6+0{,}133\cdot0{,}4=0{,}373$. Dengan prediktor 2 saja, $R^2=0{,}4^2=0{,}16$. Selisihnya, 0,213, adalah sumbangan unik prediktor 1. Ketiga angka ini dipakai lagi di bawah.
 
@@ -272,7 +272,7 @@ q(\beta)&=\tfrac{1}{n-1}\lVert y_j-Y_P\beta\rVert^2
 \end{aligned}
 $$ {#eq-td-ols}
 
-Jadi, koefisiennya $\beta=C_{PP}^{-1}c_P$. Substitusi kembali memberi $q=1-\beta'c_P$, sehingga
+Jadi, koefisiennya $\beta=C_{PP}^{-1}c_P$. Substitusi kembali memberi $q=1-\beta'c_P$ sehingga
 
 $$
 \beta=C_{PP}^{-1}c_P,\qquad R_j^2=1-q=\beta'c_P .
@@ -308,7 +308,7 @@ $$ {#eq-td-f2drop}
 
 Pada contoh, $0{,}533^2/1{,}333=0{,}213$, sama dengan selisih R² tadi.
 
-***Total effect* dan *indirect effect*.** Misalnya, $X\to M$ sebesar 0,5, $M\to Y$ sebesar 0,4, dan $X\to Y$ sebesar 0,2. Kenaikan $X$ sebesar 1 menaikkan $M$ 0,5, yang menaikkan $Y$ $0{,}5\cdot0{,}4=0{,}2$. Ditambah jalur langsungnya, *total effect*-nya 0,4. Pengaruh dikalikan sepanjang rute dan dijumlahkan antarrute. Perkalian matriks melakukan keduanya sekaligus. Isi unsur $b_{ij}$ dengan koefisien jalur $i\to j$. Unsur $(i,j)$ dari $B^2$ adalah $\sum_k b_{ik}b_{kj}$, yaitu jumlah hasil kali koefisien semua rute dua panah dari $i$ ke $j$. Dengan cara yang sama, $B^m$ menjumlahkan semua rute $m$ panah, sehingga *total effect* adalah $T=\sum_{m\ge1}B^m$. Pada model rekursif, konstruk dapat diurutkan sehingga $B$ segitiga atas dengan diagonal nol. Karena itu, $B^J=0$, deretnya berhingga, dan
+***Total effect* dan *indirect effect*.** Misalnya, $X\to M$ sebesar 0,5, $M\to Y$ sebesar 0,4, dan $X\to Y$ sebesar 0,2. Kenaikan $X$ sebesar 1 menaikkan $M$ 0,5, yang menaikkan $Y$ $0{,}5\cdot0{,}4=0{,}2$. Ditambah jalur langsungnya, *total effect*-nya 0,4. Pengaruh dikalikan sepanjang rute dan dijumlahkan antarrute. Perkalian matriks melakukan keduanya sekaligus. Isi unsur $b_{ij}$ dengan koefisien jalur $i\to j$. Unsur $(i,j)$ dari $B^2$ adalah $\sum_k b_{ik}b_{kj}$, yaitu jumlah hasil kali koefisien semua rute dua panah dari $i$ ke $j$. Dengan cara yang sama, $B^m$ menjumlahkan semua rute $m$ panah sehingga *total effect* adalah $T=\sum_{m\ge1}B^m$. Pada model rekursif, konstruk dapat diurutkan sehingga $B$ segitiga atas dengan diagonal nol. Karena itu, $B^J=0$, deretnya berhingga, dan
 
 $$
 (I-B)\sum_{m=0}^{J-1}B^m=I-B^J=I
@@ -319,7 +319,7 @@ $$ {#eq-td-total}
 
 ### Algoritma
 
-::: {.algoritma #alg-td-struktural judul="Model struktural dari matriks korelasi konstruk"}
+::: {.algoritma #algo-td-struktural judul="Model struktural dari matriks korelasi konstruk"}
 **Masukan:** $C$ dan $D$.
 
 **Keluaran:** $B$, $R^2$, $f^2$, VIF, dan $T$.
@@ -340,7 +340,7 @@ kode("R/quality.R", "structural_model", 16:25)
 
 Potongan ini dimulai setelah `inverse`, yaitu $C_{PP}^{-1}$, selesai dihitung. Invers memang dibentuk di sini karena diagonalnya dipakai untuk VIF dan f². Setiap baris di dalam `for` berpadanan dengan satu rumus: `beta` dan `r2` dengan @eq-td-beta, `f2` dengan @eq-td-f2 dan @eq-td-f2drop, `vif` dengan @eq-td-vif. Baris `total` adalah @eq-td-total. Semua rute ditelusuri satu kali saat model disusun (`indirect_routes()`), lalu `parameter_values()` mengalikan koefisiennya dengan `prod(fit$paths[route])`.
 
-Definisi f² di sini menahan skor konstruk tetap. Paket seminr menghitungnya dengan mengestimasi ulang semua *weight* tanpa prediktor itu, sehingga angkanya dapat berbeda. cSEM dan angka terbit SmartPLS 4 cocok dengan definisi yang dipakai aplikasi.
+Definisi f² di sini menahan skor konstruk tetap. Paket seminr menghitungnya dengan mengestimasi ulang semua *weight* tanpa prediktor itu sehingga angkanya dapat berbeda. cSEM dan angka terbit SmartPLS 4 cocok dengan definisi yang dipakai aplikasi.
 
 ### Output dan cara membacanya
 
@@ -368,7 +368,7 @@ tabel(t1$indirect[grepl("^QUAL .*CUSL$", t1$indirect$parameter), c("parameter", 
 
 Ketiga belas koefisien jalur dan keempat R² dibandingkan dengan angka terbit @hair2022 yang tiga desimal. Selisih terbesar setelah dibulatkan adalah `r td_maks(h$banding$jalur$selisih)` untuk jalur dan `r td_maks(h$banding$r2$selisih)` untuk R². Uji yang sama mencakup empat f², empat *total effect*, dua *indirect effect*, dan VIF indikator tertinggi. *Loading* 21 indikator formatif juga diuji, tetapi dengan toleransi 0,001 yang lebih longgar daripada setengah satuan terakhir. Contoh dua prediktor di awal bagian ini juga menjadi uji tetap.
 
-**Batas.** Koefisien ini menggambarkan hubungan linear dan asosiasi, bukan bukti sebab-akibat. PLS-SEM biasa juga tidak mengoreksi *measurement error*, sehingga korelasi antarkonstruk melemah dan pengaruh satu prediktor dapat berpindah ke prediktor lain yang berkorelasi dengannya (F-05). Ambang f² dan VIF adalah pedoman, bukan hasil uji.
+**Batas.** Koefisien ini menggambarkan hubungan linear dan asosiasi, bukan bukti sebab-akibat. PLS-SEM biasa juga tidak mengoreksi *measurement error* sehingga korelasi antarkonstruk melemah dan pengaruh satu prediktor dapat berpindah ke prediktor lain yang berkorelasi dengannya (F-05). Ambang f² dan VIF adalah pedoman, bukan hasil uji.
 
 ## F-03: Reliabilitas dan validitas konvergen
 
@@ -382,7 +382,7 @@ Aplikasi melaporkan empat ukuran: alpha, $\rho_A$, $\rho_C$, dan *average varian
 
 Pada bagian ini indeks konstruk dihilangkan: $k$ banyaknya indikator, $S=R_{jj}$ korelasi dalam blok, $w$ *weight*, dan $\lambda_a$ *loading*.
 
-**Cronbach's alpha** [@cronbach1951]. Varians jumlah skor baku adalah $\mathbf 1'S\mathbf 1$, dan jumlah varians indikatornya $\operatorname{tr}S=k$, sehingga
+**Cronbach's alpha** [@cronbach1951]. Varians jumlah skor baku adalah $\mathbf 1'S\mathbf 1$, dan jumlah varians indikatornya $\operatorname{tr}S=k$ sehingga
 
 $$
 \alpha=\frac{k}{k-1}\Big(1-\frac{\operatorname{tr}S}{\mathbf 1'S\mathbf 1}\Big)=\frac{k\bar r}{1+(k-1)\bar r},
@@ -418,13 +418,13 @@ $$
 \rho_A=(w'w)^2\,\hat\gamma^2=(w'w)^2\,\frac{w'(S-\operatorname{diag}S)w}{w'(ww'-\operatorname{diag}ww')w} .
 $$ {#eq-td-rhoa}
 
-Misalnya, *loading* sebenarnya 0,8 dan 0,6, jadi korelasinya 0,48 dan perbandingan *weight*-nya 4 : 3. Varians $4z_1+3z_2$ adalah $16+9+24\cdot0{,}48=36{,}52$. Kovariansnya dengan konstruk $4\cdot0{,}8+3\cdot0{,}6=5$, sehingga reliabilitasnya $25/36{,}52=0{,}68$. Rumus @eq-td-rhoa memberi angka yang sama tanpa perlu mengetahui *loading* sebenarnya. Namun, tidak ada bagian @eq-td-rhoa yang memaksa hasilnya di bawah 1. Pada sampel kecil atau indikator yang lemah, $\rho_A$ dapat melampaui 1.
+Misalnya, *loading* sebenarnya 0,8 dan 0,6, jadi korelasinya 0,48 dan perbandingan *weight*-nya 4 : 3. Varians $4z_1+3z_2$ adalah $16+9+24\cdot0{,}48=36{,}52$. Kovariansnya dengan konstruk $4\cdot0{,}8+3\cdot0{,}6=5$ sehingga reliabilitasnya $25/36{,}52=0{,}68$. Rumus @eq-td-rhoa memberi angka yang sama tanpa perlu mengetahui *loading* sebenarnya. Namun, tidak ada bagian @eq-td-rhoa yang memaksa hasilnya di bawah 1. Pada sampel kecil atau indikator yang lemah, $\rho_A$ dapat melampaui 1.
 
 ### Algoritma
 
-Keempat ukuran dihitung sekaligus dalam [Algoritma](#alg-td-reliabilitas).
+Keempat ukuran dihitung sekaligus dalam [Algoritma](#algo-td-reliabilitas).
 
-::: {.algoritma #alg-td-reliabilitas judul="Reliabilitas satu konstruk reflektif"}
+::: {.algoritma #algo-td-reliabilitas judul="Reliabilitas satu konstruk reflektif"}
 **Masukan:** $S$, $w$ dengan $w'Sw=1$, dan $\lambda$.
 
 **Keluaran:** $\alpha$, $\rho_A$, $\rho_C$, dan AVE.
@@ -443,7 +443,7 @@ Keempat ukuran dihitung sekaligus dalam [Algoritma](#alg-td-reliabilitas).
 kode("R/quality.R", "rho_a")
 ```
 
-Fungsi `off_diagonal(m)` menghitung $w'mw-\sum_aw_a^2m_{aa}$, yaitu bentuk kuadrat tanpa diagonal. Fungsi ini dipakai dua kali, untuk $S$ dan untuk $ww'$, sehingga kodenya sejajar dengan pembilang dan penyebut @eq-td-rhoa. Ketiga ukuran lain ditulis langsung dari rumusnya: @eq-td-alpha di `cronbach_alpha()`, @eq-td-rhoc di `composite_reliability()`, dan @eq-td-ave sebagai `mean(l^2)` di `reliability_table()`.
+Fungsi `off_diagonal(m)` menghitung $w'mw-\sum_aw_a^2m_{aa}$, yaitu bentuk kuadrat tanpa diagonal. Fungsi ini dipakai dua kali, untuk $S$ dan untuk $ww'$ sehingga kodenya sejajar dengan pembilang dan penyebut @eq-td-rhoa. Ketiga ukuran lain ditulis langsung dari rumusnya: @eq-td-alpha di `cronbach_alpha()`, @eq-td-rhoc di `composite_reliability()`, dan @eq-td-ave sebagai `mean(l^2)` di `reliability_table()`.
 
 Pada *bootstrap* PLS biasa, reliabilitas tidak dihitung karena tidak memengaruhi jalur. Karena itu, aplikasi tidak memberi interval untuk keempat ukuran ini.
 
@@ -491,15 +491,15 @@ $$
 \bar m_i=\frac{k^2\bar\lambda^2-k\bar\lambda^2-(k-1)s_\lambda^2}{k(k-1)}=\bar\lambda_i^2-\frac{s_{\lambda,i}^2}{k_i} .
 $$ {#eq-td-mono}
 
-Bila semua *loading* dalam blok sama, $s_\lambda^2=0$ dan $\mathrm{HTMT}_{ij}=\phi_{ij}$ tepat. Bila tidak sama, penyebutnya mengecil, sehingga HTMT sedikit lebih besar daripada $\phi_{ij}$. Karena itu, nilai mendekati 1 berarti kedua konstruk hampir tidak terbedakan.
+Bila semua *loading* dalam blok sama, $s_\lambda^2=0$ dan $\mathrm{HTMT}_{ij}=\phi_{ij}$ tepat. Bila tidak sama, penyebutnya mengecil sehingga HTMT sedikit lebih besar daripada $\phi_{ij}$. Karena itu, nilai mendekati 1 berarti kedua konstruk hampir tidak terbedakan.
 
 *Fornell-Larcker criterion* [@fornell1981] meminta $\sqrt{\mathrm{AVE}_i}>|c_{ij}|$ untuk semua $j\neq i$: konstruk harus lebih banyak berbagi varians dengan indikatornya sendiri daripada dengan konstruk lain. *Cross loadings* adalah matriks $RW$ pada @eq-td-loading, dan setiap indikator diharapkan paling tinggi di konstruknya sendiri.
 
 ### Algoritma
 
-[Algoritma](#alg-td-htmt) menghitung semua pasangan dengan satu perkalian matriks.
+[Algoritma](#algo-td-htmt) menghitung semua pasangan dengan satu perkalian matriks.
 
-::: {.algoritma #alg-td-htmt judul="HTMT semua pasangan konstruk"}
+::: {.algoritma #algo-td-htmt judul="HTMT semua pasangan konstruk"}
 **Masukan:** $R$, matriks `outer` $O$, dan banyaknya indikator $k$.
 
 **Keluaran:** matriks HTMT.
@@ -519,7 +519,7 @@ kode("R/quality.R", "htmt_matrix")
 
 Perkalian $O'|R|O$ menjumlahkan korelasi mutlak setiap pasangan blok sekaligus. Pada diagonal, jumlah itu memuat $k_i$ buah angka 1, yang dikurangkan di baris `within`. `pmax(k - 1, 1)` hanya mencegah pembagian dengan nol.
 
-Korelasi mutlak adalah pilihan sadar. Rumus asli @henseler2015 merata-ratakan korelasi bertanda, sehingga indikator yang berlawanan arah dapat saling menghapus dan membuat rasionya tampak kecil. Bila semua korelasi positif, kedua versi sama.
+Korelasi mutlak adalah pilihan sadar. Rumus asli @henseler2015 merata-ratakan korelasi bertanda sehingga indikator yang berlawanan arah dapat saling menghapus dan membuat rasionya tampak kecil. Bila semua korelasi positif, kedua versi sama.
 
 ### Output dan cara membacanya
 
@@ -581,7 +581,7 @@ $$ {#eq-td-sebanding}
 
 yaitu $\lambda_j$ dikalikan sebuah bilangan. Inilah dasar $\lambda=\gamma w$ pada F-03.
 
-**Langkah 2: *loading* konsisten.** Dari @eq-td-rhoa, $\hat\gamma=\sqrt{\rho_A}/(w'w)$, sehingga
+**Langkah 2: *loading* konsisten.** Dari @eq-td-rhoa, $\hat\gamma=\sqrt{\rho_A}/(w'w)$ sehingga
 
 $$
 \hat\lambda_j=\hat\gamma_jw_j=\frac{\sqrt{\rho_{A,j}}}{w_j'w_j}\,w_j .
@@ -611,9 +611,9 @@ Jalur yang sebenarnya nol tampak positif, karena prediktor 2 yang terukur kurang
 
 ### Algoritma
 
-[Algoritma](#alg-td-plsc) menjalankan langkah 2 dan 3 di atas, lalu memeriksa kelayakannya.
+[Algoritma](#algo-td-plsc) menjalankan langkah 2 dan 3 di atas, lalu memeriksa kelayakannya.
 
-::: {.algoritma #alg-td-plsc judul="Koreksi PLSc"}
+::: {.algoritma #algo-td-plsc judul="Koreksi PLSc"}
 **Masukan:** $W$, $\Lambda$, $C$, dan $\rho_A$ konstruk reflektif dengan dua indikator atau lebih.
 
 **Keluaran:** $\Lambda^{*}$ dan $C^{*}$.
@@ -622,7 +622,7 @@ Jalur yang sebenarnya nol tampak positif, karena prediktor 2 yang terukur kurang
 2. Buat vektor $q$: $q_j=\rho_{A,j}$ bila tersedia, selain itu $q_j=1$.
 3. Hitung $c_{ij}^{*}=c_{ij}/\sqrt{q_iq_j}$ dan kembalikan diagonal menjadi 1.
 4. Ganti loading konstruk yang dikoreksi dengan $w_j\sqrt{q_j}/(w_j'w_j)$.
-5. Hitung model struktural dari $C^{*}$ dengan [Algoritma](#alg-td-struktural).
+5. Hitung model struktural dari $C^{*}$ dengan [Algoritma](#algo-td-struktural).
 6. Periksa kelayakan solusi: eigenvalue $C^{*}$, korelasi, $R^2$, loading, dan $\rho_A$.
 :::
 
@@ -630,12 +630,12 @@ Jalur yang sebenarnya nol tampak positif, karena prediktor 2 yang terukur kurang
 
 ```{r}
 #| results: asis
-kode("R/estimate.R", "correct_attenuation", 6:9)
+kode("R/consistent.R", "correct_attenuation", 6:23)
 ```
 
-Baris sebelum potongan ini menolak $\rho_A$ yang tidak positif (langkah 1). Baris `correlation / sqrt(tcrossprod(quality))` adalah @eq-td-koreksi untuk semua pasangan. Baris sesudahnya mengganti *loading* menurut @eq-td-plscload. Setelah itu, `admissibility_checks()` memeriksa lima hal pada langkah 6. Pemeriksaan ini diperlukan karena pembagian pada @eq-td-koreksi dapat menghasilkan korelasi di atas 1 atau matriks yang tidak *positive definite*. Solusi seperti itu tidak dipotong diam-diam. Aplikasi menyatakannya *inadmissible* dan tidak menafsirkan hasilnya. Kelonggaran $10^{-8}$ hanya menampung pembulatan komputer.
+Baris sebelum potongan ini menolak $\rho_A$ yang tidak positif (langkah 1). Putaran `for` pertama mengganti *loading* menurut @eq-td-plscload; pembagi `part_quality()` bernilai satu kecuali bila bloknya berisi komponen *higher-order construct*. Putaran kedua hanya berjalan untuk *higher-order construct* formatif (@sec-tp-plsc). Pembagian dengan `sqrt(tcrossprod(quality))` adalah @eq-td-koreksi untuk semua pasangan. Setelah itu, `admissibility_checks()` memeriksa lima hal pada langkah 6. Pemeriksaan ini diperlukan karena pembagian pada @eq-td-koreksi dapat menghasilkan korelasi di atas 1 atau matriks yang tidak *positive definite*. Solusi seperti itu tidak dipotong diam-diam. Aplikasi menyatakannya *inadmissible* dan tidak menafsirkan hasilnya. Kelonggaran $10^{-8}$ hanya menampung pembulatan komputer.
 
-PLSc ditolak untuk model dengan interaksi atau *higher-order construct*, karena koreksi untuk skor dua tahap belum diterapkan.
+Sampai versi 0.5.1, PLSc ditolak untuk model dengan interaksi atau *higher-order construct*. Koreksi untuk kedua keadaan itu, beserta batasnya, dibahas di @sec-tp-plsc.
 
 ### Output dan cara membacanya
 
@@ -694,9 +694,9 @@ Keputusan "signifikan" memakai interval, bukan *p value*: jalur dinyatakan signi
 
 ### Algoritma
 
-Dalam [Algoritma](#alg-td-bootstrap), sampel dikerjakan per potongan supaya dapat dibagi ke beberapa *core*.
+Dalam [Algoritma](#algo-td-bootstrap), sampel dikerjakan per potongan supaya dapat dibagi ke beberapa *core*.
 
-::: {.algoritma #alg-td-bootstrap judul="Bootstrap persentil dengan aliran acak per potongan"}
+::: {.algoritma #algo-td-bootstrap judul="Bootstrap persentil dengan aliran acak per potongan"}
 **Masukan:** data mentah (termasuk sel kosong), model, hasil sampel asli, $B_0$ sampel, *random seed*, dan tingkat kepercayaan.
 
 **Keluaran:** SE, $t$, $p$, interval, dan catatan sampel bermasalah.
@@ -721,7 +721,7 @@ kode("R/bootstrap.R", "bootstrap_draw")
 
 `fit_matrix()` menerima data mentah `fit$raw[rows, ]` yang masih memuat `NA`, jadi imputasi diulang pada setiap sampel. Argumen terakhirnya, `fit`, hanya memberi titik awal.
 
-**Aliran acak.** Pembangkit L'Ecuyer-CMRG menyediakan aliran yang jaraknya sangat jauh satu sama lain, sehingga dapat dianggap tidak tumpang tindih [@lecuyer2002]. Karena potongan ke-$k$ selalu memakai aliran ke-$k$, *random seed* yang sama memberi hasil yang sama berapa pun jumlah *core* yang dipakai (`with_stream()`). Ukuran potongan 100 ikut menentukan hasil: bila konstanta itu diubah, angkanya ikut berubah.
+**Aliran acak.** Pembangkit L'Ecuyer-CMRG menyediakan aliran yang jaraknya sangat jauh satu sama lain sehingga dapat dianggap tidak tumpang tindih [@lecuyer2002]. Karena potongan ke-$k$ selalu memakai aliran ke-$k$, *random seed* yang sama memberi hasil yang sama berapa pun jumlah *core* yang dipakai (`with_stream()`). Ukuran potongan 100 ikut menentukan hasil: bila konstanta itu diubah, angkanya ikut berubah.
 
 **Sampel yang dibuang.** Pada PLSc, sampel dengan *loading* atau $\rho_A$ di atas 1 tetap dipakai dan hanya dicatat sebagai *improper*. Membuangnya akan memotong ekor sebaran dan mempersempit interval secara semu. Aplikasi hanya membuang sampel dengan koefisien jalur yang tidak bermakna.
 
@@ -808,9 +808,9 @@ Jumlahnya mencakup semua *fold* dan semua pengulangan. Pembanding kedua, *linear
 
 ### Algoritma
 
-[Algoritma](#alg-td-predict) memisahkan data latih dan data uji sejak langkah pertama.
+[Algoritma](#algo-td-predict) memisahkan data latih dan data uji sejak langkah pertama.
 
-::: {.algoritma #alg-td-predict judul="PLSpredict tanpa kebocoran data"}
+::: {.algoritma #algo-td-predict judul="PLSpredict tanpa kebocoran data"}
 **Masukan:** data mentah, model, $K$ fold, $H$ pengulangan, dan *random seed*.
 
 **Keluaran:** $Q^2_{\text{predict}}$, RMSE, dan MAE setiap indikator endogen.
@@ -829,10 +829,10 @@ Jumlahnya mencakup semua *fold* dan semua pengulangan. Pembanding kedua, *linear
 
 ```{r}
 #| results: asis
-kode("R/predict.R", "predict_fold", 12:20)
+kode("R/predict.R", "predict_fold", 9:23)
 ```
 
-Potongan ini adalah langkah c dan d. Kebocoran dicegah di tiga tempat. Sebelum potongan ini, `fit_matrix(train, ...)` hanya menerima data latih. `average` dihitung dari `train` dan dipakai untuk mengisi sel kosong di kedua bagian. `project_scores()` membakukan responden uji dengan rata-rata dan simpangan baku data latih. Putaran `for` kemudian menimpa skor endogen menurut `model$order`, sehingga CUSA sudah berupa prediksi ketika dipakai untuk CUSL.
+Potongan ini adalah langkah c dan d. Kebocoran dicegah di tiga tempat. Sebelum potongan ini, `refit(original, train, ...)` menghitung ulang model hanya dari data latih. `average` dihitung dari `train` dan dipakai untuk mengisi sel kosong di kedua bagian. `project_scores()` membakukan responden uji dengan rata-rata dan simpangan baku data latih. Putaran `for` kemudian menimpa skor endogen menurut `model$order` sehingga CUSA sudah berupa prediksi ketika dipakai untuk CUSL. Salinan `direct` memakai skor mediator yang teramati. PLSpredict tidak memakainya; salinan itu untuk membandingkan model dengan CVPAT (@sec-tp-model).
 
 Bila algoritma tidak konvergen di salah satu *fold*, perhitungan berhenti dengan pesan. Untuk model tanpa interaksi, `interaction_part()` bernilai nol. Sisa fungsi ini, yang tidak ditampilkan, menghitung prediksi LM.
 
@@ -869,7 +869,7 @@ Pada PLSc, koefisien dan *loading* terkoreksi dikenakan pada skor eksogen yang t
 
 ## F-08: SRMR
 
-Model yang benar seharusnya dapat menebak korelasi antarindikator. Misalnya, dua indikator dari konstruk berbeda punya *loading* 0,8 dan 0,7, dan konstruknya berkorelasi 0,5. Hubungan keduanya harus menempuh rute indikator, konstruk, konstruk, indikator, sehingga korelasi tersiratnya $0{,}8\cdot0{,}5\cdot0{,}7=0{,}28$. Bila data menunjukkan 0,38, ada sisa 0,10 yang tidak dijelaskan model. *Standardized root mean square residual* (SRMR) merangkum semua sisa itu menjadi satu angka. Ukuran ini berasal dari SEM berbasis kovarians [@hubentler1999] dan dibawa ke PLS oleh @henseler2014.
+Model yang benar seharusnya dapat menebak korelasi antarindikator. Misalnya, dua indikator dari konstruk berbeda punya *loading* 0,8 dan 0,7, dan konstruknya berkorelasi 0,5. Hubungan keduanya harus menempuh rute indikator, konstruk, konstruk, indikator sehingga korelasi tersiratnya $0{,}8\cdot0{,}5\cdot0{,}7=0{,}28$. Bila data menunjukkan 0,38, ada sisa 0,10 yang tidak dijelaskan model. *Standardized root mean square residual* (SRMR) merangkum semua sisa itu menjadi satu angka. Ukuran ini berasal dari SEM berbasis kovarians [@hubentler1999] dan dibawa ke PLS oleh @henseler2014.
 
 ### Rumus dan turunan
 
@@ -879,7 +879,7 @@ $$
 \mathrm{SRMR}=\sqrt{\frac{2}{p(p+1)}\sum_{a=1}^{p}\sum_{b=1}^{a}(r_{ab}-\sigma_{ab})^2} .
 $$ {#eq-td-srmr}
 
-Korelasi tersirat mengikuti jenis bloknya. Dalam model faktor, $z_a=\lambda_a\eta_i+\varepsilon_a$ dan $z_b=\lambda_b\eta_j+\varepsilon_b$ dengan galat saling bebas, sehingga
+Korelasi tersirat mengikuti jenis bloknya. Dalam model faktor, $z_a=\lambda_a\eta_i+\varepsilon_a$ dan $z_b=\lambda_b\eta_j+\varepsilon_b$ dengan galat saling bebas sehingga
 
 $$
 \sigma_{ab}=\begin{cases}
@@ -892,7 +892,7 @@ $$ {#eq-td-tersirat}
 
 Model formatif tidak membatasi korelasi antarindikatornya, jadi blok itu menyumbang sisa nol.
 
-Ada dua versi menurut $c_{ij}$ yang dipakai. *Saturated model* memakai korelasi konstruk apa adanya, sehingga hanya menguji pengukuran. *Estimated model* memakai korelasi yang tersirat oleh jalur, jadi ikut menguji panah yang tidak digambar. Korelasi itu dihitung berurutan. Untuk konstruk endogen $j$ dengan persamaan $y_j=\sum_{l\in P_j}b_{lj}y_l+\zeta_j$ dan galat $\zeta_j$ yang tidak berkorelasi dengan konstruk sebelumnya,
+Ada dua versi menurut $c_{ij}$ yang dipakai. *Saturated model* memakai korelasi konstruk apa adanya sehingga hanya menguji pengukuran. *Estimated model* memakai korelasi yang tersirat oleh jalur, jadi ikut menguji panah yang tidak digambar. Korelasi itu dihitung berurutan. Untuk konstruk endogen $j$ dengan persamaan $y_j=\sum_{l\in P_j}b_{lj}y_l+\zeta_j$ dan galat $\zeta_j$ yang tidak berkorelasi dengan konstruk sebelumnya,
 
 $$
 \hat c_{jm}=\operatorname{cov}(y_j,y_m)=\sum_{l\in P_j}b_{lj}\,\hat c_{lm}\qquad\text{untuk setiap konstruk } m \text{ sebelum } j,
@@ -902,9 +902,9 @@ dengan korelasi antarkonstruk eksogen tetap seperti yang diamati.
 
 ### Algoritma
 
-Kedua versi SRMR dihitung oleh [Algoritma](#alg-td-srmr).
+Kedua versi SRMR dihitung oleh [Algoritma](#algo-td-srmr).
 
-::: {.algoritma #alg-td-srmr judul="SRMR saturated dan estimated model"}
+::: {.algoritma #algo-td-srmr judul="SRMR saturated dan estimated model"}
 **Masukan:** $R$, $\Lambda$, $C$, $B$, urutan kausal, dan mode blok.
 
 **Keluaran:** dua nilai SRMR.

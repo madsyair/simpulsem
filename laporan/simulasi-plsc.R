@@ -1,6 +1,8 @@
 # Galat tipe I istilah nonlinear pada PLSc (F-29), dibandingkan dengan PLS biasa pada data yang sama.
-# Jalankan dari akar repo: Rscript laporan/simulasi-plsc.R [ulangan] [sampel bootstrap] [inti] [kondisi]
+# Jalankan dari akar repo: Rscript laporan/simulasi-plsc.R [ulangan] [sampel bootstrap] [inti] [kondisi] [mulai]
 # Bila [kondisi] diisi, hanya baris itu yang dihitung dan diperbarui di CSV.
+# Argumen kelima, [mulai], melewati ulangan yang sudah dipakai: 1000 berarti data ulangan 1001 dan seterusnya.
+# Hasilnya masuk plsc_simulasi_ulang.csv, terpisah dari simulasi pertama (rancangannya di ADR-013).
 # Lamanya sekitar 30 menit dengan 10 inti, jadi terpisah dari hitung.R. Hasilnya dibaca hitung.R.
 suppressMessages(pkgload::load_all(".", quiet = TRUE))
 argumen <- as.integer(commandArgs(TRUE))
@@ -8,6 +10,7 @@ pilih <- function(k, bawaan) if (length(argumen) < k) bawaan else argumen[k]
 ulangan <- pilih(1, 1000)
 sampel <- pilih(2, 300)
 inti <- pilih(3, max(1, parallel::detectCores() - 2))
+mulai <- pilih(5, 0)
 istilah <- list(
   "Interaksi dua arah" = list(c("X", "W", "Y")),
   "Quadratic effect" = list(c("X", "X", "Y")),
@@ -62,12 +65,18 @@ satu_kondisi <- function(jenis, n, loading) {
     data <- if (bertingkat) buat_bertingkat(n, loading, reflektif) else buat_data(n, loading, nama)
     asli <- taksir(data)
     tarikan <- replicate(sampel, taksir(data[sample.int(n, replace = TRUE), ]))
-    batas <- apply(tarikan, 1, quantile, c(.025, .975), na.rm = TRUE)
-    c(ifelse(is.na(asli), NA, batas[1, ] > 0 | batas[2, ] < 0), mean(is.na(tarikan[1, ])))
+    # Tipe 7 dipakai aplikasi. Dengan 300 tarikan taraf harapannya 5,6%; tipe 6 tepat 5%, seperti tipe 7 dengan ribuan tarikan.
+    tolak <- function(tipe) {
+      batas <- apply(tarikan, 1, quantile, c(.025, .975), na.rm = TRUE, type = tipe)
+      ifelse(is.na(asli), NA, batas[1, ] > 0 | batas[2, ] < 0)
+    }
+    c(tolak(7), mean(is.na(tarikan[1, ])), tolak(6))
   }
-  hasil <- do.call(rbind, parallel::mclapply(seq_len(ulangan), ulang, mc.cores = inti))
-  data.frame(istilah = jenis, n, loading, ulangan, sampel, plsc = 100 * mean(hasil[, 1], na.rm = TRUE), pls = 100 * mean(hasil[, 2]),
+  hasil <- do.call(rbind, parallel::mclapply(mulai + seq_len(ulangan), ulang, mc.cores = inti))
+  tabel <- data.frame(istilah = jenis, n, loading, ulangan, sampel, plsc = 100 * mean(hasil[, 1], na.rm = TRUE), pls = 100 * mean(hasil[, 2]),
              tidak_layak = 100 * mean(is.na(hasil[, 1])), dibuang = 100 * mean(hasil[, 3]))
+  if (mulai > 0) tabel <- cbind(tabel, plsc_tipe6 = 100 * mean(hasil[, 4], na.rm = TRUE), pls_tipe6 = 100 * mean(hasil[, 5]))
+  tabel
 }
 kondisi <- data.frame(
   istilah = rep(names(istilah), c(4, 2, 2, 1, 1)), n = c(100, 200, 200, 500, 200, 500, 200, 500, 200, 200), loading = c(.8, .7, .8, .8, .8, .8, .8, .8, .8, .8)
@@ -75,7 +84,7 @@ kondisi <- data.frame(
 if (!is.na(pilih(4, NA))) kondisi <- kondisi[pilih(4, NA), ]
 hasil <- do.call(rbind, lapply(seq_len(nrow(kondisi)), function(k) satu_kondisi(kondisi$istilah[k], kondisi$n[k], kondisi$loading[k])))
 print(hasil, digits = 3)
-berkas <- "laporan/data/plsc_simulasi.csv"
+berkas <- if (mulai > 0) "laporan/data/plsc_simulasi_ulang.csv" else "laporan/data/plsc_simulasi.csv"
 if (!is.na(pilih(4, NA)) && file.exists(berkas)) {
   lama <- utils::read.csv(berkas)
   kunci <- function(tabel) paste(tabel$istilah, tabel$n, tabel$loading)

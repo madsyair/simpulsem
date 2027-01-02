@@ -10,7 +10,11 @@ tp_comp <- tp_mod[tp_mod$parameter == "COMP -> CUSA -> CUSL (SC)", ]
 tp_efek <- h$modmed$conditional
 tp_efek <- tp_efek[startsWith(tp_efek$parameter, "LIKE -> CUSA -> CUSL"), ]
 tp_slope <- h$tiga$tables$slopes
-tp_slope <- tp_slope[grepl("SC .*LIKE ", tp_slope$parameter), ]
+tp_slope <- tp_slope[grepl("^CUSA -> CUSL \\(SC .*LIKE ", tp_slope$parameter), ]
+stopifnot(nrow(tp_slope) == 4)
+tp_b7 <- h$tiga$tables$paths
+tp_b7 <- tp_b7[lengths(regmatches(tp_b7$from, gregexpr("×", tp_b7$from))) == 2, ]
+stopifnot(nrow(tp_b7) == 1)
 tp_beda <- h$tiga$tables$slope_differences
 tp_bic <- h$pesaing$bic
 tp_cv <- h$pesaing$rivals
@@ -20,6 +24,10 @@ tp_pair <- h$operator$group_paths
 tp_kecil <- tp_omni[which.min(tp_omni$p), ]
 tp_pasang <- tp_pair[tp_pair$parameter == tp_kecil$parameter, ]
 tp_sim <- h$plsc_simulasi
+tp_luar <- tp_sim$plsc < 3 | tp_sim$plsc > 7
+tp_ulang <- h$plsc_ulang
+# Taraf harapan interval persentil 95% dari B tarikan dengan kuantil tipe 7: peluang statistik baru jatuh di luar kedua batas.
+tp_harap <- function(B) 2 * (1 + (B - 1) * 0.025) / (B + 1)
 tp_kel <- h$kelompok_simulasi
 ```
 
@@ -45,7 +53,9 @@ Satu angka tidak selalu cukup. Bila kedua ruas dimoderasi oleh $W$ yang sama, pe
 
 ### Algoritma dan kode
 
-::: {.algoritma #alg-tp-modmed judul="Index of moderated mediation"}
+[Algoritma](#algo-tp-modmed) merangkum langkahnya untuk semua rute.
+
+::: {.algoritma #algo-tp-modmed judul="Index of moderated mediation"}
 **Masukan:** koefisien jalur dan interaksi, $B$ *bootstrap sample*.
 
 **Keluaran:** *index* dan $\omega(-1),\omega(0),\omega(1)$ setiap rute, dengan interval.
@@ -119,7 +129,7 @@ tabel(data.frame(sub(".*\\((.*)\\)", "\\1", tp_slope$parameter), tp_slope$estima
       c("Gabungan", "Kemiringan", "Batas bawah", "Batas atas"))
 ```
 
-Model pada @tbl-tp-slope hanya ilustrasi; tidak ada teori yang mendasarinya. Pengaruh kepuasan tampak lebih kecil ketika kesukaan tinggi, tetapi *p value* terkecil dari keenam selisihnya `r ang(min(tp_beda$p_holm))` setelah koreksi. Aplikasi karena itu menulis bahwa buktinya belum cukup, dan menambahkan bahwa ini bukan bukti kesamaan.
+Model pada @tbl-tp-slope hanya ilustrasi; tidak ada teori yang mendasarinya. Pengaruh kepuasan tampak lebih kecil ketika kesukaan tinggi, tetapi interaksi tiga arahnya sendiri, $b_7$, hanya `r ang(tp_b7$estimate)` dengan interval `r ang(tp_b7$lower)` sampai `r ang(tp_b7$upper)`. Karena interval itu memuat nol, aplikasi menulis bahwa buktinya belum cukup, dan menambahkan bahwa ini bukan bukti kesamaan. Keenam selisih garis menjadi keterangan tambahan; *p value* terkecilnya `r ang(min(tp_beda$p_holm))` setelah koreksi.
 
 Interaksi tiga arah biasanya kecil sehingga memerlukan responden jauh lebih banyak. Untuk kekuatan uji 80% pada taraf 5%, aplikasi memperkirakan $f^2$ terkecil yang dapat ditemukan sebesar `r ang(h$daya_tiga, 2)` dibagi $n-8$; untuk `r h$n` responden nilainya `r ang(h$daya_tiga / (h$n - 8))`. Aplikasi juga memperingatkan bila salah satu dari keempat sudut hampir tidak berpenghuni karena garisnya kemudian hanya perpanjangan dari data lain. Angka terbit PLS-SEM untuk interaksi tiga arah tidak ditemukan sehingga buktinya berasal dari regresi langsung pada skor dan implementasi terpisah.
 
@@ -148,7 +158,9 @@ Interaksi antara dua konstruk yang berbeda hanya memerlukan pangkat sampai dua, 
 
 Untuk *higher-order construct* reflektif, komponennya diperlakukan sebagai indikator biasa, lalu dikoreksi dua kali: sekali untuk kesalahan indikator di dalam komponen, sekali untuk komponen sebagai pengukur konstruk di atasnya. Untuk yang formatif, skornya ikut membawa kesalahan komponennya [@vanriel2017]. Prosedur tiga tahap di artikel itu memakai bobot dari skor yang masih bergalat. Hasilnya tepat bila semua komponen sama andalnya, tetapi implementasi terpisah kami menemukan bias bila reliabilitasnya berbeda jauh: jalur yang seharusnya 0,400 dan 0,600 menjadi 0,392 dan 0,588. Karena itu, engine menghitung bobot dari korelasi yang sudah dikoreksi, lalu menyusun ulang skornya dengan bobot tersebut. Pada kedua keadaan hasilnya tepat 0,400 dan 0,600.
 
-::: {.algoritma #alg-tp-plsc judul="PLSc untuk model bertahap"}
+Urutan koreksinya ditulis pada [Algoritma](#algo-tp-plsc).
+
+::: {.algoritma #algo-tp-plsc judul="PLSc untuk model bertahap"}
 **Masukan:** data, model dengan interaksi atau *higher-order construct*.
 
 **Keluaran:** koefisien yang dikoreksi.
@@ -167,7 +179,7 @@ Untuk *higher-order construct* reflektif, komponennya diperlakukan sebagai indik
 tabel(h$pulih, c("Istilah", "Nilai benar", "PLS biasa", "PLSc"))
 ```
 
-Pada @tbl-tp-pulih, PLS biasa meremehkan semua koefisien, dan interaksinya lebih parah karena memuat kesalahan dua konstruk. PLSc kembali ke sekitar nilai benarnya. Hasil interaksi dua dan tiga arah juga sama dengan paket cSEM, dan *quadratic effect* sama dengan implementasi terpisah (`test-consistent.R`, `test-reference-052.R`).
+Pada @tbl-tp-pulih, PLS biasa meremehkan semua koefisien, dan interaksinya lebih parah karena memuat kesalahan dua konstruk. PLSc kembali ke sekitar nilai benarnya. Hasil interaksi dua dan tiga arah juga mendekati paket cSEM, dengan selisih kecil karena perbedaan pembagi, dan *quadratic effect* sama dengan implementasi terpisah (`test-consistent.R`, `test-reference-052.R`).
 
 ```{r}
 #| label: tbl-tp-orde
@@ -186,7 +198,23 @@ tabel(data.frame(tp_sim$istilah, as.integer(tp_sim$n), tp_sim$loading, ang(tp_si
       c("Istilah", "n", "*Loading*", "PLSc", "PLS biasa"), digit = 1)
 ```
 
-TARAF_TEKS
+Dari `r nrow(tp_sim)` keadaan, `r sum(tp_luar)` berada di luar batas itu: `r paste0(tolower(tp_sim$istilah[tp_luar]), " dengan n = ", tp_sim$n[tp_luar], " (", ang(tp_sim$plsc[tp_luar], 1), "%)", collapse = " dan ")`. Menurut syarat yang ditulis di awal, hasil pertama ini belum lolos.
+
+Seberapa jauh kelebihan itu dapat dipercaya? Persentase dari `r tp_sim$ulangan[1]` ulangan ikut bergoyang. Bila tarafnya tepat 7%, simpangan bakunya sekitar `r ang(100 * sqrt(0.07 * 0.93 / tp_sim$ulangan[1]), 1)` poin, jadi simulasi itu tidak dapat membedakan taraf sedikit di bawah 7% dari sedikit di atasnya. Karena itu, simulasinya diulang dengan `r tp_ulang$ulangan[1]` data acak baru per keadaan. Godaannya jelas: mengulang sampai angkanya cocok. Untuk mencegahnya, aturannya ditulis sebelum hasilnya ada (ADR-013). Syaratnya tetap 3 sampai 7%, satu keadaan saja di luar batas berarti gagal, hasil pertama tetap ditampilkan, dan tidak ada ulangan berikutnya. Yang diulang adalah kedua keadaan yang gagal dan satu keadaan yang lolos tipis.
+
+```{r}
+#| label: tbl-tp-ulang
+#| tbl-cap: "Simulasi ulang: persentase penolakan pada taraf 5% bila istilah nonlinearnya sebenarnya nol."
+tp_lama <- tp_sim$plsc[match(paste(tp_ulang$istilah, tp_ulang$n, tp_ulang$loading), paste(tp_sim$istilah, tp_sim$n, tp_sim$loading))]
+tabel(data.frame(tp_ulang$istilah, as.integer(tp_ulang$n), ang(tp_lama, 1), ang(tp_ulang$plsc, 1), ang(tp_ulang$pls, 1), ang(tp_ulang$plsc_tipe6, 1)),
+      c("Istilah", "n", "PLSc, pertama", "PLSc, ulang", "PLS biasa, ulang", "PLSc, kuantil tipe 6"), digit = 1)
+```
+
+Pada @tbl-tp-ulang, penolakan PLSc berkisar dari `r ang(min(tp_ulang$plsc), 1)` sampai `r ang(max(tp_ulang$plsc), 1)`%. `r if (h$plsc_lolos) "Ketiganya di dalam batas, jadi syaratnya terpenuhi dan fitur ini dirilis" else stop("Simulasi ulang tidak lolos: naskah ini harus ditulis ulang.")`. Simpangan baku angkanya kini sekitar `r ang(100 * sqrt(0.06 * 0.94 / tp_ulang$ulangan[1]), 1)` poin. PLS biasa pada data yang sama menolak `r ang(min(tp_ulang$pls), 1)` sampai `r ang(max(tp_ulang$pls), 1)`%, jadi koreksi PLSc tidak menambah penolakan keliru.
+
+Angkanya tetap di atas 5%. Sebagian berasal dari simulasinya sendiri: batas interval diambil dari `r tp_ulang$sampel[1]` *bootstrap sample*, dan dengan cara kuantil bawaan R taraf harapannya `r ang(100 * tp_harap(tp_ulang$sampel[1]), 1)`%. Dengan 5000 sampel, seperti bawaan aplikasi, taraf harapan itu `r ang(100 * tp_harap(5000), 1)`%. Kolom terakhir memakai kuantil yang tarafnya tepat 5% pada 300 sampel, dan angkanya lebih dekat ke 5%. Sisa kelebihannya berasal dari sampel yang kecil, pada PLSc maupun PLS biasa. Peneliti dengan 200 responden sebaiknya tidak menggantungkan kesimpulan pada interval yang hanya sedikit melewati nol.
+
+Simulasi ini punya jangkauan terbatas. Semua datanya normal, setiap konstruk punya tiga indikator, dan prediktornya berkorelasi 0,3. Interaksi dua arah dan *quadratic effect* pada n = 200 memakai data acak yang sama, jadi kedua angkanya tidak saling bebas. Ulangan dengan solusi tidak layak tidak ikut dihitung; paling banyak `r ang(max(tp_ulang$tidak_layak), 1)`% dari ulangan. Dari *bootstrap sample*, paling banyak `r ang(max(tp_ulang$dibuang), 1)`% dibuang karena alasan yang sama.
 
 Dua batas tersisa. Galat konstruk dianggap saling bebas; bila pertanyaan dua konstruk memakai kalimat yang mirip, anggapan itu gagal. Pada sampel kecil atau indikator lemah, korelasi terkoreksi dapat melewati 1. Aplikasi menyebutnya solusi tidak layak dan tidak memotongnya diam-diam.
 
@@ -268,7 +296,7 @@ kode("R/many-groups.R", "omnibus_chunk")
 
 ### Hasil dan bukti
 
-Tiga operator terbesar beranggotakan `r h$ukuran_operator[[1]]`, `r h$ukuran_operator[[2]]`, dan `r h$ukuran_operator[[3]]` responden. Dari `r nrow(tp_omni)` jalur, `r sum(tp_omni$p < 0.05)` memberi *p value* uji menyeluruh di bawah 0,05, dengan yang terkecil pada `r gsub("->", "→", tp_kecil$parameter)` (*p* = `r ang(tp_kecil$p)`). Pasangannya ada pada @tbl-tp-pasang.
+Tiga operator terbesar beranggotakan `r h$ukuran_operator[[1]]`, `r h$ukuran_operator[[2]]`, dan `r h$ukuran_operator[[3]]` responden. Dari `r nrow(tp_omni)` jalur, `r sum(tp_omni$p < 0.05)` memberi *p value* uji menyeluruh di bawah 0,05, dengan yang terkecil pada `r gsub("->", "→", tp_kecil$parameter)` (*p* = `r ang(tp_kecil$p)`). Uji menyeluruh tidak dikoreksi menurut banyaknya jalur. Dengan jalur sebanyak itu, satu *p value* kecil dapat muncul karena kebetulan, jadi temuan ini baru petunjuk. Operator terkecil hanya sekitar sepertiga dari yang terbesar, dan aplikasi memperingatkan hal itu. Pasangannya ada pada @tbl-tp-pasang.
 
 ```{r}
 #| label: tbl-tp-pasang
@@ -288,4 +316,6 @@ tabel(data.frame(tp_kel$keadaan, tp_kel$ukuran, ang(tp_kel$menyeluruh, 1), ang(t
       c("Keadaan", "Ukuran kelompok", "Uji menyeluruh", "Ada pasangan, tanpa koreksi", "Ada pasangan, Holm"))
 ```
 
-KELOMPOK_TEKS
+Uji menyeluruh menolak `r ang(min(tp_kel$menyeluruh), 1)` sampai `r ang(max(tp_kel$menyeluruh), 1)`% dari `r tp_kel$ulangan[1]` ulangan, sedangkan taraf yang diharapkan 4,5%: dengan 199 permutasi, *p* < 0,05 hanya tercapai pada 9 dari 200 kedudukan yang mungkin. Ukuran kelompok yang timpang saja tidak menaikkannya. Kolom berikutnya memperlihatkan akibat menguji ketiga pasangan tanpa koreksi: paling sedikit satu perbedaan palsu muncul pada `r ang(min(tp_kel$tanpa), 1)` sampai `r ang(max(tp_kel$tanpa), 1)`% ulangan. Angka itu di bawah hitungan 14% di awal bagian ini karena dua hal: taraf setiap uji 4,5%, dan ketiga pasangan memakai responden yang sama sehingga tidak saling bebas. Koreksi Holm menurunkannya menjadi paling tinggi `r ang(max(tp_kel$holm), 1)`%.
+
+Keadaan ketiga sengaja dibuat sulit: kelompok terkecil punya jawaban ekstrem lebih banyak. Permutasi menganggap label kelompok dapat ditukar, dan anggapan itu tidak berlaku bila sebaran kelompoknya berbeda. Penolakannya tertinggi di tabel dan melebihi taraf 4,5% lebih dari yang wajar karena kebetulan. Kenaikannya kecil, tetapi arahnya sesuai dengan teori: bila satu kelompok kecil berekor panjang, *p value* di sekitar 0,05 perlu dibaca hati-hati. Simulasi ini hanya mencakup tiga kelompok dengan satu susunan jalur; empat dan lima kelompok belum diperiksa dengan cara yang sama.

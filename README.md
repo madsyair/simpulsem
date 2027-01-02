@@ -37,7 +37,7 @@ Open https://madsyair.github.io/simpulsem/ in Chrome or Edge. The first visit do
   - macOS (Apple silicon): `SimpulSEM-darwin-arm64.zip`; macOS (Intel): `SimpulSEM-darwin-x64.zip`, then open `SimpulSEM.app`
   - Linux: `SimpulSEM-linux-x64.zip`, then run `SimpulSEM`
 
-  Extract everything before opening it. The app is not code-signed, so Windows shows a SmartScreen notice (choose *More info* → *Run anyway*) and macOS asks for permission in *System Settings → Privacy & Security*.
+  Extract everything before opening it. Compare the ZIP's SHA-256 code with `SHA256SUMS.txt` on the release page first (the manual shows how); if it differs, do not open it. The app is not code-signed, so Windows shows a SmartScreen notice (choose *More info* → *Run anyway*) and macOS asks for permission in *System Settings → Privacy & Security*.
 
 ### 3. As an R package
 
@@ -45,7 +45,7 @@ The statistical engine is an R package (R 4.1 or later). Install it from GitHub:
 
 ```r
 install.packages("remotes")
-remotes::install_github("madsyair/simpulsem")
+remotes::install_github("madsyair/simpulsem@v0.5.3")
 ```
 
 or, with pak, `pak::pak("madsyair/simpulsem")`. To cross-check results against cSEM and seminr, also install those packages: `install.packages(c("cSEM", "seminr"))`.
@@ -72,7 +72,7 @@ or, with pak, `pak::pak("madsyair/simpulsem")`. To cross-check results against c
 - Path coefficients and R² of the corporate reputation model match Hair et al. (2022) to three decimals.
 - Weights, loadings, paths, R², f², and SRMR are tested against the R package [cSEM](https://github.com/FloSchuberth/cSEM); reliability and HTMT against [seminr](https://github.com/sem-in-r/seminr).
 - Higher-order constructs match seminr's two-stage approach, and the published example of Sarstedt et al. (2019) to three decimals. Interactions equal a regression on the construct scores; the product term is not standardized again, so the coefficient is the change in slope per standard deviation of the moderator.
-- PLSc with interactions matches cSEM up to a small difference in divisors. PLSc with a formative higher-order construct returns the population values of Van Riel et al. (2017).
+- PLSc with interactions matches cSEM up to a small difference in divisors. PLSc with a formative higher-order construct returns the population values of Van Riel et al. (2017). In simulations with a true effect of zero (5000 data sets each, 100 or 200 respondents), its 5% test rejected 5.6 to 6.3% of the time, about the same as standard PLS-SEM. With few respondents, treat an interval that barely excludes zero with caution.
 - MICOM and IPMA match cSEM's `testMICOM()` and `doIPMA()`.
 - NCA effect sizes and bottleneck tables match the R package [NCA](https://cran.r-project.org/package=NCA). Redundancy analysis matches the published SmartPLS results for the corporate reputation model to three decimals.
 - CVPAT leads to the same conclusion as the authors' own code on their corporate reputation example. Their code predicts from the direct predictors; the losses that SimpulSEM shows for that way of predicting agree to within 0.01. SimpulSEM also predicts from the first constructs in the model, which gives slightly different losses.

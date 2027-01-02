@@ -21,7 +21,7 @@ ta_sim <- h$copula_simulasi
 
 ### Gagasan
 
-Mobil tanpa bensin tidak akan berjalan, sebagus apa pun mesinnya. Bensin adalah **syarat**: ketiadaannya tidak dapat ditutup oleh hal lain. Namun, tangki penuh pun tidak menjamin mobil berjalan. Regresi, termasuk PLS-SEM, tidak dirancang untuk menemukan hubungan seperti ini. Regresi menjumlahkan pengaruh, sehingga kekurangan pada satu prediktor selalu dapat ditutup oleh prediktor lain.
+Mobil tanpa bensin tidak akan berjalan, sebagus apa pun mesinnya. Bensin adalah **syarat**: ketiadaannya tidak dapat ditutup oleh hal lain. Namun, tangki penuh pun tidak menjamin mobil berjalan. Regresi, termasuk PLS-SEM, tidak dirancang untuk menemukan hubungan seperti ini. Regresi menjumlahkan pengaruh sehingga kekurangan pada satu prediktor selalu dapat ditutup oleh prediktor lain.
 
 Syarat meninggalkan jejak yang dapat dilihat pada diagram pencar. Bila $x$ tinggi diperlukan supaya $y$ tinggi, tidak ada satu pun responden di sudut kiri atas, yaitu tempat $x$ rendah dan $y$ tinggi. NCA mengukur luas sudut yang kosong itu [@dul2016].
 
@@ -43,11 +43,11 @@ jadi $d=10/16=0{,}625$. Nilai $d$ selalu antara 0 dan 1. Nilai 0 berarti sudutny
 
 **Uji permutasi.** Sudut yang kosong dapat muncul karena kebetulan, terutama pada sampel kecil. Karena itu, pasangannya diacak: $y$ dibagikan ulang kepada responden secara acak, lalu $d$ dihitung lagi [@dul2020]. Bila dari $B$ pengacakan ada $k$ yang memberi $d$ paling sedikit sebesar aslinya, $p=(1+k)/(1+B)$. Syarat dinyatakan harus ada bila $d\ge0{,}1$ dan $p<0{,}05$.
 
-**Tingkat yang diperlukan.** Garis batas juga menjawab pertanyaan praktis. Pada contoh tadi, supaya $y$ mencapai 2, $x$ paling sedikit 2; supaya $y$ mencapai 4, $x$ harus 4. Daftar seperti ini untuk setiap tingkat tujuan disebut *bottleneck table*.
+**Tingkat yang diperlukan.** Garis batas juga menjawab pertanyaan praktis. Pada contoh tadi supaya $y$ mencapai 2, $x$ paling sedikit 2; supaya $y$ mencapai 4, $x$ harus 4. Daftar seperti ini untuk setiap tingkat tujuan disebut *bottleneck table*.
 
 ### Algoritma dan kode
 
-::: {.algoritma #alg-tb-nca judul="Necessary condition analysis"}
+::: {.algoritma #algo-tb-nca judul="Necessary condition analysis"}
 **Masukan:** skor konstruk, jenis garis batas, banyaknya permutasi $B$.
 
 **Keluaran:** $d$, $p$, dan tingkat yang diperlukan untuk setiap pasangan syarat dan tujuan.
@@ -58,14 +58,14 @@ jadi $d=10/16=0{,}625$. Nilai $d$ selalu antara 0 dan 1. Nilai 0 berarti sudutny
 4. Hitung $p$, lalu baca garis batas pada setiap tingkat tujuan.
 :::
 
-Langkah-langkah pada [Algoritma](#alg-tb-nca) hampir seluruhnya berada di satu fungsi.
+Langkah-langkah pada [Algoritma](#algo-tb-nca) hampir seluruhnya berada di satu fungsi.
 
 ```{r}
 #| results: asis
 kode("R/nca.R", "nca_effect", 1:8)
 ```
 
-`cummax()` menghitung nilai tertinggi yang pernah muncul, dan `layout$last` memilih posisi terakhir setiap nilai $x$, sehingga responden yang nilainya sama diperlakukan sebagai satu anak tangga.
+`cummax()` menghitung nilai tertinggi yang pernah muncul, dan `layout$last` memilih posisi terakhir setiap nilai $x$ sehingga responden yang nilainya sama diperlakukan sebagai satu anak tangga.
 
 ### Hasil pada data reputasi
 
@@ -118,7 +118,7 @@ $$ {#eq-tb-koreksi}
 
 Koefisien $\gamma$ adalah alat ukurnya. Bila intervalnya tidak memuat nol, endogenitas mungkin ada, dan $\beta$ dari persamaan ini menunjukkan perkiraan jalurnya tanpa pengaruh itu.
 
-**Kapan cara ini tidak bekerja.** Bila $P$ sendiri normal, mengubahnya menjadi normal tidak mengubah apa pun, sehingga $c$ hampir kembar dengan $P$ dan keduanya tidak dapat dipisahkan. Karena itu, engine menguji kenormalan skor dengan uji Anderson-Darling sebelum memulai. Skor yang mendekati normal dilewati, demikian juga skor dengan kurang dari sepuluh nilai berbeda. Ambang sepuluh itu keputusan kami sendiri; alasannya tampak pada simulasi di bawah. Kekuatan uji dinilai dengan pedoman @becker2022.
+**Kapan cara ini tidak bekerja.** Bila $P$ sendiri normal, mengubahnya menjadi normal tidak mengubah apa pun sehingga $c$ hampir kembar dengan $P$ dan keduanya tidak dapat dipisahkan. Karena itu, engine menguji kenormalan skor dengan uji Anderson-Darling sebelum memulai. Skor yang mendekati normal dilewati, demikian juga skor dengan kurang dari sepuluh nilai berbeda. Ambang sepuluh itu keputusan kami sendiri; alasannya tampak pada simulasi di bawah. Kekuatan uji dinilai dengan pedoman @becker2022.
 
 ### Kode
 
@@ -164,7 +164,7 @@ $$
 r=\max_w\operatorname{cor}(Xw,g)=\sqrt{\mathbf r_{xg}'\mathbf R_{xx}^{-1}\mathbf r_{xg}} .
 $$ {#eq-tb-redundansi}
 
-Ini sama dengan koefisien jalur pada model PLS dua konstruk dengan *weight* Mode B (@sec-teori-dasar), sehingga model kedua tidak perlu dijalankan. Batasnya 0,708, karena kuadratnya sekitar setengah: separuh varians jawaban keseluruhan dijelaskan oleh indikator rincinya.
+Ini sama dengan koefisien jalur pada model PLS dua konstruk dengan *weight* Mode B (@sec-teori-dasar) sehingga model kedua tidak perlu dijalankan. Batasnya 0,708, karena kuadratnya sekitar setengah: separuh varians jawaban keseluruhan dijelaskan oleh indikator rincinya.
 
 ```{r}
 #| label: tbl-tb-redundansi
