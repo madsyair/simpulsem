@@ -5,6 +5,7 @@
 - Comparing three to five groups: one test across all groups, then every pair with the Holm correction. Each pair shows its own measurement invariance (MICOM), and the same permutation test as comparing those two groups alone.
 - Three-way interactions: click a moderation and add a second moderator. Four simple slopes as a table and a chart, tests of their differences, and a warning when the sample is too small to find the interaction.
 - PLSc now works with interactions, quadratic effects, and higher-order constructs.
+- The manual now starts with download and installation (browser, Windows, macOS, Linux, R, campus server) and explains every data tool, setting, and extra analysis step by step, with a second practice file and three flow charts.
 - R: `pls_model()` accepts a fourth name in an interaction, and `compare_groups()` accepts three to five groups.
 - All results that were already in 0.5.1 are identical for the same settings and random seed.
 

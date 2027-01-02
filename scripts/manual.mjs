@@ -2,13 +2,14 @@
 // npm run build; gambarnya diambil dari aplikasi yang sungguhan, jadi manual
 // cukup dibuat ulang bila tampilannya berubah.
 import { spawn } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { shootResults, shootTools } from './manual-shots.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const target = path.join(root, 'app/manual');
-const PORT = '8125';
+const PORT = process.env.PORT ?? '8125';
 
 /** Menandai bagian layar dengan nomor, lalu memotret. */
 async function capture(page, folder, name, marks = []) {
@@ -32,7 +33,8 @@ async function capture(page, folder, name, marks = []) {
 
 const hideToast = (page) => page.evaluate(() => { document.querySelector('#toast').hidden = true; });
 
-async function shoot(browser, language) {
+/** Halaman baru dalam satu bahasa, beserta alat pemotretnya. */
+async function openPage(browser, language) {
   const t = (en, id) => (language === 'id' ? id : en);
   mkdirSync(path.join(target, language), { recursive: true });
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
@@ -41,10 +43,13 @@ async function shoot(browser, language) {
   const take = async (name, marks) => { await hideToast(page); await capture(page, language, name, marks); };
   const finished = () => page.waitForFunction(() => /finished|selesai/.test(document.querySelector('#guide-text').textContent), null, { timeout: 400000 });
 
-  await take('01', ['.choose-csv', '#load-example', '#language']);
+  const scrollTo = (selector) => page.evaluate((q) => { const node = document.querySelector(q); if (!node) throw new Error(`Tidak ada ${q}. Yang ada: ${[...document.querySelectorAll('[id^=table-]')].map((n) => n.id).join(' ')}`); node.scrollIntoView({ block: 'start' }); }, selector);
+  return { page, take, t, finished, scrollTo, target };
+}
+
+async function shoot({ page, take, t, finished, scrollTo }) {
   await page.setInputFiles('#csv-input', path.join(target, 'survey.csv'));
   await page.waitForSelector('#data-check:not([hidden])', { timeout: 60000 });
-  await take('02', ['#data-summary', '.notice.warn button', '#data-table', '.notice:not(.warn)']);
   await page.click('.notice.warn button');
   await page.click('#guide-action');
   await take('03', ['#create-auto', '#indicator-list', '#construct-name']);
@@ -92,7 +97,6 @@ async function shoot(browser, language) {
   await take('07', ['#guide-action', '#result-labels', '#save-image']);
   await page.click('#guide-action');
   await take('08', ['.lead', '.results nav', '.results section .table-wrap']);
-  const scrollTo = (selector) => page.evaluate((q) => { document.querySelector(q).scrollIntoView({ block: 'start' }); }, selector);
   await scrollTo('#stage-measurement');
   await take('09', ['#stage-measurement .findings']);
   await scrollTo('#table-paths');
@@ -203,6 +207,12 @@ async function shoot(browser, language) {
   await model();
   await page.click('#rival-list button:last-child');
 
+}
+
+/** Tiga kelompok; terpisah karena perhitungannya paling lama. */
+async function shootGroups({ page, take, t, finished, scrollTo }) {
+  const model = () => page.click('nav [data-view=model]');
+  const names = { QUA: t('Quality', 'Kualitas'), IMA: t('Image', 'Citra'), SAT: t('Satisfaction', 'Kepuasan'), LOY: t('Loyalty', 'Loyalitas') };
   // Tiga kelompok: file latihan dengan sebagian responden dipindah ke kelas C.
   const [head, ...people] = readFileSync(path.join(target, 'survey.csv'), 'utf8').trim().split(/\r?\n/);
   const moved = people.map((row, k) => (k % 3 === 2 ? row.replace(/[^,]*$/, 'C') : row));
@@ -210,6 +220,19 @@ async function shoot(browser, language) {
   await page.waitForFunction(() => document.querySelector('#data-summary').textContent.startsWith('200'));
   await page.click('#data-notices .notice.warn button');
   await model();
+  await page.click('#create-auto');
+  for (const [code, name] of Object.entries(names)) {
+    await page.locator(`.construct[data-name="${code}"] ellipse.outer`).click();
+    await page.fill('#toolbar input', name);
+    await page.press('#toolbar input', 'Enter');
+    await page.keyboard.press('Escape');
+  }
+  for (const [from, to] of [['QUA', 'SAT'], ['IMA', 'SAT'], ['SAT', 'LOY']]) {
+    await page.selectOption('#path-from', names[from]);
+    await page.selectOption('#path-to', names[to]);
+    await page.click('#path-form button');
+  }
+  await page.keyboard.press('Escape');
   await page.selectOption('#group-column', 'Class');
   await page.click('#group-all');
   await page.locator('#group-more').evaluate((node) => node.scrollIntoView({ block: 'center' }));
@@ -219,9 +242,15 @@ async function shoot(browser, language) {
   await page.click('#guide-action');
   await scrollTo('#table-group_omnibus');
   await take('35', ['#table-group_omnibus .table-wrap']);
-  await model();
-  await page.selectOption('#group-column', '');
+}
 
+/** Tampilan awal, pemeriksaan data, jawaban teks, editor data, menu Siapkan data, file kedua, dan riwayat. */
+async function shootData({ page, take, t }) {
+  await take('01', ['.choose-csv', '#load-example', '#language']);
+  await page.setInputFiles('#csv-input', path.join(target, 'survey.csv'));
+  await page.waitForSelector('#data-check:not([hidden])', { timeout: 60000 });
+  await take('02', ['#data-summary', '.notice.warn button', '#data-table', '#data-notices .notice:has(summary), #data-notices details.notice']);
+  await page.click('#data-notices .notice.warn button');
   const rows = Array.from({ length: 40 }, (_, i) => [0, 1, 2, 3].map((k) => ['STS', 'TS', 'S', 'SS'][(i * (k + 1) + (i % 3) * k) % 4]).join(','));
   rows[3] = 'STS,TS,Setju,S';
   await page.setInputFiles('#csv-input', { name: 'sts.csv', mimeType: 'text/csv', buffer: Buffer.from(['KUA1,KUA2,PUAS1,PUAS2', ...rows].join('\n')) });
@@ -262,17 +291,30 @@ async function shoot(browser, language) {
   await page.click('#tool-apply');
   await page.click('#tab-history');
   await take('24', ['#structure', '#steps', '#steps input']);
-  await page.close();
 }
 
 const { manualPage } = await import('./manual-text.mjs');
-for (const language of ['en', 'id']) rmSync(path.join(target, language), { recursive: true, force: true });
+// Semua gambar: npm run manual. Sebagian: npm run manual -- id tools (bahasa, lalu basic, groups, data, tools, atau results).
+const [onlyLanguage, onlyPart] = process.argv.slice(2);
+const languages = onlyLanguage ? [onlyLanguage] : ['en', 'id'];
+const runs = { basic: [shoot], groups: [shootGroups], data: [shootData], tools: [shootTools], results: [shootResults] }[onlyPart] ?? [shoot, shootGroups, shootData, shootTools, shootResults];
+// Gambar alur (.svg) tidak ikut dihapus: dibuat terpisah oleh scripts/manual-flows.sh.
+if (!onlyPart) for (const language of languages) for (const file of existsSync(path.join(target, language)) ? readdirSync(path.join(target, language)) : []) if (file.endsWith('.jpg')) rmSync(path.join(target, language, file));
 const server = spawn(process.execPath, [path.join(root, 'scripts/serve.mjs'), path.join(root, 'dist')], { env: { ...process.env, PORT } });
 await new Promise((resolve) => { server.stdout.once('data', resolve); });
 const browser = await chromium.launch(process.env.SIMPULSEM_CHROME ? { executablePath: process.env.SIMPULSEM_CHROME } : {});
 try {
+  // Tiga sesi sekaligus; lebih banyak hanya membuat semuanya berebut inti.
+  const queue = runs.flatMap((run) => languages.map((language) => [run, language]));
+  await Promise.all([1, 2, 3].map(async () => {
+    while (queue.length) {
+      const [run, language] = queue.shift();
+      const tools = await openPage(browser, language);
+      await run(tools);
+      await tools.page.close();
+    }
+  }));
   for (const language of ['en', 'id']) {
-    await shoot(browser, language);
     writeFileSync(path.join(target, `${language}.html`), manualPage(language));
   }
 } finally {

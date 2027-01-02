@@ -1,0 +1,14 @@
+\input{style}
+\begin{document}\begin{tikzpicture}[node distance=9mm and 16mm]
+\node[ujung] (a) {\T{Which way suits you?}{Cara mana yang cocok?}};
+\node[putus=30mm,below=7mm of a] (r) {\T{Do you work\\in R?}{Terbiasa bekerja\\di R?}};
+\node[putus=30mm,below=of r] (o) {\T{Must it work on a\\computer without\\internet?}{Komputernya\\tidak tersambung\\internet?}};
+\node[putus=30mm,below=of o] (i) {\T{Want an icon and\\your own window?}{Ingin punya ikon\\dan jendela sendiri?}};
+\node[kotak=46mm,right=of r] (rp) {\textbf{\T{R package}{Paket R}}\\\T{everything in a script}{semuanya tertulis di script}};
+\node[kotak=46mm,right=of o] (d) {\textbf{\T{Desktop app (ZIP)}{Aplikasi desktop (ZIP)}}\\Windows, macOS, Linux};
+\node[kotak=46mm,right=of i] (b) {\textbf{\T{Install from the browser}{Instal dari browser}}\\Chrome, Edge};
+\node[kotak=46mm,below=of i] (w) {\textbf{\T{In the browser}{Di browser}}\\\T{nothing to install}{tanpa instalasi}};
+\draw[garis] (a)--(r);
+\foreach \x/\y in {r/rp,o/d,i/b} \draw[garis] (\x)--node[ket,above]{\T{yes}{ya}}(\y);
+\foreach \x/\y in {r/o,o/i,i/w} \draw[garis] (\x)--node[ket,right]{\T{no}{tidak}}(\y);
+\end{tikzpicture}\end{document}

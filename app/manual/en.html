@@ -1,243 +1,563 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SimpulSEM manual</title><link rel="icon" href="../icon.svg"><style>:root{color:#17242d;font:17px/1.6 system-ui,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:#f4f7f8}
-main{max-width:900px;margin:0 auto;padding:1.5rem 1.25rem 4rem;background:#fff}header{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}header img{width:52px}header a{margin-left:auto}
-h1{font-size:1.8rem;line-height:1.2;margin:0;color:#14506b}h2{margin:2.6rem 0 .6rem;font-size:1.3rem;color:#14506b;line-height:1.3}h2 span{display:inline-block;min-width:2.1rem;margin-right:.5rem;padding:0 .4rem;border-radius:8px;background:#14506b;color:#fff;text-align:center}
+main{overflow-wrap:anywhere;max-width:900px;margin:0 auto;padding:1.5rem 1.25rem 4rem;background:#fff}header{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}header img{width:52px}header a{margin-left:auto}
+h1{font-size:1.8rem;line-height:1.2;margin:0;color:#14506b}h2{margin:3rem 0 .6rem;font-size:1.5rem;color:#14506b;line-height:1.3}h2.part{padding-top:1rem;border-top:3px solid #14506b}h3{margin:2.2rem 0 .6rem;font-size:1.2rem;color:#14506b;line-height:1.3}nav h2{font-size:1.05rem;margin:1rem 0 .2rem}nav ol{margin:0}pre{overflow-x:auto;padding:.7rem .9rem;background:#f0f4f6;border-radius:8px;font-size:.85rem;line-height:1.45}h3 span{display:inline-block;min-width:2.1rem;margin-right:.5rem;padding:0 .4rem;border-radius:8px;background:#14506b;color:#fff;text-align:center}
 a{color:#14506b}figure{margin:1rem 0}figure img{display:block;width:100%;height:auto;border:1px solid #cdd7dd;border-radius:8px}
-ol.marks{list-style:none;margin:.8rem 0 0;padding:0}ol.marks li{display:flex;gap:.6rem;margin:.35rem 0}ol.marks b{flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:#c2185b;color:#fff;text-align:center;line-height:1.6rem;font-size:.9rem}
+figure.flow img{width:auto;max-width:100%;margin:0 auto;border:0}figure.flow figcaption{margin-top:.6rem;font-size:.92rem}ol.marks{list-style:none;margin:.8rem 0 0;padding:0}ol.marks li{display:flex;gap:.6rem;margin:.35rem 0}ol.marks b{flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:#c2185b;color:#fff;text-align:center;line-height:1.6rem;font-size:.9rem}
 table{border-collapse:collapse;margin:.8rem 0}th,td{padding:.35rem .9rem .35rem 0;border-bottom:1px solid #cdd7dd;text-align:left}dt{font-weight:700;margin-top:1rem}dd{margin:.15rem 0 0}
-nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@media print{@page{size:A4;margin:16mm}:root{font-size:11pt}figure img{width:74%}h1{font-size:1.5rem}nav ol{margin:.4rem 0}body,main{background:#fff;padding:0;max-width:none}section{break-inside:avoid}h2{break-after:avoid;margin-top:1.1rem}header a{display:none}}</style></head>
+nav ol{columns:2;column-gap:2rem;padding-left:0}nav li{margin-left:2.1rem}@media(max-width:600px){nav ol{columns:1}}@media print{@page{size:A4;margin:16mm}:root{font-size:11pt}figure img{width:74%}figure.flow img{width:auto;max-width:100%;max-height:118mm}h1{font-size:1.5rem}nav ol{margin:.4rem 0}body,main{background:#fff;padding:0;max-width:none}section{break-inside:avoid}h2,h3{break-after:avoid;margin-top:1.1rem}h2.part{break-before:page;border:0}pre{white-space:pre-wrap}header a{display:none}}</style></head>
 <body><main>
 <header><img src="../icon.svg" alt=""><h1>SimpulSEM step by step</h1><a href="id.html">Bahasa Indonesia</a></header>
-<p>This manual takes you from a survey file to a PLS-SEM report. The pictures come from the app itself; the pink numbers match the notes under each picture.</p>
-<nav aria-label="Steps"><ol><li><a href="#step-1">Open SimpulSEM</a></li><li><a href="#step-2">Prepare and check the data</a></li><li><a href="#step-3">Turn text answers into numbers (only if needed)</a></li><li><a href="#step-4">Create the constructs</a></li><li><a href="#step-5">Name each construct and choose its type</a></li><li><a href="#step-6">Or build the model by dragging</a></li><li><a href="#step-7">Draw the paths</a></li><li><a href="#step-8">Check the settings and calculate</a></li><li><a href="#step-9">See the numbers on the diagram</a></li><li><a href="#step-10">Read the summary</a></li><li><a href="#step-11">Check the measurement first</a></li><li><a href="#step-12">Then read the structural model</a></li><li><a href="#step-13">Write and save your results</a></li><li><a href="#step-14">Optional: add moderation</a></li><li><a href="#step-15">Optional: read the simple slopes</a></li><li><a href="#step-16">Optional: does the indirect effect depend on the moderator?</a></li><li><a href="#step-17">Optional: add a second moderator</a></li><li><a href="#step-18">Optional: read the four lines</a></li><li><a href="#step-19">Optional: build a higher-order construct</a></li><li><a href="#step-20">Optional: choose its measurement type</a></li><li><a href="#step-21">Optional: compare two groups</a></li><li><a href="#step-22">Optional: read the comparison</a></li><li><a href="#step-23">Optional: compare three to five groups</a></li><li><a href="#step-24">Optional: read the test across all groups</a></li><li><a href="#step-25">Optional: read the IPMA</a></li><li><a href="#step-26">Optional: save a competing model</a></li><li><a href="#step-27">Optional: read the model comparison</a></li><li><a href="#step-28">Optional: find what must be in place first (NCA)</a></li><li><a href="#step-29">Optional: check a formative construct</a></li><li><a href="#step-30">Optional: see and edit the data</a></li><li><a href="#step-31">Optional: describe the columns</a></li><li><a href="#step-32">Optional: prepare the data</a></li><li><a href="#step-33">Optional: reverse a negative question</a></li><li><a href="#step-34">Optional: add a second file</a></li><li><a href="#step-35">Optional: review the history</a></li></ol></nav>
+<p>This manual takes you from installing SimpulSEM and opening a survey file to a PLS-SEM report. For a first analysis, the first two parts are enough; look up the others when you need them. All practice data are made up. The pictures come from the app itself; the pink numbers match the notes under each picture.</p>
+<nav aria-label="Steps"><h2><a href="#part-1">Download and install</a></h2><ol start="1"><li><a href="#step-1">Choose how you want to use it</a></li><li><a href="#step-2">In the browser, nothing to install</a></li><li><a href="#step-3">Install it from the browser</a></li><li><a href="#step-4">Desktop app on Windows</a></li><li><a href="#step-5">Desktop app on macOS</a></li><li><a href="#step-6">Desktop app on Linux</a></li><li><a href="#step-7">Update the desktop app</a></li></ol><h2><a href="#part-2">Your first analysis</a></h2><ol start="8"><li><a href="#step-8">Open SimpulSEM</a></li><li><a href="#step-9">Prepare and check the data</a></li><li><a href="#step-10">Create the constructs</a></li><li><a href="#step-11">Name each construct and choose its type</a></li><li><a href="#step-12">Draw the paths</a></li><li><a href="#step-13">Check the settings and calculate</a></li><li><a href="#step-14">See the numbers on the diagram</a></li><li><a href="#step-15">Read the summary</a></li><li><a href="#step-16">Check the measurement first</a></li><li><a href="#step-17">Then read the structural model</a></li><li><a href="#step-18">Write and save your results</a></li></ol><h2><a href="#part-3">Save your work and arrange the model</a></h2><ol start="19"><li><a href="#step-19">Save, open, and continue a project</a></li><li><a href="#step-20">Build a model by dragging</a></li><li><a href="#step-21">Change, remove, and arrange on the canvas</a></li></ol><h2><a href="#part-4">Prepare the data</a></h2><ol start="22"><li><a href="#step-22">Type in data without a file</a></li><li><a href="#step-23">Turn text answers into numbers (only if needed)</a></li><li><a href="#step-24">See and edit the data</a></li><li><a href="#step-25">Describe the columns</a></li><li><a href="#step-26">Prepare the data</a></li><li><a href="#step-27">Check everything at once</a></li><li><a href="#step-28">Record the answer scale of several columns</a></li><li><a href="#step-29">Reverse a negative question</a></li><li><a href="#step-30">Change or combine codes</a></li><li><a href="#step-31">Make groups from numbers</a></li><li><a href="#step-32">Calculate a new column</a></li><li><a href="#step-33">Split a question with several answers</a></li><li><a href="#step-34">Move a column</a></li><li><a href="#step-35">Keep only some respondents</a></li><li><a href="#step-36">Remove respondents who left much blank</a></li><li><a href="#step-37">Remove duplicate respondents</a></li><li><a href="#step-38">Add a second file</a></li><li><a href="#step-39">Review the history</a></li><li><a href="#step-40">Save the prepared data</a></li></ol><h2><a href="#part-5">A closer reading of the results, and settings</a></h2><ol start="41"><li><a href="#step-41">Read the assumption checks</a></li><li><a href="#step-42">Check a formative construct</a></li><li><a href="#step-43">Read the redundancy analysis</a></li><li><a href="#step-44">Read a mediation</a></li><li><a href="#step-45">Can the model predict new respondents?</a></li><li><a href="#step-46">Advanced settings</a></li><li><a href="#step-47">Use consistent PLS (PLSc)</a></li></ol><h2><a href="#part-6">Moderation, curves, and higher-order constructs</a></h2><ol start="48"><li><a href="#step-48">Add moderation</a></li><li><a href="#step-49">Read the simple slopes</a></li><li><a href="#step-50">Does the indirect effect depend on the moderator?</a></li><li><a href="#step-51">Add and read a quadratic effect</a></li><li><a href="#step-52">Add a second moderator</a></li><li><a href="#step-53">Read the four lines</a></li><li><a href="#step-54">Build a higher-order construct</a></li><li><a href="#step-55">Choose its measurement type</a></li></ol><h2><a href="#part-7">Extra analyses</a></h2><ol start="56"><li><a href="#step-56">Compare two groups</a></li><li><a href="#step-57">Read the comparison</a></li><li><a href="#step-58">Compare three to five groups</a></li><li><a href="#step-59">Read the test across all groups</a></li><li><a href="#step-60">Read the IPMA</a></li><li><a href="#step-61">Find what must be in place first (NCA)</a></li><li><a href="#step-62">Read the bottleneck table (NCA)</a></li><li><a href="#step-63">Combine IPMA and NCA in one map</a></li><li><a href="#step-64">Save a competing model</a></li><li><a href="#step-65">Read the model comparison</a></li><li><a href="#step-66">Check for endogeneity with a Gaussian copula</a></li></ol><h2><a href="#part-8">Continue in R</a></h2><ol start="67"><li><a href="#step-67">Install the R package</a></li><li><a href="#step-68">Run the R script from the app</a></li><li><a href="#step-69">Turn the Quarto report into Word or PDF</a></li><li><a href="#step-70">Write the analysis in R yourself</a></li></ol><h2><a href="#part-9">For campus administrators</a></h2><ol start="71"><li><a href="#step-71">For lecturers and IT staff: host it on campus</a></li></ol><h2><a href="#problems">When something goes wrong</a></h2></nav>
+<h2 id="part-1" class="part">Download and install</h2>
+
 <section id="step-1">
-<h2><span>1</span>Open SimpulSEM</h2>
-<p>Open <a href="https://madsyair.github.io/simpulsem/">madsyair.github.io/simpulsem</a> in Chrome or Edge. There is nothing to install and no account to create. The first visit downloads about 20 MB. After that the app also works without internet.</p>
-       <p>To follow this manual, download the practice file <a href="survey.csv" download>survey.csv</a>. It has 200 made-up respondents and four topics: quality (QUA), image (IMA), satisfaction (SAT), and loyalty (LOY).</p>
-<figure><img src="en/01.jpg" width="1280" height="720" loading="eager" alt="Start screen">
-<ol class="marks"><li><b>1</b><span>Choose your own Excel, CSV, or SPSS file, or the practice file.</span></li><li><b>2</b><span>Or start with a finished example.</span></li><li><b>3</b><span>Switch between English and Bahasa Indonesia at any time.</span></li></ol></figure>
+<h3><span>1</span>Choose how you want to use it</h3>
+<p>There are four ways. They use the same engine and give the same numbers, so choose the one that is easiest for you. Your data stay on your computer in all of them.</p>
+       <table><tr><th>Way</th><th>Suits you when</th><th>Internet</th></tr>
+       <tr><td>In the browser</td><td>you want to start now, or cannot install software</td><td>first visit only</td></tr>
+       <tr><td>Installed from the browser</td><td>you want an icon and a window of its own</td><td>when installing</td></tr>
+       <tr><td>Desktop app (ZIP)</td><td>the computer has no internet, or the data are confidential</td><td>to download the ZIP</td></tr>
+       <tr><td>R package</td><td>you work in R and want everything in a script</td><td>when installing</td></tr></table>
+       <p>New to PLS-SEM? Take the first one and go straight to the part "Your first analysis".</p>
+<figure class="flow"><img src="en/flow-install.svg" width="470" height="470" alt="Flow chart: choose the R package, the desktop app, or the browser"><figcaption>Go to: <a href="#step-2">2. In the browser, nothing to install</a> · <a href="#step-3">3. Install it from the browser</a> · <a href="#step-4">4. Desktop app on Windows</a> · <a href="#step-5">5. Desktop app on macOS</a> · <a href="#step-6">6. Desktop app on Linux</a> · <a href="#step-67">67. Install the R package</a></figcaption></figure>
 </section>
 <section id="step-2">
-<h2><span>2</span>Prepare and check the data</h2>
-<p>Excel files (.xlsx) and CSV files open directly. From Google Sheets, choose <b>File → Download → Microsoft Excel</b>. Put the data on the first sheet. The first row holds the column names, and each following row is one respondent. SPSS files (.sav, .zsav) also bring their labels and missing value codes.</p>
-       <p>After you open the file, SimpulSEM shows what it read. In the practice file, −99 means "no answer". Press <b>Yes, treat as missing</b>.</p>
-<figure><img src="en/02.jpg" width="1280" height="720" loading="eager" alt="Data check">
-<ol class="marks"><li><b>1</b><span>Check the number of respondents and columns.</span></li><li><b>2</b><span>Decide whether an unusual number means "no answer".</span></li><li><b>3</b><span>Check that Min and Max fit your scale, e.g. 1 to 7.</span></li><li><b>4</b><span>Columns with text, such as a timestamp, are not used.</span></li></ol></figure>
+<h3><span>2</span>In the browser, nothing to install</h3>
+<ol><li>Open <a href="https://madsyair.github.io/simpulsem/">madsyair.github.io/simpulsem</a> in Chrome or Edge.</li>
+       <li>Wait until the first download is complete, about 20 MB.</li>
+       <li>Press <b>Try the example data</b>, then <b>Calculate</b>. If results appear, your browser is ready.</li></ol>
+       <p>After that the same address also opens without internet. A new version is fetched when you are online and reload the page.</p>
+       <p>Your work is saved in this browser only. Clearing the browsing data deletes it, and so does closing a private window. Use <b>Save project</b> to keep a file.</p>
+
 </section>
 <section id="step-3">
-<h2><span>3</span>Turn text answers into numbers (only if needed)</h2>
-<p>Skip this step if your answers are already numbers. "Strongly disagree" to "Strongly agree" are converted automatically. For other wording or abbreviations, SimpulSEM asks you for the numbers.</p>
-<figure><img src="en/12.jpg" width="1280" height="720" loading="lazy" alt="Numbers for text answers">
-<ol class="marks"><li><b>1</b><span>Enter one number per answer. Give misspellings such as "Setju" the number they should have.</span></li><li><b>2</b><span>Press Apply. The file itself is not changed.</span></li></ol></figure>
+<h3><span>3</span>Install it from the browser</h3>
+<ol><li>Open the same address in Chrome or Edge.</li>
+       <li>Click the install icon at the right end of the address bar. If you do not see it, open the browser menu: in Chrome choose <b>Cast, save, and share → Install page as app</b>, in Edge <b>Apps → Install this site as an app</b>. The wording can differ between browser versions.</li>
+       <li>Press <b>Install</b>. SimpulSEM opens in its own window and appears among your apps.</li></ol>
+       <p>To remove it, open the app, click the three dots in its title bar, and choose <b>Uninstall</b>. Save your projects as files first.</p>
+
 </section>
 <section id="step-4">
-<h2><span>4</span>Create the constructs</h2>
-<p>A construct is a concept you cannot measure directly, such as satisfaction. Its indicators are the questions that measure it. Press <b>Continue to model</b>, then create the constructs in one of two ways.</p>
+<h3><span>4</span>Desktop app on Windows</h3>
+<ol><li>Open the <a href="https://github.com/madsyair/simpulsem/releases/latest">latest release</a> and scroll to <b>Assets</b>.</li>
+       <li>Download <code>SimpulSEM-win32-x64.zip</code>, about 200 MB.</li>
+       <li>Right-click the ZIP and choose <b>Extract All</b>. Do not open the app from inside the ZIP: it needs the other files in the folder.</li>
+       <li>Open the folder <code>SimpulSEM-win32-x64</code> and double-click <code>SimpulSEM.exe</code>.</li>
+       <li>Windows may show "Windows protected your PC", because the app has no digital signature yet. Check that you downloaded it from the page above, then press <b>More info → Run anyway</b>.</li></ol>
+       <p>For a shortcut, right-click <code>SimpulSEM.exe</code> and send it to the desktop. To remove the app, delete the folder.</p>
+
+</section>
+<section id="step-5">
+<h3><span>5</span>Desktop app on macOS</h3>
+<ol><li>Open the Apple menu and choose <b>About This Mac</b>. "Chip: Apple M…" means Apple silicon; "Processor: Intel" means Intel.</li>
+       <li>From the <a href="https://github.com/madsyair/simpulsem/releases/latest">latest release</a>, download <code>SimpulSEM-darwin-arm64.zip</code> for Apple silicon or <code>SimpulSEM-darwin-x64.zip</code> for Intel, about 150 MB.</li>
+       <li>Double-click the ZIP, then drag <code>SimpulSEM.app</code> to <b>Applications</b>.</li>
+       <li>Open it. macOS blocks it the first time, because the app has no digital signature yet.</li>
+       <li>Go to <b>System Settings → Privacy &amp; Security</b>, scroll down to the message about SimpulSEM, and press <b>Open Anyway</b>.</li></ol>
+       <p>To remove the app, move it from Applications to the Trash.</p>
+
+</section>
+<section id="step-6">
+<h3><span>6</span>Desktop app on Linux</h3>
+<ol><li>Download <code>SimpulSEM-linux-x64.zip</code> from the <a href="https://github.com/madsyair/simpulsem/releases/latest">latest release</a>, about 150 MB.</li>
+       <li>In a terminal, go to the download folder and run:<pre>unzip SimpulSEM-linux-x64.zip
+cd SimpulSEM-linux-x64
+./SimpulSEM</pre></li></ol>
+       <p>Recent Ubuntu versions restrict the sandbox that this kind of app needs. If the app does not start and the terminal mentions <code>chrome-sandbox</code>, install SimpulSEM from the browser instead (<a href="#step-3">step 3</a>). It also works offline.</p>
+
+</section>
+<section id="step-7">
+<h3><span>7</span>Update the desktop app</h3>
+<p>The desktop app never connects to the internet, so it cannot update itself.</p>
+       <ol><li>Press <b>About</b> to see your version and compare it with the latest release.</li>
+       <li>Save your work with <b>Save project</b>.</li>
+       <li>Download the new ZIP, extract it, and replace the old folder.</li>
+       <li>Open your .simpul file with <b>Open project</b>. Newer versions can read older files, but not the other way round.</li></ol>
+
+</section>
+<h2 id="part-2" class="part">Your first analysis</h2>
+<p>An analysis has three steps, the same three as the buttons at the top of the app. Dashed arrows are ways back: you will use them often, and that is normal.</p><figure class="flow"><img src="en/flow-work.svg" width="748" height="413" alt="Flow chart: from opening a file to writing the report"></figure>
+<section id="step-8">
+<h3><span>8</span>Open SimpulSEM</h3>
+<p>Open <a href="https://madsyair.github.io/simpulsem/">madsyair.github.io/simpulsem</a> in Chrome or Edge. There is nothing to install and no account to create. The first visit downloads about 20 MB. After that the app also works without internet.</p>
+       <p>To follow this manual, download the practice file <a href="survey.csv" download>survey.csv</a>. It has 200 made-up respondents and four topics: quality (QUA), image (IMA), satisfaction (SAT), and loyalty (LOY).</p>
+<figure><img src="en/01.jpg" width="1280" height="720" loading="lazy" alt="Start screen">
+<ol class="marks"><li><b>1</b><span>Choose your own Excel, CSV, or SPSS file, or the practice file.</span></li><li><b>2</b><span>Or start with a finished example.</span></li><li><b>3</b><span>Switch between English and Bahasa Indonesia at any time.</span></li></ol></figure>
+</section>
+<section id="step-9">
+<h3><span>9</span>Prepare and check the data</h3>
+<p>Excel files (.xlsx) and CSV files open directly. From Google Sheets, choose <b>File → Download → Microsoft Excel</b>. Put the data on the first sheet. The first row holds the column names, and each following row is one respondent. SPSS files (.sav, .zsav) also bring their labels and missing value codes.</p>
+       <p>After you open the file, SimpulSEM shows what it read. In the practice file, −99 means "no answer". Press <b>Yes, treat as missing</b>.</p>
+       <p>Answers in words instead of numbers? See <a href="#step-23">step 23</a>.</p>
+<figure><img src="en/02.jpg" width="1280" height="720" loading="lazy" alt="Data check">
+<ol class="marks"><li><b>1</b><span>Check the number of respondents and columns.</span></li><li><b>2</b><span>Decide whether an unusual number means "no answer".</span></li><li><b>3</b><span>Check that Min and Max fit your scale, e.g. 1 to 7.</span></li><li><b>4</b><span>Columns with text, such as a timestamp, are not used.</span></li></ol></figure>
+</section>
+<section id="step-10">
+<h3><span>10</span>Create the constructs</h3>
+<p>A construct is a concept you cannot measure directly, such as satisfaction. Its indicators are the questions that measure it. Press <b>Continue to model</b>, then create the constructs in one of two ways. You can also drag them onto the canvas (<a href="#step-20">step 20</a>).</p>
 <figure><img src="en/03.jpg" width="1280" height="720" loading="lazy" alt="Creating constructs">
 <ol class="marks"><li><b>1</b><span>Quick way: columns with the same prefix (QUA1, QUA2, QUA3) become one construct.</span></li><li><b>2</b><span>Manual way: tick the indicators of one concept, or drag them onto the canvas.</span></li><li><b>3</b><span>Type a name, then press Create construct.</span></li></ol></figure>
 </section>
-<section id="step-5">
-<h2><span>5</span>Name each construct and choose its type</h2>
+<section id="step-11">
+<h3><span>11</span>Name each construct and choose its type</h3>
 <p>Click a construct to open its small toolbar. In the practice file, rename the four constructs to Quality, Image, Satisfaction, and Loyalty.</p>
-       <p><b>Reflective:</b> the indicators are symptoms of the concept and rise together. <b>Formative:</b> the indicators build the concept, as education and income build socioeconomic status. The choice comes from theory, not from the data. When in doubt, look at how earlier studies treated the scale.</p>
+       <p><b>Reflective:</b> the indicators are symptoms of the concept and rise together. <b>Formative:</b> the indicators build the concept, as education and income build socioeconomic status. The choice comes from theory, not from the data. When in doubt, look at how earlier studies treated the scale. A formative construct needs an extra check (<a href="#step-42">step 42</a>).</p>
 <figure><img src="en/04.jpg" width="1280" height="720" loading="lazy" alt="Construct toolbar">
 <ol class="marks"><li><b>1</b><span>Type the name and press Enter.</span></li><li><b>2</b><span>Reflective or formative.</span></li><li><b>3</b><span>The orange dot starts a path (next step).</span></li></ol></figure>
 </section>
-<section id="step-6">
-<h2><span>6</span>Or build the model by dragging</h2>
-<p>Drag <b>Reflective</b> or <b>Formative</b> from the palette onto the canvas and type a name. Then drag indicators onto the construct. Drag an indicator back to the list to take it out. On a touch screen, press and hold for a moment before you move. Press Esc to cancel a drag.</p>
-<figure><img src="en/25.jpg" width="1280" height="720" loading="lazy" alt="Dragging an indicator onto a construct">
-<ol class="marks"><li><b>1</b><span>The palette. Drag an item, or press it.</span></li><li><b>2</b><span>The indicators that are not used yet.</span></li><li><b>3</b><span>A dashed outline shows where you can drop.</span></li></ol></figure>
-</section>
-<section id="step-7">
-<h2><span>7</span>Draw the paths</h2>
+<section id="step-12">
+<h3><span>12</span>Draw the paths</h3>
 <p>Each path is one hypothesis: "Quality affects Satisfaction". In the practice file, draw Quality → Satisfaction, Image → Satisfaction, and Satisfaction → Loyalty. The diagram arranges itself. Made a mistake? Press <b>Undo</b>.</p>
 <figure><img src="en/05.jpg" width="1280" height="720" loading="lazy" alt="Drawing a path">
 <ol class="marks"><li><b>1</b><span>Drag the orange dot of the first construct …</span></li><li><b>2</b><span>… and drop it on the second construct.</span></li><li><b>3</b><span>Or choose From and To, then press Add path.</span></li></ol></figure>
 </section>
-<section id="step-8">
-<h2><span>8</span>Check the settings and calculate</h2>
+<section id="step-13">
+<h3><span>13</span>Check the settings and calculate</h3>
 <p>The defaults suit most studies. Choose <b>Consistent PLS (PLSc)</b> if all constructs are reflective and you want to correct for measurement error. Use 5000 bootstrap samples for your report.</p>
 <figure><img src="en/06.jpg" width="1280" height="720" loading="lazy" alt="Settings">
 <ol class="marks"><li><b>1</b><span>Method: PLS-SEM or PLSc.</span></li><li><b>2</b><span>Number of bootstrap samples.</span></li><li><b>3</b><span>Press Calculate. This usually takes seconds to a minute.</span></li></ol></figure>
 </section>
-<section id="step-9">
-<h2><span>9</span>See the numbers on the diagram</h2>
+<section id="step-14">
+<h3><span>14</span>See the numbers on the diagram</h3>
 <p>Numbers on the arrows are path coefficients, numbers next to the indicators are loadings (weights for formative constructs), and R² is inside the construct. A dashed line is a path that is not significant.</p>
 <figure><img src="en/07.jpg" width="1280" height="720" loading="lazy" alt="Diagram with results">
 <ol class="marks"><li><b>1</b><span>Open the full results.</span></li><li><b>2</b><span>Choose which numbers to show.</span></li><li><b>3</b><span>Save the diagram as an image (PNG or SVG).</span></li></ol></figure>
 </section>
-<section id="step-10">
-<h2><span>10</span>Read the summary</h2>
+<section id="step-15">
+<h3><span>15</span>Read the summary</h3>
 <p>The first line gives the overall outcome. In the practice file all three paths are significant. If it says "Fix the measurement model first", do that before you read the paths.</p>
 <figure><img src="en/08.jpg" width="1280" height="720" loading="lazy" alt="Results summary">
 <ol class="marks"><li><b>1</b><span>The overall outcome.</span></li><li><b>2</b><span>Contents. Tables marked "review" need attention.</span></li><li><b>3</b><span>The result for each path. The path is significant if its confidence interval does not contain zero.</span></li></ol></figure>
 </section>
-<section id="step-11">
-<h2><span>11</span>Check the measurement first</h2>
+<section id="step-16">
+<h3><span>16</span>Check the measurement first</h3>
 <p>Each finding is marked <b>Good</b>, <b>Review</b>, <b>Fix</b>, or <b>Note</b>, with the reason and a link to the table. Common guidelines for reflective constructs:</p>
        <table><tr><th>Measure</th><th>Guideline</th></tr><tr><td>Loading</td><td>0.708 or higher</td></tr><tr><td>rho_A and rho_C (CR)</td><td>0.70 or higher; above 0.95 is suspicious</td></tr><tr><td>AVE</td><td>0.50 or higher</td></tr><tr><td>HTMT</td><td>below 0.85, or below 0.90 for similar concepts</td></tr></table>
        <p>For formative constructs, look at VIF (below 3 is ideal, 5 or more is a problem) and at the weights.</p>
 <figure><img src="en/09.jpg" width="1280" height="720" loading="lazy" alt="Measurement model">
 <ol class="marks"><li><b>1</b><span>Findings about the measurement, each with a See table button.</span></li></ol></figure>
 </section>
-<section id="step-12">
-<h2><span>12</span>Then read the structural model</h2>
+<section id="step-17">
+<h3><span>17</span>Then read the structural model</h3>
 <p>In the practice file, Quality → Satisfaction has a coefficient of 0.428 with a 95% confidence interval from 0.309 to 0.542. The interval does not contain zero, so the path is significant and positive. Its f² of 0.242 is a medium effect.</p>
        <p>Further down you will find R², indirect effects (mediation), PLSpredict, and SRMR. The <strong>Assumption checks</strong> table separates what the data can show, what PLS-SEM does not require, and what only your study design can answer.</p>
 <figure><img src="en/10.jpg" width="1280" height="720" loading="lazy" alt="Path coefficients">
 <ol class="marks"><li><b>1</b><span>Coefficient, standard error, p value, interval, f², and VIF.</span></li><li><b>2</b><span>Copy the table and paste it into Excel or Word.</span></li></ol></figure>
 </section>
-<section id="step-13">
-<h2><span>13</span>Write and save your results</h2>
+<section id="step-18">
+<h3><span>18</span>Write and save your results</h3>
 <p>Your work is saved automatically in this browser, on this computer only. To continue on another computer or to keep a backup, press <b>Save project</b> at the top. You get a .simpul file with the data, the preparation steps, and the model. Open that file later with <b>Open project</b>.</p>
        <p><b>Download R and Quarto</b> gives you a ZIP file with the R script, the data without identity columns, and the report as Quarto (.qmd) and R Markdown (.Rmd). Rendering the report recalculates everything and gives you HTML, Word, or PDF. Run the script before you publish: it also cross-checks the results with the cSEM package.</p>
 <figure><img src="en/11.jpg" width="1280" height="720" loading="lazy" alt="Example sentences and downloads">
 <ol class="marks"><li><b>1</b><span>Example sentences. Adapt them to your hypotheses and theory.</span></li><li><b>2</b><span>Download the report (HTML), all tables (CSV), or the package with R and Quarto files.</span></li></ol></figure>
 </section>
-<section id="step-14">
-<h2><span>14</span>Optional: add moderation</h2>
-<p>Moderation means that the strength of a relationship depends on another construct. Click the path, then open <b>Add moderation or quadratic effect</b> and choose the moderator. SimpulSEM adds the path from the moderator to the outcome too, because both are needed. Press <b>Calculate</b> again.</p>
-       <p>For a curved relationship, choose <b>Quadratic effect</b> from the same list.</p>
-<figure><img src="en/13.jpg" width="1280" height="720" loading="lazy" alt="A selected path with the moderation list">
-<ol class="marks"><li><b>1</b><span>Click the path whose strength may change.</span></li><li><b>2</b><span>Choose the moderator.</span></li></ol></figure>
-</section>
-<section id="step-15">
-<h2><span>15</span>Optional: read the simple slopes</h2>
-<p>The interaction coefficient tells how much the relationship changes when the moderator rises by one standard deviation (SD). The Simple slopes table and chart show the relationship when the moderator is low (−1 SD), average, and high (+1 SD). If the interval of the interaction contains zero, as in the practice file, do not claim moderation, even if the lines look different.</p>
-<figure><img src="en/14.jpg" width="1280" height="720" loading="lazy" alt="Simple slopes table and chart">
-<ol class="marks"><li><b>1</b><span>The relationship at three levels of the moderator.</span></li><li><b>2</b><span>The same numbers as lines. Lines that are almost parallel mean little moderation.</span></li></ol></figure>
-</section>
-<section id="step-16">
-<h2><span>16</span>Optional: does the indirect effect depend on the moderator?</h2>
-<p>In this model Quality affects Loyalty through Satisfaction, and Image changes the first leg. The indirect effect therefore has no single value. <b>Conditional indirect effects</b> shows it when the moderator is low, average, and high. The <b>index of moderated mediation</b> is the change in the indirect effect when the moderator rises by one SD.</p>
-       <p>Decide from the index: if its interval contains zero, you cannot claim that the indirect effect depends on the moderator. One row being significant and another not is not enough.</p>
-<figure><img src="en/29.jpg" width="1280" height="720" loading="lazy" alt="Index of moderated mediation">
-<ol class="marks"><li><b>1</b><span>The index and its interval. Read this first.</span></li><li><b>2</b><span>The indirect effect at three levels of the moderator.</span></li></ol></figure>
-</section>
-<section id="step-17">
-<h2><span>17</span>Optional: add a second moderator</h2>
-<p>A three-way interaction asks whether a moderation itself depends on another construct. Add a moderation first. Then click its purple arrow, open <b>Add a second moderator</b>, and choose the construct. SimpulSEM adds the paths and two-way interactions that are needed.</p>
-       <p>Use this only when your theory predicts it. These effects are usually small, so you need many respondents; the results warn you when the sample is too small.</p>
-<figure><img src="en/30.jpg" width="1280" height="720" loading="lazy" alt="A selected moderation">
-<ol class="marks"><li><b>1</b><span>Click the arrow of the moderation.</span></li><li><b>2</b><span>Choose the second moderator.</span></li></ol></figure>
-</section>
-<section id="step-18">
-<h2><span>18</span>Optional: read the four lines</h2>
-<p>Each line is the relationship at one combination of the two moderators, low (−1 SD) or high (+1 SD). Colour shows the first moderator; solid or dashed shows the second. Look at the three-way coefficient first. Only if its interval excludes zero, go on to <b>Slope differences</b>, and read the p value with the Holm correction, because six pairs are tested at once.</p>
-<figure><img src="en/31.jpg" width="1280" height="720" loading="lazy" alt="Four simple slopes">
-<ol class="marks"><li><b>1</b><span>Four lines, one for each combination.</span></li><li><b>2</b><span>Tests of the differences between two lines.</span></li></ol></figure>
-</section>
+<h2 id="part-3" class="part">Save your work and arrange the model</h2>
+
 <section id="step-19">
-<h2><span>19</span>Optional: build a higher-order construct</h2>
-<p>A higher-order construct is a broad concept made up of several constructs. Create the components first. Then open <b>Higher-order construct</b> under Paths, tick the components, and type a name. Press <b>Combine</b>. Their paths move to the new construct.</p>
-<figure><img src="en/15.jpg" width="1280" height="720" loading="lazy" alt="Form for a higher-order construct">
-<ol class="marks"><li><b>1</b><span>Tick at least two components.</span></li><li><b>2</b><span>Type a name for the broad concept.</span></li><li><b>3</b><span>Press Combine.</span></li></ol></figure>
+<h3><span>19</span>Save, open, and continue a project</h3>
+<ol><li>Press <b>Save project</b>. You get one .simpul file with the data, the preparation steps, the model, and the settings.</li><li>To continue, press <b>Open project</b> and choose the file. You can also drop it on the page.</li><li>To begin something new, press <b>Start over</b> in the Data step. Save first.</li></ol>
+       <p>The .simpul file contains all your data, identity columns included. Do not send it to others; give them a .simpuldata file instead.</p>
+<figure><img src="en/48.jpg" width="1280" height="720" loading="lazy" alt="Project buttons">
+<ol class="marks"><li><b>1</b><span>Open a saved project.</span></li><li><b>2</b><span>Save the project as a file.</span></li></ol></figure>
 </section>
 <section id="step-20">
-<h2><span>20</span>Optional: choose its measurement type</h2>
-<p>Choose <b>Formative</b> if the components together make up the concept, or <b>Reflective</b> if they are manifestations of it. Then press <b>Calculate</b>. SimpulSEM uses the disjoint two-stage approach: the scores of the components become the indicators of the higher-order construct.</p>
-<figure><img src="en/16.jpg" width="1280" height="720" loading="lazy" alt="Higher-order construct on the canvas">
-<ol class="marks"><li><b>1</b><span>The new construct, linked to its components.</span></li><li><b>2</b><span>Choose Reflective or Formative.</span></li><li><b>3</b><span>See the components, or release one.</span></li></ol></figure>
+<h3><span>20</span>Build a model by dragging</h3>
+<p>Drag <b>Reflective</b> or <b>Formative</b> from the palette onto the canvas and type a name. Then drag indicators onto the construct. Drag an indicator back to the list to take it out. On a touch screen, press and hold for a moment before you move. Press Esc to cancel a drag.</p>
+<figure><img src="en/25.jpg" width="1280" height="720" loading="lazy" alt="Dragging an indicator onto a construct">
+<ol class="marks"><li><b>1</b><span>The palette. Drag an item, or press it.</span></li><li><b>2</b><span>The indicators that are not used yet.</span></li><li><b>3</b><span>A dashed outline shows where you can drop.</span></li></ol></figure>
 </section>
 <section id="step-21">
-<h2><span>21</span>Optional: compare two groups</h2>
-<p>Use this to ask whether the paths differ between, for example, two classes. Your file needs a column with the group of each respondent; words such as A and B are fine. Under <b>Extra analyses</b>, choose the column and the two groups.</p>
-       <p>In the same place you can switch on the <b>importance-performance map (IPMA)</b>. Choose the answer scale of your questionnaire; the practice file uses 1 to 7. If your questions use different scales, choose <b>Own scale per column</b> and fill in the scales under Variables. Then press <b>Calculate</b>. Comparing groups takes about five times as long.</p>
-<figure><img src="en/17.jpg" width="1280" height="720" loading="lazy" alt="Extra analyses settings">
-<ol class="marks"><li><b>1</b><span>Choose the group column.</span></li><li><b>2</b><span>Choose the two groups. The number of respondents is in brackets.</span></li><li><b>3</b><span>Choose the answer scale to show the IPMA.</span></li></ol></figure>
+<h3><span>21</span>Change, remove, and arrange on the canvas</h3>
+<p>Click something to get its own toolbar.</p>
+       <ul><li><b>A path:</b> reverse its direction or remove it.</li><li><b>A construct:</b> rename it, change its type, draw a path, remove it, or take out an indicator.</li><li><b>An indicator:</b> take it out of the construct. The column stays in your data.</li></ul>
+       <p>Drag a construct to move it. <b>Tidy up</b> arranges the diagram again, <b>Show all</b> fits it to the screen, and − and + zoom. Clear <b>Indicators</b> for a simpler picture. <b>Undo</b> takes back every change.</p>
+       <p>With the keyboard: arrow keys move between objects, Enter selects, F2 renames, J draws a path, Delete removes, Alt+arrow moves, Ctrl+Z undoes.</p>
+<figure><img src="en/50.jpg" width="1280" height="720" loading="lazy" alt="A selected path and the canvas tools">
+<ol class="marks"><li><b>1</b><span>Undo, arrange, and zoom.</span></li><li><b>2</b><span>The toolbar of the selected path.</span></li></ol></figure>
 </section>
+<h2 id="part-4" class="part">Prepare the data</h2>
+
 <section id="step-22">
-<h2><span>22</span>Optional: read the comparison</h2>
-<p>Read in this order. First, make sure both groups answered the same questions. Then <b>measurement invariance (MICOM)</b>: are the constructs formed the same way in both groups? If a construct is not, do not compare its paths. Then <b>Path differences</b>: the difference is significant when its p value (permutation) is at most 0.05 (for a 95% confidence level).</p>
-       <p>Do not decide from one path being significant in group A and not in group B. Only the test of the difference answers the question. In the practice file, the difference for the path from Quality to Satisfaction is significant.</p>
-<figure><img src="en/18.jpg" width="1280" height="720" loading="lazy" alt="MICOM and path difference tables">
-<ol class="marks"><li><b>1</b><span>Start here: invariance of each construct.</span></li><li><b>2</b><span>Then the path differences and their p values.</span></li></ol></figure>
+<h3><span>22</span>Type in data without a file</h3>
+<ol><li>On the start screen press <b>Type in new data</b>.</li><li>Enter the column names, separated by commas, and the number of respondents.</li><li>Press <b>Create table</b>. An empty table opens under Data table.</li><li>Type the answers, or copy a block of cells from Excel and paste it into the first cell.</li></ol>
+<figure><img src="en/46.jpg" width="1280" height="720" loading="lazy" alt="Typing in new data">
+<ol class="marks"><li><b>1</b><span>Give the questions of one concept the same prefix, such as KP1, KP2, KP3.</span></li><li><b>2</b><span>You can add respondents later.</span></li><li><b>3</b><span>Create the table.</span></li></ol></figure>
 </section>
 <section id="step-23">
-<h2><span>23</span>Optional: compare three to five groups</h2>
-<p>If your column has more than two groups, tick the others under the first two, or press <b>Choose all groups</b>. The practice file has two classes, so this picture uses a copy in which some respondents were moved to a class C.</p>
-<figure><img src="en/34.jpg" width="1280" height="720" loading="lazy" alt="Choosing three groups">
-<ol class="marks"><li><b>1</b><span>The first two groups.</span></li><li><b>2</b><span>The other groups.</span></li></ol></figure>
+<h3><span>23</span>Turn text answers into numbers (only if needed)</h3>
+<p>You only need this when your file contains answers in words. "Strongly disagree" to "Strongly agree" are converted automatically. For other wording or abbreviations, SimpulSEM asks you for the numbers.</p>
+<figure><img src="en/12.jpg" width="1280" height="720" loading="lazy" alt="Numbers for text answers">
+<ol class="marks"><li><b>1</b><span>Enter one number per answer. Give misspellings such as "Setju" the number they should have.</span></li><li><b>2</b><span>Press Apply. The file itself is not changed.</span></li></ol></figure>
 </section>
 <section id="step-24">
-<h2><span>24</span>Optional: read the test across all groups</h2>
-<p>Start with <b>Test across all groups</b>: is there any difference at all? If so, the next tables show which pairs differ. Use the p value with the Holm correction, because testing many pairs raises the chance of a false finding. MICOM is checked for every pair; compare only paths marked "yes" under Comparable. MICOM tests every construct in every pair, so with many constructs a few failures can arise by chance; check whether the same construct fails in several pairs.</p>
-<figure><img src="en/35.jpg" width="1280" height="720" loading="lazy" alt="Test across all groups">
-<ol class="marks"><li><b>1</b><span>One test per path, across all groups.</span></li></ol></figure>
-</section>
-<section id="step-25">
-<h2><span>25</span>Optional: read the IPMA</h2>
-<p>Each dot is a construct that leads to the target. Further right means more important, higher means better performance. Constructs in the shaded corner matter more than average but perform below average, so discuss them first. The map shows associations in your data; it does not promise what an action will achieve.</p>
-<figure><img src="en/19.jpg" width="1280" height="720" loading="lazy" alt="Importance-performance map">
-<ol class="marks"><li><b>1</b><span>The map for one target construct.</span></li></ol></figure>
-</section>
-<section id="step-26">
-<h2><span>26</span>Optional: save a competing model</h2>
-<p>Two theories may lead to two models. Draw the first, press <b>Save for comparison</b>, and then change the paths on the canvas. The saved model keeps its own name, which you can change. Press <b>Calculate</b> to compare them.</p>
-<figure><img src="en/32.jpg" width="1280" height="720" loading="lazy" alt="A saved model">
-<ol class="marks"><li><b>1</b><span>The saved model. Open or remove it here.</span></li><li><b>2</b><span>Save the model that is on the canvas now.</span></li></ol></figure>
-</section>
-<section id="step-27">
-<h2><span>27</span>Optional: read the model comparison</h2>
-<p><b>BIC</b> weighs how much is explained against the number of predictors; lower is better. The weight next to it tells how much the data favour each model among those compared. <b>CVPAT</b> tests which model predicts new respondents better. Neither can tell you which model is true, so choose the models from theory before you look.</p>
-<figure><img src="en/33.jpg" width="1280" height="720" loading="lazy" alt="Model comparison">
-<ol class="marks"><li><b>1</b><span>BIC and weight of each model.</span></li></ol></figure>
-</section>
-<section id="step-28">
-<h2><span>28</span>Optional: find what must be in place first (NCA)</h2>
-<p>A path coefficient tells how much the target rises on average. <b>Necessary condition analysis (NCA)</b> asks something else: what must be there before the target can be high at all? Under Extra analyses, choose <b>CE-FDH line</b>, then calculate. Each dot is a respondent. An empty corner at the top left means nobody in your data has a high target with a low condition.</p>
-       <p>If the IPMA is on as well, you also get the <b>combined map (cIPMA)</b>. White circles are necessary constructs. The larger the circle, the more respondents are still below the level needed, so start there.</p>
-<figure><img src="en/27.jpg" width="1280" height="720" loading="lazy" alt="NCA plots">
-<ol class="marks"><li><b>1</b><span>The ceiling line and the empty corner above it.</span></li></ol></figure>
-</section>
-<section id="step-29">
-<h2><span>29</span>Optional: check a formative construct</h2>
-<p>Do your formative indicators cover the whole concept? To find out, your questionnaire needs one question about the concept as a whole, such as "Overall, the service is good". Click the construct, choose <b>Formative</b>, and pick that question under <b>Overall question</b>. The result appears as <b>Redundancy analysis</b>; 0.708 or higher is good. The practice file has no such question, so the picture uses QUA3 only to show where to click.</p>
-       <p>In Extra analyses you can also switch on the <b>Gaussian copula</b>, which checks whether something outside the model may drive both ends of a path.</p>
-<figure><img src="en/28.jpg" width="1280" height="720" loading="lazy" alt="Choosing the overall question">
-<ol class="marks"><li><b>1</b><span>Measured by formative indicators.</span></li><li><b>2</b><span>Choose the question about the whole concept.</span></li></ol></figure>
-</section>
-<section id="step-30">
-<h2><span>30</span>Optional: see and edit the data</h2>
+<h3><span>24</span>See and edit the data</h3>
 <p>In the Data step, open <b>Data table</b> to see every answer. Click a cell and type to replace it. Press Enter or Tab to save, and Undo if you change your mind. You can paste blocks of cells from Excel. Your original file is never changed.</p>
        <p>No file yet? On the start screen choose <b>Type in new data</b>, enter the column names, and fill in the table.</p>
 <figure><img src="en/20.jpg" width="1280" height="720" loading="lazy" alt="Data table">
 <ol class="marks"><li><b>1</b><span>Open the table.</span></li><li><b>2</b><span>The chosen cell and its contents. On a phone, type here.</span></li><li><b>3</b><span>Click a cell, then type. A cream cell is empty.</span></li><li><b>4</b><span>Add or remove respondents and columns. Removing respondents asks for a reason.</span></li></ol></figure>
 </section>
-<section id="step-31">
-<h2><span>31</span>Optional: describe the columns</h2>
+<section id="step-25">
+<h3><span>25</span>Describe the columns</h3>
 <p><b>Variables</b> shows one row per column: its name, the wording of the question, type, role, answer scale, labels of the values, and missing value codes. A question mark means SimpulSEM guessed it from the contents; choose the right value to confirm it.</p>
        <p>Columns that look like names, e-mail addresses, or phone numbers get the role <b>Identity</b>. They are hidden on screen and left out of reports, R scripts, and shared data. Check this yourself, because the guess can miss a column.</p>
 <figure><img src="en/21.jpg" width="1280" height="720" loading="lazy" alt="Table of variables">
 <ol class="marks"><li><b>1</b><span>Type the wording of the question.</span></li><li><b>2</b><span>Choose what the column is for: indicator, group, identity, or not used.</span></li><li><b>3</b><span>Change several columns at once, for example the scale 1 to 5.</span></li></ol></figure>
 </section>
-<section id="step-32">
-<h2><span>32</span>Optional: prepare the data</h2>
+<section id="step-26">
+<h3><span>26</span>Prepare the data</h3>
 <p>Open <b>Prepare data</b>. Start with <b>Check everything</b>: it looks for values outside the scale, missing values, duplicate respondents, one answer to every question, and very uneven answers. SimpulSEM shows what it finds; you decide what to do.</p>
 <figure><img src="en/22.jpg" width="1280" height="720" loading="lazy" alt="Prepare data menu">
 <ol class="marks"><li><b>1</b><span>Open the menu.</span></li><li><b>2</b><span>Tools for columns and respondents, and downloads to Excel, CSV, or a data file for SimpulSEM.</span></li></ol></figure>
 </section>
-<section id="step-33">
-<h2><span>33</span>Optional: reverse a negative question</h2>
+<section id="step-27">
+<h3><span>27</span>Check everything at once</h3>
+<p>The next steps use a second practice file, <a href="survey-2.csv" download>survey-2.csv</a>. It is also made up, and contains mistakes on purpose: a typing error, a respondent who stopped halfway, and two people who sent the form twice.</p>
+       <ol><li>Open the file and press <b>Yes, treat as missing</b> for −99.</li><li>Choose <b>Prepare data → Check everything</b>.</li><li>Read each finding. The buttons below it take you to the cell or open the right tool.</li></ol>
+       <p>A finding is a question, not a verdict. Look at the original questionnaire before you change an answer.</p>
+<figure><img src="en/36.jpg" width="1280" height="720" loading="lazy" alt="Findings of the data check">
+<ol class="marks"><li><b>1</b><span>What was found and for which respondents.</span></li></ol></figure>
+</section>
+<section id="step-28">
+<h3><span>28</span>Record the answer scale of several columns</h3>
+<ol><li>Choose <b>Prepare data → Describe several columns at once</b>.</li><li>Tick the questions that share one scale.</li><li>Enter the lowest and highest answer printed in the questionnaire, here 1 and 7.</li><li>Press <b>Apply</b>, then run the check again. Values outside the scale are now found with certainty.</li></ol>
+<figure><img src="en/44.jpg" width="1280" height="720" loading="lazy" alt="Describing several columns">
+<ol class="marks"><li><b>1</b><span>Tick the columns.</span></li><li><b>2</b><span>Enter the scale.</span></li><li><b>3</b><span>Apply.</span></li></ol></figure>
+</section>
+<section id="step-29">
+<h3><span>29</span>Reverse a negative question</h3>
 <p>A question such as "I am often disappointed" points the other way from the rest. Choose <b>Reverse scores</b>, tick the question, and check the scale. The result is a new column, which replaces the original in your model. Every tool works like this: choose, look at the preview, then apply.</p>
 <figure><img src="en/23.jpg" width="1280" height="720" loading="lazy" alt="Reversing scores">
 <ol class="marks"><li><b>1</b><span>Tick the negatively worded questions.</span></li><li><b>2</b><span>Enter the lowest and highest answer printed in the questionnaire.</span></li><li><b>3</b><span>Compare before and after.</span></li><li><b>4</b><span>Apply when it looks right.</span></li></ol></figure>
 </section>
+<section id="step-30">
+<h3><span>30</span>Change or combine codes</h3>
+<p>Example: you want to combine class C with class B.</p>
+       <ol><li>Choose <b>Prepare data → Change codes (recode)</b>.</li><li>Choose the column <b>Class</b>.</li><li>Type B as the new value of C. Leave the others as they are.</li><li>Look at the preview, then press <b>Apply</b>. The original column is kept.</li></ol>
+       <p>Type NA to turn a value into a missing value.</p>
+<figure><img src="en/37.jpg" width="1280" height="720" loading="lazy" alt="Changing codes">
+<ol class="marks"><li><b>1</b><span>The column.</span></li><li><b>2</b><span>The new value of each old value.</span></li><li><b>3</b><span>The name of the new column.</span></li><li><b>4</b><span>Before and after.</span></li></ol></figure>
+</section>
+<section id="step-31">
+<h3><span>31</span>Make groups from numbers</h3>
+<p>Groups can only be compared if there is a column with group names. Ages must be turned into groups first.</p>
+       <ol><li>Choose <b>Prepare data → Make groups from numbers</b> and the column <b>Age</b>.</li><li>Enter the limits: 25; 40.</li><li>Enter one name more than the limits: Young; Middle; Older.</li><li>Press <b>Apply</b>. Someone aged exactly 25 falls in Young.</li></ol>
+       <p>Take the limits from theory or earlier studies. Trying limits until the groups differ makes the p values meaningless.</p>
+<figure><img src="en/38.jpg" width="1280" height="720" loading="lazy" alt="Making age groups">
+<ol class="marks"><li><b>1</b><span>The number column.</span></li><li><b>2</b><span>The limits.</span></li><li><b>3</b><span>The group names.</span></li><li><b>4</b><span>Before and after.</span></li></ol></figure>
+</section>
+<section id="step-32">
+<h3><span>32</span>Calculate a new column</h3>
+<ol><li>Choose <b>Prepare data → Calculate a new column</b>.</li><li>Choose the mean, the sum, the first column minus the others, or the natural logarithm.</li><li>Tick the columns, give the result a name, and press <b>Apply</b>.</li></ol>
+       <p>Do not average the indicators of a construct for PLS-SEM. The method makes its own construct scores, and averaging hides which question measures poorly.</p>
+<figure><img src="en/39.jpg" width="1280" height="720" loading="lazy" alt="Calculating a column">
+<ol class="marks"><li><b>1</b><span>The calculation.</span></li><li><b>2</b><span>The columns used.</span></li><li><b>3</b><span>The result for the first respondents.</span></li></ol></figure>
+</section>
+<section id="step-33">
+<h3><span>33</span>Split a question with several answers</h3>
+<p>Google Forms puts all ticked boxes in one cell, such as "WhatsApp; Instagram".</p>
+       <ol><li>Choose <b>Prepare data → Split multiple-choice answers</b> and the column <b>Channel</b>.</li><li>Enter the separator. This file uses a semicolon (;), Google Forms a comma.</li><li>Press <b>Apply</b>. Each choice becomes a column: 1 if ticked, 0 if not.</li></ol>
+<figure><img src="en/40.jpg" width="1280" height="720" loading="lazy" alt="Splitting answers">
+<ol class="marks"><li><b>1</b><span>The separator.</span></li><li><b>2</b><span>One new column per choice.</span></li></ol></figure>
+</section>
 <section id="step-34">
-<h2><span>34</span>Optional: add a second file</h2>
+<h3><span>34</span>Move a column</h3>
+<ol><li>Choose <b>Prepare data → Move a column</b>.</li><li>Choose the column and its new place, then press <b>Apply</b>.</li></ol><p>You can also drag a column by its name in the Data table. Dropping it on <b>Prepare data</b> opens the list of tools for that column. The order does not change any result.</p>
+<figure><img src="en/45.jpg" width="1280" height="720" loading="lazy" alt="Moving a column">
+<ol class="marks"><li><b>1</b><span>The column to move.</span></li><li><b>2</b><span>Its new place.</span></li></ol></figure>
+</section>
+<section id="step-35">
+<h3><span>35</span>Keep only some respondents</h3>
+<ol><li>Choose <b>Prepare data → Keep only some respondents</b>.</li><li>Choose the column and the condition. In the picture: Age is at least 20.</li><li>Check who would be removed.</li><li>Write the reason, then press <b>Apply</b>. The reason appears in your report.</li></ol>
+       <p>Respondents who left the column blank are removed too.</p>
+<figure><img src="en/41.jpg" width="1280" height="720" loading="lazy" alt="Keeping some respondents">
+<ol class="marks"><li><b>1</b><span>The condition.</span></li><li><b>2</b><span>Who will be removed.</span></li></ol></figure>
+</section>
+<section id="step-36">
+<h3><span>36</span>Remove respondents who left much blank</h3>
+<ol><li>Choose <b>Prepare data → Remove respondents with many missing values</b>.</li><li>Tick the questions that count, usually only those in your model.</li><li>Enter the limit in percent, check the list, and write the reason.</li><li>Press <b>Apply</b>.</li></ol>
+       <p>Set the limit before you see results. Scattered blanks need no removal: SimpulSEM fills them with the mean by default (<a href="#step-46">step 46</a>).</p>
+<figure><img src="en/42.jpg" width="1280" height="720" loading="lazy" alt="Removing sparse respondents">
+<ol class="marks"><li><b>1</b><span>The questions that count.</span></li><li><b>2</b><span>The limit in percent.</span></li><li><b>3</b><span>Who will be removed.</span></li></ol></figure>
+</section>
+<section id="step-37">
+<h3><span>37</span>Remove duplicate respondents</h3>
+<ol><li>Choose <b>Prepare data → Remove duplicate respondents</b>.</li><li>Tick the columns that must all be equal. An e-mail address or respondent ID is best.</li><li>Check the list, write the reason, and press <b>Apply</b>. The first entry is kept.</li></ol>
+       <p>Without an ID, be careful: on a short questionnaire two different people can give exactly the same answers.</p>
+<figure><img src="en/43.jpg" width="1280" height="720" loading="lazy" alt="Removing duplicates">
+<ol class="marks"><li><b>1</b><span>Columns that must be equal.</span></li><li><b>2</b><span>Who will be removed.</span></li></ol></figure>
+</section>
+<section id="step-38">
+<h3><span>38</span>Add a second file</h3>
 <p>Under <b>Prepare data</b>, look under <b>Merge files</b>. Choose <b>Add respondents from a file</b> when the second file asks the same questions to other people. Choose <b>Add columns from a file</b> when it holds other facts about the same people, and both files have a respondent ID. Read the preview before you apply it: it tells you how many respondents match.</p>
 <figure><img src="en/26.jpg" width="1280" height="720" loading="lazy" alt="Adding a second file">
 <ol class="marks"><li><b>1</b><span>What the second file is for.</span></li><li><b>2</b><span>What will change.</span></li><li><b>3</b><span>Apply. You can undo it or switch it off in the history.</span></li></ol></figure>
 </section>
-<section id="step-35">
-<h2><span>35</span>Optional: review the history</h2>
+<section id="step-39">
+<h3><span>39</span>Review the history</h3>
 <p>Every change is a step. Switch a step off to see what it does, or remove it. Removing respondents needs a reason, and steps made after you saw results are marked. Your report lists all steps and compares the path coefficients with and without the removed respondents.</p>
 <figure><img src="en/24.jpg" width="1280" height="720" loading="lazy" alt="Structure and history">
 <ol class="marks"><li><b>1</b><span>Size of the data and the number of columns per type and role.</span></li><li><b>2</b><span>All steps, in order.</span></li><li><b>3</b><span>Switch a step on or off.</span></li></ol></figure>
 </section>
-<h2>When something goes wrong</h2>
+<section id="step-40">
+<h3><span>40</span>Save the prepared data</h3>
+<p>Under <b>Prepare data → Save</b> you can download:</p>
+       <ul><li><b>Data for SimpulSEM (.simpuldata)</b>: the data with their preparation steps, for a colleague who will draw their own model;</li><li><b>Excel with codebook</b>: the data, and a second sheet that explains every column;</li><li><b>CSV</b>: the data only, for other programs;</li><li><b>R script of the preparation</b>: the original data and a script that repeats every step.</li></ul>
+       <p>Identity columns are left out. For .simpuldata there is a separate choice that includes them; use it only for yourself.</p>
+<figure><img src="en/47.jpg" width="1280" height="720" loading="lazy" alt="Downloads in the menu">
+<ol class="marks"><li><b>1</b><span>The downloads.</span></li></ol></figure>
+</section>
+<h2 id="part-5" class="part">A closer reading of the results, and settings</h2>
+
+<section id="step-41">
+<h3><span>41</span>Read the assumption checks</h3>
+<p>Supervisors and reviewers often ask about normality and other assumptions. Open <b>Assumption checks</b> in the contents and read the table row by row. Not every row is a requirement: PLS-SEM does not need normally distributed data, for example, while independent respondents are a matter of your sampling and cannot be tested here.</p>
+<figure><img src="en/55.jpg" width="1280" height="720" loading="lazy" alt="Assumption checks">
+<ol class="marks"><li><b>1</b><span>One row per assumption.</span></li></ol></figure>
+</section>
+<section id="step-42">
+<h3><span>42</span>Check a formative construct</h3>
+<p>Do your formative indicators cover the whole concept? To find out, your questionnaire needs one question about the concept as a whole, such as "Overall, the service is good". Click the construct, choose <b>Formative</b>, and pick that question under <b>Overall question</b>. The result appears as <b>Redundancy analysis</b>; 0.708 or higher is good. The practice file has no such question, so the picture uses QUA3 only to show where to click.</p>
+       <p>The second practice file does have such a question; see <a href="#step-43">step 43</a>.</p>
+<figure><img src="en/28.jpg" width="1280" height="720" loading="lazy" alt="Choosing the overall question">
+<ol class="marks"><li><b>1</b><span>Measured by formative indicators.</span></li><li><b>2</b><span>Choose the question about the whole concept.</span></li></ol></figure>
+</section>
+<section id="step-43">
+<h3><span>43</span>Read the redundancy analysis</h3>
+<p>The second practice file has an overall question, <code>OVERALL</code>, so you can try the whole check.</p>
+       <ol><li>Open <code>survey-2.csv</code>. Reverse SAT4 first, because it is negatively worded, then create the constructs.</li><li>Click the construct QUA, choose <b>Formative</b>, and pick OVERALL under <b>Overall question</b>.</li><li>Draw the paths and press <b>Calculate</b>.</li><li>Open <b>Redundancy analysis</b>. A coefficient of 0.708 or higher means the formative indicators cover at least half of the variance of the overall question.</li></ol>
+<figure><img src="en/61.jpg" width="1280" height="720" loading="lazy" alt="Redundancy analysis">
+<ol class="marks"><li><b>1</b><span>The coefficient and its interval.</span></li></ol></figure>
+</section>
+<section id="step-44">
+<h3><span>44</span>Read a mediation</h3>
+<p>Mediation means that one construct affects another through a third. You need not switch anything on: every route in your model is calculated. To judge the type of mediation, also draw the direct path; the picture adds Quality → Loyalty.</p>
+       <ol><li>Open <b>Specific indirect effects</b>. If the interval of a route does not contain zero, there is an indirect effect.</li><li>Look at the direct path in <b>Path coefficients</b>.</li><li>Combine the two:<table><tr><th>Indirect effect</th><th>Direct path</th><th>Name</th></tr><tr><td>significant</td><td>not significant</td><td>indirect-only mediation</td></tr><tr><td>significant</td><td>significant, same sign</td><td>complementary mediation</td></tr><tr><td>significant</td><td>significant, opposite sign</td><td>competitive mediation</td></tr><tr><td>not significant</td><td>either</td><td>no mediation shown</td></tr></table>The last column of the table already gives this name.</li></ol>
+       <p><b>Total effects</b> adds the direct and all indirect effects.</p>
+<figure><img src="en/53.jpg" width="1280" height="720" loading="lazy" alt="Specific indirect effects">
+<ol class="marks"><li><b>1</b><span>One row per route, with its interval.</span></li></ol></figure>
+</section>
+<section id="step-45">
+<h3><span>45</span>Can the model predict new respondents?</h3>
+<p>R² describes the respondents you already have. <b>PLSpredict</b> and <b>CVPAT</b> build the model on part of the respondents and predict the others. Both are always calculated.</p>
+       <ol><li>In PLSpredict, check <b>Q²predict</b>. Above zero means better than guessing the average.</li><li>Compare <b>RMSE PLS</b> with <b>RMSE LM</b> for each indicator of your main outcome. Lower for all indicators: high predictive power. For most: medium. For a few: low.</li><li>In CVPAT, a negative difference with a p value of at most 0.05 means your model predicts better than the benchmark. Beating the indicator average is the minimum; beating the linear model is stronger.</li></ol>
+<figure><img src="en/54.jpg" width="1280" height="720" loading="lazy" alt="PLSpredict and CVPAT">
+<ol class="marks"><li><b>1</b><span>Prediction error for each indicator.</span></li><li><b>2</b><span>The test against the benchmarks.</span></li></ol></figure>
+</section>
+<section id="step-46">
+<h3><span>46</span>Advanced settings</h3>
+<p>Open <b>Advanced</b> under Analysis settings. Change something only if you can give the reason in your report.</p>
+       <table><tr><th>Setting</th><th>Meaning</th></tr>
+       <tr><td>Weighting scheme</td><td>How neighbouring constructs are weighed while the scores are calculated. Path is recommended; the differences are usually small.</td></tr>
+       <tr><td>Missing values</td><td>Mean replacement keeps every respondent. Casewise deletion drops anyone with a blank answer in the model.</td></tr>
+       <tr><td>Confidence level</td><td>95% is usual: a path is significant when p is at most 0.05.</td></tr>
+       <tr><td>Random seed</td><td>The starting number of the random draws. The same seed gives the same result; report it.</td></tr></table>
+<figure><img src="en/49.jpg" width="1280" height="720" loading="lazy" alt="Advanced settings">
+<ol class="marks"><li><b>1</b><span>The advanced settings.</span></li></ol></figure>
+</section>
+<section id="step-47">
+<h3><span>47</span>Use consistent PLS (PLSc)</h3>
+<p>Questionnaire answers contain measurement error, which usually makes paths look weaker than they are. PLSc corrects for this. Use it when your constructs are reflective and you see each as one common factor behind its indicators.</p>
+       <ol><li>Under <b>Method</b>, choose <b>Consistent PLS (PLSc)</b>.</li><li>Press <b>Calculate</b>.</li><li>Compare the loadings and paths with the standard result, and report which method you used.</li></ol>
+       <p>Choose the method from theory, not because one of them makes a path significant. If SimpulSEM reports an inadmissible solution, see "When something goes wrong".</p>
+<figure><img src="en/52.jpg" width="1280" height="720" loading="lazy" alt="Choosing PLSc">
+<ol class="marks"><li><b>1</b><span>Choose PLSc here.</span></li><li><b>2</b><span>Calculate again.</span></li></ol></figure>
+</section>
+<h2 id="part-6" class="part">Moderation, curves, and higher-order constructs</h2>
+<p>The steps from here on are optional. Choose by your research question, not by what the menu offers. If the theory does not ask the question, leave the analysis out.</p><figure class="flow"><img src="en/flow-analyses.svg" width="568" height="464" alt="Chart: eight research questions and the analysis that answers each"><figcaption>Go to: <a href="#step-44">44. Read a mediation</a> · <a href="#step-48">48. Add moderation</a> · <a href="#step-51">51. Add and read a quadratic effect</a> · <a href="#step-54">54. Build a higher-order construct</a> · <a href="#step-56">56. Compare two groups</a> · <a href="#step-60">60. Read the IPMA</a> · <a href="#step-61">61. Find what must be in place first (NCA)</a> · <a href="#step-64">64. Save a competing model</a></figcaption></figure>
+<section id="step-48">
+<h3><span>48</span>Add moderation</h3>
+<p>Moderation means that the strength of a relationship depends on another construct. Click the path, then open <b>Add moderation or quadratic effect</b> and choose the moderator. SimpulSEM adds the path from the moderator to the outcome too, because both are needed. Press <b>Calculate</b> again.</p>
+       <p>For a curved relationship, choose <b>Quadratic effect</b> from the same list.</p>
+<figure><img src="en/13.jpg" width="1280" height="720" loading="lazy" alt="A selected path with the moderation list">
+<ol class="marks"><li><b>1</b><span>Click the path whose strength may change.</span></li><li><b>2</b><span>Choose the moderator.</span></li></ol></figure>
+</section>
+<section id="step-49">
+<h3><span>49</span>Read the simple slopes</h3>
+<p>The interaction coefficient tells how much the relationship changes when the moderator rises by one standard deviation (SD). The Simple slopes table and chart show the relationship when the moderator is low (−1 SD), average, and high (+1 SD). If the interval of the interaction contains zero, as in the practice file, do not claim moderation, even if the lines look different.</p>
+<figure><img src="en/14.jpg" width="1280" height="720" loading="lazy" alt="Simple slopes table and chart">
+<ol class="marks"><li><b>1</b><span>The relationship at three levels of the moderator.</span></li><li><b>2</b><span>The same numbers as lines. Lines that are almost parallel mean little moderation.</span></li></ol></figure>
+</section>
+<section id="step-50">
+<h3><span>50</span>Does the indirect effect depend on the moderator?</h3>
+<p>In this model Quality affects Loyalty through Satisfaction, and Image changes the first leg. The indirect effect therefore has no single value. <b>Conditional indirect effects</b> shows it when the moderator is low, average, and high. The <b>index of moderated mediation</b> is the change in the indirect effect when the moderator rises by one SD.</p>
+       <p>Decide from the index: if its interval contains zero, you cannot claim that the indirect effect depends on the moderator. One row being significant and another not is not enough.</p>
+<figure><img src="en/29.jpg" width="1280" height="720" loading="lazy" alt="Index of moderated mediation">
+<ol class="marks"><li><b>1</b><span>The index and its interval. Read this first.</span></li><li><b>2</b><span>The indirect effect at three levels of the moderator.</span></li></ol></figure>
+</section>
+<section id="step-51">
+<h3><span>51</span>Add and read a quadratic effect</h3>
+<p>Does an extra point of quality matter as much to a satisfied customer as to a dissatisfied one? A quadratic effect tests whether the line bends.</p>
+       <ol><li>Click the path, open <b>Add moderation or quadratic effect</b>, and choose <b>Quadratic effect</b>.</li><li>Press <b>Calculate</b>.</li><li>Look first at the quadratic term in Path coefficients. If its interval contains zero, treat the relationship as straight.</li><li>If not, a negative coefficient means the effect weakens as the construct rises; a positive one means it grows. The chart shows the curve.</li></ol>
+<figure><img src="en/57.jpg" width="1280" height="720" loading="lazy" alt="Quadratic effect">
+<ol class="marks"><li><b>1</b><span>The relationship at three levels.</span></li><li><b>2</b><span>The curve.</span></li></ol></figure>
+</section>
+<section id="step-52">
+<h3><span>52</span>Add a second moderator</h3>
+<p>A three-way interaction asks whether a moderation itself depends on another construct. Add a moderation first. Then click its purple arrow, open <b>Add a second moderator</b>, and choose the construct. SimpulSEM adds the paths and two-way interactions that are needed.</p>
+       <p>Use this only when your theory predicts it. These effects are usually small, so you need many respondents; the results warn you when the sample is too small.</p>
+<figure><img src="en/30.jpg" width="1280" height="720" loading="lazy" alt="A selected moderation">
+<ol class="marks"><li><b>1</b><span>Click the arrow of the moderation.</span></li><li><b>2</b><span>Choose the second moderator.</span></li></ol></figure>
+</section>
+<section id="step-53">
+<h3><span>53</span>Read the four lines</h3>
+<p>Each line is the relationship at one combination of the two moderators, low (−1 SD) or high (+1 SD). Colour shows the first moderator; solid or dashed shows the second. Look at the three-way coefficient first. Only if its interval excludes zero, go on to <b>Slope differences</b>, and read the p value with the Holm correction, because six pairs are tested at once.</p>
+<figure><img src="en/31.jpg" width="1280" height="720" loading="lazy" alt="Four simple slopes">
+<ol class="marks"><li><b>1</b><span>Four lines, one for each combination.</span></li><li><b>2</b><span>Tests of the differences between two lines.</span></li></ol></figure>
+</section>
+<section id="step-54">
+<h3><span>54</span>Build a higher-order construct</h3>
+<p>A higher-order construct is a broad concept made up of several constructs. Create the components first. Then open <b>Higher-order construct</b> under Paths, tick the components, and type a name. Press <b>Combine</b>. Their paths move to the new construct.</p>
+<figure><img src="en/15.jpg" width="1280" height="720" loading="lazy" alt="Form for a higher-order construct">
+<ol class="marks"><li><b>1</b><span>Tick at least two components.</span></li><li><b>2</b><span>Type a name for the broad concept.</span></li><li><b>3</b><span>Press Combine.</span></li></ol></figure>
+</section>
+<section id="step-55">
+<h3><span>55</span>Choose its measurement type</h3>
+<p>Choose <b>Formative</b> if the components together make up the concept, or <b>Reflective</b> if they are manifestations of it. Then press <b>Calculate</b>. SimpulSEM uses the disjoint two-stage approach: the scores of the components become the indicators of the higher-order construct.</p>
+<figure><img src="en/16.jpg" width="1280" height="720" loading="lazy" alt="Higher-order construct on the canvas">
+<ol class="marks"><li><b>1</b><span>The new construct, linked to its components.</span></li><li><b>2</b><span>Choose Reflective or Formative.</span></li><li><b>3</b><span>See the components, or release one.</span></li></ol></figure>
+</section>
+<h2 id="part-7" class="part">Extra analyses</h2>
+
+<section id="step-56">
+<h3><span>56</span>Compare two groups</h3>
+<p>Use this to ask whether the paths differ between, for example, two classes. Your file needs a column with the group of each respondent; words such as A and B are fine. Under <b>Extra analyses</b>, choose the column and the two groups.</p>
+       <p>In the same place you can switch on the <b>importance-performance map (IPMA)</b>. Choose the answer scale of your questionnaire; the practice file uses 1 to 7. If your questions use different scales, choose <b>Own scale per column</b> and fill in the scales under Variables. Then press <b>Calculate</b>. Comparing groups takes about five times as long.</p>
+<figure><img src="en/17.jpg" width="1280" height="720" loading="lazy" alt="Extra analyses settings">
+<ol class="marks"><li><b>1</b><span>Choose the group column.</span></li><li><b>2</b><span>Choose the two groups. The number of respondents is in brackets.</span></li><li><b>3</b><span>Choose the answer scale to show the IPMA.</span></li></ol></figure>
+</section>
+<section id="step-57">
+<h3><span>57</span>Read the comparison</h3>
+<p>Read in this order. First, make sure both groups answered the same questions. Then <b>measurement invariance (MICOM)</b>: are the constructs formed the same way in both groups? If a construct is not, do not compare its paths. Then <b>Path differences</b>: the difference is significant when its p value (permutation) is at most 0.05 (for a 95% confidence level).</p>
+       <p>Do not decide from one path being significant in group A and not in group B. Only the test of the difference answers the question. In the practice file, the difference for the path from Quality to Satisfaction is significant.</p>
+<figure><img src="en/18.jpg" width="1280" height="720" loading="lazy" alt="MICOM and path difference tables">
+<ol class="marks"><li><b>1</b><span>Start here: invariance of each construct.</span></li><li><b>2</b><span>Then the path differences and their p values.</span></li></ol></figure>
+</section>
+<section id="step-58">
+<h3><span>58</span>Compare three to five groups</h3>
+<p>If your column has more than two groups, tick the others under the first two, or press <b>Choose all groups</b>. The practice file has two classes, so this picture uses a copy in which some respondents were moved to a class C.</p>
+<figure><img src="en/34.jpg" width="1280" height="720" loading="lazy" alt="Choosing three groups">
+<ol class="marks"><li><b>1</b><span>The first two groups.</span></li><li><b>2</b><span>The other groups.</span></li></ol></figure>
+</section>
+<section id="step-59">
+<h3><span>59</span>Read the test across all groups</h3>
+<p>Start with <b>Test across all groups</b>: is there any difference at all? If so, the next tables show which pairs differ. Use the p value with the Holm correction, because testing many pairs raises the chance of a false finding. MICOM is checked for every pair; compare only paths marked "yes" under Comparable. MICOM tests every construct in every pair, so with many constructs a few failures can arise by chance; check whether the same construct fails in several pairs.</p>
+<figure><img src="en/35.jpg" width="1280" height="720" loading="lazy" alt="Test across all groups">
+<ol class="marks"><li><b>1</b><span>One test per path, across all groups.</span></li></ol></figure>
+</section>
+<section id="step-60">
+<h3><span>60</span>Read the IPMA</h3>
+<p>Each dot is a construct that leads to the target. Further right means more important, higher means better performance. Constructs in the shaded corner matter more than average but perform below average, so discuss them first. The map shows associations in your data; it does not promise what an action will achieve.</p>
+<figure><img src="en/19.jpg" width="1280" height="720" loading="lazy" alt="Importance-performance map">
+<ol class="marks"><li><b>1</b><span>The map for one target construct.</span></li></ol></figure>
+</section>
+<section id="step-61">
+<h3><span>61</span>Find what must be in place first (NCA)</h3>
+<p>A path coefficient tells how much the target rises on average. <b>Necessary condition analysis (NCA)</b> asks something else: what must be there before the target can be high at all? Under Extra analyses, choose <b>CE-FDH line</b>, then calculate. Each dot is a respondent. An empty corner at the top left means nobody in your data has a high target with a low condition.</p>
+       <p>If the IPMA is on as well, you also get the <b>combined map (cIPMA)</b>. White circles are necessary constructs. The larger the circle, the more respondents are still below the level needed, so start there.</p>
+<figure><img src="en/27.jpg" width="1280" height="720" loading="lazy" alt="NCA plots">
+<ol class="marks"><li><b>1</b><span>The ceiling line and the empty corner above it.</span></li></ol></figure>
+</section>
+<section id="step-62">
+<h3><span>62</span>Read the bottleneck table (NCA)</h3>
+<p>The NCA charts show whether a condition is necessary. The bottleneck table shows how much of it is needed.</p>
+       <ol><li>First look at the effect size and p value in the NCA table. A common guideline calls a condition necessary when the effect size is at least 0.10 and p is at most 0.05, and when theory supports it.</li><li>In <b>level needed</b>, each column is a target, from 0% to 100% of the range in your data. Choose a column and read downwards: each row shows the level that condition must reach. A dash means no minimum.</li><li>The second table shows the percentage of respondents who are still below that level.</li></ol>
+<figure><img src="en/59.jpg" width="1280" height="720" loading="lazy" alt="Bottleneck tables">
+<ol class="marks"><li><b>1</b><span>The level needed for each target.</span></li><li><b>2</b><span>Respondents still below it.</span></li></ol></figure>
+</section>
+<section id="step-63">
+<h3><span>63</span>Combine IPMA and NCA in one map</h3>
+<ol><li>Under Extra analyses switch on both the <b>IPMA</b> and the <b>NCA</b>.</li><li>Enter the <b>target level</b>, from 1 to 100. The default is 85.</li><li>Press <b>Calculate</b> and open the <b>combined map (cIPMA)</b>.</li><li>White circles are necessary constructs, and a larger circle means more respondents are still below the level needed. A large white circle far to the right deserves attention first.</li></ol>
+<figure><img src="en/60.jpg" width="1280" height="720" loading="lazy" alt="Combined map">
+<ol class="marks"><li><b>1</b><span>The combined map for one target.</span></li></ol></figure>
+</section>
+<section id="step-64">
+<h3><span>64</span>Save a competing model</h3>
+<p>Two theories may lead to two models. Draw the first, press <b>Save for comparison</b>, and then change the paths on the canvas. The saved model keeps its own name, which you can change. Press <b>Calculate</b> to compare them.</p>
+<figure><img src="en/32.jpg" width="1280" height="720" loading="lazy" alt="A saved model">
+<ol class="marks"><li><b>1</b><span>The saved model. Open or remove it here.</span></li><li><b>2</b><span>Save the model that is on the canvas now.</span></li></ol></figure>
+</section>
+<section id="step-65">
+<h3><span>65</span>Read the model comparison</h3>
+<p><b>BIC</b> weighs how much is explained against the number of predictors; lower is better. The weight next to it tells how much the data favour each model among those compared. <b>CVPAT</b> tests which model predicts new respondents better. Neither can tell you which model is true, so choose the models from theory before you look.</p>
+<figure><img src="en/33.jpg" width="1280" height="720" loading="lazy" alt="Model comparison">
+<ol class="marks"><li><b>1</b><span>BIC and weight of each model.</span></li></ol></figure>
+</section>
+<section id="step-66">
+<h3><span>66</span>Check for endogeneity with a Gaussian copula</h3>
+<p>Perhaps something you did not measure, such as income, drives both satisfaction and loyalty. The path between them is then distorted. This check looks for signs of that. It works with standard PLS-SEM only.</p>
+       <ol><li>Under Extra analyses, set <b>Gaussian copula</b> to <b>Check for endogeneity</b> and press <b>Calculate</b>.</li><li>In the table, look at the interval of the <b>copula term</b>. If it contains zero, no sign was found.</li><li>If it does not, compare the coefficient with the corrected one and report both.</li><li>Scroll the table to the right and look at <b>Power</b>. When it is low, "no sign found" says little.</li></ol>
+       <p>Paths are skipped when the scores are close to normal or the construct has a single question. SimpulSEM tells you why.</p>
+<figure><img src="en/58.jpg" width="1280" height="720" loading="lazy" alt="Gaussian copula table">
+<ol class="marks"><li><b>1</b><span>One row per tested path.</span></li></ol></figure>
+</section>
+<h2 id="part-8" class="part">Continue in R</h2>
+
+<section id="step-67">
+<h3><span>67</span>Install the R package</h3>
+<p>You need this if you work in R, or if you want to run the R script and the Quarto report that the app gives you.</p>
+       <ol><li>Install <a href="https://cran.r-project.org/">R</a> 4.1 or newer. RStudio is convenient but not required.</li>
+       <li>In R, run:<pre>install.packages("remotes")
+remotes::install_github("madsyair/simpulsem")</pre></li>
+       <li>To cross-check your results with other packages, also run:<pre>install.packages(c("cSEM", "seminr"))</pre></li>
+       <li>Check the installation. A table with one row per path should appear:<pre>library(simpulsem)
+example &lt;- example_survey()
+result &lt;- run_analysis(example$data, example$model, list(bootstrap = 500))
+result$answers</pre></li></ol>
+
+</section>
+<section id="step-68">
+<h3><span>68</span>Run the R script from the app</h3>
+<ol><li>On the Results page press <b>Download R and Quarto</b> and extract <code>analysis.zip</code>.</li>
+       <li>Open <code>analysis.R</code> in RStudio, and set the working directory to its folder (<b>Session → Set Working Directory → To Source File Location</b>).</li>
+       <li>Run the script from top to bottom. It repeats the data preparation, the model, and the analysis with the same random seed, so the numbers should equal those on the screen.</li>
+       <li>The last part compares the result with the cSEM package.</li></ol>
+
+</section>
+<section id="step-69">
+<h3><span>69</span>Turn the Quarto report into Word or PDF</h3>
+<ol><li>Install <a href="https://quarto.org/docs/get-started/">Quarto</a>. Recent RStudio versions already include it.</li>
+       <li>For PDF, also run this once in a terminal:<pre>quarto install tinytex</pre></li>
+       <li>In the extracted folder, run one of these:<pre>quarto render report.qmd --to docx
+quarto render report.qmd --to pdf
+quarto render report.qmd --to html</pre></li></ol>
+       <p>Rendering calculates everything again and may take a few minutes. Prefer R Markdown? Open <code>report.Rmd</code> and press <b>Knit</b>.</p>
+
+</section>
+<section id="step-70">
+<h3><span>70</span>Write the analysis in R yourself</h3>
+<p>This repeats the first analysis of this manual. Save <a href="survey.csv" download>survey.csv</a> in your working directory first.</p>
+       <pre>library(simpulsem)
+survey &lt;- read_survey("survey.csv", missing_codes = -99)
+block &lt;- function(name, code) list(name = name, mode = "reflective", indicators = paste0(code, 1:3))
+model &lt;- pls_model(
+  constructs = list(block("Quality", "QUA"), block("Image", "IMA"),
+                    block("Satisfaction", "SAT"), block("Loyalty", "LOY")),
+  paths = list(c("Quality", "Satisfaction"), c("Image", "Satisfaction"), c("Satisfaction", "Loyalty"))
+)
+result &lt;- run_analysis(survey$data, model, list(bootstrap = 5000), cores = 2)
+result$tables$paths</pre>
+       <p>See <code>?run_analysis</code> for the other settings: PLSc, IPMA, NCA, Gaussian copula, groups, and competing models.</p>
+
+</section>
+<h2 id="part-9" class="part">For campus administrators</h2>
+
+<section id="step-71">
+<h3><span>71</span>For lecturers and IT staff: host it on campus</h3>
+<p>A campus address helps when a whole class opens the app at once.</p>
+       <ol><li>On a computer with Git and Node.js 22 or newer, run:<pre>git clone https://github.com/madsyair/simpulsem
+cd simpulsem
+npm ci
+npm run build</pre></li>
+       <li>Copy the contents of the <code>dist</code> folder to a web server with HTTPS. Without HTTPS the app cannot work offline.</li>
+       <li>Open the address, load the example data, and press <b>Calculate</b>.</li></ol>
+       <p>The server only hands out files. It computes nothing and receives no data. Saved projects can be read by other pages on the same address, so give the app an address of its own if the data are confidential.</p>
+
+</section>
+<h2 id="problems" class="part">When something goes wrong</h2>
 <dl><dt>"This is an old Excel file (.xls)"</dt><dd>In Excel choose Save As, then Excel Workbook (.xlsx).</dd><dt>A question is missing from the list</dt><dd>It contains text. The Data step shows the row and the text. Fix that cell under Data table, then set the type to Number under Variables.</dd><dt>Negative loading</dt><dd>The question is probably negatively worded. Use Prepare data, then Reverse scores.</dd><dt>"The solution is inadmissible"</dt><dd>This mostly happens with PLSc when two constructs are nearly the same or the sample is small. Check the indicators, or use standard PLS-SEM and explain why.</dd><dt>A path is not significant</dt><dd>That is a legitimate result. Report it. Do not remove paths or respondents just to get significance.</dd><dt>Calculation is slow</dt><dd>Use 500 samples while you explore, and 5000 for the final result.</dd></dl>
 <h2>What SimpulSEM cannot do yet</h2>
 <p>FIMIX and POS, CTA-PLS, GSCA, and CB-SEM.</p>

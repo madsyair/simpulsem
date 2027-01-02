@@ -1,6 +1,11 @@
 // Naskah manual. Setiap langkah: judul, isi HTML, nomor gambar, keterangan
 // gambar, dan arti setiap tanda bernomor pada gambar itu (lihat manual.mjs).
-const steps = [
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { installSteps, rSteps } from './manual-install.mjs';
+import { moreSteps } from './manual-more.mjs';
+
+const pictured = [
   {
     title: ['Open SimpulSEM', 'Buka SimpulSEM'],
     body: [
@@ -20,9 +25,11 @@ const steps = [
     title: ['Prepare and check the data', 'Siapkan dan periksa data'],
     body: [
       `<p>Excel files (.xlsx) and CSV files open directly. From Google Sheets, choose <b>File → Download → Microsoft Excel</b>. Put the data on the first sheet. The first row holds the column names, and each following row is one respondent. SPSS files (.sav, .zsav) also bring their labels and missing value codes.</p>
-       <p>After you open the file, SimpulSEM shows what it read. In the practice file, −99 means "no answer". Press <b>Yes, treat as missing</b>.</p>`,
+       <p>After you open the file, SimpulSEM shows what it read. In the practice file, −99 means "no answer". Press <b>Yes, treat as missing</b>.</p>
+       <p>Answers in words instead of numbers? See {{12}}.</p>`,
       `<p>File Excel (.xlsx) dan CSV dapat langsung dibuka. Dari Google Sheets, pilih <b>File → Download → Microsoft Excel</b>. Letakkan data di sheet pertama. Baris pertama berisi nama kolom, dan setiap baris berikutnya satu responden. File SPSS (.sav, .zsav) juga membawa label dan kode missing value-nya.</p>
-       <p>Setelah file dibuka, SimpulSEM menampilkan apa yang terbaca. Pada file latihan, −99 berarti "tidak menjawab". Tekan <b>Ya, jadikan missing value</b>.</p>`,
+       <p>Setelah file dibuka, SimpulSEM menampilkan apa yang terbaca. Pada file latihan, −99 berarti "tidak menjawab". Tekan <b>Ya, jadikan missing value</b>.</p>
+       <p>Jawabannya berupa kata? Lihat {{12}}.</p>`,
     ],
     image: '02', alt: ['Data check', 'Pemeriksaan data'],
     marks: [
@@ -35,8 +42,8 @@ const steps = [
   {
     title: ['Turn text answers into numbers (only if needed)', 'Ubah jawaban teks menjadi angka (bila perlu)'],
     body: [
-      `<p>Skip this step if your answers are already numbers. "Strongly disagree" to "Strongly agree" are converted automatically. For other wording or abbreviations, SimpulSEM asks you for the numbers.</p>`,
-      `<p>Lewati langkah ini bila jawaban di file Anda sudah berupa angka. "Sangat tidak setuju" sampai "Sangat setuju" diubah otomatis. Untuk kata lain atau singkatan, SimpulSEM meminta angkanya kepada Anda.</p>`,
+      `<p>You only need this when your file contains answers in words. "Strongly disagree" to "Strongly agree" are converted automatically. For other wording or abbreviations, SimpulSEM asks you for the numbers.</p>`,
+      `<p>Langkah ini hanya diperlukan bila jawaban di file Anda berupa kata. "Sangat tidak setuju" sampai "Sangat setuju" diubah otomatis. Untuk kata lain atau singkatan, SimpulSEM meminta angkanya kepada Anda.</p>`,
     ],
     image: '12', alt: ['Numbers for text answers', 'Angka untuk jawaban teks'],
     marks: [
@@ -47,8 +54,8 @@ const steps = [
   {
     title: ['Create the constructs', 'Buat konstruk'],
     body: [
-      `<p>A construct is a concept you cannot measure directly, such as satisfaction. Its indicators are the questions that measure it. Press <b>Continue to model</b>, then create the constructs in one of two ways.</p>`,
-      `<p>Konstruk adalah konsep yang tidak dapat diukur langsung, misalnya kepuasan. Indikator adalah pertanyaan yang mengukurnya. Tekan <b>Lanjut ke model</b>, lalu buat konstruk dengan salah satu dari dua cara.</p>`,
+      `<p>A construct is a concept you cannot measure directly, such as satisfaction. Its indicators are the questions that measure it. Press <b>Continue to model</b>, then create the constructs in one of two ways. You can also drag them onto the canvas ({{25}}).</p>`,
+      `<p>Konstruk adalah konsep yang tidak dapat diukur langsung, misalnya kepuasan. Indikator adalah pertanyaan yang mengukurnya. Tekan <b>Lanjut ke model</b>, lalu buat konstruk dengan salah satu dari dua cara. Konstruk juga dapat dibuat dengan drag and drop ({{25}}).</p>`,
     ],
     image: '03', alt: ['Creating constructs', 'Membuat konstruk'],
     marks: [
@@ -61,9 +68,9 @@ const steps = [
     title: ['Name each construct and choose its type', 'Beri nama dan pilih jenis konstruk'],
     body: [
       `<p>Click a construct to open its small toolbar. In the practice file, rename the four constructs to Quality, Image, Satisfaction, and Loyalty.</p>
-       <p><b>Reflective:</b> the indicators are symptoms of the concept and rise together. <b>Formative:</b> the indicators build the concept, as education and income build socioeconomic status. The choice comes from theory, not from the data. When in doubt, look at how earlier studies treated the scale.</p>`,
+       <p><b>Reflective:</b> the indicators are symptoms of the concept and rise together. <b>Formative:</b> the indicators build the concept, as education and income build socioeconomic status. The choice comes from theory, not from the data. When in doubt, look at how earlier studies treated the scale. A formative construct needs an extra check ({{28}}).</p>`,
       `<p>Klik konstruk untuk membuka toolbar kecilnya. Pada file latihan, ganti nama keempat konstruk menjadi Kualitas, Citra, Kepuasan, dan Loyalitas.</p>
-       <p><b>Reflektif:</b> indikator adalah gejala konsep dan naik bersama-sama. <b>Formatif:</b> indikator menyusun konsep, seperti pendidikan dan pendapatan menyusun status sosial ekonomi. Pilihan ini berasal dari teori, bukan dari data. Bila ragu, lihat bagaimana penelitian sebelumnya memperlakukan skala itu.</p>`,
+       <p><b>Reflektif:</b> indikator adalah gejala konsep dan naik bersama-sama. <b>Formatif:</b> indikator menyusun konsep, seperti pendidikan dan pendapatan menyusun status sosial ekonomi. Pilihan ini berasal dari teori, bukan dari data. Bila ragu, lihat bagaimana penelitian sebelumnya memperlakukan skala itu. Konstruk formatif memerlukan satu pemeriksaan tambahan ({{28}}).</p>`,
     ],
     image: '04', alt: ['Construct toolbar', 'Toolbar konstruk'],
     marks: [
@@ -73,7 +80,7 @@ const steps = [
     ],
   },
   {
-    title: ['Or build the model by dragging', 'Atau buat model dengan drag and drop'],
+    title: ['Build a model by dragging', 'Buat model dengan drag and drop'],
     body: [
       `<p>Drag <b>Reflective</b> or <b>Formative</b> from the palette onto the canvas and type a name. Then drag indicators onto the construct. Drag an indicator back to the list to take it out. On a touch screen, press and hold for a moment before you move. Press Esc to cancel a drag.</p>`,
       `<p>Drag <b>Reflektif</b> atau <b>Formatif</b> dari palet ke kanvas, lalu ketik namanya. Setelah itu drag indikator ke konstruknya. Untuk mengeluarkan indikator, drag kembali ke daftar. Di layar sentuh, tekan dan tahan sebentar sebelum menggeser. Tekan Esc untuk membatalkan.</p>`,
@@ -179,7 +186,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: add moderation', 'Opsional: tambah moderasi'],
+    title: ['Add moderation', 'Tambah moderasi'],
     body: [
       `<p>Moderation means that the strength of a relationship depends on another construct. Click the path, then open <b>Add moderation or quadratic effect</b> and choose the moderator. SimpulSEM adds the path from the moderator to the outcome too, because both are needed. Press <b>Calculate</b> again.</p>
        <p>For a curved relationship, choose <b>Quadratic effect</b> from the same list.</p>`,
@@ -193,7 +200,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: read the simple slopes', 'Opsional: baca simple slopes'],
+    title: ['Read the simple slopes', 'Baca simple slopes'],
     body: [
       `<p>The interaction coefficient tells how much the relationship changes when the moderator rises by one standard deviation (SD). The Simple slopes table and chart show the relationship when the moderator is low (−1 SD), average, and high (+1 SD). If the interval of the interaction contains zero, as in the practice file, do not claim moderation, even if the lines look different.</p>`,
       `<p>Koefisien interaksi menunjukkan seberapa besar hubungan itu berubah bila moderator naik satu simpangan baku (SD). Tabel dan grafik Simple slopes memperlihatkan hubungan itu saat moderator rendah (−1 SD), rata-rata, dan tinggi (+1 SD). Bila interval interaksinya memuat nol, seperti pada file latihan, jangan menyatakan ada moderasi walaupun garisnya tampak berbeda.</p>`,
@@ -205,7 +212,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: does the indirect effect depend on the moderator?', 'Opsional: apakah indirect effect bergantung pada moderator?'],
+    title: ['Does the indirect effect depend on the moderator?', 'Apakah indirect effect bergantung pada moderator?'],
     body: [
       `<p>In this model Quality affects Loyalty through Satisfaction, and Image changes the first leg. The indirect effect therefore has no single value. <b>Conditional indirect effects</b> shows it when the moderator is low, average, and high. The <b>index of moderated mediation</b> is the change in the indirect effect when the moderator rises by one SD.</p>
        <p>Decide from the index: if its interval contains zero, you cannot claim that the indirect effect depends on the moderator. One row being significant and another not is not enough.</p>`,
@@ -219,7 +226,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: add a second moderator', 'Opsional: tambah moderator kedua'],
+    title: ['Add a second moderator', 'Tambah moderator kedua'],
     body: [
       `<p>A three-way interaction asks whether a moderation itself depends on another construct. Add a moderation first. Then click its purple arrow, open <b>Add a second moderator</b>, and choose the construct. SimpulSEM adds the paths and two-way interactions that are needed.</p>
        <p>Use this only when your theory predicts it. These effects are usually small, so you need many respondents; the results warn you when the sample is too small.</p>`,
@@ -233,7 +240,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: read the four lines', 'Opsional: baca keempat garisnya'],
+    title: ['Read the four lines', 'Baca keempat garisnya'],
     body: [
       `<p>Each line is the relationship at one combination of the two moderators, low (−1 SD) or high (+1 SD). Colour shows the first moderator; solid or dashed shows the second. Look at the three-way coefficient first. Only if its interval excludes zero, go on to <b>Slope differences</b>, and read the p value with the Holm correction, because six pairs are tested at once.</p>`,
       `<p>Setiap garis adalah hubungan pada satu kombinasi kedua moderator, rendah (−1 SD) atau tinggi (+1 SD). Warnanya menunjukkan moderator pertama; garis utuh atau putus-putus menunjukkan moderator kedua. Lihat dulu koefisien interaksi tiga arahnya. Hanya bila intervalnya tidak memuat nol, lanjutkan ke <b>Selisih slope</b>, dan baca p value dengan koreksi Holm karena enam pasangan diuji sekaligus.</p>`,
@@ -245,7 +252,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: build a higher-order construct', 'Opsional: buat higher-order construct'],
+    title: ['Build a higher-order construct', 'Buat higher-order construct'],
     body: [
       `<p>A higher-order construct is a broad concept made up of several constructs. Create the components first. Then open <b>Higher-order construct</b> under Paths, tick the components, and type a name. Press <b>Combine</b>. Their paths move to the new construct.</p>`,
       `<p>Higher-order construct adalah konsep luas yang terdiri atas beberapa konstruk. Buat dulu komponennya. Kemudian buka <b>Higher-order construct</b> di bagian Jalur, centang komponennya, dan isi namanya. Tekan <b>Gabungkan</b>. Jalur komponen dipindahkan ke konstruk baru itu.</p>`,
@@ -258,7 +265,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: choose its measurement type', 'Opsional: pilih jenis pengukurannya'],
+    title: ['Choose its measurement type', 'Pilih jenis pengukurannya'],
     body: [
       `<p>Choose <b>Formative</b> if the components together make up the concept, or <b>Reflective</b> if they are manifestations of it. Then press <b>Calculate</b>. SimpulSEM uses the disjoint two-stage approach: the scores of the components become the indicators of the higher-order construct.</p>`,
       `<p>Pilih <b>Formatif</b> bila komponen bersama-sama membentuk konsep itu, atau <b>Reflektif</b> bila komponen adalah cerminannya. Lalu tekan <b>Hitung</b>. SimpulSEM memakai disjoint two-stage approach: skor komponen menjadi indikator higher-order construct.</p>`,
@@ -271,7 +278,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: compare two groups', 'Opsional: bandingkan dua kelompok'],
+    title: ['Compare two groups', 'Bandingkan dua kelompok'],
     body: [
       `<p>Use this to ask whether the paths differ between, for example, two classes. Your file needs a column with the group of each respondent; words such as A and B are fine. Under <b>Extra analyses</b>, choose the column and the two groups.</p>
        <p>In the same place you can switch on the <b>importance-performance map (IPMA)</b>. Choose the answer scale of your questionnaire; the practice file uses 1 to 7. If your questions use different scales, choose <b>Own scale per column</b> and fill in the scales under Variables. Then press <b>Calculate</b>. Comparing groups takes about five times as long.</p>`,
@@ -286,7 +293,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: read the comparison', 'Opsional: baca perbandingannya'],
+    title: ['Read the comparison', 'Baca perbandingannya'],
     body: [
       `<p>Read in this order. First, make sure both groups answered the same questions. Then <b>measurement invariance (MICOM)</b>: are the constructs formed the same way in both groups? If a construct is not, do not compare its paths. Then <b>Path differences</b>: the difference is significant when its p value (permutation) is at most 0.05 (for a 95% confidence level).</p>
        <p>Do not decide from one path being significant in group A and not in group B. Only the test of the difference answers the question. In the practice file, the difference for the path from Quality to Satisfaction is significant.</p>`,
@@ -300,7 +307,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: compare three to five groups', 'Opsional: bandingkan tiga sampai lima kelompok'],
+    title: ['Compare three to five groups', 'Bandingkan tiga sampai lima kelompok'],
     body: [
       `<p>If your column has more than two groups, tick the others under the first two, or press <b>Choose all groups</b>. The practice file has two classes, so this picture uses a copy in which some respondents were moved to a class C.</p>`,
       `<p>Bila kolom Anda memuat lebih dari dua kelompok, centang kelompok lainnya di bawah dua yang pertama, atau tekan <b>Pilih semua kelompok</b>. File latihan hanya punya dua kelas, jadi gambar ini memakai salinannya dengan sebagian responden dipindahkan ke kelas C.</p>`,
@@ -312,7 +319,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: read the test across all groups', 'Opsional: baca uji semua kelompok'],
+    title: ['Read the test across all groups', 'Baca uji semua kelompok'],
     body: [
       `<p>Start with <b>Test across all groups</b>: is there any difference at all? If so, the next tables show which pairs differ. Use the p value with the Holm correction, because testing many pairs raises the chance of a false finding. MICOM is checked for every pair; compare only paths marked "yes" under Comparable. MICOM tests every construct in every pair, so with many constructs a few failures can arise by chance; check whether the same construct fails in several pairs.</p>`,
       `<p>Mulai dari <b>Uji semua kelompok sekaligus</b>: adakah perbedaan sama sekali? Bila ada, tabel berikutnya menunjukkan pasangan mana yang berbeda. Pakai p value dengan koreksi Holm, karena menguji banyak pasangan memperbesar peluang temuan keliru. MICOM diperiksa untuk setiap pasangan; bandingkan hanya jalur yang bertanda "ya" di kolom Dapat dibandingkan. MICOM menguji setiap konstruk di setiap pasangan, jadi bila konstruknya banyak, beberapa kegagalan dapat muncul karena kebetulan; periksa apakah konstruk yang sama gagal di beberapa pasangan.</p>`,
@@ -323,7 +330,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: read the IPMA', 'Opsional: baca IPMA'],
+    title: ['Read the IPMA', 'Baca IPMA'],
     body: [
       `<p>Each dot is a construct that leads to the target. Further right means more important, higher means better performance. Constructs in the shaded corner matter more than average but perform below average, so discuss them first. The map shows associations in your data; it does not promise what an action will achieve.</p>`,
       `<p>Setiap titik adalah konstruk yang menuju konstruk tujuan. Makin ke kanan makin penting, makin ke atas makin baik performance-nya. Konstruk di sudut berwarna lebih penting dari rata-rata tetapi performance-nya di bawah rata-rata, jadi bahaslah lebih dulu. Peta ini menunjukkan hubungan di data Anda, bukan jaminan hasil suatu tindakan.</p>`,
@@ -332,7 +339,7 @@ const steps = [
     marks: [['The map for one target construct.', 'Peta untuk satu konstruk tujuan.']],
   },
   {
-    title: ['Optional: save a competing model', 'Opsional: simpan model pembanding'],
+    title: ['Save a competing model', 'Simpan model pembanding'],
     body: [
       `<p>Two theories may lead to two models. Draw the first, press <b>Save for comparison</b>, and then change the paths on the canvas. The saved model keeps its own name, which you can change. Press <b>Calculate</b> to compare them.</p>`,
       `<p>Dua teori dapat menghasilkan dua model. Gambar yang pertama, tekan <b>Simpan sebagai pembanding</b>, lalu ubah jalurnya di kanvas. Model yang disimpan punya nama sendiri dan dapat Anda ganti. Tekan <b>Hitung</b> untuk membandingkannya.</p>`,
@@ -344,7 +351,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: read the model comparison', 'Opsional: baca perbandingan modelnya'],
+    title: ['Read the model comparison', 'Baca perbandingan modelnya'],
     body: [
       `<p><b>BIC</b> weighs how much is explained against the number of predictors; lower is better. The weight next to it tells how much the data favour each model among those compared. <b>CVPAT</b> tests which model predicts new respondents better. Neither can tell you which model is true, so choose the models from theory before you look.</p>`,
       `<p><b>BIC</b> menimbang besarnya varians yang dijelaskan dengan banyaknya prediktor; makin kecil makin baik. Bobot di sampingnya menunjukkan seberapa kuat data mendukung setiap model di antara yang dibandingkan. <b>CVPAT</b> menguji model mana yang lebih baik memprediksi responden baru. Keduanya tidak dapat menunjukkan model mana yang benar, jadi pilih modelnya dari teori sebelum melihat hasil.</p>`,
@@ -355,7 +362,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: find what must be in place first (NCA)', 'Opsional: cari yang harus ada lebih dulu (NCA)'],
+    title: ['Find what must be in place first (NCA)', 'Cari yang harus ada lebih dulu (NCA)'],
     body: [
       `<p>A path coefficient tells how much the target rises on average. <b>Necessary condition analysis (NCA)</b> asks something else: what must be there before the target can be high at all? Under Extra analyses, choose <b>CE-FDH line</b>, then calculate. Each dot is a respondent. An empty corner at the top left means nobody in your data has a high target with a low condition.</p>
        <p>If the IPMA is on as well, you also get the <b>combined map (cIPMA)</b>. White circles are necessary constructs. The larger the circle, the more respondents are still below the level needed, so start there.</p>`,
@@ -366,12 +373,12 @@ const steps = [
     marks: [['The ceiling line and the empty corner above it.', 'Garis batas (ceiling line) dan sudut kosong di atasnya.']],
   },
   {
-    title: ['Optional: check a formative construct', 'Opsional: periksa konstruk formatif'],
+    title: ['Check a formative construct', 'Periksa konstruk formatif'],
     body: [
       `<p>Do your formative indicators cover the whole concept? To find out, your questionnaire needs one question about the concept as a whole, such as "Overall, the service is good". Click the construct, choose <b>Formative</b>, and pick that question under <b>Overall question</b>. The result appears as <b>Redundancy analysis</b>; 0.708 or higher is good. The practice file has no such question, so the picture uses QUA3 only to show where to click.</p>
-       <p>In Extra analyses you can also switch on the <b>Gaussian copula</b>, which checks whether something outside the model may drive both ends of a path.</p>`,
+       <p>The second practice file does have such a question; see {{61}}.</p>`,
       `<p>Apakah indikator formatif Anda mencakup seluruh konsepnya? Untuk mengetahuinya, kuesioner perlu satu pertanyaan tentang konsep itu secara keseluruhan, misalnya "Secara keseluruhan, pelayanannya baik". Klik konstruknya, pilih <b>Formatif</b>, lalu pilih pertanyaan itu di <b>Pertanyaan global</b>. Hasilnya muncul sebagai <b>Redundancy analysis</b>; nilai 0,708 atau lebih berarti baik. File latihan tidak punya pertanyaan seperti itu, jadi gambar ini memakai QUA3 hanya untuk menunjukkan letaknya.</p>
-       <p>Di Analisis tambahan, Anda juga bisa mengaktifkan <b>Gaussian copula</b> untuk memeriksa apakah ada hal di luar model yang mungkin memengaruhi kedua ujung suatu jalur.</p>`,
+       <p>File latihan kedua punya pertanyaan itu; lihat {{61}}.</p>`,
     ],
     image: '28', alt: ['Choosing the overall question', 'Memilih pertanyaan global'],
     marks: [
@@ -380,7 +387,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: see and edit the data', 'Opsional: lihat dan sunting data'],
+    title: ['See and edit the data', 'Lihat dan sunting data'],
     body: [
       `<p>In the Data step, open <b>Data table</b> to see every answer. Click a cell and type to replace it. Press Enter or Tab to save, and Undo if you change your mind. You can paste blocks of cells from Excel. Your original file is never changed.</p>
        <p>No file yet? On the start screen choose <b>Type in new data</b>, enter the column names, and fill in the table.</p>`,
@@ -396,7 +403,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: describe the columns', 'Opsional: beri keterangan kolom'],
+    title: ['Describe the columns', 'Beri keterangan kolom'],
     body: [
       `<p><b>Variables</b> shows one row per column: its name, the wording of the question, type, role, answer scale, labels of the values, and missing value codes. A question mark means SimpulSEM guessed it from the contents; choose the right value to confirm it.</p>
        <p>Columns that look like names, e-mail addresses, or phone numbers get the role <b>Identity</b>. They are hidden on screen and left out of reports, R scripts, and shared data. Check this yourself, because the guess can miss a column.</p>`,
@@ -411,7 +418,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: prepare the data', 'Opsional: siapkan data'],
+    title: ['Prepare the data', 'Siapkan data'],
     body: [
       `<p>Open <b>Prepare data</b>. Start with <b>Check everything</b>: it looks for values outside the scale, missing values, duplicate respondents, one answer to every question, and very uneven answers. SimpulSEM shows what it finds; you decide what to do.</p>`,
       `<p>Buka <b>Siapkan data</b>. Mulai dari <b>Periksa semuanya</b>: nilai di luar skala, missing value, responden ganda, jawaban yang seragam, dan sebaran yang sangat timpang dicari sekaligus. SimpulSEM menunjukkan temuannya; keputusannya tetap pada Anda.</p>`,
@@ -423,7 +430,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: reverse a negative question', 'Opsional: balik skor pertanyaan negatif'],
+    title: ['Reverse a negative question', 'Balik skor pertanyaan negatif'],
     body: [
       `<p>A question such as "I am often disappointed" points the other way from the rest. Choose <b>Reverse scores</b>, tick the question, and check the scale. The result is a new column, which replaces the original in your model. Every tool works like this: choose, look at the preview, then apply.</p>`,
       `<p>Pertanyaan seperti "Saya sering kecewa" berlawanan arah dengan pertanyaan lainnya. Pilih <b>Balik skor</b>, centang pertanyaannya, dan periksa skalanya. Hasilnya kolom baru yang menggantikan kolom asal di model Anda. Semua alat bekerja seperti ini: pilih, lihat pratinjaunya, lalu terapkan.</p>`,
@@ -437,7 +444,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: add a second file', 'Opsional: tambahkan file kedua'],
+    title: ['Add a second file', 'Tambahkan file kedua'],
     body: [
       `<p>Under <b>Prepare data</b>, look under <b>Merge files</b>. Choose <b>Add respondents from a file</b> when the second file asks the same questions to other people. Choose <b>Add columns from a file</b> when it holds other facts about the same people, and both files have a respondent ID. Read the preview before you apply it: it tells you how many respondents match.</p>`,
       `<p>Di <b>Siapkan data</b>, lihat bagian <b>Gabung file</b>. Pilih <b>Tambah responden dari file</b> bila file kedua berisi pertanyaan yang sama untuk orang lain. Pilih <b>Tambah kolom dari file</b> bila isinya keterangan lain tentang orang yang sama dan kedua file memuat ID responden. Baca pratinjaunya sebelum menerapkan: di situ tertulis berapa responden yang cocok.</p>`,
@@ -450,7 +457,7 @@ const steps = [
     ],
   },
   {
-    title: ['Optional: review the history', 'Opsional: tinjau riwayatnya'],
+    title: ['Review the history', 'Tinjau riwayatnya'],
     body: [
       `<p>Every change is a step. Switch a step off to see what it does, or remove it. Removing respondents needs a reason, and steps made after you saw results are marked. Your report lists all steps and compares the path coefficients with and without the removed respondents.</p>`,
       `<p>Setiap perubahan dicatat sebagai langkah. Matikan satu langkah untuk melihat pengaruhnya, atau hapus. Penghapusan responden memerlukan alasan, dan langkah yang dibuat setelah Anda melihat hasil diberi tanda. Laporan memuat semua langkah dan membandingkan koefisien jalur dengan dan tanpa responden yang dihapus.</p>`,
@@ -464,6 +471,53 @@ const steps = [
   },
 ];
 
+const byImage = new Map([...pictured, ...moreSteps].map((step) => [step.image, step]));
+const take = (...images) => images.map((image) => byImage.get(image));
+const [choose, browser, install, windows, macos, linux, update, rPackage, campus] = installSteps;
+choose.flow = {
+  file: 'flow-install', alt: ['Flow chart: choose the R package, the desktop app, or the browser', 'Gambar alur: memilih paket R, aplikasi desktop, atau browser'],
+  steps: [browser, install, windows, macos, linux, rPackage],
+};
+// Urutannya mengikuti kebutuhan pemula: satu analisis utuh dahulu, yang opsional sesudahnya.
+const parts = [
+  { title: ['Download and install', 'Unduh dan instal'], steps: [choose, browser, install, windows, macos, linux, update] },
+  {
+    title: ['Your first analysis', 'Analisis pertama Anda'], steps: take('01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11'),
+    body: [
+      '<p>An analysis has three steps, the same three as the buttons at the top of the app. Dashed arrows are ways back: you will use them often, and that is normal.</p>',
+      '<p>Satu analisis terdiri atas tiga tahap, sama dengan tiga tombol di bagian atas aplikasi. Panah putus-putus adalah jalan kembali. Anda akan sering memakainya, dan itu wajar.</p>',
+    ],
+    flow: { file: 'flow-work', alt: ['Flow chart: from opening a file to writing the report', 'Gambar alur: dari membuka file sampai menulis laporan'] },
+  },
+  { title: ['Save your work and arrange the model', 'Simpan pekerjaan dan tata model'], steps: take('48', '25', '50') },
+  { title: ['Prepare the data', 'Siapkan data'], steps: take('46', '12', '20', '21', '22', '36', '44', '23', '37', '38', '39', '40', '45', '41', '42', '43', '26', '24', '47') },
+  { title: ['A closer reading of the results, and settings', 'Hasil lebih rinci dan pengaturan'], steps: take('55', '28', '61', '53', '54', '49', '52') },
+  {
+    title: ['Moderation, curves, and higher-order constructs', 'Moderasi, kurva, dan higher-order construct'], steps: take('13', '14', '29', '57', '30', '31', '15', '16'),
+    body: [
+      '<p>The steps from here on are optional. Choose by your research question, not by what the menu offers. If the theory does not ask the question, leave the analysis out.</p>',
+      '<p>Mulai dari sini semua langkah bersifat opsional. Pilih menurut pertanyaan penelitian, bukan menurut yang tersedia di menu. Bila teorinya tidak menanyakannya, analisis itu tidak perlu dijalankan.</p>',
+    ],
+    flow: {
+      file: 'flow-analyses', alt: ['Chart: eight research questions and the analysis that answers each', 'Gambar: delapan pertanyaan penelitian dan analisis yang menjawabnya'],
+      steps: take('53', '13', '57', '15', '17', '19', '27', '32'),
+    },
+  },
+  { title: ['Extra analyses', 'Analisis tambahan'], steps: take('17', '18', '34', '35', '19', '27', '59', '60', '32', '33', '58') },
+  { title: ['Continue in R', 'Lanjutkan di R'], steps: [rPackage, ...rSteps] },
+  { title: ['For campus administrators', 'Untuk pengelola kampus'], steps: [campus] },
+];
+const steps = parts.flatMap((part) => part.steps);
+if (steps.includes(undefined) || new Set(steps).size !== steps.length || steps.length !== installSteps.length + byImage.size + rSteps.length) throw new Error('Ada langkah manual yang hilang atau ganda.');
+const number = (step) => steps.indexOf(step) + 1;
+// Rujukan antarlangkah ditulis {{nomor gambar}} atau {{install}}, supaya ikut berubah bila urutannya diubah.
+const target = { install, rPackage };
+const linked = (html, word) => html.replace(/\{\{(\w+)\}\}/g, (all, key) => {
+  const step = target[key] ?? byImage.get(key);
+  if (!step) throw new Error(`Rujukan manual tidak dikenal: ${all}`);
+  return `<a href="#step-${number(step)}">${word} ${number(step)}</a>`;
+});
+
 const problems = [
   [['"This is an old Excel file (.xls)"', '"Ini file Excel lama (.xls)"'], ['In Excel choose Save As, then Excel Workbook (.xlsx).', 'Di Excel pilih Save As, lalu Excel Workbook (.xlsx).']],
   [['A question is missing from the list', 'Ada pertanyaan yang tidak muncul di daftar'], ['It contains text. The Data step shows the row and the text. Fix that cell under Data table, then set the type to Number under Variables.', 'Kolom itu berisi teks. Tahap Data menunjukkan baris dan isinya. Perbaiki sel itu di Isi data, lalu ubah tipenya menjadi Angka di Variabel.']],
@@ -474,31 +528,40 @@ const problems = [
 ];
 
 const STYLE = `:root{color:#17242d;font:17px/1.6 system-ui,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:#f4f7f8}
-main{max-width:900px;margin:0 auto;padding:1.5rem 1.25rem 4rem;background:#fff}header{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}header img{width:52px}header a{margin-left:auto}
-h1{font-size:1.8rem;line-height:1.2;margin:0;color:#14506b}h2{margin:2.6rem 0 .6rem;font-size:1.3rem;color:#14506b;line-height:1.3}h2 span{display:inline-block;min-width:2.1rem;margin-right:.5rem;padding:0 .4rem;border-radius:8px;background:#14506b;color:#fff;text-align:center}
+main{overflow-wrap:anywhere;max-width:900px;margin:0 auto;padding:1.5rem 1.25rem 4rem;background:#fff}header{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}header img{width:52px}header a{margin-left:auto}
+h1{font-size:1.8rem;line-height:1.2;margin:0;color:#14506b}h2{margin:3rem 0 .6rem;font-size:1.5rem;color:#14506b;line-height:1.3}h2.part{padding-top:1rem;border-top:3px solid #14506b}h3{margin:2.2rem 0 .6rem;font-size:1.2rem;color:#14506b;line-height:1.3}nav h2{font-size:1.05rem;margin:1rem 0 .2rem}nav ol{margin:0}pre{overflow-x:auto;padding:.7rem .9rem;background:#f0f4f6;border-radius:8px;font-size:.85rem;line-height:1.45}h3 span{display:inline-block;min-width:2.1rem;margin-right:.5rem;padding:0 .4rem;border-radius:8px;background:#14506b;color:#fff;text-align:center}
 a{color:#14506b}figure{margin:1rem 0}figure img{display:block;width:100%;height:auto;border:1px solid #cdd7dd;border-radius:8px}
-ol.marks{list-style:none;margin:.8rem 0 0;padding:0}ol.marks li{display:flex;gap:.6rem;margin:.35rem 0}ol.marks b{flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:#c2185b;color:#fff;text-align:center;line-height:1.6rem;font-size:.9rem}
+figure.flow img{width:auto;max-width:100%;margin:0 auto;border:0}figure.flow figcaption{margin-top:.6rem;font-size:.92rem}ol.marks{list-style:none;margin:.8rem 0 0;padding:0}ol.marks li{display:flex;gap:.6rem;margin:.35rem 0}ol.marks b{flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:#c2185b;color:#fff;text-align:center;line-height:1.6rem;font-size:.9rem}
 table{border-collapse:collapse;margin:.8rem 0}th,td{padding:.35rem .9rem .35rem 0;border-bottom:1px solid #cdd7dd;text-align:left}dt{font-weight:700;margin-top:1rem}dd{margin:.15rem 0 0}
-nav ol{columns:2;padding-left:1.4rem}@media(max-width:600px){nav ol{columns:1}}@media print{@page{size:A4;margin:16mm}:root{font-size:11pt}figure img{width:74%}h1{font-size:1.5rem}nav ol{margin:.4rem 0}body,main{background:#fff;padding:0;max-width:none}section{break-inside:avoid}h2{break-after:avoid;margin-top:1.1rem}header a{display:none}}`;
+nav ol{columns:2;column-gap:2rem;padding-left:0}nav li{margin-left:2.1rem}@media(max-width:600px){nav ol{columns:1}}@media print{@page{size:A4;margin:16mm}:root{font-size:11pt}figure img{width:74%}figure.flow img{width:auto;max-width:100%;max-height:118mm}h1{font-size:1.5rem}nav ol{margin:.4rem 0}body,main{background:#fff;padding:0;max-width:none}section{break-inside:avoid}h2,h3{break-after:avoid;margin-top:1.1rem}h2.part{break-before:page;border:0}pre{white-space:pre-wrap}header a{display:none}}`;
 
 export function manualPage(language) {
   const pick = ([en, id]) => (language === 'id' ? id : en);
   const other = language === 'id' ? ['en', 'English'] : ['id', 'Bahasa Indonesia'];
+  const first = (part) => steps.indexOf(part.steps[0]) + 1;
   const section = (step, k) => `<section id="step-${k + 1}">
-<h2><span>${k + 1}</span>${pick(step.title)}</h2>
-${pick(step.body)}
-<figure><img src="${language}/${step.image}.jpg" width="1280" height="720" loading="${k < 2 ? 'eager' : 'lazy'}" alt="${pick(step.alt)}">
-<ol class="marks">${step.marks.map((mark, m) => `<li><b>${m + 1}</b><span>${pick(mark)}</span></li>`).join('')}</ol></figure>
+<h3><span>${k + 1}</span>${pick(step.title)}</h3>
+${text(step.body)}
+${step.flow ? flow(step.flow) : ''}${step.image ? figure(step) : ''}
 </section>`;
+  const text = (pair) => linked(pick(pair), pick(['step', 'langkah']));
+  // Gambar alur dibuat dari TikZ oleh scripts/manual-flows.sh.
+  const flow = ({ file, alt, steps: related }) => {
+    const [, width, height] = readFileSync(path.join(import.meta.dirname, `../app/manual/${language}/${file}.svg`), 'utf8').match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+    const links = (related ?? []).map((step) => `<a href="#step-${number(step)}">${number(step)}. ${pick(step.title)}</a>`).join(' · ');
+    return `<figure class="flow"><img src="${language}/${file}.svg" width="${Math.round(width * 4 / 3)}" height="${Math.round(height * 4 / 3)}" alt="${pick(alt)}">${links ? `<figcaption>${pick(['Go to', 'Langsung ke'])}: ${links}</figcaption>` : ''}</figure>`;
+  };
+  const figure = (step) => `<figure><img src="${language}/${step.image}.jpg" width="1280" height="720" loading="lazy" alt="${pick(step.alt)}">
+<ol class="marks">${step.marks.map((mark, m) => `<li><b>${m + 1}</b><span>${pick(mark)}</span></li>`).join('')}</ol></figure>`;
   return `<!DOCTYPE html>
 <html lang="${language}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${pick(['SimpulSEM manual', 'Manual SimpulSEM'])}</title><link rel="icon" href="../icon.svg"><style>${STYLE}</style></head>
 <body><main>
 <header><img src="../icon.svg" alt=""><h1>${pick(['SimpulSEM step by step', 'Memakai SimpulSEM langkah demi langkah'])}</h1><a href="${other[0]}.html">${other[1]}</a></header>
-<p>${pick(['This manual takes you from a survey file to a PLS-SEM report. The pictures come from the app itself; the pink numbers match the notes under each picture.', 'Manual ini memandu Anda dari file kuesioner sampai laporan PLS-SEM. Gambarnya diambil dari aplikasinya langsung; nomor merah muda sesuai dengan keterangan di bawah setiap gambar.'])}</p>
-<nav aria-label="${pick(['Steps', 'Langkah'])}"><ol>${steps.map((step, k) => `<li><a href="#step-${k + 1}">${pick(step.title)}</a></li>`).join('')}</ol></nav>
-${steps.map(section).join('\n')}
-<h2>${pick(['When something goes wrong', 'Bila ada masalah'])}</h2>
+<p>${pick(['This manual takes you from installing SimpulSEM and opening a survey file to a PLS-SEM report. For a first analysis, the first two parts are enough; look up the others when you need them. All practice data are made up. The pictures come from the app itself; the pink numbers match the notes under each picture.', 'Manual ini memandu Anda dari memasang SimpulSEM dan membuka file kuesioner sampai laporan PLS-SEM. Untuk analisis pertama, dua bagian awal sudah cukup; buka bagian lain saat diperlukan. Semua data latihannya buatan. Gambarnya diambil dari aplikasinya langsung; nomor merah muda sesuai dengan keterangan di bawah setiap gambar.'])}</p>
+<nav aria-label="${pick(['Steps', 'Langkah'])}">${parts.map((part, p) => `<h2><a href="#part-${p + 1}">${pick(part.title)}</a></h2><ol start="${first(part)}">${part.steps.map((step, k) => `<li><a href="#step-${first(part) + k}">${pick(step.title)}</a></li>`).join('')}</ol>`).join('')}<h2><a href="#problems">${pick(['When something goes wrong', 'Bila ada masalah'])}</a></h2></nav>
+${parts.map((part, p) => `<h2 id="part-${p + 1}" class="part">${pick(part.title)}</h2>\n${part.body ? text(part.body) : ''}${part.flow ? flow(part.flow) : ''}\n${part.steps.map((step, k) => section(step, first(part) + k - 1)).join('\n')}`).join('\n')}
+<h2 id="problems" class="part">${pick(['When something goes wrong', 'Bila ada masalah'])}</h2>
 <dl>${problems.map(([problem, answer]) => `<dt>${pick(problem)}</dt><dd>${pick(answer)}</dd>`).join('')}</dl>
 <h2>${pick(['What SimpulSEM cannot do yet', 'Yang belum tersedia'])}</h2>
 <p>${pick(['FIMIX and POS, CTA-PLS, GSCA, and CB-SEM.', 'FIMIX dan POS, CTA-PLS, GSCA, dan CB-SEM.'])}</p>
