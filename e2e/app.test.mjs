@@ -582,6 +582,7 @@ test('tiga kelompok: dipilih sebagian atau semua, diuji sekaligus, lalu per pasa
   await page.click('#group-all');
   assert.equal(await page.locator('#group-more-list input:checked').count(), 2);
   assert.equal(await page.locator('#group-all').isVisible(), false);
+  assert.equal(await page.evaluate(() => document.activeElement.type), 'checkbox'); // fokus tidak hilang
   await page.uncheck('#group-more-list input[value="Ende"]');
   await page.click('#guide-action');
   await waitGuide(/Calculation finished/);
@@ -651,7 +652,7 @@ test('PLSc menghitung interaksi dan higher-order construct, dan menjelaskan kore
   await page.click('#guide-action');
   text = await page.textContent('#view-results');
   assert.match(text, /Consistent PLS \(PLSc\)/);
-  assert.match(text, /higher-order constructs \(Dijkstra/);
+  assert.match(text, /higher-order constructs \(Van Riel/);
   await openProject(raw);
 });
 

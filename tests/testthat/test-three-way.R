@@ -178,3 +178,33 @@ test_that("FR-045: jembatan web dan skrip R memberi hasil yang sama", {
   expect_null(shown$interactions[[1]]$second)
   expect_match(shown$script, 'c("X", "W", "Y", "Z")', fixed = TRUE)
 })
+
+test_that("F-28: contoh kalimat interaksi dua arah menyebut rata-rata konstruk ketiganya", {
+  case <- three_way_case(200)
+  constructs <- lapply(c("X", "W", "Z", "Y"), function(name) construct(name, paste0(tolower(name), 1:2)))
+  model <- pls_model(constructs, lapply(c("X", "W", "Z"), c, "Y"), three_way_terms())
+  expect_equal(three_way_partners(model$interactions), list("Z", "W", "X", character(0)))
+  path <- model$index$labels$paths
+  text <- interaction_sentences(model, rep("positive", length(path)), rep("(b)", length(path)))
+  expect_match(text[1], "secara positif pada rata-rata Z (b)", fixed = TRUE)
+  expect_false(grepl("rata-rata", text[4]))
+})
+
+test_that("F-28: tanpa bootstrap atau dengan solusi tidak layak, hasil lainnya tetap tampil", {
+  case <- three_way_case(200)
+  constructs <- lapply(c("X", "W", "Z", "Y"), function(name) construct(name, paste0(tolower(name), 1:2)))
+  model <- pls_model(constructs, lapply(c("X", "W", "Z"), c, "Y"), three_way_terms())
+  for (consistent in c(FALSE, TRUE)) {
+    result <- run_analysis(case$data, model, list(bootstrap = 0, consistent = consistent))
+    expect_equal(nrow(result$tables$slope_differences), 6)
+    expect_null(result$tables$slope_differences[["p_holm"]])
+  }
+  # PLSc dengan reliabilitas rendah: loading melampaui 1, bootstrap ditahan.
+  set.seed(3)
+  weak <- case$data
+  weak$w2 <- weak$w1 * .05 + rnorm(200)
+  weak$w1 <- weak$w1 + 3 * as.numeric(scale(weak$y1))
+  result <- run_analysis(weak, model, list(bootstrap = 100, consistent = TRUE))
+  expect_false(is_usable(estimate_pls(weak, model, consistent = TRUE)))
+  expect_gt(length(result$findings), 0)
+})

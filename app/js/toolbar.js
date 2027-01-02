@@ -4,7 +4,7 @@ import { byId, element, guarded, toast } from './dom.js';
 import { currentLanguage, plural, t } from './language.js';
 import { can } from './methods/registry.js';
 import * as edit from './model.js';
-import { app, changeModel, label, model, prepared, state, undoAction } from './state.js';
+import { app, changeModel, commit, label, model, prepared, state, undoAction } from './state.js';
 
 // Diisi model-view.js, supaya kedua berkas tidak saling mengimpor.
 let canvas;
@@ -34,11 +34,12 @@ function toolbarContent(selection, construct) {
   const remove = button(selection.type === 'indicator' ? t('Remove from construct', 'Lepas dari konstruk') : t('Remove', 'Hapus'), () => removeTarget(selection));
   if (selection.type === 'path') {
     const reverse = () => {
-      const before = model().interactions.length;
+      const before = model().interactions;
       changeStructure(edit.reversePath(model(), selection.from, selection.to));
       state.selection = { type: 'path', from: selection.to, to: selection.from };
       app.render();
-      if (model().interactions.length < before) toast(t('The interaction on this path was removed.', 'Interaksi pada jalur ini dihapus.'), { action: undoAction });
+      const gone = edit.lostInteractions(before, model());
+      if (gone.length) toast(t(`Also removed: ${gone.join(', ')}.`, `Ikut dihapus: ${gone.join(', ')}.`), { action: undoAction });
     };
     return [button(t('Reverse', 'Balik arah'), reverse), remove, ...(can(state.settings.method, 'interactions') ? [interactionChoices(selection)] : [])];
   }
@@ -51,7 +52,8 @@ function toolbarContent(selection, construct) {
     try {
       const next = edit.renameConstruct(model(), construct.name, input.value);
       if (sameTarget(state.selection, selection)) state.selection = { type: 'construct', name: input.value.trim() };
-      changeModel(next);
+      // Pembanding menyimpan konstruk yang sama, jadi namanya ikut berganti.
+      commit({ model: next, rivals: edit.renameInRivals(state.project.rivals, construct.name, input.value) });
     } catch (error) { input.value = construct.name; throw error; }
   });
   input.addEventListener('change', () => { pendingRename = rename(); });

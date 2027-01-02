@@ -275,10 +275,10 @@ test_that("F-09 moderator dua nilai tetap dikenali bila ada sel kosong", {
   expect_true(nzchar(group_text(estimate_pls(data, model), model$interactions[1, ])))
 })
 
-test_that("FR-009 F-09 toleransi cSEM longgar hanya untuk persamaan yang memuat interaksi", {
+test_that("FR-009 F-09 toleransi cSEM longgar untuk semua persamaan bila ada interaksi, tidak untuk weight", {
   fit <- estimate_pls(local_people(), local_model(list(c("X", "W", "M"))))
-  tolerance <- matrix(crosscheck_tolerance(fit, "paths"), nrow(fit$paths), dimnames = dimnames(fit$paths))
-  expect_gt(tolerance["X", "M"], CROSSCHECK_TOLERANCE)
-  expect_equal(tolerance["M", "Y"], CROSSCHECK_TOLERANCE)
+  expect_gt(crosscheck_tolerance(fit, "paths"), CROSSCHECK_TOLERANCE)
   expect_equal(crosscheck_tolerance(fit, "weights"), CROSSCHECK_TOLERANCE)
+  plain <- estimate_pls(local_people(), local_model(NULL))
+  expect_equal(crosscheck_tolerance(plain, "paths"), CROSSCHECK_TOLERANCE)
 })

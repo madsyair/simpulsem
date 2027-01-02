@@ -72,7 +72,7 @@ atau, dengan pak, `pak::pak("madsyair/simpulsem")`. Untuk memeriksa silang hasil
 - PLSc dengan interaksi cocok dengan cSEM, dengan selisih kecil karena pembaginya berbeda. PLSc dengan higher-order construct formatif menghasilkan nilai populasi Van Riel dkk. (2017).
 - MICOM dan IPMA cocok dengan `testMICOM()` dan `doIPMA()` di cSEM.
 - Effect size dan bottleneck table NCA sama dengan package R [NCA](https://cran.r-project.org/package=NCA). Redundancy analysis sama dengan hasil SmartPLS yang diterbitkan untuk model reputasi perusahaan sampai tiga desimal.
-- CVPAT memberi kesimpulan yang sama dengan kode penulisnya pada contoh reputasi perusahaan. Nilai loss-nya sedikit berbeda karena SimpulSEM memprediksi dari konstruk paling awal di model, sedangkan kode itu dari prediktor langsungnya.
+- CVPAT memberi kesimpulan yang sama dengan kode penulisnya pada contoh reputasi perusahaan. Kode itu memprediksi dari prediktor langsung; loss yang ditampilkan SimpulSEM untuk cara itu berselisih paling banyak 0,01. SimpulSEM juga memprediksi dari konstruk paling awal di model, dan loss-nya sedikit berbeda.
 - Gaussian copula diperiksa dengan simulasi. Hasilnya buruk bila skor mendekati normal atau konstruknya hanya punya satu pertanyaan, jadi SimpulSEM melewati jalur seperti itu dan menyebutkan sebabnya.
 - Higher-order construct cocok dengan two-stage approach di seminr, dan dengan contoh terbitan Sarstedt dkk. (2019) sampai tiga desimal. Interaksi sama dengan regresi pada skor konstruk; hasil kalinya tidak distandardisasi ulang, jadi koefisiennya adalah perubahan slope per satu simpangan baku moderator.
 - Hasil di browser sama dengan hasil di R untuk random seed yang sama, berapa pun banyaknya core CPU.

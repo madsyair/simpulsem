@@ -87,6 +87,6 @@ slope_difference_labels <- function(interactions) {
   as.character(unlist(lapply(which(is_three_way(interactions %||% list(second = NULL))), function(k) {
     row <- interactions[k, ]
     levels <- three_way_levels(row)
-    paste0(path_label(row$predictor, row$target), " (", levels[SLOPE_PAIRS[1, ]], " | ", levels[SLOPE_PAIRS[2, ]], ")")
+    paste0(path_label(row$predictor, row$target), " (", levels[SLOPE_PAIRS[1, ]], " vs ", levels[SLOPE_PAIRS[2, ]], ")")
   })))
 }

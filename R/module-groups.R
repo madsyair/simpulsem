@@ -51,16 +51,16 @@ group_modules_tables <- function() {
     group_micom = list(
       title = "Measurement invariance (MICOM)",
       note = say(
-        paste("MICOM: measurement invariance of composite models. First make sure yourself that both groups received the",
+        paste("MICOM: measurement invariance of composite models. First make sure yourself that all groups received the",
               "same questions and coding (configural invariance).",
               "c is the correlation between scores built with the weights of each group; it should not be clearly below 1.",
               "If compositional invariance holds, paths can be compared. If means, variances, and paths do not differ significantly either, the",
               "groups may be analysed together."),
-        paste("MICOM: measurement invariance of composite models. Pastikan dulu sendiri bahwa kedua kelompok mendapat",
+        paste("MICOM: measurement invariance of composite models. Pastikan dulu sendiri bahwa semua kelompok mendapat",
               "pertanyaan dan pengodean yang sama (configural invariance).",
               "c adalah korelasi skor yang dibentuk dengan weight masing-masing kelompok; nilainya tidak boleh jelas di bawah 1.",
               "Bila compositional invariance terpenuhi, jalur boleh dibandingkan. Bila rata-rata, varians, dan jalurnya juga tidak berbeda",
-              "signifikan, kedua kelompok boleh digabung.")
+              "signifikan, kelompoknya boleh digabung.")
       ),
       columns = list(construct = construct_column(), pair = pair, c = column("c"),
                      c_limit = column(say("Lower bound (permutation)", "Batas bawah (permutation)")), c_p = column(say("p value (c)", "p value (c)"), "p"),
@@ -213,9 +213,11 @@ judge_group_sizes <- function(groups) {
                             "%d responden dari kelompok lain atau tanpa jawaban tidak ikut dibandingkan.", as.integer(groups$others)))
   }
   if (detectable > GROUP_PATH_LIMIT) {
-    text <- paste(text, say("With 80%% power, the smaller group can only detect paths of about %s or larger, so existing differences are easily missed.",
-                            paste("Dengan power 80%%, kelompok yang lebih kecil hanya mampu mendeteksi jalur sekitar %s atau lebih,",
-                                  "jadi perbedaan yang sebenarnya ada mudah terlewat."), number_text(detectable, 2)))
+    text <- paste(text, say("With 80%% power, %s can only detect paths of about %s or larger, so existing differences are easily missed.",
+                            paste("Dengan power 80%%, %s hanya mampu mendeteksi jalur sekitar %s atau lebih,",
+                                  "jadi perbedaan yang sebenarnya ada mudah terlewat."),
+                            if (length(groups$labels) > 2) say("the smallest group", "kelompok terkecil") else say("the smaller group", "kelompok yang lebih kecil"),
+                            number_text(detectable, 2)))
   }
   if (uneven) {
     text <- paste(text, say("The group sizes are very uneven, which makes the tests less reliable.",

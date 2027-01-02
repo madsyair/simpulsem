@@ -36,9 +36,9 @@ export function slopeChart(row) {
   // Label di ujung garis digeser agar tidak saling menimpa.
   const ends = lines.map((line) => ({ line, y: py(line.at(reach)) })).sort((a, b) => a.y - b.y);
   ends.forEach((end, k) => { if (k && end.y - ends[k - 1].y < 16) end.y = ends[k - 1].y + 16; });
-  const both = row.second ? `${row.moderator} / ${row.second}` : row.moderator;
-  const title = quadratic ? `${row.predictor}² → ${row.target}` : `${row.predictor} → ${row.target} × ${both}`;
-  const heading = quadratic ? t(`Quadratic effect of ${row.predictor} on ${row.target}`, `Quadratic effect ${row.predictor} terhadap ${row.target}`) : t(`${row.predictor} and ${row.target} by level of ${row.second ? `${row.moderator} and ${row.second}` : row.moderator}`, `${row.predictor} dan ${row.target} menurut tingkat ${row.second ? `${row.moderator} dan ${row.second}` : row.moderator}`);
+  const both = row.second ? t(`${row.moderator} and ${row.second}`, `${row.moderator} dan ${row.second}`) : row.moderator;
+  const title = quadratic ? `${row.predictor}² → ${row.target}` : `${row.predictor} → ${row.target} (${both})`;
+  const heading = quadratic ? t(`Quadratic effect of ${row.predictor} on ${row.target}`, `Quadratic effect ${row.predictor} terhadap ${row.target}`) : t(`${row.predictor} and ${row.target} by level of ${both}`, `${row.predictor} dan ${row.target} menurut tingkat ${both}`);
   const bottom = FRAME.height - FRAME.bottom;
   const right = FRAME.width - FRAME.right;
   const short = (name) => escape(name.length > 13 ? `${name.slice(0, 12)}…` : name);

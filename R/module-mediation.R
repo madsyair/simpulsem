@@ -150,11 +150,18 @@ judge_conditional <- function(fit, bootstrap, routes) {
   ))
 }
 
+# Batas interval yang dibulatkan menjadi 0,000 tidak menunjukkan di sisi mana nol berada.
+with_exclusion <- function(table) {
+  if (is.null(table$lower) || !nrow(table)) return(table)
+  cbind(table, excludes = ifelse(includes_zero(table), say("no", "tidak"), say("yes", "ya")))
+}
+
 mediation_module <- function() {
   module(
     "mediation", stage = "structural",
     tables = function() {
       parameter <- parameter_columns()
+      excludes <- list(excludes = column(say("Interval excludes zero?", "Interval tidak memuat nol?"), "text"))
       list(
         indirect = list(
           title = "Specific indirect effects",
@@ -174,7 +181,7 @@ mediation_module <- function() {
             paste("Besarnya perubahan indirect effect bila moderator di dalam kurung naik 1 SD. Bila intervalnya tidak memuat nol, indirect effect",
                   "itu bergantung pada moderatornya. Moderator lain, bila ada, berada pada rata-ratanya.")
           ),
-          columns = utils::modifyList(parameter, list(estimate = column("Index")))
+          columns = c(utils::modifyList(parameter, list(estimate = column("Index"))), excludes)
         ),
         conditional = list(
           title = "Conditional indirect effects",
@@ -182,14 +189,14 @@ mediation_module <- function() {
             "The indirect effect at a low (\u22121 SD), average, and high (+1 SD) level of the moderator in brackets.",
             "Indirect effect pada tingkat rendah (\u22121 SD), rata-rata (mean), dan tinggi (+1 SD) dari moderator di dalam kurung."
           ),
-          columns = parameter
+          columns = c(parameter, excludes)
         )
       )
     },
     data = function(result) {
       table <- parameter_table(result, "specific")
       if (!is.null(result$bootstrap)) table$type <- mediation_text(mediation_types(result$fit, result$bootstrap))
-      list(indirect = table, moderated = parameter_table(result, "moderated"), conditional = parameter_table(result, "conditional"))
+      list(indirect = table, moderated = with_exclusion(parameter_table(result, "moderated")), conditional = with_exclusion(parameter_table(result, "conditional")))
     },
     findings = function(result) if (result$sound) judge_mediation(result$fit, result$bootstrap)
   )

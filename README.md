@@ -75,7 +75,7 @@ or, with pak, `pak::pak("madsyair/simpulsem")`. To cross-check results against c
 - PLSc with interactions matches cSEM up to a small difference in divisors. PLSc with a formative higher-order construct returns the population values of Van Riel et al. (2017).
 - MICOM and IPMA match cSEM's `testMICOM()` and `doIPMA()`.
 - NCA effect sizes and bottleneck tables match the R package [NCA](https://cran.r-project.org/package=NCA). Redundancy analysis matches the published SmartPLS results for the corporate reputation model to three decimals.
-- CVPAT leads to the same conclusion as the authors' own code on their corporate reputation example. The losses differ slightly, because SimpulSEM predicts from the first constructs in the model and their code from the direct predictors.
+- CVPAT leads to the same conclusion as the authors' own code on their corporate reputation example. Their code predicts from the direct predictors; the losses that SimpulSEM shows for that way of predicting agree to within 0.01. SimpulSEM also predicts from the first constructs in the model, which gives slightly different losses.
 - The Gaussian copula was checked by simulation. It works poorly when scores are close to normal or a construct has one question, so SimpulSEM skips those paths and says why.
 - The browser gives the same numbers as R for the same random seed, whatever the number of CPU cores.
 - Output files published by the SmartPLS authors match too: construct scores of 336 respondents (to nine decimals), moderation with simple slopes, moderated mediation, and the cIPMA Excel template. We have not run SmartPLS ourselves.

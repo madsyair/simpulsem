@@ -216,6 +216,7 @@ Uji otomatis menjawab pertanyaan yang sudah terpikirkan. Agen pemeriksa dipakai 
 | 0.5 | 4 | 1 *major* | Label kelompok yang diperbaiki tidak membuat hasil usang |
 | 0.5.1 | 1 | 1 *blocker*, 4 *major* | *Gaussian copula* tanpa jalur yang layak menggagalkan seluruh hasil; skor yang memuat kesalahan pengukuran sering keliru ditandai |
 | 0.5.1 | 2 | 1 *major* | Jawaban yang menumpuk di ujung skala saja sudah menimbulkan tanda palsu |
+| 0.5.2 | 1 | 1 *blocker*, 14 *major* | Interaksi tiga arah tanpa *bootstrapping* menggagalkan seluruh hasil; *higher-order construct* dengan komponen yang mustahil dinyatakan layak; R *script* menyatakan hasil yang benar berbeda dari cSEM |
 
 : Temuan berat pada setiap putaran tinjauan. {#tbl-ev-tinjauan}
 

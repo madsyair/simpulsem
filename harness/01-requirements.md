@@ -57,4 +57,4 @@ Pengguna: mahasiswa dan dosen yang belum tentu bisa R. Tujuan: pengganti SmartPL
 | NFR-002 | Data tidak keluar dari perangkat pengguna | AC-NFR-002.1 kebijakan CSP dan uji luring |
 | NFR-003 | Beban server tidak bertambah dengan banyaknya analisis | AC-NFR-003.1 server hanya membagikan berkas statis |
 
-Di luar cakupan v0.5: PLSc untuk interaksi dan higher-order construct, interaksi tiga arah, membandingkan tiga kelompok atau lebih sekaligus, membandingkan dua model dengan CVPAT di aplikasi, FIMIX/POS, CTA, GSCA, CB-SEM, login pengguna.
+Di luar cakupan 0.5.2: FIMIX/POS, CTA, GSCA, CB-SEM, login pengguna.

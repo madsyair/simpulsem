@@ -20,7 +20,7 @@
 | INC-04 | Editor data, metadata, dan menu Siapkan data (`rancangan/0.4-data.md`) | FR-023 sampai FR-031 | F-15 sampai F-20 | lolos putaran 6, digabung (PR #6) |
 | INC-05 | 0.5.0: kontrak metode, drag and drop, SPSS, gabung file, skala IPMA per kolom | FR-032 sampai FR-036 | tanpa rumus baru | lolos putaran 5, digabung (PR #7) |
 | INC-06 | 0.5.1: NCA, cIPMA, Gaussian copula, redundancy analysis, CVPAT (ADR-014) | FR-037 sampai FR-041 | F-21 sampai F-24 | lolos: antarmuka putaran 2, kode putaran 3; digabung (PR #8) |
-| INC-07 | 0.5.2: index of moderated mediation, membandingkan model (BIC dan CVPAT), tiga kelompok, interaksi tiga arah, PLSc lanjutan (`RENCANA.md`) | FR-042 sampai FR-047 | F-24 sampai F-29 | rancangan |
+| INC-07 | 0.5.2: index of moderated mediation, membandingkan model (BIC dan CVPAT), tiga kelompok, interaksi tiga arah, PLSc lanjutan (`RENCANA.md`) | FR-042 sampai FR-047 | F-24 sampai F-29 | ditinjau di branch `versi-0.5.2` (`reviews/putaran-v0.5.2.md`) |
 | INC-08 dst. | Lihat RENCANA.md: 0.6.0 sampai 1.0 | menyusul | menyusul | rancangan |
 
 ## Log putaran

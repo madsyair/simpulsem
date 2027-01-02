@@ -7,7 +7,7 @@ import * as edit from './model.js';
 import { defaultSettings, methodOf } from './methods/registry.js';
 
 const UNDO_LIMIT = 100;
-const FOCUS_AREAS = '#toolbar, #path-list, #construct-form, #higher-form, #rival-list';
+const FOCUS_AREAS = '#toolbar, #path-list, #construct-form, #higher-form, #rival-list, #group-more';
 
 /** Diisi main.js: menggambar ulang, pindah tahap, menandai perubahan yang perlu disimpan, dan membatalkan mode Hubungkan. */
 export const app = { render: () => {}, renderGuide: () => {}, setGuide: () => {}, showView: () => {}, changed: () => {}, cancel: () => {} };
@@ -80,7 +80,8 @@ function keepFocus(held, area) {
   if (held.isConnected && held.offsetParent) return;
   const usable = (id) => [...byId(id).querySelectorAll('button, input, select')].filter((node) => node.offsetParent && !node.disabled);
   const fallback = { 'path-list': () => usable('path-form'), 'rival-list': () => [byId('save-rival')] }[area]?.() ?? usable('construct-form');
-  const next = usable(area).find((node) => node.textContent === held.textContent) ?? usable(area)[0] ?? fallback[0];
+  const same = held.type === 'checkbox' && usable(area).find((node) => node.type === 'checkbox' && node.value === held.value);
+  const next = (same || usable(area).find((node) => node.textContent === held.textContent)) ?? usable(area)[0] ?? fallback[0];
   next?.focus();
 }
 

@@ -132,8 +132,9 @@ export function methodLines(output) {
   }
   const others = asList(output.models);
   if (others.length) {
-    lines.push(t(`This model was compared with ${others.join(', ')}, using the same data and settings: BIC for every shared target construct (Sharma et al., 2021), and CVPAT with 10 repetitions of 10-fold cross-validation (Liengaard et al., 2021), predicting from exogenous constructs and, when there are mediators, also from direct predictors.`,
-      `Model ini dibandingkan dengan ${others.join(', ')} memakai data dan pengaturan yang sama: BIC untuk setiap konstruk tujuan yang sama (Sharma dkk., 2021), dan CVPAT dengan 10 ulangan 10-fold cross-validation (Liengaard dkk., 2021), dengan prediksi dari konstruk eksogen dan, bila ada mediator, juga dari prediktor langsung.`));
+    const bic = settings.consistent ? ['', ''] : ['BIC for every shared target construct (Sharma et al., 2021), and ', 'BIC untuk setiap konstruk tujuan yang sama (Sharma dkk., 2021), dan '];
+    lines.push(t(`This model was compared with ${others.join(', ')}, using the same data and settings: ${bic[0]}CVPAT with 10 repetitions of 10-fold cross-validation (Liengaard et al., 2021), predicting from exogenous constructs and, when there are mediators, also from direct predictors.`,
+      `Model ini dibandingkan dengan ${others.join(', ')} memakai data dan pengaturan yang sama: ${bic[1]}CVPAT dengan 10 ulangan 10-fold cross-validation (Liengaard dkk., 2021), dengan prediksi dari konstruk eksogen dan, bila ada mediator, juga dari prediktor langsung.`));
   }
   lines.push(t(`Computed with SimpulSEM ${version}. This engine is tested against the R packages cSEM and seminr; the R script you can download repeats that check on your own data.`,
     `Dihitung dengan SimpulSEM ${version}. Engine ini diuji terhadap package R cSEM dan seminr; R script yang dapat di-download mengulang pemeriksaan itu pada data Anda.`));

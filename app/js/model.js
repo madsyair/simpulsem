@@ -47,6 +47,18 @@ export function renameConstruct(model, name, newName) {
   };
 }
 
+/** Nama baru dipakai juga di model pembanding, kecuali nama itu sudah dipakai konstruk lain di sana. */
+export function renameInRivals(rivals, name, newName) {
+  return rivals.map((rival) => (findConstruct(rival.model, name) && !findConstruct(rival.model, newName.trim())
+    ? { ...rival, model: renameConstruct(rival.model, name, newName) } : rival));
+}
+
+/** Interaksi yang ada sebelum suatu perubahan dan hilang sesudahnya, sebagai teks. */
+export function lostInteractions(before, model) {
+  const kept = new Set(model.interactions.map(interactionKey));
+  return before.filter((i) => !kept.has(interactionKey(i))).map((i) => `${i[0] === i[1] ? `${i[0]}²` : factors(i).join(' × ')} → ${i[2]}`);
+}
+
 export function removeConstruct(model, name) {
   return {
     ...model,

@@ -72,7 +72,7 @@ judge_sample <- function(fit, level) {
   detectable <- detectable_path(fit$n, level)
   small <- sum(abs(fit$paths[fit$model$index$edges]) < detectable)
   list(finding("info", say("Sample size", "Ukuran sampel"), paste0(
-    say("As a rough guide, %d respondents have a %s chance (power) of detecting a coefficient of %s or more.",
+    say("As a rough guide, %d respondents give a power of %s for detecting a coefficient of %s or more.",
         "Sebagai perkiraan kasar, %d responden punya peluang %s (power) untuk menemukan koefisien sebesar %s atau lebih.",
         fit$n, percent_text(POWER), number_text(detectable)),
     if (small) say(" Paths in this model below that size, and so easy to miss: %d.",

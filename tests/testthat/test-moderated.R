@@ -98,3 +98,21 @@ test_that("F-25: moderator berbeda di dua ruas: index disebut pada tiga tingkat 
   expect_true("Indirect effect dengan moderator di lebih dari satu ruas" %in% titles)
   expect_false("Moderated mediation belum terbukti" %in% titles)
 })
+
+test_that("F-09: cSEM cocok juga untuk persamaan di hilir konstruk yang dimoderasi", {
+  skip_if_not_installed("cSEM")
+  example <- example_survey(200)
+  constructs <- lapply(example$model$constructs, function(name) construct(name, example$model$indicators[[name]]))
+  model <- pls_model(constructs, list(c("Quality", "Satisfaction"), c("Image", "Satisfaction"), c("Satisfaction", "Loyalty")),
+                     list(c("Quality", "Image", "Satisfaction")))
+  fit <- estimate_pls(example$data, model)
+  expect_equal(crosscheck_csem(fit)$status, "match")
+  # Selisihnya tepat pembagi n dibanding n - 1, bukan beda rumus.
+  expect_equal(estimate_csem(fit)$paths["Satisfaction", "Loyalty"] / fit$paths["Satisfaction", "Loyalty"], 199 / 200, tolerance = 1e-5)
+})
+
+test_that("F-25: batas interval di dekat nol dijelaskan dengan ya atau tidak", {
+  table <- data.frame(parameter = c("a", "b"), estimate = c(.08, .08), lower = c(.0002, -.0002), upper = c(.16, .16))
+  expect_equal(with_exclusion(table)$excludes, c("ya", "tidak"))
+  expect_equal(with_exclusion(table[1:2]), table[1:2])
+})

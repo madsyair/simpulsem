@@ -51,15 +51,21 @@ export function fitCanvas() {
 
 export function removeTarget(target) {
   state.selection = null;
+  const before = model().interactions;
+  // Interaksi yang ikut terhapus disebut, supaya tidak hilang diam-diam.
+  const also = () => {
+    const gone = edit.lostInteractions(before.filter((i) => target.type !== 'interaction' || edit.interactionKey(i) !== target.name), model());
+    return gone.length ? t(` Also removed: ${gone.join(', ')}.`, ` Ikut dihapus: ${gone.join(', ')}.`) : '';
+  };
   if (target.type === 'path') {
     changeStructure(edit.removePath(model(), target.from, target.to));
-    toast(t(`Path ${target.from} → ${target.to} removed.`, `Jalur ${target.from} → ${target.to} dihapus.`), { action: undoAction });
+    toast(t(`Path ${target.from} → ${target.to} removed.`, `Jalur ${target.from} → ${target.to} dihapus.`) + also(), { action: undoAction });
   } else if (target.type === 'construct') {
     changeStructure(edit.removeConstruct(model(), target.name));
-    toast(t(`Construct ${target.name} removed.`, `Konstruk ${target.name} dihapus.`), { action: undoAction });
+    toast(t(`Construct ${target.name} removed.`, `Konstruk ${target.name} dihapus.`) + also(), { action: undoAction });
   } else if (target.type === 'interaction') {
     changeModel(edit.removeInteraction(model(), target.name));
-    toast(t('Interaction removed.', 'Interaksi dihapus.'), { action: undoAction });
+    toast(t('Interaction removed.', 'Interaksi dihapus.') + also(), { action: undoAction });
   } else changeModel(edit.releaseIndicator(model(), target.name));
 }
 
@@ -200,6 +206,8 @@ export function renderModelView() {
   byId('undo').disabled = !state.undo.length;
   const stale = changesSince(state.snapshot).includes('model');
   byId('result-labels').hidden = !state.snapshot || stale;
+  // Baris tombol dapat bertambah sesudah Hitung, terutama di layar sempit.
+  canvas.refit();
   renderHint();
 }
 

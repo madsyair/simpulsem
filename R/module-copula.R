@@ -66,7 +66,7 @@ judge_copula <- function(result) {
   skipped <- copula_skipped(plan)
   rows <- copula_rows(result)
   if (!nrow(rows)) return(list(finding("info", title, skipped)))
-  if (is.null(rows$p)) {
+  if (is.null(rows[["p"]])) {
     advice <- say("Run bootstrapping to judge the copula terms.", "Jalankan bootstrapping untuk menilai suku copula.")
     return(list(finding("info", title, paste(c(advice, skipped), collapse = " "), "copula")))
   }

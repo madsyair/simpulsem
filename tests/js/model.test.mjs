@@ -224,3 +224,17 @@ test('interaksi tiga arah membawa jalur dan interaksi dua arahnya', () => {
   assert.deepEqual(joined.model.interactions, [['H', 'C', 'D']]);
   assert.ok(joined.dropped.includes('A × B × C → D'));
 });
+
+test('nama konstruk yang diganti juga berganti di model pembanding', () => {
+  const one = (names, paths) => ({ constructs: names.map((name) => ({ name, mode: 'reflective', indicators: [`${name}1`] })), paths, interactions: [] });
+  const rivals = [{ name: 'Model 1', model: one(['A', 'B'], [['A', 'B']]) }, { name: 'Model 2', model: one(['A', 'B', 'C'], [['A', 'B'], ['C', 'B']]) }];
+  const renamed = edit.renameInRivals(rivals, 'B', ' C ');
+  assert.deepEqual(renamed[0].model.paths, [['A', 'C']]);
+  assert.equal(renamed[1], rivals[1]); // C sudah dipakai konstruk lain di sana
+});
+
+test('interaksi yang ikut terhapus dapat disebut', () => {
+  const model = { constructs: [], paths: [], interactions: [['X', 'W', 'Y'], ['X', 'X', 'Y']] };
+  assert.deepEqual(edit.lostInteractions([...model.interactions, ['X', 'W', 'Y', 'Z']], model), ['X × W × Z → Y']);
+  assert.deepEqual(edit.lostInteractions(model.interactions, { ...model, interactions: [] }), ['X × W → Y', 'X² → Y']);
+});

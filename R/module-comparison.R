@@ -7,10 +7,12 @@ comparison_tables <- function() {
       note = say(
         paste("BIC weighs how well a construct is explained against the number of predictors; lower is better. Only the difference between models",
               "has a meaning, not the value itself. The weight is the relative support for each model among those listed here,",
-              "not the probability that it is true. BIC judges one construct at a time: a path added elsewhere in the model hardly changes it."),
-        paste("BIC menimbang seberapa baik sebuah konstruk dijelaskan dengan banyaknya prediktor; makin kecil makin baik. Yang berarti hanya selisih",
+              "not the probability that it is true. BIC judges one construct at a time: a path added elsewhere in the model hardly changes it.",
+              "Only target constructs with the same name and indicators in both models are listed."),
+        paste("BIC menilai seberapa baik sebuah konstruk dijelaskan, lalu memberi penalti untuk setiap prediktor; makin kecil makin baik. Yang berarti hanya selisih",
               "antarmodel, bukan nilainya sendiri. Weight adalah dukungan relatif bagi setiap model di antara model di tabel ini, bukan peluang model itu benar.",
-              "BIC menilai satu konstruk saja: jalur yang ditambahkan di bagian lain model hampir tidak mengubahnya.")
+              "BIC menilai satu konstruk saja: jalur yang ditambahkan di bagian lain model hampir tidak mengubahnya.",
+              "Hanya konstruk tujuan yang nama dan indikatornya sama di kedua model yang dicantumkan.")
       ),
       columns = list(construct = text(say("Target construct", "Konstruk tujuan")), model = text("Model"), predictors = column(say("Predictors", "Prediktor"), "count"),
                      r2_adjusted = column("Adjusted R\u00b2"), bic = column("BIC"), delta = column(say("Difference from the lowest", "Selisih dari yang terkecil")),
@@ -122,6 +124,7 @@ judge_comparison <- function(result) {
     judge_bic(comparison_data(result)$bic), judge_rivals(rivals),
     if (length(refused)) list(finding("warn", say("Models that could not be compared", "Model yang tidak dapat dibandingkan"),
                                       paste(sprintf("%s: %s", quote_each(names(refused)), vapply(refused, function(x) x[[current_language()]], "")), collapse = " "))),
+    if (length(rivals$renamed)) judge_renamed(rivals$renamed),
     if (length(rivals$untested)) list(finding("info", say("Prediction was not compared for some models", "Prediksi sebagian model tidak dibandingkan"), say(
       paste("CVPAT needs models that predict exactly the same indicators, and a solution in every fold. That is not the case for %s.",
             "This happens, for example, when a construct is a target in only one of the models."),
@@ -133,6 +136,14 @@ judge_comparison <- function(result) {
       "BIC memerlukan error yang berasal dari skor konstruk, sedangkan PLSc mengoreksi korelasinya. Pilih PLS-SEM untuk membandingkan model dengan BIC."
     )))
   )
+}
+
+judge_renamed <- function(names) {
+  list(finding("info", say("BIC was not compared for some models", "BIC sebagian model tidak dibandingkan"), say(
+    "%s: no target construct has the same name as in the current model, so only the predictions were compared. Use the same names to compare BIC too.",
+    "%s: tidak ada konstruk tujuan yang namanya sama dengan di model sekarang, jadi hanya prediksinya yang dibandingkan. Samakan namanya untuk membandingkan BIC.",
+    quote_list(names)
+  )))
 }
 
 comparison_module <- function() {

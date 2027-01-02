@@ -314,8 +314,8 @@ const steps = [
   {
     title: ['Optional: read the test across all groups', 'Opsional: baca uji semua kelompok'],
     body: [
-      `<p>Start with <b>Test across all groups</b>: is there any difference at all? If so, the next tables show which pairs differ. Use the p value with the Holm correction, because testing many pairs raises the chance of a false finding. MICOM is checked for every pair; compare only paths marked "yes" under Comparable.</p>`,
-      `<p>Mulai dari <b>Uji semua kelompok sekaligus</b>: adakah perbedaan sama sekali? Bila ada, tabel berikutnya menunjukkan pasangan mana yang berbeda. Pakai p value dengan koreksi Holm, karena menguji banyak pasangan memperbesar peluang temuan keliru. MICOM diperiksa untuk setiap pasangan; bandingkan hanya jalur yang bertanda "ya" di kolom Dapat dibandingkan.</p>`,
+      `<p>Start with <b>Test across all groups</b>: is there any difference at all? If so, the next tables show which pairs differ. Use the p value with the Holm correction, because testing many pairs raises the chance of a false finding. MICOM is checked for every pair; compare only paths marked "yes" under Comparable. MICOM tests every construct in every pair, so with many constructs a few failures can arise by chance; check whether the same construct fails in several pairs.</p>`,
+      `<p>Mulai dari <b>Uji semua kelompok sekaligus</b>: adakah perbedaan sama sekali? Bila ada, tabel berikutnya menunjukkan pasangan mana yang berbeda. Pakai p value dengan koreksi Holm, karena menguji banyak pasangan memperbesar peluang temuan keliru. MICOM diperiksa untuk setiap pasangan; bandingkan hanya jalur yang bertanda "ya" di kolom Dapat dibandingkan. MICOM menguji setiap konstruk di setiap pasangan, jadi bila konstruknya banyak, beberapa kegagalan dapat muncul karena kebetulan; periksa apakah konstruk yang sama gagal di beberapa pasangan.</p>`,
     ],
     image: '35', alt: ['Test across all groups', 'Uji semua kelompok'],
     marks: [

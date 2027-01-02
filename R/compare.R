@@ -158,6 +158,7 @@ rival_summary <- function(fit, rivals, jobs, draws, prediction) {
   }))
   list(name = rivals$name, models = names(fits), bic = bic, cvpat = cvpat, corrected = is_corrected(fit),
        refused = Filter(Negate(is.null), Map(function(other, targets) refusal(fit, other, targets), fits, shared)),
+       renamed = if (!is_corrected(fit)) names(fits)[able & lengths(shared) == 0 & vapply(fits, function(other) predicts_same(fit, other), NA)],
        untested = setdiff(names(fits)[able & lengths(shared) > 0], cvpat$rival))
 }
 
@@ -201,7 +202,7 @@ refusal <- function(fit, other, targets) {
     return(list(en = "It uses other respondents, because other indicators have missing values. Use mean replacement, or the same indicators in both models.",
                 id = "Respondennya berbeda karena missing value-nya ada di indikator lain. Pakai mean replacement, atau indikator yang sama di kedua model."))
   }
-  if (!length(targets)) {
+  if (!length(targets) && !predicts_same(fit, other)) {
     return(list(en = "It has no target construct with the same name and the same indicators as in the current model.",
                 id = "Tidak ada konstruk tujuan yang nama dan indikatornya sama dengan di model sekarang."))
   }

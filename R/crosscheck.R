@@ -1,8 +1,8 @@
 # Selisih terbesar yang masih dianggap pembulatan iterasi, bukan beda hasil.
 CROSSCHECK_TOLERANCE <- 1e-4
 CSEM_TOLERANCE <- 1e-9
-# Untuk istilah interaksi cSEM memakai momen yang pembaginya berbeda, sehingga
-# koefisiennya berselisih sekitar 0,3/n dari regresi atas skor (F-09).
+# Bila ada interaksi, cSEM menghitung semua persamaan struktural dari momen yang
+# pembaginya n, bukan n - 1 (F-09). Jalur ke konstruk lain pun berselisih, tepat (n - 1)/n kali.
 INTERACTION_TOLERANCE <- 2
 
 #' Memeriksa hasil dengan paket cSEM
@@ -59,17 +59,10 @@ crosscheck_csem <- function(fit) {
   }
 }
 
-# Interaksi hanya mengubah regresi struktural konstruk tujuannya; weight,
-# loading, dan persamaan lain tetap diperiksa ketat.
+# Weight dan loading tidak memakai momen itu, jadi tetap diperiksa ketat.
 crosscheck_tolerance <- function(fit, name) {
-  loose <- INTERACTION_TOLERANCE / fit$n
-  affected <- unique(fit$model$interactions$target)
-  extra <- switch(name,
-    paths = rep(loose * colnames(fit$paths) %in% affected, each = nrow(fit$paths)),
-    r2 = loose * names(fit$r2) %in% affected,
-    0
-  )
-  CROSSCHECK_TOLERANCE + extra
+  moments <- !is.null(fit$model$interactions) && name %in% c("paths", "r2")
+  CROSSCHECK_TOLERANCE + if (moments) INTERACTION_TOLERANCE / fit$n else 0
 }
 
 crosscheck_result <- function(status, difference, message) {

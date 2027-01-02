@@ -458,13 +458,19 @@ export class Canvas {
     const { clientWidth, clientHeight } = this.board;
     if (!box.width || !clientWidth) return 1;
     // Tombol di atas kanvas bisa menjadi dua baris di layar sempit.
-    const top = (this.board.parentElement.querySelector('.canvas-tools')?.offsetHeight ?? 0) + 25;
+    const top = this.toolsHeight() + 25;
     const bottom = 50;
     const zoom = Math.max(0.2, Math.min(1.25, (clientWidth - 60) / box.width, (clientHeight - top - bottom) / box.height));
     this.view = { zoom, x: clientWidth / 2 - (box.x + box.width / 2) * zoom, y: (top + clientHeight - bottom) / 2 - (box.y + box.height / 2) * zoom };
+    this.fitted = { view: this.view, tools: this.toolsHeight() };
     this.applyView();
     return zoom;
   }
+
+  toolsHeight() { return this.board.parentElement.querySelector('.canvas-tools')?.offsetHeight ?? 0; }
+
+  /** Menata ulang bila tinggi baris tombol berubah, kecuali pengguna sudah menggeser atau memperbesar sendiri. */
+  refit() { if (this.fitted?.view === this.view && this.toolsHeight() && this.toolsHeight() !== this.fitted.tools) this.fit(); }
 
   /** Gambar mandiri untuk laporan dan unduhan. Kanvas harus sedang terlihat. */
   toSvg() {

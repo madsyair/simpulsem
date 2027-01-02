@@ -162,3 +162,17 @@ test_that("F-26, F-24: R2 = 1 dan model yang sama persis ditangani", {
   expect_match(text, "sama dengan prediksi")
   expect_false(grepl("NaN|Inf", text))
 })
+
+test_that("F-26: nama tujuan yang berbeda hanya meniadakan BIC, bukan CVPAT", {
+  example <- example_survey(80)
+  blocks <- example$model$indicators
+  make <- function(y, z) {
+    pls_model(Map(construct, c("Quality", "Image", y, z), unname(blocks[c("Quality", "Image", "Satisfaction", "Loyalty")])),
+              list(c("Quality", y), c("Image", y), c(y, z)))
+  }
+  result <- run_analysis(example$data, make("Satisfaction", "Loyalty"), list(bootstrap = 0), rivals = list(Lain = make("Puas", "Setia")))
+  titles <- vapply(result$findings, function(f) f$title, "")
+  expect_true("BIC sebagian model tidak dibandingkan" %in% titles)
+  expect_false("Model yang tidak dapat dibandingkan" %in% titles)
+  expect_gt(nrow(result$tables$rivals), 0)
+})

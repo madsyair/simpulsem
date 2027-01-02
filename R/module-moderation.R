@@ -27,6 +27,21 @@ judge_corrected_prediction <- function(result) {
   ), "prediction"))
 }
 
+# Konstruk ketiga bagi setiap interaksi dua arah yang menjadi bagian interaksi tiga
+# arah: interaksi itu hanya berlaku pada rata-rata konstruk ini, jadi dijelaskan
+# bersama interaksi tiga arahnya.
+three_way_partners <- function(table) {
+  three <- which(is_three_way(table))
+  lapply(seq_len(nrow(table)), function(k) {
+    pair <- c(table$predictor[k], table$moderator[k])
+    if (k %in% three || pair[1] == pair[2]) return(character(0))
+    unlist(lapply(three[table$target[three] == table$target[k]], function(j) {
+      members <- c(table$predictor[j], table$moderator[j], table$second[j])
+      if (all(pair %in% members)) setdiff(members, pair)
+    }))
+  })
+}
+
 judge_moderation <- function(fit, bootstrap) {
   table <- fit$model$interactions
   if (is.null(table) || is.null(bootstrap)) return(list())
@@ -34,15 +49,9 @@ judge_moderation <- function(fit, bootstrap) {
   row <- match(path_label(table$term, table$target), paths$parameter)
   code <- ifelse(includes_zero(paths[row, ]), "unsupported", ifelse(paths$estimate[row] > 0, "positive", "negative"))
   three <- is_three_way(table)
+  covered <- lengths(three_way_partners(table)) > 0
   size <- ifelse(three, nrow(THREE_WAY_LEVELS), length(SLOPE_LEVELS))
   slopes <- split(simple_slopes(fit), rep(seq_along(size), size))
-  # Interaksi dua arah di dalam interaksi tiga arah hanya berlaku pada rata-rata
-  # konstruk ketiganya, jadi dijelaskan bersama interaksi tiga arahnya.
-  covered <- !three & vapply(seq_along(three), function(k) {
-    any(three & table$target == table$target[k] & vapply(seq_along(three), function(j) {
-      all(c(table$predictor[k], table$moderator[k]) %in% c(table$predictor[j], table$moderator[j], table$second[j]))
-    }, NA))
-  }, NA)
   text <- paste(vapply(which(!three & !covered), function(k) {
     paste0(moderation_text(table[k, ], code[k], all(slopes[[k]] < 0)), group_text(fit, table[k, ]))
   }, ""), collapse = " ")
@@ -58,7 +67,7 @@ judge_two_way <- function(text) {
 }
 
 three_way_slopes_text <- function(fit, row) {
-  paste0(three_way_levels(row), ": ", number_text(three_way_slopes(fit, row)), collapse = "; ")
+  paste(number_text(three_way_slopes(fit, row)), say("at", "pada"), three_way_levels(row), collapse = "; ")
 }
 
 # Interaksi tiga arah (F-28): apakah moderasi W berubah menurut Z, keempat
@@ -72,8 +81,8 @@ judge_three_way <- function(fit, bootstrap, row, code) {
         "Tidak cukup bukti bahwa moderasi %2$s atas %1$s -> %3$s berubah menurut %4$s. Ini bukan bukti bahwa besarnya sama di semua tingkat.",
         names[1], names[2], names[3], names[4])
   } else {
-    say("The moderation of %1$s -> %3$s by %2$s depends on %4$s. The slope of %1$s is %5$s.",
-        "Moderasi %2$s atas %1$s -> %3$s bergantung pada %4$s. Slope %1$s adalah %5$s.", names[1], names[2], names[3], names[4], three_way_slopes_text(fit, row))
+    say("The moderation of %1$s -> %3$s by %2$s depends on %4$s. The slope of %1$s is: %5$s.",
+        "Moderasi %2$s atas %1$s -> %3$s bergantung pada %4$s. Slope %1$s: %5$s.", names[1], names[2], names[3], names[4], three_way_slopes_text(fit, row))
   }
   pairs <- if (code == "unsupported") NULL else if (length(proven)) {
     say("Slopes that differ after the Holm correction: %s.", "Slope yang berbeda setelah koreksi Holm: %s.", quote_list(proven))
@@ -136,7 +145,7 @@ difference_rows <- function(bootstrap, fit, row) {
 }
 
 with_holm <- function(table) {
-  if (is.null(table$p) || !nrow(table)) return(table)
+  if (is.null(table[["p"]]) || !nrow(table)) return(table)
   family <- rep(seq_len(nrow(table) / ncol(SLOPE_PAIRS)), each = ncol(SLOPE_PAIRS))
   columns <- seq_len(match("p", names(table)))
   cbind(table[columns], p_holm = stats::ave(table$p, family, FUN = function(p) stats::p.adjust(p, "holm")), table[-columns])
@@ -207,9 +216,11 @@ interaction_sentences <- function(model, codes, numbers) {
                        "%2$s memoderasi hubungan %1$s dengan %3$s secara negatif %4$s."))
     }
   }
+  partners <- three_way_partners(table)
   sentences <- vapply(seq_along(row), function(k) {
+    at <- if (length(partners[[k]])) say("at the average of %s ", "pada rata-rata %s ", paste(partners[[k]], collapse = say(" and ", " dan "))) else ""
     suppressWarnings(sprintf(templates(is_quadratic(table)[k], is_three_way(table)[k])[[codes[row[k]]]],
-                             table$predictor[k], table$moderator[k], table$target[k], numbers[row[k]], table$second[k]))
+                             table$predictor[k], table$moderator[k], table$target[k], paste0(at, numbers[row[k]]), table$second[k]))
   }, "")
   stats::setNames(sentences, path)
 }
@@ -231,7 +242,7 @@ moderation_module <- function() {
           "Difference between two slopes, first minus second. The Holm p value corrects for the six pairs; decide from theory which pairs matter.",
           "Selisih dua slope, yang pertama dikurangi yang kedua. P value Holm mengoreksi keenam pasangan; tentukan dari teori pasangan mana yang penting."
         ),
-        columns = append(parameter_columns(), list(p_holm = column("p value (Holm)", "p")), 5)
+        columns = append(utils::modifyList(parameter_columns(), list(estimate = column(say("Difference", "Selisih")))), list(p_holm = column("p value (Holm)", "p")), 5)
       ))
     },
     data = function(result) {
