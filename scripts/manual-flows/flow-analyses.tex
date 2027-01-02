@@ -1,0 +1,38 @@
+\input{style}
+\begin{document}\begin{tikzpicture}
+\node[ujung] (a) at (4.1,1.5) {\T{Start from your research question}{Mulai dari pertanyaan penelitian Anda}};
+\node[draw=jingga,fill=krem,rounded corners=3pt,text width=62mm,minimum height=10mm,inner sep=4pt] (q0) at (0,-0.00) {\T{Through which construct does the effect travel?}{Lewat konstruk mana pengaruhnya berjalan?}};
+\node[kotak=46mm,minimum height=10mm] (j0) at (8.2,-0.00) {\textbf{\T{Mediation}{Mediasi}}\\[-1pt]{\footnotesize \T{always calculated}{selalu dihitung}}};
+\draw[garis] (q0)--(j0);
+\node[draw=jingga,fill=krem,rounded corners=3pt,text width=62mm,minimum height=10mm,inner sep=4pt] (q1) at (0,-1.35) {\T{Does the effect depend on something else?}{Apakah pengaruhnya bergantung pada hal lain?}};
+\node[kotak=46mm,minimum height=10mm] (j1) at (8.2,-1.35) {\textbf{\T{Moderation}{Moderasi}}\\[-1pt]{\footnotesize \T{click a path}{klik sebuah jalur}}};
+\draw[garis] (q1)--(j1);
+\node[draw=jingga,fill=krem,rounded corners=3pt,text width=62mm,minimum height=10mm,inner sep=4pt] (q2) at (0,-2.70) {\T{Does the effect level off or turn around?}{Apakah pengaruhnya melandai atau berbalik?}};
+\node[kotak=46mm,minimum height=10mm] (j2) at (8.2,-2.70) {\textbf{\T{Quadratic effect}{Quadratic effect}}\\[-1pt]{\footnotesize \T{click a path}{klik sebuah jalur}}};
+\draw[garis] (q2)--(j2);
+\node[draw=jingga,fill=krem,rounded corners=3pt,text width=62mm,minimum height=10mm,inner sep=4pt] (q3) at (0,-4.05) {\T{Do several constructs form one broader concept?}{Apakah beberapa konstruk membentuk satu konsep?}};
+\node[kotak=46mm,minimum height=10mm] (j3) at (8.2,-4.05) {\textbf{\T{Higher-order construct}{Higher-order construct}}\\[-1pt]{\footnotesize \T{Model step}{tahap Model}}};
+\draw[garis] (q3)--(j3);
+\node[draw=jingga,fill=krem,rounded corners=3pt,text width=62mm,minimum height=10mm,inner sep=4pt] (q4) at (0,-5.40) {\T{Do groups of respondents differ?}{Apakah kelompok respondennya berbeda?}};
+\node[kotak=46mm,minimum height=10mm] (j4) at (8.2,-5.40) {\textbf{\T{Compare groups}{Bandingkan kelompok}}\\[-1pt]{\footnotesize \T{two to five groups}{dua sampai lima kelompok}}};
+\draw[garis] (q4)--(j4);
+\node[draw=jingga,fill=krem,rounded corners=3pt,text width=62mm,minimum height=10mm,inner sep=4pt] (q5) at (0,-6.75) {\T{What should be improved first?}{Apa yang sebaiknya dibenahi lebih dulu?}};
+\node[kotak=46mm,minimum height=10mm] (j5) at (8.2,-6.75) {\textbf{\T{IPMA}{IPMA}}\\[-1pt]{\footnotesize \T{importance and performance}{importance dan performance}}};
+\draw[garis] (q5)--(j5);
+\node[draw=jingga,fill=krem,rounded corners=3pt,text width=62mm,minimum height=10mm,inner sep=4pt] (q6) at (0,-8.10) {\T{What must be present before the rest helps?}{Apa yang harus ada lebih dulu?}};
+\node[kotak=46mm,minimum height=10mm] (j6) at (8.2,-8.10) {\textbf{\T{NCA}{NCA}}\\[-1pt]{\footnotesize \T{necessary condition}{necessary condition}}};
+\draw[garis] (q6)--(j6);
+\node[draw=jingga,fill=krem,rounded corners=3pt,text width=62mm,minimum height=10mm,inner sep=4pt] (q7) at (0,-9.45) {\T{Which of two models is better?}{Mana model yang lebih baik?}};
+\node[kotak=46mm,minimum height=10mm] (j7) at (8.2,-9.45) {\textbf{\T{Compare models}{Bandingkan model}}\\[-1pt]{\footnotesize \T{BIC and CVPAT}{BIC dan CVPAT}}};
+\draw[garis] (q7)--(j7);
+\coordinate (kiri) at (-3.9,0);
+\draw[draw=abu,line width=.8pt] (a.west) -| (kiri|-q7);
+\draw[garis] (kiri|-q0)--(q0);
+\draw[garis] (kiri|-q1)--(q1);
+\draw[garis] (kiri|-q2)--(q2);
+\draw[garis] (kiri|-q3)--(q3);
+\draw[garis] (kiri|-q4)--(q4);
+\draw[garis] (kiri|-q5)--(q5);
+\draw[garis] (kiri|-q6)--(q6);
+\draw[garis] (kiri|-q7)--(q7);
+\end{tikzpicture}\end{document}

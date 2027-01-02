@@ -3,7 +3,7 @@ import { calculate, completeDiagram, presentAgain, refreshCodes } from './calcul
 import { applyCodesText, createBlank, openExample, openFile, openSuspects, renderDataView, showPanel } from './data-view.js';
 import { byId, download, element, guarded, toast } from './dom.js';
 import * as engine from './engine.js';
-import { chooseColumn, chooseGroup, renderGroups } from './groups.js';
+import { chooseAllGroups, chooseColumn, chooseGroup, chooseMore, renderGroups } from './groups.js';
 import { pngFromSvg } from './image.js';
 import { constructLabels, pathLabels } from './labels.js';
 import { currentLanguage, plural, setLanguage, t, translatePage } from './language.js';
@@ -13,6 +13,7 @@ import * as edit from './model.js';
 import { addCheckedTo, canvas, changeStructure, createFromForm, createHigher, fitCanvas, renderCanvas, renderModelView, separatePathEnds, tidy, toggleIndicators } from './model-view.js';
 import { connectMerge, installPrepare, openTool } from './prepare-view.js';
 import { announceTab, guardUnsaved, newProject, renderSaveNote, restoreLast, saveToFile, scheduleSave } from './project.js';
+import { renderRivals, saveRival } from './rivals.js';
 import { showResults } from './results.js';
 import { renderSettings } from './settings.js';
 import { installSheet } from './sheet.js';
@@ -20,7 +21,7 @@ import { answerScales, app, changesSince, model, prepared, state, undo } from '.
 import { placeToolbar } from './toolbar.js';
 import { installVariables } from './variables.js';
 
-const partText = (part) => ({ data: 'data', model: 'model', settings: t('settings', 'pengaturan'), groups: t('groups', 'kelompok') })[part];
+const partText = (part) => ({ data: 'data', model: 'model', settings: t('settings', 'pengaturan'), groups: t('groups', 'kelompok'), rivals: t('models for comparison', 'model pembanding') })[part];
 
 function render() {
   renderDataView();
@@ -28,6 +29,7 @@ function render() {
   renderSettings(state.settings, currentLanguage(), changeSettings);
   renderScaleNote();
   renderGroups();
+  renderRivals();
   refreshCodes();
   completeDiagram();
   renderGuide();
@@ -209,6 +211,9 @@ function install() {
   byId('higher-form').addEventListener('submit', guarded(createHigher));
   byId('group-column').addEventListener('change', guarded((event) => chooseColumn(event.target.value)));
   for (const side of ['first', 'second']) byId(`group-${side}`).addEventListener('change', guarded((event) => chooseGroup(side, event.target.value)));
+  byId('group-more-list').addEventListener('change', guarded(() => chooseMore([...document.querySelectorAll('#group-more-list input:checked')].map((box) => box.value))));
+  byId('group-all').addEventListener('click', guarded(chooseAllGroups));
+  onClick('save-rival', saveRival);
   installData();
   fillLabelOptions();
   for (const [id, key] of LABEL_SELECTS) byId(id).addEventListener('change', (event) => { state[key] = event.target.value; renderCanvas(); });

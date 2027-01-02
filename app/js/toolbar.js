@@ -4,7 +4,7 @@ import { byId, element, guarded, toast } from './dom.js';
 import { currentLanguage, plural, t } from './language.js';
 import { can } from './methods/registry.js';
 import * as edit from './model.js';
-import { app, changeModel, label, model, prepared, state, undoAction } from './state.js';
+import { app, changeModel, commit, label, model, prepared, state, undoAction } from './state.js';
 
 // Diisi model-view.js, supaya kedua berkas tidak saling mengimpor.
 let canvas;
@@ -34,15 +34,16 @@ function toolbarContent(selection, construct) {
   const remove = button(selection.type === 'indicator' ? t('Remove from construct', 'Lepas dari konstruk') : t('Remove', 'Hapus'), () => removeTarget(selection));
   if (selection.type === 'path') {
     const reverse = () => {
-      const before = model().interactions.length;
+      const before = model().interactions;
       changeStructure(edit.reversePath(model(), selection.from, selection.to));
       state.selection = { type: 'path', from: selection.to, to: selection.from };
       app.render();
-      if (model().interactions.length < before) toast(t('The interaction on this path was removed.', 'Interaksi pada jalur ini dihapus.'), { action: undoAction });
+      const gone = edit.lostInteractions(before, model());
+      if (gone.length) toast(t(`Also removed: ${gone.join(', ')}.`, `Ikut dihapus: ${gone.join(', ')}.`), { action: undoAction });
     };
     return [button(t('Reverse', 'Balik arah'), reverse), remove, ...(can(state.settings.method, 'interactions') ? [interactionChoices(selection)] : [])];
   }
-  if (selection.type === 'interaction') return [element('span', {}, `${edit.termName(model(), construct)} → ${construct[2]}`), remove];
+  if (selection.type === 'interaction') return [element('span', {}, `${edit.termName(model(), construct)} → ${construct[2]}`), remove, secondChoices(construct)];
   if (selection.type === 'indicator') return [element('span', {}, selection.name), remove];
   const input = element('input', { value: construct.name, maxLength: 60, 'aria-label': t('Construct name', 'Nama konstruk') });
   const rename = guarded(async () => {
@@ -51,7 +52,8 @@ function toolbarContent(selection, construct) {
     try {
       const next = edit.renameConstruct(model(), construct.name, input.value);
       if (sameTarget(state.selection, selection)) state.selection = { type: 'construct', name: input.value.trim() };
-      changeModel(next);
+      // Pembanding menyimpan konstruk yang sama, jadi namanya ikut berganti.
+      commit({ model: next, rivals: edit.renameInRivals(state.project.rivals, construct.name, input.value) });
     } catch (error) { input.value = construct.name; throw error; }
   });
   input.addEventListener('change', () => { pendingRename = rename(); });
@@ -101,6 +103,21 @@ function interactionChoices({ from, to }) {
   };
   return element('details', { hidden: !options.length }, element('summary', {}, t('Add moderation or quadratic effect', 'Tambah moderasi atau quadratic effect')),
     element('ul', { className: 'plain' }, ...options.map((name) => element('li', {}, element('button', { type: 'button', onclick: guarded(() => add(name)) }, text(name))))));
+}
+
+/** Moderator kedua untuk interaksi dua arah terpilih (interaksi tiga arah). */
+function secondChoices(interaction) {
+  const options = edit.secondModerators(model(), interaction);
+  const add = (second) => {
+    const before = model();
+    const next = edit.addThreeWay(before, ...interaction, second);
+    const added = next.paths.length - before.paths.length + next.interactions.length - before.interactions.length - 1;
+    state.selection = { type: 'interaction', name: edit.interactionKey([...interaction, second]) };
+    changeStructure(next);
+    if (added) toast(t(`${plural(added, 'path or two-way interaction', 'paths and two-way interactions')} added too, because a three-way interaction needs them.`, `${added} jalur atau interaksi dua arah ikut ditambahkan karena diperlukan untuk interaksi tiga arah.`), { action: undoAction });
+  };
+  return element('details', { hidden: !options.length }, element('summary', {}, t('Add a second moderator (three-way interaction)', 'Tambah moderator kedua (interaksi tiga arah)')),
+    element('ul', { className: 'plain' }, ...options.map((name) => element('li', {}, element('button', { type: 'button', onclick: guarded(() => add(name)) }, t(`Also moderated by ${name}`, `Dimoderasi juga oleh ${name}`))))));
 }
 
 export function placeToolbar() {

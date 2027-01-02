@@ -9,7 +9,7 @@ import { slopeChart, slopeNote } from './slopes.js';
 
 const statusText = (status) => ({ bad: t('Fix', 'Perbaiki'), warn: t('Review', 'Tinjau'), ok: t('Good', 'Memadai'), info: t('Note', 'Catatan') })[status];
 const stageText = (stage) => ({
-  solution: t('Solution', 'Solusi'), measurement: t('Measurement model', 'Model pengukuran'), structural: t('Structural model', 'Model struktural'), groups: t('Comparison of groups', 'Perbandingan kelompok'), limits: t('Limits of the conclusions', 'Batas kesimpulan'),
+  solution: t('Solution', 'Solusi'), measurement: t('Measurement model', 'Model pengukuran'), structural: t('Structural model', 'Model struktural'), groups: t('Comparison of groups', 'Perbandingan kelompok'), models: t('Comparison of models', 'Perbandingan model'), limits: t('Limits of the conclusions', 'Batas kesimpulan'),
 })[stage];
 export { stageText };
 
@@ -39,7 +39,7 @@ export function tableElement(table) {
     if (flag) cell.append(element('span', { className: 'flag' }, ` (${statusText(flag).toLowerCase()})`));
     return cell;
   })));
-  return element('div', { className: 'table-wrap', tabIndex: 0, role: 'region', 'aria-label': table.title },
+  return element('div', { className: table.key.startsWith('group_') && body.length > 20 ? 'table-wrap long' : 'table-wrap', tabIndex: 0, role: 'region', 'aria-label': table.title },
     element('table', { className: wordy ? 'wordy' : '' }, element('thead', {}, element('tr', {}, ...head)), element('tbody', {}, ...body)));
 }
 
@@ -61,7 +61,7 @@ export const toCsv = (table, separator) => csvText([asList(table.labels), ...tab
 /** Tahap yang punya temuan atau tabel, dengan batas kesimpulan di akhir. */
 export function stagesOf({ findings, tables }) {
   const present = new Set([...findings, ...tables].map((part) => part.stage));
-  return ['solution', 'measurement', 'structural', 'groups', 'limits'].filter((stage) => present.has(stage));
+  return ['solution', 'measurement', 'structural', 'groups', 'models', 'limits'].filter((stage) => present.has(stage));
 }
 
 export const dashedNote = (result) => (result.answers.some((a) => a.code === 'unsupported')
@@ -121,12 +121,20 @@ export function methodLines(output) {
   const { settings, version, groups, preparation } = output;
   const lines = [...preparation, ...methodOf(settings.method).lines(output)];
   if (groups?.name) {
-    const [a, b] = groups.labels.map((name, k) => `${name} (n = ${groups.size[k]})`);
-    lines.push(t(`Groups compared by ${groups.name}: ${a} and ${b}. All other results use the whole sample.`, `Kelompok dibandingkan menurut ${groups.name}: ${a} dan ${b}. Hasil lainnya memakai seluruh sampel.`));
+    const names = groups.labels.map((name, k) => `${name} (n = ${groups.size[k]})`);
+    const last = names.pop();
+    lines.push(t(`Groups compared by ${groups.name}: ${names.join(', ')} and ${last}. All other results use the whole sample.`, `Kelompok dibandingkan menurut ${groups.name}: ${names.join(', ')} dan ${last}. Hasil lainnya memakai seluruh sampel.`));
     if (groups.tested) {
       lines.push(t(`MICOM and path differences tested with ${formatCount(groups.samples)} permutations; bootstrap MGA follows Henseler et al. (2009).`,
         `MICOM dan selisih jalur diuji dengan ${formatCount(groups.samples)} permutasi; bootstrap MGA mengikuti Henseler dkk. (2009).`));
+      if (names.length > 1) lines.push(t('Each path is first tested across all groups at once; the pairs of groups are then tested with the Holm correction per path.', 'Setiap jalur lebih dahulu diuji di semua kelompok sekaligus; pasangan kelompok lalu diuji dengan koreksi Holm per jalur.'));
     }
+  }
+  const others = asList(output.models);
+  if (others.length) {
+    const bic = settings.consistent ? ['', ''] : ['BIC for every shared target construct (Sharma et al., 2021), and ', 'BIC untuk setiap konstruk tujuan yang sama (Sharma dkk., 2021), dan '];
+    lines.push(t(`This model was compared with ${others.join(', ')}, using the same data and settings: ${bic[0]}CVPAT with 10 repetitions of 10-fold cross-validation (Liengaard et al., 2021), predicting from exogenous constructs and, when there are mediators, also from direct predictors.`,
+      `Model ini dibandingkan dengan ${others.join(', ')} memakai data dan pengaturan yang sama: ${bic[1]}CVPAT dengan 10 ulangan 10-fold cross-validation (Liengaard dkk., 2021), dengan prediksi dari konstruk eksogen dan, bila ada mediator, juga dari prediktor langsung.`));
   }
   lines.push(t(`Computed with SimpulSEM ${version}. This engine is tested against the R packages cSEM and seminr; the R script you can download repeats that check on your own data.`,
     `Dihitung dengan SimpulSEM ${version}. Engine ini diuji terhadap package R cSEM dan seminr; R script yang dapat di-download mengulang pemeriksaan itu pada data Anda.`));
@@ -145,7 +153,9 @@ const reportTitle = ({ settings }) => t(`${methodOf(settings.method).title} repo
 export function reportHtml(result, diagram) {
   const page = document.implementation.createHTMLDocument(reportTitle(result));
   page.documentElement.lang = currentLanguage();
-  page.head.append(element('meta', { charset: 'utf-8' }), element('style', {}, REPORT_STYLE));
+  const policy = element('meta', { content: "default-src 'none'; style-src 'unsafe-inline'; img-src data:" });
+  policy.httpEquiv = 'Content-Security-Policy'; // laporan tidak memerlukan skrip maupun internet
+  page.head.append(element('meta', { charset: 'utf-8' }), policy, element('style', {}, REPORT_STYLE));
   const picture = element('div');
   picture.innerHTML = diagram; // SVG buatan kanvas sendiri; semua teksnya sudah diloloskan
   const heading = (tag, text) => element(tag, {}, text);

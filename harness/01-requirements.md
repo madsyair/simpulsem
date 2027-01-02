@@ -45,10 +45,16 @@ Pengguna: mahasiswa dan dosen yang belum tentu bisa R. Tujuan: pengganti SmartPL
 | FR-039 | Gaussian copula untuk setiap jalur yang memenuhi syarat (F-22) | AC-FR-039.1 koefisien asli tidak berubah; AC-FR-039.2 jalur yang dilewati disebut beserta sebabnya |
 | FR-040 | Redundancy analysis dari pertanyaan global (F-23) | AC-FR-040.1 sama dengan `lm()` dan cSEM |
 | FR-041 | CVPAT terhadap dua pembanding, dan antara dua model di R (F-24) | AC-FR-041.1 sama dengan `t.test()` berpasangan |
+| FR-042 | Index of moderated mediation dan efek bersyarat (F-25) | AC-FR-042.1 sama dengan contoh terbit; rute tanpa satu index dijelaskan |
+| FR-043 | Membandingkan model dengan BIC dan Akaike weight (F-26) | AC-FR-043.1 sama dengan angka terbit; model yang tidak sebanding ditolak dengan alasan |
+| FR-044 | Tiga sampai lima kelompok (F-27) | AC-FR-044.1 p permutation setiap pasangan sama dengan perbandingan dua kelompok; taraf uji menyeluruh diperiksa dengan simulasi |
+| FR-045 | Interaksi tiga arah (F-28) | AC-FR-045.1 sama dengan `lm()` atas skor dan implementasi pembanding; suku orde rendah selalu ada |
+| FR-046 | PLSc untuk interaksi dan higher-order construct (F-29) | AC-FR-046.1 memulihkan nilai populasi; galat tipe I 3 sampai 7% |
+| FR-047 | CVPAT antara model di aplikasi (F-24) | AC-FR-047.1 sama dengan `compare_predictions()`; kedua cara memprediksi ditampilkan bila ada mediator |
 | NFR-004 | Kolom identitas tidak ikut ke laporan, skrip, dan data yang dibagikan | AC-NFR-004.1 diuji pada paket unduhan |
 | NFR-005 | Tabel dapat dipakai dengan papan ketik | AC-NFR-005.1 diuji di browser |
 | NFR-001 | Bootstrap 5.000 model 8 konstruk < 60 detik | AC-NFR-001.1 diukur |
 | NFR-002 | Data tidak keluar dari perangkat pengguna | AC-NFR-002.1 kebijakan CSP dan uji luring |
 | NFR-003 | Beban server tidak bertambah dengan banyaknya analisis | AC-NFR-003.1 server hanya membagikan berkas statis |
 
-Di luar cakupan v0.5: PLSc untuk interaksi dan higher-order construct, interaksi tiga arah, membandingkan tiga kelompok atau lebih sekaligus, membandingkan dua model dengan CVPAT di aplikasi, FIMIX/POS, CTA, GSCA, CB-SEM, login pengguna.
+Di luar cakupan 0.5.2: FIMIX/POS, CTA, GSCA, CB-SEM, login pengguna.

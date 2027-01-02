@@ -26,7 +26,7 @@ interpret_pls(
 \value{
 Daftar temuan berisi \code{status} (\code{"ok"}, \code{"warn"}, \code{"bad"}, atau
 \code{"info"}), \code{title}, \code{text}, \code{table} (tabel yang terkait), dan \code{stage}
-(\code{"solution"}, \code{"measurement"}, \code{"structural"}, \code{"groups"}, atau \code{"limits"}).
+(\code{"solution"}, \code{"measurement"}, \code{"structural"}, \code{"models"}, \code{"groups"}, atau \code{"limits"}).
 }
 \description{
 Penilaian mengikuti urutan baku: sah tidaknya solusi, model pengukuran,

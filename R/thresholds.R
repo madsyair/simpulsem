@@ -33,9 +33,18 @@ FLIP_SHARE <- 0.05
 # dari dua pertiga varians, tetapi masih lolos uji MICOM.
 WEAK_COMPOSITION <- 0.8
 CVPAT_ALPHA <- 0.05
+# Selisih BIC di bawah 2 tidak cukup untuk membedakan dua model (Raftery, 1995).
+BIC_CLOSE <- 2
 RECOMMENDED_SAMPLES <- 5000
 POWER <- 0.8
 # Pedoman effect size khusus interaksi (Kenny, 2018), yang lazimnya jauh lebih kecil.
+# Uji interaksi 5% dua sisi dengan power 80% memerlukan f2 sekitar THREE_WAY_POWER / (n - 8);
+# 8 adalah banyaknya koefisien persamaan tiga arah (A-28).
+THREE_WAY_POWER <- 7.85
+# Ambang sendiri: sudut (W, Z) hampir kosong bila kurang dari 2% responden berada
+# lebih dari 0,5 SD dari rata-rata ke arah sudut itu pada kedua moderatornya.
+THREE_WAY_CORNER <- 0.02
+THREE_WAY_NEAR <- 0.5
 F2_INTERACTION <- c(small = 0.005, medium = 0.01, large = 0.025)
 
 # Status satu nilai: "" (tidak perlu ditinjau), "warn", atau "bad". Kalimat

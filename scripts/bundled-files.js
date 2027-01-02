@@ -7,7 +7,9 @@
   const local = (url) => new URL(url, self.location.href).origin === self.location.origin || /^(blob|data):/.test(url);
   const nativeFetch = self.fetch;
   self.fetch = (request, ...rest) => (local(request.url ?? String(request)) ? nativeFetch(request, ...rest) : Promise.reject(new TypeError('Alamat luar diblokir')));
-  self.WebSocket = undefined;
+  for (const name of ['WebSocket', 'WebSocketStream', 'WebTransport', 'EventSource']) self[name] = undefined;
+  const nativeImport = self.importScripts?.bind(self);
+  if (nativeImport) self.importScripts = (...urls) => { if (!urls.every((url) => local(String(url)))) throw new TypeError('Alamat luar diblokir'); return nativeImport(...urls); };
   const Native = self.XMLHttpRequest;
   self.XMLHttpRequest = class extends Native {
     open(method, url, ...rest) {

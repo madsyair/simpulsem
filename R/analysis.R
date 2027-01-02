@@ -13,6 +13,8 @@
 #'   (sasaran 0 sampai 100 untuk combined importance-performance map), dan
 #'   `copula` (`TRUE` untuk memeriksa endogenitas dengan Gaussian copula).
 #' @param cores Banyaknya inti prosesor untuk bootstrap.
+#' @param rivals Daftar bernama berisi [pls_model()] lain untuk dibandingkan
+#'   dengan `model`, seperti pada [compare_models()], atau `NULL`.
 #' @param group Kelompok yang dibandingkan, seperti pada [compare_groups()],
 #'   atau `NULL`.
 #' @return `list` berisi `tables`, `statuses` (tanda per sel), `findings`, `answers`, `sentences`,
@@ -22,27 +24,20 @@
 #' hasil <- run_analysis(contoh$data, contoh$model, list(bootstrap = 100))
 #' hasil$tables$r2
 #' @export
-run_analysis <- function(data, model, settings = list(), cores = 1, group = NULL) {
+run_analysis <- function(data, model, settings = list(), cores = 1, group = NULL, rivals = NULL) {
   settings <- complete_settings(settings)
   fit <- estimate_model(data, model, settings)
   usable <- is_usable(fit)
   bootstrap <- if (usable && settings$bootstrap > 0) {
     try_user(bootstrap_pls(fit, settings$bootstrap, settings$level, settings$seed, cores))
   }
-  groups <- if (!is.null(group)) try_groups(function() compare_groups(data, model, group, settings, cores))
-  analysis_result(fit, settings, bootstrap, groups = groups, extras = run_extras(fit, settings, cores))
-}
-
-# Kelompok yang tidak dapat dihitung menjadi temuan; analisis utamanya tetap berguna.
-# Pesannya dibuat dalam kedua bahasa supaya ikut berganti bersama layar.
-try_groups <- function(run) {
-  message_in <- function(language) {
-    before <- current_language()
-    on.exit(set_language(before))
-    set_language(language)
-    tryCatch(run(), simpulsem_user_error = conditionMessage)
-  }
-  tryCatch(run(), simpulsem_user_error = function(e) list(failed = list(en = message_in("en"), id = message_in("id"))))
+  groups <- if (!is.null(group)) in_both_languages(function() compare_groups(data, model, group, settings, cores))
+  prediction <- try_prediction(fit, settings$seed)
+  rivals <- if (usable) rival_fits(data, rivals, settings)
+  jobs <- rival_jobs(fit, rivals)
+  draws <- run_parallel(seq_len(NROW(jobs)), function(k) rival_chunk(jobs[k, ], fit, rivals, settings$seed), cores)
+  extras <- c(run_extras(fit, settings, cores), list(rivals = rival_summary(fit, rivals, jobs, draws, prediction)))
+  analysis_result(fit, settings, bootstrap, prediction, groups, extras)
 }
 
 # Fold kecil pada PLSc dapat gagal; hasil lain tetap berguna tanpa PLSpredict.
@@ -70,4 +65,4 @@ analysis_result <- function(fit, settings, bootstrap = NULL, prediction = try_pr
   )
 }
 
-ENGINE_VERSION <- "0.5.1"
+ENGINE_VERSION <- "0.5.3"

@@ -16,7 +16,9 @@ redundancy analysis.}
 
 \item{interactions}{Daftar vektor \code{c(prediktor, moderator, tujuan)} untuk
 moderasi, atau \code{c(X, X, tujuan)} untuk quadratic effect. Prediktor dan
-moderator masing-masing harus punya jalur ke tujuan.}
+moderator masing-masing harus punya jalur ke tujuan. Interaksi tiga arah
+ditulis \code{c(prediktor, moderator, tujuan, moderator_kedua)} dan memerlukan
+ketiga interaksi dua arahnya.}
 }
 \value{
 Objek kelas \code{pls_model}.

@@ -2,7 +2,7 @@ name: Rilis desktop
 on:
   push: { tags: ["v*"] }
   workflow_dispatch: # membangun dan menguji tanpa merilis
-permissions: { contents: write }
+permissions: { contents: read }
 jobs:
   kemas:
     strategy:
@@ -16,10 +16,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     defaults: { run: { shell: bash } }
-    env: { NAMA: "SimpulSEM-${{ matrix.platform }}-${{ matrix.arch }}", GH_TOKEN: "${{ github.token }}" }
+    env: { NAMA: "SimpulSEM-${{ matrix.platform }}-${{ matrix.arch }}" }
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with: { node-version: 22 }
       - if: github.ref_type == 'tag'
         run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
@@ -38,9 +39,18 @@ jobs:
         run: cd dist-desktop && ditto -c -k --keepParent "$NAMA" "$NAMA.zip"
       - if: runner.os == 'Linux'
         run: cd dist-desktop && zip -qry "$NAMA.zip" "$NAMA"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: "${{ env.NAMA }}", path: "dist-desktop/${{ env.NAMA }}.zip", retention-days: 7 }
-      - if: github.ref_type == 'tag'
-        run: gh release create "$GITHUB_REF_NAME" --generate-notes || true
-      - if: github.ref_type == 'tag'
-        run: gh release upload "$GITHUB_REF_NAME" "dist-desktop/$NAMA.zip" --clobber
+  # Hanya pekerjaan ini, yang tidak menjalankan kode npm, boleh menulis rilis; jalan bila semua platform lulus.
+  rilis:
+    if: github.ref_type == 'tag'
+    needs: kemas
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { path: zip, merge-multiple: true }
+      - run: cd zip && sha256sum SimpulSEM-*.zip | tee SHA256SUMS.txt
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes || gh release view "$GITHUB_REF_NAME"
+      - run: gh release upload "$GITHUB_REF_NAME" zip/SimpulSEM-*.zip zip/SHA256SUMS.txt --clobber

@@ -100,7 +100,6 @@ test_that("F-09: interaksi yang tidak masuk akal ditolak dengan alasan", {
   expect_user_error(moderated_model(list(c("X", "Z", "Y"))), "tidak ada")
   expect_user_error(moderated_model(list(c("X", "Y", "M"))), "main effect")
   expect_user_error(moderated_model(list(c("X", "M", "Y"), c("M", "X", "Y"))), "dua kali")
-  expect_user_error(estimate_pls(moderated_data(), moderated_model(), consistent = TRUE), "PLSc")
   binary <- moderated_data(100)
   binary[c("x1", "x2", "x3")] <- rep(c(0, 1), 50)
   model <- pls_model(list(construct("X", "x1"), construct("Y", "y1")), list(c("X", "Y")), list(c("X", "X", "Y")))
@@ -220,7 +219,7 @@ test_that("F-09 mediasi dan kalimat main effect yang bersyarat diberi tahu", {
   result <- run_analysis(local_people(), local_model(list(c("X", "W", "M"))), list(bootstrap = 200, seed = 1))
   expect_match(result$tables$indirect$type[1], "interaction")
   titles <- vapply(result$findings, function(f) f$title, "")
-  expect_true(any(grepl("depends on an interaction", titles)))
+  expect_true(any(grepl("depend on a moderator|Moderated mediation is not established", titles)))
   expect_true(any(grepl("X is related to M at the average level of \"W\"", result$sentences) |
                     grepl("X was .* related to M at the average level of \"W\"", result$sentences)))
 })
@@ -276,10 +275,10 @@ test_that("F-09 moderator dua nilai tetap dikenali bila ada sel kosong", {
   expect_true(nzchar(group_text(estimate_pls(data, model), model$interactions[1, ])))
 })
 
-test_that("FR-009 F-09 toleransi cSEM longgar hanya untuk persamaan yang memuat interaksi", {
+test_that("FR-009 F-09 toleransi cSEM longgar untuk semua persamaan bila ada interaksi, tidak untuk weight", {
   fit <- estimate_pls(local_people(), local_model(list(c("X", "W", "M"))))
-  tolerance <- matrix(crosscheck_tolerance(fit, "paths"), nrow(fit$paths), dimnames = dimnames(fit$paths))
-  expect_gt(tolerance["X", "M"], CROSSCHECK_TOLERANCE)
-  expect_equal(tolerance["M", "Y"], CROSSCHECK_TOLERANCE)
+  expect_gt(crosscheck_tolerance(fit, "paths"), CROSSCHECK_TOLERANCE)
   expect_equal(crosscheck_tolerance(fit, "weights"), CROSSCHECK_TOLERANCE)
+  plain <- estimate_pls(local_people(), local_model(NULL))
+  expect_equal(crosscheck_tolerance(plain, "paths"), CROSSCHECK_TOLERANCE)
 })

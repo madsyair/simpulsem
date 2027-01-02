@@ -38,3 +38,8 @@ expect_user_error <- function(code, pattern) {
 
 # Hasil PLS yang hanya membawa model dan pengaturannya, untuk predict_fold().
 like <- function(model, settings) structure(list(model = model, settings = settings), class = "pls_fit")
+
+# Angka terbit dibulatkan, jadi toleransinya setengah satuan angka terakhir.
+expect_published <- function(actual, published, digits = 3) {
+  expect_lte(max(abs(unname(actual) - published)), 0.5 * 10^-digits + 1e-9)
+}

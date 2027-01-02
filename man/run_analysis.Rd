@@ -4,7 +4,14 @@
 \alias{run_analysis}
 \title{Menjalankan seluruh analisis}
 \usage{
-run_analysis(data, model, settings = list(), cores = 1, group = NULL)
+run_analysis(
+  data,
+  model,
+  settings = list(),
+  cores = 1,
+  group = NULL,
+  rivals = NULL
+)
 }
 \arguments{
 \item{data}{\code{data.frame} indikator.}
@@ -23,6 +30,9 @@ memakai batas setiap indikator dari \code{scales}, misalnya \code{list(q1 = c(1,
 
 \item{group}{Kelompok yang dibandingkan, seperti pada \code{\link[=compare_groups]{compare_groups()}},
 atau \code{NULL}.}
+
+\item{rivals}{Daftar bernama berisi \code{\link[=pls_model]{pls_model()}} lain untuk dibandingkan
+dengan \code{model}, seperti pada \code{\link[=compare_models]{compare_models()}}, atau \code{NULL}.}
 }
 \value{
 \code{list} berisi \code{tables}, \code{statuses} (tanda per sel), \code{findings}, \code{answers}, \code{sentences},

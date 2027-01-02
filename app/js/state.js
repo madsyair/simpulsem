@@ -4,19 +4,20 @@ import { derive } from './dataset.js';
 import { enteredColumns } from './prepare/replay.js';
 import { byId, clearError } from './dom.js';
 import * as edit from './model.js';
-import { defaultSettings } from './methods/registry.js';
+import { defaultSettings, methodOf } from './methods/registry.js';
 
 const UNDO_LIMIT = 100;
-const FOCUS_AREAS = '#toolbar, #path-list, #construct-form, #higher-form';
+const FOCUS_AREAS = '#toolbar, #path-list, #construct-form, #higher-form, #rival-list, #group-more';
 
 /** Diisi main.js: menggambar ulang, pindah tahap, menandai perubahan yang perlu disimpan, dan membatalkan mode Hubungkan. */
 export const app = { render: () => {}, renderGuide: () => {}, setGuide: () => {}, showView: () => {}, changed: () => {}, cancel: () => {} };
 
 // dataset: isi asli file dan langkah persiapannya (dataset.js); codes: kode
 // missing value untuk semua kolom; import: catatan pembacaan file;
-// comparison: { column, first, second } atau null; manual: pengguna sudah menata sendiri letak konstruk.
+// comparison: { column, first, second } atau null; rivals: [{ name, model }],
+// model pembanding (rivals.js); manual: pengguna sudah menata sendiri letak konstruk.
 export const blankImport = () => ({ ignored: [], suspects: [], open: [], thousands: [] });
-export const blankProject = () => ({ dataset: null, codes: '', keptCodes: [], import: blankImport(), model: edit.emptyModel(), comparison: null, manual: false });
+export const blankProject = () => ({ dataset: null, codes: '', keptCodes: [], import: blankImport(), model: edit.emptyModel(), comparison: null, rivals: [], manual: false });
 export const state = {
   project: blankProject(), settings: defaultSettings(), view: 'data', selection: null, highlight: null, undo: [],
   snapshot: null, running: null, checked: new Set(), pathLabel: 'estimate', constructLabel: 'r2', unsaved: false,
@@ -78,8 +79,9 @@ export function commit(changes, before = state.project) {
 function keepFocus(held, area) {
   if (held.isConnected && held.offsetParent) return;
   const usable = (id) => [...byId(id).querySelectorAll('button, input, select')].filter((node) => node.offsetParent && !node.disabled);
-  const fallback = area === 'path-list' ? usable('path-form') : usable('construct-form');
-  const next = usable(area).find((node) => node.textContent === held.textContent) ?? usable(area)[0] ?? fallback[0];
+  const fallback = { 'path-list': () => usable('path-form'), 'rival-list': () => [byId('save-rival')] }[area]?.() ?? usable('construct-form');
+  const same = held.type === 'checkbox' && usable(area).find((node) => node.type === 'checkbox' && node.value === held.value);
+  const next = (same || usable(area).find((node) => node.textContent === held.textContent)) ?? usable(area)[0] ?? fallback[0];
   next?.focus();
 }
 
@@ -111,14 +113,21 @@ function mark(values = []) {
   }
   return marks.get(values);
 }
+const shape = (one) => JSON.stringify(edit.structure(one));
+export const isOnCanvas = (rival) => shape(rival.model) === shape(model());
+export const rivalProblem = (rival) => edit.problem(rival.model, methodOf(state.settings.method));
+/** Pembanding yang benar-benar dihitung: lengkap, dan berbeda dari model di kanvas. */
+export const rivalsToCompare = () => state.project.rivals.filter((rival) => !isOnCanvas(rival) && !rivalProblem(rival)).map(({ name, model: other }) => ({ name, model: edit.structure(other) }));
 export function signature() {
   const { raw, categories } = prepared();
   const { comparison } = state.project;
+  const rivals = rivalsToCompare();
   return {
     data: [...edit.usedColumns(model())].map((name) => mark(raw[name])).join(' '),
     model: JSON.stringify(edit.structure(model())),
     settings: JSON.stringify([state.settings, answerScales()]),
     groups: comparison ? JSON.stringify([comparison, prepared().table.columns.find((c) => c.name === comparison.column)?.values ?? []]) + mark(raw[comparison.column] ?? categories[comparison.column]) : '',
+    rivals: rivals.length ? JSON.stringify(rivals) + rivals.flatMap((rival) => [...edit.usedColumns(rival.model)]).map((name) => mark(raw[name])).join(' ') : '',
   };
 }
 

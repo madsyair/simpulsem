@@ -1,0 +1,7 @@
+# Action dipin ke SHA; Dependabot mengusulkan pembaruannya sebulan sekali.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ["*"] } }

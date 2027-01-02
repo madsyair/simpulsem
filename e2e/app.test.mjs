@@ -156,6 +156,14 @@ test('hasil contoh sama dengan R, tampil lengkap, dan laporannya memuat gambar',
   const [, width] = /<svg[^>]* width="([\d.]+)"/.exec(report);
   assert.ok(Number(width) > 300, `lebar gambar ${width}`);
   assert.match(report, /Bootstrapping with 500 samples/);
+  // Laporan yang dibuka dari file pun tidak boleh menjalankan skrip, dan gambarnya tetap berwarna.
+  const opened = await page.context().newPage();
+  const blocked = [];
+  opened.on('console', (message) => blocked.push(message.text()));
+  await opened.setContent(report.replace('</body>', '<script>document.title = "jalan"</script></body>'));
+  assert.notEqual(await opened.title(), 'jalan');
+  assert.equal(blocked.filter((line) => !/script/i.test(line)).length, 0, blocked.join('; '));
+  await opened.close();
   assert.match(await saved(() => page.click('text=Download all tables')), /From,To,Coefficient[\s\S]*,0\.41383/);
   assert.match(await savedScript(), /crosscheck_csem/);
   await page.click('#table-paths >> text=Copy table');
@@ -307,7 +315,7 @@ test('tombol yang hilang memindahkan fokus, dan Esc membatalkan seretan indikato
   await page.mouse.up();
   assert.equal(await page.locator('.ghost').count(), 0);
   await page.click('#about');
-  assert.match(await page.textContent('#about-dialog'), /Version 0\.5\.1/);
+  assert.match(await page.textContent('#about-dialog'), new RegExp(`Version ${JSON.parse(readFileSync('package.json', 'utf8')).version}`));
   await shot('8-tentang');
   await page.click('#about-close');
 });
@@ -490,6 +498,59 @@ test('NCA, cIPMA, Gaussian copula, dan redundancy analysis: dipilih, dihitung, d
   await page.keyboard.press('Escape');
 });
 
+test('model pembanding: disimpan, dibandingkan, dibuka lagi, mengikuti data, dan tersimpan di project', async () => {
+  await page.click('nav [data-view=data]');
+  await page.click('#new-project');
+  await page.click('#load-example');
+  await page.waitForSelector('.construct[data-name=Loyalty]');
+  await page.selectOption('#bootstrap', '0');
+  await page.click('#save-rival');
+  assert.match(await page.textContent('#toast'), /Saved as "Model 1"/);
+  assert.match(await page.textContent('#rival-list'), /nothing to compare yet/);
+  await page.click('#save-rival');
+  assert.match(await page.textContent('#toast'), /already saved as "Model 1"/);
+  // Model di kanvas diberi satu jalur lagi; yang tersimpan tidak ikut berubah.
+  await page.selectOption('#path-from', 'Quality');
+  await page.selectOption('#path-to', 'Loyalty');
+  await page.click('#path-form button');
+  assert.doesNotMatch(await page.textContent('#rival-list'), /nothing to compare/);
+  await page.fill('#rival-list input', 'Tanpa jalur langsung');
+  await page.press('#rival-list input', 'Enter');
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+  await page.click('#guide-action');
+  const text = await page.textContent('#stage-models');
+  assert.match(text, /Which model fits with the fewest predictors \(BIC\)/);
+  assert.match(text, /Which model predicts new respondents better \(CVPAT\)/);
+  assert.match(await page.textContent('#table-bic'), /Loyalty.*Tanpa jalur langsung/);
+  assert.match(await page.textContent('#method'), /compared with Tanpa jalur langsung/);
+  await page.locator('#table-bic').scrollIntoViewIfNeeded();
+  await shot('31-model');
+  const files = await savedZip(() => page.click('text=Download R and Quarto'));
+  assert.match(files['analysis.R'], /rivals\[\["Tanpa jalur langsung"\]\] <- pls_model\(/);
+  assert.match(files['report.qmd'], /report_section\(result, "models"\)/);
+  // Membuka pembanding menyimpan model di kanvas lebih dahulu, jadi tidak ada yang hilang.
+  await page.click('nav [data-view=model]');
+  await page.click('#rival-list button:has-text("Open")');
+  assert.match(await page.textContent('#toast'), /previous model was saved as "Model 2"/);
+  assert.equal(await page.locator('#path-list li').count(), 3);
+  assert.equal(await page.locator('#rival-list li').count(), 2);
+  assert.match(await guide(), /Something changed/);
+  await page.click('#undo');
+  assert.equal(await page.locator('#path-list li').count(), 4);
+  assert.equal(await page.locator('#rival-list li').count(), 1);
+  const project = JSON.parse((await savedZip(() => page.click('#save-project')))['project.json']);
+  assert.deepEqual(project.rivals.map(({ name, model }) => [name, model.paths.length]), [['Tanpa jalur langsung', 3]]);
+  // File lama tanpa pembanding, dan isi yang rusak, tetap terbuka.
+  const old = await savedOld();
+  await openProject({ ...old, rivals: undefined });
+  assert.equal(await page.locator('#rival-list li').count(), 0);
+  await openProject({ ...old, rivals: [null, { name: 'Rusak', model: { constructs: 'x' } }, old.rivals[0], old.rivals[0]] });
+  assert.deepEqual(await page.locator('#rival-list input').evaluateAll((inputs) => inputs.map((input) => input.value)), ['Tanpa jalur langsung']);
+  await page.click('#rival-list button:has-text("Remove")');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'save-rival');
+});
+
 test('kelompok yang hilang dapat dipilih ulang, dan kolom angka bisa menjadi kelompok', async () => {
   const raw = { ...survey(), Kelas: Array.from({ length: 300 }, (_, k) => 1 + (k % 3)) };
   const project = { format: 3, raw, codes: '', categories: { constructor: ['x'], Sama: Array(300).fill('a') }, comparison: { column: 'Kelas', first: '2', second: '3' }, settings: { scheme: 'path', consistent: false, missing: 'mean', bootstrap: 0, level: 0.95, seed: 1, ipma: 'none' },
@@ -509,6 +570,98 @@ test('kelompok yang hilang dapat dipilih ulang, dan kolom angka bisa menjadi kel
   const text = await page.textContent('#view-results');
   assert.match(text, /The differences have not been tested/);
   assert.doesNotMatch(text, /tested with .* permutations/);
+});
+
+test('tiga kelompok: dipilih sebagian atau semua, diuji sekaligus, lalu per pasangan', async () => {
+  const practice = path.join(import.meta.dirname, '../app/manual/survey.csv');
+  await page.setInputFiles('#csv-input', practice);
+  await page.waitForFunction(() => /200 respondents/.test(document.querySelector('#data-summary').textContent));
+  await page.click('#data-notices button:has-text("Yes, treat as missing")');
+  const raw = await savedOld();
+  const constructs = ['QUA', 'IMA', 'SAT', 'LOY'].map((name, k) => measured(name, k * 200, 0));
+  const Kota = Array.from({ length: 200 }, (_, k) => ['Solo', 'Bogor', 'Palu', 'Ende'][k % 4]);
+  await openProject({ ...raw, categories: { ...raw.categories, Kota }, comparison: { column: 'Kota', first: 'Solo', second: 'Bogor' }, rivals: [],
+    model: { constructs, paths: [['QUA', 'SAT'], ['IMA', 'SAT'], ['SAT', 'LOY']], interactions: [] }, settings: { ...raw.settings, bootstrap: 500 } });
+  const extra = () => page.locator('#group-more-list label').allTextContents();
+  assert.deepEqual((await extra()).map((text) => text.trim()).sort(), ['Ende (50)', 'Palu (50)']);
+  await page.check('#group-more-list input[value="Palu"]');
+  await page.selectOption('#group-first', 'Palu'); // bertukar dengan kelompok 1
+  assert.deepEqual((await savedOld()).comparison, { column: 'Kota', first: 'Palu', second: 'Bogor', more: ['Solo'] });
+  await page.click('#group-all');
+  assert.equal(await page.locator('#group-more-list input:checked').count(), 2);
+  assert.equal(await page.locator('#group-all').isVisible(), false);
+  assert.equal(await page.evaluate(() => document.activeElement.type), 'checkbox'); // fokus tidak hilang
+  await page.uncheck('#group-more-list input[value="Ende"]');
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+  await page.click('#guide-action');
+  assert.equal(await page.locator('#table-group_omnibus tbody tr').count(), 3);
+  assert.equal(await page.locator('#table-group_paths tbody tr').count(), 9);
+  assert.match(await page.textContent('#stage-groups'), /"Palu" \(50\), "Bogor" \(50\), "Solo" \(50\)/);
+  await page.locator('#table-group_omnibus').scrollIntoViewIfNeeded();
+  await shot('32-tiga-kelompok');
+  assert.match(await saved(() => page.click('text=Download report')), /tested across all groups at once/);
+  assert.match(await savedScript(), /groups = c\("Palu", "Bogor", "Solo"\)/);
+  const project = await savedOld();
+  await openProject(project);
+  assert.equal(await page.locator('#group-more-list input:checked').count(), 1);
+  await page.selectOption('#group-column', '');
+  assert.equal(await page.locator('#group-pair').isVisible(), false);
+});
+
+test('interaksi tiga arah: ditambahkan dari panah moderasi, dihitung, digambar, dan disimpan', async () => {
+  const practice = path.join(import.meta.dirname, '../app/manual/survey.csv');
+  await page.setInputFiles('#csv-input', practice);
+  await page.waitForFunction(() => /200 respondents/.test(document.querySelector('#data-summary').textContent));
+  await page.click('#data-notices button:has-text("Yes, treat as missing")');
+  const raw = await savedOld();
+  const block = (name, x, y) => ({ name, mode: 'reflective', indicators: Object.keys(raw.raw).filter((column) => column.startsWith(name)).slice(0, 3), x, y });
+  await openProject({ ...raw, comparison: null, rivals: [], model: { constructs: [block('QUA', 0, 200), block('IMA', 0, 0), block('SAT', 0, 400), block('LOY', 500, 200)], paths: [['QUA', 'LOY'], ['IMA', 'LOY']], interactions: [['QUA', 'IMA', 'LOY']] },
+    settings: { ...raw.settings, bootstrap: 500, ipma: 'none', nca: 'none', copula: false } });
+  await page.locator('#board .interaction').first().focus();
+  await page.keyboard.press('Enter');
+  await page.click('#toolbar summary:has-text("three-way")');
+  await page.click('#toolbar button:has-text("Also moderated by SAT")');
+  assert.match(await page.textContent('body'), /3 paths and two-way interactions added too/);
+  assert.equal(await page.locator('#board .interaction').count(), 4);
+  await shot('33-tiga-arah-model');
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+  await page.click('#guide-action');
+  const text = await page.textContent('#view-results');
+  assert.match(text, /Three-way interaction/);
+  assert.match(text, /With 200 respondents and 80% power/);
+  assert.equal(await page.locator('#table-slope_differences tbody tr').count(), 6);
+  assert.equal(await page.locator('#table-slopes svg').count(), 4);
+  assert.equal(await page.locator('#table-slopes svg').last().locator('path[fill=none][stroke-width="2.5"]').count(), 4);
+  await page.locator('#table-slopes svg').last().scrollIntoViewIfNeeded();
+  await shot('34-tiga-arah-slope');
+  const project = await savedOld();
+  assert.deepEqual(project.model.interactions.at(-1), ['QUA', 'IMA', 'LOY', 'SAT']);
+  await openProject(project);
+  assert.equal(await page.locator('#board .interaction').count(), 4);
+});
+
+test('PLSc menghitung interaksi dan higher-order construct, dan menjelaskan koreksinya', async () => {
+  const raw = await savedOld();
+  const block = (name, x, y) => ({ name, mode: 'reflective', indicators: Object.keys(raw.raw).filter((column) => column.startsWith(name)).slice(0, 3), x, y });
+  const settings = { ...raw.settings, bootstrap: 500, consistent: true };
+  await openProject({ ...raw, settings, model: { constructs: [block('QUA', 0, 200), block('IMA', 0, 0), block('LOY', 500, 200)], paths: [['QUA', 'LOY'], ['IMA', 'LOY']], interactions: [['QUA', 'IMA', 'LOY'], ['QUA', 'QUA', 'LOY']] } });
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+  await page.click('#guide-action');
+  let text = await page.textContent('#view-results');
+  assert.match(text, /Measurement error is also removed from products/);
+  assert.match(text, /PLSc and quadratic effects/);
+  const higher = { name: 'BRAND', mode: 'formative', indicators: [], components: ['QUA', 'IMA'], x: 200, y: 200 };
+  await openProject({ ...raw, settings, model: { constructs: [block('QUA', 0, 0), block('IMA', 0, 400), higher, block('LOY', 500, 200)], paths: [['BRAND', 'LOY']], interactions: [] } });
+  await page.click('#guide-action');
+  await waitGuide(/Calculation finished/);
+  await page.click('#guide-action');
+  text = await page.textContent('#view-results');
+  assert.match(text, /Consistent PLS \(PLSc\)/);
+  assert.match(text, /higher-order constructs \(Van Riel/);
+  await openProject(raw);
 });
 
 // ---- Editor data ----
@@ -805,6 +958,23 @@ test('file Excel dibuka langsung, dan gambar diunduh sebagai PNG', async () => {
   await page.click('nav [data-view=model]');
   const png = await saved(() => page.click('#save-image'), null);
   assert.equal(png.subarray(1, 4).toString(), 'PNG');
+});
+
+test('file Excel dengan alamat sel palsu ditolak cepat, bukan membekukan halaman', async () => {
+  const [message, time] = await page.evaluate(async () => {
+    const { zip } = await import('./js/zip.js');
+    const { workbookToCsv } = await import('./js/readers/excel.js');
+    const file = await zip({
+      'xl/workbook.xml': '<workbook xmlns:r="r"><sheets><sheet name="A" r:id="r1"/></sheets></workbook>',
+      'xl/_rels/workbook.xml.rels': '<R><Relationship Id="r1" Type="x/worksheet" Target="s.xml"/></R>',
+      'xl/s.xml': '<w><row r="1"><c r="A1" t="str"><v>a</v></c><c r="ZZZZZZ1" t="str"><v>b</v></c></row><row r="2"><c r="A2"><v>1</v></c></row></w>',
+    });
+    const start = performance.now();
+    const text = await workbookToCsv(new Uint8Array(await file.arrayBuffer())).then(() => 'dibaca', (error) => error.message);
+    return [text, performance.now() - start];
+  });
+  assert.match(message, /cannot be read/);
+  assert.ok(time < 2000, `${time} ms`);
 });
 
 test('SPSS dibuka beserta keterangannya; file kedua menambah responden dan kolom; IPMA memakai skala kolom', async () => {

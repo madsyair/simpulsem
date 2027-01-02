@@ -1,0 +1,24 @@
+\input{style}
+\begin{document}\begin{tikzpicture}[node distance=8mm and 10mm]
+\node[kotak=32mm] (f) {\T{Open your file}{Buka file Anda}};
+\node[putus=27mm,right=of f] (c) {\T{Anything odd\\in the data?}{Ada yang janggal\\di data?}};
+\node[kotak=32mm,right=of c] (p) {\T{Prepare data}{Siapkan data}};
+\node[kotak=32mm,below=20mm of f] (k) {\T{Make constructs}{Buat konstruk}};
+\node[kotak=32mm] (j) at (k-|c) {\T{Draw paths}{Tarik jalur}};
+\node[kotak=32mm] (h) at (k-|p) {\T{Calculate}{Hitung}};
+\node[putus=27mm,below=20mm of h] (m) {\T{Is the\\measurement\\adequate?}{Pengukurannya\\memadai?}};
+\node[kotak=32mm] (s) at (m-|c) {\T{Read the paths}{Baca jalurnya}};
+\node[kotak=32mm] (l) at (m-|f) {\T{Write the report,\\save the project}{Tulis laporan,\\simpan project}};
+\coordinate (atas0) at ([yshift=11mm]c.north);
+\begin{scope}[on background layer]
+\node[bingkai,fit=(f)(c)(p)(atas0),inner sep=9pt] (b1) {};\node[bingkai,fit=(k)(j)(h),inner sep=9pt] (b2) {};\node[bingkai,fit=(l)(s)(m),inner sep=9pt] (b3) {};
+\end{scope}
+\foreach \b/\t in {b1/{1 Data},b2/{2 Model},b3/{\T{3 Results}{3 Hasil}}} \node[anchor=east,font=\small\bfseries,text=biru] at ([xshift=-2mm]\b.west) {\t};
+\draw[garis] (f)--(c); \draw[garis] (c)--node[ket,above]{\T{yes}{ya}}(p);
+\coordinate (atas) at ([yshift=6mm]c.north);
+\draw[balik] (p.north) |- node[ket,pos=.75,above]{\T{check again}{periksa lagi}} (atas) -- (c.north);
+\draw[garis] (c.south) -- node[ket,right,pos=.72]{\T{no}{tidak}} ++(0,-11mm) -| (k.north);
+\draw[garis] (k)--(j); \draw[garis] (j)--(h); \draw[garis] (h)--(m);
+\draw[garis] (m)--node[ket,above]{\T{yes}{ya}}(s); \draw[garis] (s)--(l);
+\draw[balik] (m.east) -- ++(9mm,0) |- node[ket,pos=.25,right,align=left]{\T{no: check the\\questions and\\the theory}{tidak: periksa\\pertanyaan dan\\teorinya}} (b2.east);
+\end{tikzpicture}\end{document}

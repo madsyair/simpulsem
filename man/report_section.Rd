@@ -9,7 +9,7 @@ report_section(result, stage)
 \arguments{
 \item{result}{Hasil \code{\link[=run_analysis]{run_analysis()}}.}
 
-\item{stage}{\code{"solution"}, \code{"measurement"}, \code{"structural"}, \code{"groups"}, atau
+\item{stage}{\code{"solution"}, \code{"measurement"}, \code{"structural"}, \code{"models"}, \code{"groups"}, atau
 \code{"limits"}.}
 }
 \value{

@@ -47,6 +47,18 @@ export function renameConstruct(model, name, newName) {
   };
 }
 
+/** Nama baru dipakai juga di model pembanding, kecuali nama itu sudah dipakai konstruk lain di sana. */
+export function renameInRivals(rivals, name, newName) {
+  return rivals.map((rival) => (findConstruct(rival.model, name) && !findConstruct(rival.model, newName.trim())
+    ? { ...rival, model: renameConstruct(rival.model, name, newName) } : rival));
+}
+
+/** Interaksi yang ada sebelum suatu perubahan dan hilang sesudahnya, sebagai teks. */
+export function lostInteractions(before, model) {
+  const kept = new Set(model.interactions.map(interactionKey));
+  return before.filter((i) => !kept.has(interactionKey(i))).map((i) => `${i[0] === i[1] ? `${i[0]}²` : factors(i).join(' × ')} → ${i[2]}`);
+}
+
 export function removeConstruct(model, name) {
   return {
     ...model,
@@ -132,8 +144,15 @@ export function validModel(model, data) {
   }
   if (model.interactions !== undefined && !Array.isArray(model.interactions)) return null;
   for (const interaction of model.interactions ?? []) {
-    if (!Array.isArray(interaction) || interaction.length !== 3 || interactionProblem(clean, ...interaction)) return null;
-    clean = addInteraction(clean, ...interaction);
+    if (!Array.isArray(interaction) || ![3, 4].includes(interaction.length)) return null;
+    const [predictor, moderator, target, second] = interaction;
+    if (second === undefined) {
+      if (interactionProblem(clean, predictor, moderator, target)) return null;
+      clean = addInteraction(clean, predictor, moderator, target);
+    } else {
+      if (threeWayProblem(clean, predictor, moderator, target, second)) return null;
+      clean = addThreeWay(clean, predictor, moderator, target, second);
+    }
   }
   return clean;
 }
@@ -142,24 +161,32 @@ export const removePath = (model, from, to) =>
   ({
     ...model, paths: model.paths.filter((p) => !(p[0] === from && p[1] === to)),
     // Interaksi memerlukan main effect-nya.
-    interactions: model.interactions.filter(([x, m, y]) => !(y === to && (x === from || m === from))),
+    interactions: model.interactions.filter(([x, m, y, z]) => !(y === to && [x, m, z].includes(from))),
   });
 
 // ---- Interaksi ----
 export const interactionKey = (interaction) => JSON.stringify(interaction);
 export const findInteraction = (model, key) => model.interactions.find((i) => interactionKey(i) === key);
+const isThreeWay = (interaction) => interaction.length === 4;
+/** Konstruk yang dikalikan, tanpa tujuannya. */
+const factors = ([x, m, , z]) => (z === undefined ? [x, m] : [x, m, z]);
+const sameFactors = (a, b) => factors(a).sort().join('\r') === factors(b).sort().join('\r');
 const samePair = ([a, b], [c, d]) => (a === c && b === d) || (a === d && b === c);
 
 /** Nama istilah, sama dengan interaction_name() di R. */
-export function termName(model, [predictor, moderator]) {
+export function termName(model, [predictor, moderator, target, second]) {
+  if (second !== undefined) {
+    const known = model.interactions.find((i) => isThreeWay(i) && sameFactors(i, [predictor, moderator, target, second]));
+    return factors(known ?? [predictor, moderator, target, second]).join(' × ');
+  }
   if (predictor === moderator) return `${predictor}²`;
-  const [x, m] = model.interactions.find((i) => samePair(i, [predictor, moderator])) ?? [predictor, moderator];
+  const [x, m] = model.interactions.find((i) => !isThreeWay(i) && samePair(i, [predictor, moderator])) ?? [predictor, moderator];
   return `${x} × ${m}`;
 }
 
 export function interactionProblem(model, predictor, moderator, target) {
   if (!model.paths.some((p) => p[0] === predictor && p[1] === target)) return t(`Draw the path ${predictor} → ${target} first.`, `Tarik dulu jalur ${predictor} → ${target}.`);
-  if (model.interactions.some((i) => i[2] === target && samePair(i, [predictor, moderator]))) return t('This interaction already exists.', 'Interaksi ini sudah ada.');
+  if (model.interactions.some((i) => !isThreeWay(i) && i[2] === target && samePair(i, [predictor, moderator]))) return t('This interaction already exists.', 'Interaksi ini sudah ada.');
   if (model.paths.some((p) => p[0] === moderator && p[1] === target)) return null;
   return pathProblem(model, moderator, target);
 }
@@ -175,7 +202,37 @@ export function addInteraction(model, predictor, moderator, target) {
   return { ...ready, interactions: [...ready.interactions, [predictor, moderator, target]] };
 }
 
-export const removeInteraction = (model, key) => ({ ...model, interactions: model.interactions.filter((i) => interactionKey(i) !== key) });
+/** Alasan interaksi tiga arah ini tidak dapat ditambahkan, atau null. Jalur dan interaksi dua arah yang kurang akan dibuat. */
+export function threeWayProblem(model, predictor, moderator, target, second) {
+  if (new Set([predictor, moderator, target, second]).size < 4) return t('Choose three different constructs.', 'Pilih tiga konstruk yang berbeda.');
+  if (model.interactions.some((i) => isThreeWay(i) && i[2] === target && sameFactors(i, [predictor, moderator, target, second]))) return t('This interaction already exists.', 'Interaksi ini sudah ada.');
+  const missing = [predictor, moderator, second].filter((name) => !model.paths.some((p) => p[0] === name && p[1] === target));
+  return missing.map((name) => pathProblem(model, name, target)).find(Boolean) ?? null;
+}
+
+/** Konstruk yang dapat menjadi moderator kedua bagi interaksi dua arah ini. */
+export const secondModerators = (model, [predictor, moderator, target, second]) => (second !== undefined || predictor === moderator ? []
+  : mainConstructs(model).map((c) => c.name).filter((name) => !threeWayProblem(model, predictor, moderator, target, name)));
+
+/** Interaksi tiga arah memerlukan semua main effect dan ketiga interaksi dua arahnya. */
+export function addThreeWay(model, predictor, moderator, target, second) {
+  const reason = threeWayProblem(model, predictor, moderator, target, second);
+  if (reason) throw new Error(reason);
+  let next = model;
+  for (const name of [predictor, moderator, second]) if (!next.paths.some((p) => p[0] === name && p[1] === target)) next = addPath(next, name, target);
+  for (const pair of [[predictor, moderator], [predictor, second], [moderator, second]]) {
+    if (!next.interactions.some((i) => !isThreeWay(i) && i[2] === target && samePair(i, pair))) next = addInteraction(next, ...pair, target);
+  }
+  return { ...next, interactions: [...next.interactions, [predictor, moderator, target, second]] };
+}
+
+/** Interaksi tiga arah ikut hilang bila salah satu interaksi dua arahnya dihapus. */
+export function removeInteraction(model, key) {
+  const gone = findInteraction(model, key);
+  if (!gone) return model;
+  const needs = (i) => isThreeWay(i) && !isThreeWay(gone) && gone[0] !== gone[1] && i[2] === gone[2] && factors(gone).every((name) => factors(i).includes(name));
+  return { ...model, interactions: model.interactions.filter((i) => interactionKey(i) !== key && !needs(i)) };
+}
 
 /** Objek kanvas untuk satu baris hasil, yaitu jalur atau interaksi. */
 export function targetOfEdge(model, from, to) {
@@ -199,8 +256,14 @@ export function addHigher(model, components, position, name) {
     if (next.paths.some((p) => p[0] === from && p[1] === to)) continue; // jalur sama dari komponen lain
     if (pathProblem(next, from, to)) dropped.push(path.join(' → ')); else next = addPath(next, from, to);
   }
-  for (const interaction of model.interactions) {
-    const [x, m, y] = interaction.map(swap);
+  // Interaksi dua arah dahulu, karena interaksi tiga arah memerlukannya.
+  for (const interaction of [...model.interactions].sort((a, b) => a.length - b.length)) {
+    const [x, m, y, z] = interaction.map(swap);
+    if (z !== undefined) {
+      const pairsKept = [[x, m], [x, z], [m, z]].every((pair) => next.interactions.some((i) => !isThreeWay(i) && i[2] === y && samePair(i, pair)));
+      if (!pairsKept || threeWayProblem(next, x, m, y, z)) dropped.push(`${termName(model, interaction)} → ${interaction[2]}`); else next = addThreeWay(next, x, m, y, z);
+      continue;
+    }
     if (next.interactions.some((i) => i[2] === y && samePair(i, [x, m]))) continue;
     const merged = x === m && interaction[0] !== interaction[1]; // hasil kali dua komponen bukan quadratic effect
     if (merged || interactionProblem(next, x, m, y)) dropped.push(`${termName(model, interaction)} → ${interaction[2]}`); else next = addInteraction(next, x, m, y);

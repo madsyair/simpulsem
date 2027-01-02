@@ -12,7 +12,10 @@
 ^\.github$
 ^CITATION\.cff$
 ^LICENSE\.md$
+^DATA\.md$
 ^tests/js$
 ^\.gitattributes$
 ^tests/reference$
 ^laporan$
+^CLAUDE\.md$
+^\.claude$

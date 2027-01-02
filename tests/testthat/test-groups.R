@@ -335,7 +335,7 @@ test_that("OU-3: pesan kelompok yang gagal mengikuti bahasa", {
   example <- example_survey(60)
   example$data$QUA1[31:60] <- 3
   group <- list(name = "g", values = rep(c("A", "B"), each = 30), first = "A", second = "B")
-  failed <- try_groups(function() compare_groups(example$data, example$model, group))$failed
+  failed <- in_both_languages(function() compare_groups(example$data, example$model, group))$failed
   expect_match(failed$en, "Group \"B\": All respondents", fixed = TRUE)
   expect_match(failed$id, "Kelompok \"B\": Semua responden", fixed = TRUE)
   expect_identical(current_language(), "id")

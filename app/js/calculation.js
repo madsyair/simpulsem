@@ -15,7 +15,7 @@ import { toolOf } from './prepare/registry.js';
 import { preparationCode } from './prepare/replay.js';
 import { sharedDataset } from './project.js';
 import { withPreparation } from './report-data.js';
-import { answerScales, app, currentData, dataVersion, label, model, modelIsFresh, prepared, recordVersion, signature, state } from './state.js';
+import { answerScales, app, currentData, dataVersion, label, model, modelIsFresh, prepared, recordVersion, rivalsToCompare, signature, state } from './state.js';
 import { renameFinished } from './toolbar.js';
 
 /** Keadaan data saat dihitung; laporannya tetap menjelaskan data ini walau datanya berubah kemudian. */
@@ -47,21 +47,23 @@ export async function calculate() {
   const controller = new AbortController();
   const signed = signature();
   const version = dataVersion(); // data dapat berubah selama menghitung
-  const request = { data: currentData(), model: edit.structure(model()), settings: { ...state.settings }, scales: answerScales(), comparison: comparisonRequest() };
+  const request = { data: currentData(), model: edit.structure(model()), settings: { ...state.settings }, scales: answerScales(), comparison: comparisonRequest(), rivals: rivalsToCompare() };
   const preparation = preparationNow();
   request.preparation = preparation.code;
-  const resampling = request.comparison || request.settings.nca !== 'none' ? t('Bootstrapping and permutation test', 'Bootstrapping dan permutation test') : 'Bootstrapping';
+  const resampling = () => (request.comparison || request.settings.nca !== 'none' ? t('Bootstrapping and permutation test', 'Bootstrapping dan permutation test')
+    : request.rivals.length && !request.settings.bootstrap ? 'Cross-validation' : 'Bootstrapping');
   state.running = { controller, text: t('Estimating the coefficients…', 'Menghitung koefisien…'), share: 0 };
   app.render();
   try {
     preparation.everyone = await pathsWithoutRemoval(preparation, request);
     const started = performance.now();
     const output = decorate(await engine.analyse(request, (done, total, workers) => {
+      if (controller.signal.aborted) return; // teks "Membatalkan…" tetap tampil
       const left = ((performance.now() - started) / 1000 / done) * (total - done);
       state.running.share = done / total;
       state.running.text = t(
-        `${resampling}: ${formatCount(done)} of ${formatCount(total)} samples, about ${plural(Math.ceil(left), 'second')} left (${plural(workers, 'parallel worker')}).`,
-        `${resampling}: ${formatCount(done)} dari ${formatCount(total)} sampel, sekitar ${Math.ceil(left)} detik lagi (${workers} parallel worker).`,
+        `${resampling()}: ${formatCount(done)} of ${formatCount(total)} samples, about ${plural(Math.ceil(left), 'second')} left (${plural(workers, 'parallel worker')}).`,
+        `${resampling()}: ${formatCount(done)} dari ${formatCount(total)} sampel, sekitar ${Math.ceil(left)} detik lagi (${workers} parallel worker).`,
       );
       app.renderGuide();
     }, controller.signal), preparation);

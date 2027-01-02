@@ -13,10 +13,6 @@ with_switching_costs <- function() {
   pls_model(c(constructs, list(construct("SC", items("switch", 4)))), c(paths, list(c("SC", "CUSL"))), list(c("CUSA", "SC", "CUSL")))
 }
 
-expect_published <- function(actual, published, digits = 3) {
-  expect_lte(max(abs(unname(actual) - published)), 0.5 * 10^-digits + 1e-9)
-}
-
 test_that("F-01 sampai F-04: weight, loading, path, R2, dan f2 sama dengan SmartPLS 4", {
   fit <- estimate_pls(reputation()$data, reputation()$model)
   groups <- parameter_groups(fit)
@@ -98,12 +94,16 @@ simple_reputation <- function(moderated = FALSE) {
 }
 
 test_that("F-01: skor konstruk sama dengan CRP_dataset_std.csv dari pls-sem.net", {
-  # Semua 336 baris sudah dicocokkan (selisih terbesar 6e-10); di sini tiga baris pertama. File itu membakukan dengan pembagi n.
+  # Semua 336 baris dicocokkan oleh alat cocokkan-smartpls.R (selisih terbesar 6e-10). Datanya tidak boleh disebarkan
+  # ulang (DATA.md), jadi di sini hanya ringkasan file itu: korelasi, momen ketiga, dan momen keempat.
+  # File itu membakukan dengan pembagi n.
   scores <- construct_scores(estimate_pls(reputation()$data, simple_reputation(), missing = "casewise"))
   expect_identical(nrow(scores), 336L)
-  published <- rbind(c(-0.400551731, -1.570770026, -0.375374408, -1.164809961), c(1.068070125, 1.034623136, 1.317589366, 1.166567857),
-                     c(-1.066587296, 0.36641764, 0.471107479, 0.724694324))
-  expect_equal(unname(scores[1:3, c("COMP", "LIKE", "CUSA", "CUSL")] * sqrt(336 / 335)), published, tolerance = 1e-8)
+  scores <- unname(scores[, c("COMP", "LIKE", "CUSA", "CUSL")]) * sqrt(336 / 335)
+  correlations <- c(0.646063867949, 0.431945595757, 0.449536663653, 0.531315608379, 0.611890591332, 0.691985349963)
+  expect_equal(stats::cor(scores)[lower.tri(diag(4))], correlations, tolerance = 1e-8)
+  expect_equal(colMeans(scores^3), c(-0.447145548300, -0.275952770445, -0.769246249381, -1.005031775446), tolerance = 1e-8)
+  expect_equal(colMeans(scores^4), c(2.73021531053, 2.36197898725, 3.72932298598, 3.57073346269), tolerance = 1e-8)
 })
 
 test_that("F-09: koefisien, standard error, dan simple slopes sama dengan contoh SmartPLS 3", {
@@ -112,7 +112,7 @@ test_that("F-09: koefisien, standard error, dan simple slopes sama dengan contoh
   # Tanda SC terbalik di contoh itu: arah skor konstruk memang sembarang.
   expect_equal(paths$estimate[1:6], c(0.161973459525514, 0.423951302833396, -0.0167603454143465, 0.319514155880456, 0.462712356881953, 0.0724151860301351),
                tolerance = 1e-6)
-  # SmartPLS 3 membakukan skor dengan pembagi n - 1 sebelum mengalikannya.
+  # SmartPLS 3 membakukan skor dengan pembagi n, SimpulSEM dengan n - 1, sebelum mengalikannya.
   expect_equal(paths$estimate[7] * sqrt(343 / 344), -0.0718544900101258, tolerance = 1e-5)
   expect_lt(max(abs(paths$se / c(0.0654, 0.0594, 0.0595, 0.0573, 0.0464, 0.0576, 0.0315) - 1)), 0.1)
   expect_lt(max(abs(result$tables$slopes$se / c(0.0398, 0.0464, 0.0686) - 1)), 0.1)
@@ -142,4 +142,18 @@ test_that("F-08: moderated mediation sama dengan contoh SmartPLS 4", {
   interaction <- found[grep("COMP . SC", rownames(found)), "CUSA"]
   expect_published(c(found["COMP", "CUSA"], found["LIKE", "CUSA"], interaction, found["CUSA", "CUSL"]), c(0.095, 0.376, 0.057, 0.505))
   expect_published(interaction * found["CUSA", "CUSL"], 0.029)
+})
+
+test_that("F-25: index of moderated mediation sama dengan kedua contoh SmartPLS 4", {
+  skip_on_cran()
+  # Contoh 2 memakai model lengkap dengan SC memoderasi CUSA -> CUSL.
+  second <- run_analysis(reputation()$data, with_switching_costs(), list(bootstrap = 2000))$tables$moderated
+  row <- second[second$parameter == "COMP -> CUSA -> CUSL (SC)", ]
+  expect_lt(abs(row$estimate - 0.146 * -0.071), 2e-4)
+  expect_lt(abs(row$se / 0.0063 - 1), 0.1)
+  expect_true(includes_zero(row))
+  # Hair dkk. (2026), PLS-SEM Using R, edisi 2, bab 8: index LIKE -0,031 [-0,0636; -0,0044], COMP -0,010.
+  like <- second[second$parameter == "LIKE -> CUSA -> CUSL (SC)", ]
+  expect_published(c(like$estimate, row$estimate), c(-0.031, -0.010))
+  expect_lt(max(abs(c(like$lower, like$upper) - c(-0.0636, -0.0044))), 0.005)
 })

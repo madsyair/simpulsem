@@ -65,19 +65,24 @@ export async function loadExample() {
   return { data: columnsToData(example), model: { constructs: example.constructs, paths: example.paths, interactions: [] } };
 }
 
-function estimateArguments(data, model, settings, comparison, scales = {}) {
-  const items = [...usedColumns(model)];
+/** Susunan model sebagai vektor datar untuk web_model(). */
+const modelArguments = (model) => ({
+  links: model.constructs.flatMap((c) => c.components ?? c.indicators), higher: model.constructs.map((c) => Boolean(c.components)),
+  terms: model.interactions.length ? model.interactions.flatMap(([x, m, y, second = '']) => [x, m, y, second]) : null,
+  names: model.constructs.map((c) => c.name),
+  modes: model.constructs.map((c) => c.mode),
+  sizes: model.constructs.map((c) => (c.components ?? c.indicators).length),
+  from: model.paths.map((p) => p[0]),
+  to: model.paths.map((p) => p[1]),
+});
+
+function estimateArguments(data, model, settings, comparison, { scales = {}, rivals = [] } = {}) {
+  const items = [...new Set([model, ...rivals.map((rival) => rival.model)].flatMap((one) => [...usedColumns(one)]))];
   return {
     values: items.flatMap((item) => data[item].map((v) => v ?? NaN)),
-    items, links: model.constructs.flatMap((c) => c.components ?? c.indicators), higher: model.constructs.map((c) => Boolean(c.components)),
-    terms: model.interactions.length ? model.interactions.flat() : null,
-    names: model.constructs.map((c) => c.name),
-    modes: model.constructs.map((c) => c.mode),
-    sizes: model.constructs.map((c) => (c.components ?? c.indicators).length),
-    from: model.paths.map((p) => p[0]),
-    to: model.paths.map((p) => p[1]),
+    items, ...modelArguments(model), rivals: rivals.length,
     member: comparison ? comparison.member.map((v) => v ?? NaN) : null,
-    group: comparison ? [comparison.column, comparison.first, comparison.second, ...(comparison.titles ?? [comparison.first, comparison.second])] : null,
+    group: comparison ? [comparison.column, ...comparison.names, ...comparison.titles] : null,
     low: items.map((item) => scales[item]?.[0] ?? NaN),
     high: items.map((item) => scales[item]?.[1] ?? NaN),
     globals: model.constructs.map((c) => c.global ?? ''),
@@ -86,7 +91,15 @@ function estimateArguments(data, model, settings, comparison, scales = {}) {
 }
 
 const estimateCall = (settings) => `web_estimate(values, items, links, names, modes, sizes, higher, from, to, terms,
-  list(${Object.keys(settings).map((name) => `${name} = ${name}`).join(', ')}), member, group, low, high, globals)`;
+  list(${Object.keys(settings).map((name) => `${name} = ${name}`).join(', ')}), member, group, low, high, globals, rivals)`;
+
+/** Mencatat model pembanding di satu pekerja, lalu menghitung modelnya; hasilnya daftar pekerjaan. */
+async function prepareJobs(webR, expression, env, rivals) {
+  for (const [k, { name, model }] of rivals.entries()) {
+    await call(webR, 'web_rival(position, name, links, names, modes, sizes, higher, from, to, terms)', { position: k + 1, name, ...modelArguments(model) });
+  }
+  return call(webR, expression, env);
+}
 
 // Sampel yang dibuang berisi NA, yang tiba di sini sebagai null.
 async function runJob(webR, job) {
@@ -135,17 +148,17 @@ function discard(index) {
  * bergantung pada banyaknya pekerja.
  * @param {{data: object, model: object, settings: object, comparison: object|null, preparation: string}} request
  *   comparison: { column, first, second, member } dengan member 1, 2, atau null per responden,
-   *   dan titles label kedua kelompok
+   *   dan titles label kedua kelompok; rivals: [{ name, model }], model pembanding
  * @param {(done: number, total: number, workers: number) => void} onProgress
  * @param {AbortSignal} signal
  * @returns {Promise<object|null>} hasil, atau null bila dibatalkan
  */
-export async function analyse({ data, model, settings, scales, comparison, preparation }, onProgress, signal) {
-  const env = estimateArguments(data, model, settings, comparison, scales);
+export async function analyse({ data, model, settings, scales, comparison, rivals, preparation }, onProgress, signal) {
+  const env = estimateArguments(data, model, settings, comparison, { scales, rivals });
   const expression = estimateCall(settings);
   const main = await worker(0);
   await speak(main);
-  const { jobs } = await call(main, expression, env);
+  const { jobs } = await prepareJobs(main, expression, env, rivals);
   const draws = new Array(jobs.length);
   const total = jobs.reduce((sum, size) => sum + size, 0);
   const count = Math.min(workerLimit(), jobs.length);
@@ -160,7 +173,7 @@ export async function analyse({ data, model, settings, scales, comparison, prepa
     if (index > 0) {
       webR = await worker(index);
       if (next >= jobs.length || signal.aborted) return;
-      await call(webR, expression, env);
+      await prepareJobs(webR, expression, env, rivals);
     }
     active += 1;
     while (next < jobs.length && !signal.aborted) {

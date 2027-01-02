@@ -54,10 +54,10 @@ function createWindow() {
     webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
   });
   window.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith(SOURCE)) shell.openExternal(url);
+    if (url === SOURCE || url.startsWith(`${SOURCE}/`)) shell.openExternal(url);
     return { action: ['LICENSE', 'manual/'].some((page) => url.startsWith(`${ORIGIN}/${page}`)) ? 'allow' : 'deny' };
   });
-  window.webContents.on('will-navigate', (event, url) => { if (!url.startsWith(ORIGIN)) event.preventDefault(); });
+  window.webContents.on('will-navigate', (event, url) => { if (!url.startsWith(`${ORIGIN}/`)) event.preventDefault(); });
   // Halaman menahan penutupan bila perubahan terakhir belum disimpan. Beri
   // waktu sebentar untuk autosave, lalu tutup.
   let closing = false;

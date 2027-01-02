@@ -6,7 +6,7 @@ const END_OF_DIRECTORY = 0x06054b50;
 const DEFLATED = 8;
 const UTF8_NAMES = 0x0800;
 const EARLIEST_DATE = 0x21; // 1 Januari 1980: isi yang sama selalu menjadi file yang sama
-const MAX_UNZIPPED = 300 * 1024 ** 2;
+export const MAX_UNZIPPED = 300 * 1024 ** 2;
 
 export const isZip = (bytes) => bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 3 && bytes[3] === 4;
 
@@ -42,18 +42,22 @@ export function zipEntries(bytes) {
   return entries;
 }
 
-/** Membuka isi yang dimampatkan; berhenti begitu ukurannya melebihi yang tertulis di arsip. */
-async function inflate(body, size) {
-  const reader = new Blob([body]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
-  const content = new Uint8Array(size);
+/** Membuka isi yang dimampatkan; berhenti begitu ukurannya melebihi batas, sebelum memori terpakai. */
+export async function inflate(body, limit, format = 'deflate-raw') {
+  const reader = new Blob([body]).stream().pipeThrough(new DecompressionStream(format)).getReader();
+  const parts = [];
   let length = 0;
   for (;;) {
     const { done, value } = await reader.read();
-    if (done) return content.subarray(0, length);
-    if (length + value.length > size) { await reader.cancel(); throw new Error('Isi arsip lebih besar daripada yang tertulis'); }
-    content.set(value, length);
+    if (done) break;
     length += value.length;
+    if (length > limit) { await reader.cancel(); throw new Error('Isi arsip lebih besar daripada yang tertulis'); }
+    parts.push(value);
   }
+  const content = new Uint8Array(length);
+  let at = 0;
+  for (const part of parts) { content.set(part, at); at += part.length; }
+  return content;
 }
 
 /** Isi satu file sebagai teks. Isi yang berubah dari aslinya ditolak. */

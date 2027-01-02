@@ -8,10 +8,13 @@ const LINES = [
   { level: 0, text: 'mean', color: '#52636e', dash: '7 4' },
   { level: -1, text: '−1 SD', color: '#14506b', dash: '2 4' },
 ];
+// Empat garis interaksi tiga arah: warna menurut moderator pertama, pola garis menurut moderator kedua.
+const pairStyle = ({ moderator, second }) => ({ color: LINES.find((line) => line.level === moderator).color, dash: second > 0 ? '' : '7 4', signs: [moderator, second].map((level) => LINES.find((line) => line.level === level).text) });
 const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 /** Nilai prediksi Y (baku) pada X dan M baku, dengan prediktor lain di reratanya. */
-export function curves({ predictor, moderator, effects }) {
+export function curves({ predictor, moderator, effects, lines }) {
+  if (lines) return lines.map((line) => ({ ...pairStyle(line), text: pairStyle(line).signs.join(' / '), at: (x) => line.height + line.slope * x }));
   // Hasil kali dikurangi reratanya, seperti di fit_interactions() R.
   const [bx, bm, interaction, mean] = effects;
   if (predictor === moderator) return [{ ...LINES[0], text: '', at: (x) => bx * x + interaction * (x * x - mean) }];
@@ -33,8 +36,9 @@ export function slopeChart(row) {
   // Label di ujung garis digeser agar tidak saling menimpa.
   const ends = lines.map((line) => ({ line, y: py(line.at(reach)) })).sort((a, b) => a.y - b.y);
   ends.forEach((end, k) => { if (k && end.y - ends[k - 1].y < 16) end.y = ends[k - 1].y + 16; });
-  const title = quadratic ? `${row.predictor}² → ${row.target}` : `${row.predictor} → ${row.target} × ${row.moderator}`;
-  const heading = quadratic ? t(`Quadratic effect of ${row.predictor} on ${row.target}`, `Quadratic effect ${row.predictor} terhadap ${row.target}`) : t(`${row.predictor} and ${row.target} by level of ${row.moderator}`, `${row.predictor} dan ${row.target} menurut tingkat ${row.moderator}`);
+  const both = row.second ? t(`${row.moderator} and ${row.second}`, `${row.moderator} dan ${row.second}`) : row.moderator;
+  const title = quadratic ? `${row.predictor}² → ${row.target}` : `${row.predictor} → ${row.target} (${both})`;
+  const heading = quadratic ? t(`Quadratic effect of ${row.predictor} on ${row.target}`, `Quadratic effect ${row.predictor} terhadap ${row.target}`) : t(`${row.predictor} and ${row.target} by level of ${both}`, `${row.predictor} dan ${row.target} menurut tingkat ${both}`);
   const bottom = FRAME.height - FRAME.bottom;
   const right = FRAME.width - FRAME.right;
   const short = (name) => escape(name.length > 13 ? `${name.slice(0, 12)}…` : name);
@@ -46,7 +50,8 @@ export function slopeChart(row) {
     + `<text x="${(FRAME.left + right) / 2}" y="${bottom + 36}" style="text-anchor:middle;fill:#17242d;font-weight:600">${escape(row.predictor)}</text>`
     + `<text x="12" y="${(FRAME.top + bottom) / 2}" transform="rotate(-90 12 ${(FRAME.top + bottom) / 2})" style="text-anchor:middle;fill:#17242d;font-weight:600">${escape(row.target)}</text>`
     + lines.map((line) => `<path d="${xs.map((x, k) => `${k ? 'L' : 'M'}${px(x).toFixed(1)} ${py(line.at(x)).toFixed(1)}`).join('')}" fill="none" stroke="${line.color}" stroke-width="2.5" stroke-dasharray="${line.dash}"/>`).join('')
-    + ends.map(({ line, y }) => (line.text ? `<text x="${right + 8}" y="${y}" style="dominant-baseline:central;fill:${line.color};font-weight:600;text-anchor:start">${short(row.moderator)} ${line.text}</text>` : '')).join('')
+    + ends.map(({ line, y }) => (line.text ? `<text x="${right + 8}" y="${y}" style="dominant-baseline:central;fill:${line.color};font-weight:600;text-anchor:start">${row.second ? '' : `${short(row.moderator)} `}${line.text}</text>` : '')).join('')
+    + (row.second ? `<text x="${right + 8}" y="${FRAME.top - 10}" style="text-anchor:start;fill:#52636e">${escape(both.length > 22 ? `${both.slice(0, 21)}…` : both)}</text>` : '')
     + '</svg>';
 }
 

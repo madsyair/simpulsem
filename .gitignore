@@ -3,3 +3,7 @@ dist
 dist-desktop
 *.tar.gz
 *.Rcheck
+testthat-problems.rds
+# Laporan hanya disimpan di komputer pemilik (keputusan 2027-01-02)
+/laporan/
+.claude/settings.local.json

@@ -1,0 +1,203 @@
+Email,Age,Channel,QUA1,QUA2,QUA3,IMA1,IMA2,IMA3,SAT1,SAT2,SAT3,LOY1,LOY2,LOY3,SAT4,OVERALL,Class
+respondent001@example.com,19,WhatsApp; Instagram,3,3,3,4,3,4,3,5,4,5,5,5,4,4,A
+respondent002@example.com,35,Instagram; Website,2,4,2,4,4,4,2,2,3,2,3,1,6,3,A
+respondent003@example.com,18,Website,4,4,4,2,3,5,4,5,5,4,4,6,4,4,A
+respondent004@example.com,50,WhatsApp; Instagram; Website,4,5,5,4,4,5,4,3,5,5,3,4,5,5,B
+respondent005@example.com,34,WhatsApp,7,7,6,5,4,6,5,5,5,3,5,4,3,7,B
+respondent006@example.com,45,WhatsApp,4,5,4,4,4,4,4,4,4,4,6,5,5,4,C
+respondent007@example.com,33,WhatsApp; Instagram,3,2,3,4,3,3,4,2,3,2,6,2,6,3,A
+respondent008@example.com,41,WhatsApp; Instagram,2,3,3,3,2,4,4,2,3,3,2,2,6,3,B
+respondent009@example.com,42,WhatsApp,4,2,3,3,4,1,1,3,5,4,3,4,6,3,A
+respondent010@example.com,21,WhatsApp,3,2,3,4,4,4,4,4,5,5,5,5,3,1,A
+respondent011@example.com,35,WhatsApp; Instagram,2,3,2,4,3,4,2,2,4,4,4,4,6,2,A
+respondent012@example.com,41,WhatsApp; Website,4,-99,3,5,55,3,5,6,2,5,4,4,3,4,C
+respondent013@example.com,43,WhatsApp; Website,3,4,5,4,4,5,4,5,6,5,5,4,4,5,B
+respondent014@example.com,44,WhatsApp; Instagram,5,5,6,3,4,5,5,5,4,5,6,5,4,6,A
+respondent015@example.com,47,Website,4,4,5,3,4,2,2,3,3,4,3,3,5,4,B
+respondent016@example.com,21,WhatsApp; Instagram; Website,2,3,3,3,3,1,5,4,4,4,4,5,3,2,A
+respondent017@example.com,49,Instagram,5,5,5,3,4,5,4,4,5,5,5,6,4,5,A
+respondent018@example.com,44,Instagram,3,2,2,2,3,2,3,4,4,5,6,5,5,3,C
+respondent019@example.com,30,WhatsApp; Instagram; Website,4,5,5,5,5,6,5,5,4,4,3,2,4,5,C
+respondent020@example.com,46,WhatsApp,7,6,6,5,4,6,4,4,5,7,5,6,4,7,B
+respondent021@example.com,19,Instagram,6,6,6,6,4,4,4,5,7,4,3,3,3,6,B
+respondent022@example.com,20,Website,6,5,5,3,3,4,5,4,4,4,4,5,3,4,B
+respondent023@example.com,44,WhatsApp,4,5,4,5,5,5,4,5,4,2,4,3,4,4,A
+respondent024@example.com,31,WhatsApp; Instagram; Website,2,3,2,4,4,3,5,3,5,3,4,4,3,3,B
+respondent025@example.com,20,WhatsApp,6,5,5,5,5,5,6,4,4,5,5,5,4,6,C
+respondent026@example.com,33,WhatsApp; Instagram; Website,5,5,5,4,6,4,4,4,6,5,4,5,4,5,A
+respondent027@example.com,40,WhatsApp; Instagram; Website,1,3,2,5,6,4,4,4,4,4,3,2,4,2,A
+respondent028@example.com,29,Instagram; Website,5,4,5,3,3,5,5,6,5,6,6,5,2,4,C
+respondent029@example.com,30,WhatsApp,5,5,5,4,4,3,4,4,4,1,3,3,3,5,B
+respondent030@example.com,22,WhatsApp; Instagram; Website,4,4,,,,,,,,,,,4,4,C
+respondent031@example.com,26,WhatsApp,6,6,7,5,5,4,6,5,5,4,4,6,3,7,C
+respondent032@example.com,33,WhatsApp; Website,6,6,5,7,6,5,3,5,5,2,2,3,3,5,C
+respondent033@example.com,42,WhatsApp; Instagram; Website,4,3,5,2,3,1,4,5,3,5,5,5,2,5,C
+respondent034@example.com,29,Website,5,6,4,5,4,4,5,4,6,7,5,7,4,5,B
+respondent035@example.com,37,WhatsApp; Instagram,6,4,4,3,3,4,3,2,3,6,4,4,3,4,C
+respondent036@example.com,29,WhatsApp,2,3,4,4,5,5,3,3,4,3,1,2,5,2,B
+respondent037@example.com,24,Website,4,4,4,6,3,4,2,5,3,4,3,2,5,4,C
+respondent038@example.com,32,WhatsApp; Instagram,4,4,5,4,4,2,4,2,4,2,3,1,5,5,C
+respondent039@example.com,42,WhatsApp; Instagram; Website,4,4,4,1,4,4,4,5,4,4,4,4,4,4,C
+respondent040@example.com,33,Instagram,5,3,4,2,3,3,4,3,3,2,3,2,4,4,B
+respondent041@example.com,35,WhatsApp,4,5,4,2,4,3,4,2,4,2,3,2,6,5,B
+respondent042@example.com,43,WhatsApp; Website,3,5,4,5,4,5,4,3,4,5,4,3,4,3,A
+respondent043@example.com,18,WhatsApp,4,3,3,6,5,7,4,4,3,3,3,4,4,3,B
+respondent044@example.com,49,Instagram,6,4,4,2,1,1,5,5,4,4,3,5,3,5,B
+respondent045@example.com,39,WhatsApp,3,4,5,3,2,3,5,4,5,4,5,2,3,4,C
+respondent046@example.com,25,WhatsApp; Instagram; Website,5,5,4,6,5,5,5,5,4,4,4,4,3,3,A
+respondent047@example.com,47,Instagram; Website,4,3,5,5,4,5,6,4,5,4,3,2,2,5,A
+respondent048@example.com,37,WhatsApp; Instagram; Website,6,6,7,7,7,6,5,7,6,4,6,5,1,7,C
+respondent049@example.com,33,WhatsApp; Instagram,4,4,5,4,6,4,3,3,3,4,5,4,4,4,C
+respondent050@example.com,41,WhatsApp; Instagram; Website,5,5,4,5,4,2,4,5,4,4,4,3,4,5,B
+respondent051@example.com,44,WhatsApp; Instagram; Website,3,3,5,4,3,3,5,4,4,4,4,4,4,4,B
+respondent052@example.com,39,WhatsApp; Instagram; Website,3,5,3,4,4,4,2,5,3,3,3,4,6,4,A
+respondent053@example.com,22,WhatsApp; Instagram; Website,4,3,4,7,6,5,4,3,1,4,4,3,5,4,B
+respondent054@example.com,24,WhatsApp,3,2,2,3,3,2,4,4,2,4,5,5,4,3,A
+respondent055@example.com,35,WhatsApp; Website,4,2,2,3,3,3,3,4,4,4,3,3,5,3,A
+respondent056@example.com,34,Website,3,3,4,5,4,5,5,4,4,3,3,2,4,3,A
+respondent057@example.com,32,WhatsApp,2,-99,3,2,3,2,2,3,3,5,5,5,6,2,B
+respondent058@example.com,34,WhatsApp; Website,2,1,2,2,4,3,4,3,2,3,2,2,6,1,B
+respondent059@example.com,31,WhatsApp,3,4,4,4,4,3,4,4,3,2,3,3,3,4,A
+respondent060@example.com,27,WhatsApp; Instagram,4,6,5,4,5,4,6,3,5,5,4,5,3,6,A
+respondent061@example.com,25,WhatsApp,5,5,5,4,5,5,5,6,5,4,4,4,3,6,B
+respondent062@example.com,27,Instagram; Website,3,3,4,5,5,6,4,5,4,5,4,4,4,4,A
+respondent063@example.com,47,Website,4,4,1,3,3,3,2,3,5,3,4,4,3,3,B
+respondent064@example.com,25,WhatsApp,1,3,4,3,6,4,3,3,3,5,3,4,5,4,A
+respondent065@example.com,34,Website,4,3,3,2,3,4,3,2,3,2,2,4,5,4,C
+respondent066@example.com,23,Instagram; Website,3,4,5,3,4,4,2,3,3,3,4,5,5,3,C
+respondent067@example.com,35,WhatsApp; Website,3,3,4,6,3,4,2,2,3,4,4,5,6,3,C
+respondent068@example.com,23,Instagram; Website,4,4,4,4,6,6,3,5,4,2,2,4,5,4,A
+respondent069@example.com,19,Instagram; Website,5,6,6,5,4,5,5,5,4,5,5,2,3,6,A
+respondent070@example.com,27,Instagram; Website,5,3,5,4,6,6,6,6,4,5,5,4,3,5,C
+respondent071@example.com,48,WhatsApp; Website,3,3,3,6,5,5,5,5,6,7,6,6,2,3,B
+respondent072@example.com,21,WhatsApp,3,2,5,5,5,5,3,4,4,1,1,1,4,4,B
+respondent073@example.com,44,Instagram; Website,2,2,2,3,2,2,4,1,3,4,3,4,7,2,A
+respondent074@example.com,33,Instagram,6,6,5,3,4,4,5,4,5,6,5,5,3,6,C
+respondent075@example.com,32,WhatsApp; Website,5,5,5,5,5,3,5,6,6,4,4,5,4,5,A
+respondent076@example.com,41,WhatsApp; Website,4,4,5,5,4,4,5,4,4,5,6,7,5,4,B
+respondent077@example.com,42,WhatsApp,4,4,4,4,4,5,5,4,3,4,4,3,5,3,C
+respondent078@example.com,37,Website,1,3,1,1,3,2,2,2,3,2,3,3,6,1,A
+respondent079@example.com,47,WhatsApp; Instagram; Website,7,7,6,7,7,6,6,5,5,5,3,5,4,7,B
+respondent080@example.com,33,WhatsApp,3,4,3,5,4,6,4,5,6,3,5,3,3,3,C
+respondent081@example.com,34,WhatsApp; Website,1,3,1,2,3,3,3,2,3,3,3,5,5,3,A
+respondent082@example.com,29,WhatsApp; Website,5,4,4,6,5,5,6,6,5,5,5,6,2,4,C
+respondent083@example.com,49,WhatsApp; Instagram; Website,4,3,5,5,5,4,4,4,3,5,4,4,5,3,C
+respondent084@example.com,19,Instagram; Website,4,3,4,6,5,6,5,6,4,6,5,6,3,4,B
+respondent085@example.com,33,Instagram; Website,4,2,4,6,5,5,4,5,4,4,6,4,3,2,B
+respondent086@example.com,18,WhatsApp; Website,6,5,4,1,3,2,4,4,5,6,5,3,4,5,B
+respondent087@example.com,47,Website,3,4,3,4,4,3,2,3,3,4,4,3,5,3,A
+respondent088@example.com,19,Website,4,7,7,6,6,5,6,7,6,5,7,5,1,7,A
+respondent089@example.com,43,Website,2,2,3,4,3,2,3,3,1,4,5,3,7,2,A
+respondent090@example.com,30,Website,6,6,5,6,7,6,6,5,4,6,6,5,2,6,B
+respondent091@example.com,33,Instagram,4,4,5,4,6,5,6,6,6,6,6,5,1,3,C
+respondent092@example.com,43,WhatsApp; Website,2,4,3,5,4,5,3,3,4,3,2,3,5,4,B
+respondent093@example.com,29,WhatsApp; Website,4,5,4,5,4,4,2,4,4,3,3,3,4,4,C
+respondent094@example.com,26,Instagram; Website,2,3,2,3,3,4,2,2,1,1,3,1,5,2,A
+respondent095@example.com,39,WhatsApp; Instagram; Website,3,3,2,2,5,3,3,3,3,3,2,2,6,3,B
+respondent096@example.com,23,Instagram; Website,5,3,4,7,6,7,5,6,5,6,5,5,3,5,C
+respondent097@example.com,31,WhatsApp; Instagram; Website,5,2,3,4,4,4,5,4,4,3,4,5,4,4,A
+respondent098@example.com,33,WhatsApp; Instagram; Website,3,4,4,4,3,3,4,3,3,4,3,4,5,5,A
+respondent099@example.com,25,WhatsApp,2,3,2,2,4,4,4,5,3,3,2,4,4,4,C
+respondent100@example.com,45,WhatsApp,2,1,3,2,3,1,3,4,3,3,2,3,3,2,C
+respondent101@example.com,42,WhatsApp; Website,5,4,5,3,3,2,3,4,5,5,6,6,4,4,B
+respondent102@example.com,47,WhatsApp,5,5,4,1,2,2,2,3,2,4,2,4,7,4,A
+respondent103@example.com,27,WhatsApp; Instagram; Website,5,5,4,4,5,5,4,4,3,4,3,2,5,4,C
+respondent104@example.com,34,Instagram,6,4,5,3,4,4,5,5,5,4,6,4,3,5,B
+respondent105@example.com,19,Instagram,3,4,3,6,5,5,6,4,6,5,3,5,4,3,B
+respondent106@example.com,38,WhatsApp; Instagram; Website,5,3,4,5,5,4,5,3,5,6,6,5,3,4,C
+respondent107@example.com,43,WhatsApp; Website,2,1,2,3,1,3,3,3,3,6,4,5,5,3,A
+respondent108@example.com,43,WhatsApp,4,3,6,5,6,6,4,4,5,4,5,5,4,4,A
+respondent109@example.com,23,WhatsApp,3,2,4,4,3,4,3,3,3,4,5,4,2,3,C
+respondent110@example.com,20,WhatsApp,5,6,5,3,3,4,5,5,5,4,3,2,2,5,A
+respondent111@example.com,34,WhatsApp; Instagram; Website,5,5,6,4,5,4,4,4,5,5,4,3,4,5,C
+respondent112@example.com,32,Website,3,4,6,5,5,5,4,5,4,5,4,3,4,4,B
+respondent113@example.com,48,WhatsApp,3,2,5,3,3,4,6,5,5,5,6,7,3,3,A
+respondent114@example.com,38,Instagram,3,2,1,3,2,3,5,4,3,4,6,4,5,3,A
+respondent115@example.com,46,Instagram; Website,6,2,4,5,5,5,5,2,3,4,4,5,4,5,A
+respondent116@example.com,25,WhatsApp; Instagram,7,5,7,5,5,6,6,6,4,5,3,5,3,6,C
+respondent117@example.com,39,WhatsApp; Website,3,4,2,4,3,3,3,5,3,4,3,3,4,2,B
+respondent118@example.com,23,Website,5,3,3,3,2,2,4,4,4,3,3,4,5,3,A
+respondent119@example.com,33,Instagram,5,6,6,4,4,4,3,4,4,3,5,5,4,7,C
+respondent120@example.com,43,Website,5,3,5,4,4,4,6,7,3,4,3,3,3,5,C
+respondent121@example.com,49,WhatsApp; Instagram,4,4,4,4,5,5,4,3,4,4,4,3,6,4,A
+respondent122@example.com,48,WhatsApp; Website,3,3,3,3,4,5,4,4,4,3,3,2,5,4,A
+respondent123@example.com,40,Instagram; Website,3,3,1,5,4,6,4,4,5,5,5,5,2,3,A
+respondent124@example.com,49,WhatsApp,6,6,6,5,3,4,4,5,6,7,6,5,3,6,A
+respondent125@example.com,21,Website,7,3,2,4,3,3,3,3,2,3,4,5,5,4,B
+respondent126@example.com,24,WhatsApp,4,5,5,3,4,4,4,6,4,3,4,4,3,4,A
+respondent127@example.com,47,WhatsApp,5,5,5,3,4,4,6,5,4,3,2,3,4,4,A
+respondent128@example.com,46,Instagram,4,4,4,5,7,5,4,4,3,4,4,6,4,4,A
+respondent129@example.com,33,Instagram; Website,3,4,3,4,3,3,1,3,2,2,3,4,6,4,C
+respondent130@example.com,32,WhatsApp,2,3,1,1,1,1,1,1,1,2,4,3,7,1,B
+respondent131@example.com,32,WhatsApp; Instagram; Website,4,4,3,6,5,4,5,5,5,3,3,3,3,3,A
+respondent132@example.com,33,WhatsApp; Instagram; Website,4,4,3,6,5,5,3,4,3,4,4,3,5,4,A
+respondent133@example.com,26,WhatsApp,3,4,2,4,5,5,5,5,6,5,4,4,2,3,A
+respondent134@example.com,44,WhatsApp; Website,2,2,3,2,1,1,4,3,4,5,4,4,5,4,A
+respondent135@example.com,36,WhatsApp; Instagram,4,4,4,3,4,4,5,4,5,5,4,5,4,4,B
+respondent136@example.com,36,Instagram,5,5,5,3,5,4,6,4,4,4,5,3,4,4,A
+respondent137@example.com,27,WhatsApp; Website,3,4,4,4,5,5,4,3,5,2,4,3,4,4,C
+respondent138@example.com,50,Website,3,3,4,3,4,3,3,3,3,4,4,3,6,3,C
+respondent139@example.com,38,Website,5,5,4,3,2,1,4,4,3,3,3,4,4,4,B
+respondent140@example.com,24,Instagram,5,-99,4,6,7,5,5,6,6,5,7,7,4,5,B
+respondent141@example.com,27,WhatsApp; Website,5,3,3,4,4,3,4,5,5,4,3,3,3,4,B
+respondent142@example.com,21,Instagram; Website,4,5,5,5,5,5,2,3,4,5,4,5,4,4,C
+respondent143@example.com,23,Website,4,4,4,2,2,4,2,1,1,3,2,2,7,4,A
+respondent144@example.com,25,WhatsApp; Website,4,5,4,2,1,3,3,5,2,5,6,4,5,4,C
+respondent145@example.com,37,Website,6,5,3,2,1,1,6,7,5,4,4,4,1,4,C
+respondent146@example.com,47,WhatsApp; Instagram,3,3,4,2,2,4,5,4,5,3,3,3,3,3,A
+respondent147@example.com,20,WhatsApp; Instagram; Website,5,7,6,7,7,7,5,6,6,5,5,4,2,6,C
+respondent148@example.com,39,Website,3,4,4,3,4,4,5,4,4,4,4,4,5,3,B
+respondent149@example.com,20,WhatsApp; Instagram,5,6,6,4,4,5,5,5,6,5,5,5,3,4,B
+respondent150@example.com,35,WhatsApp; Instagram,5,3,5,4,3,4,2,3,2,2,4,3,5,4,B
+respondent151@example.com,33,Website,3,4,3,2,2,1,4,3,3,5,4,4,4,3,B
+respondent152@example.com,47,WhatsApp; Instagram; Website,2,3,3,5,3,4,3,3,4,3,3,2,6,2,C
+respondent153@example.com,26,Instagram; Website,6,6,5,7,5,5,6,6,5,5,6,5,2,6,B
+respondent154@example.com,23,WhatsApp; Website,4,4,4,4,3,5,4,4,4,5,3,5,4,4,A
+respondent155@example.com,25,Instagram,4,4,5,3,3,3,4,4,4,3,3,3,4,5,A
+respondent156@example.com,21,WhatsApp; Instagram; Website,6,4,5,4,4,5,3,4,3,4,4,5,6,4,B
+respondent157@example.com,46,WhatsApp,6,4,6,4,6,4,6,5,5,5,5,7,3,5,A
+respondent158@example.com,47,WhatsApp,5,5,5,7,6,5,4,4,4,4,6,4,4,5,B
+respondent159@example.com,36,WhatsApp; Website,4,4,3,6,6,6,3,4,3,5,5,4,5,3,B
+respondent160@example.com,45,WhatsApp,2,2,2,3,3,4,1,3,4,3,2,2,6,3,C
+respondent161@example.com,18,Website,3,4,4,3,6,5,4,4,4,5,5,4,3,5,C
+respondent162@example.com,33,Instagram; Website,5,4,4,2,5,3,5,5,4,5,6,5,4,3,A
+respondent163@example.com,18,WhatsApp; Instagram,4,4,4,2,2,2,3,2,4,3,4,3,5,4,B
+respondent164@example.com,26,WhatsApp; Website,5,4,4,6,6,5,4,3,4,5,4,5,3,5,C
+respondent165@example.com,40,WhatsApp,3,4,4,3,5,5,5,3,3,2,3,3,4,3,B
+respondent166@example.com,21,Instagram,5,3,4,3,2,3,5,5,4,6,6,6,3,4,A
+respondent167@example.com,43,Instagram,3,5,3,5,6,7,7,3,5,5,5,4,2,4,A
+respondent168@example.com,26,Website,3,2,3,5,5,4,5,6,6,3,5,5,3,2,A
+respondent169@example.com,43,Instagram,5,5,3,2,4,2,4,4,4,3,4,4,4,3,B
+respondent170@example.com,31,WhatsApp,4,3,4,4,5,4,6,3,4,3,3,4,5,3,B
+respondent171@example.com,21,Instagram,4,4,4,3,6,4,5,3,4,5,5,6,3,4,B
+respondent172@example.com,25,WhatsApp,3,5,3,3,3,1,4,2,2,5,3,3,5,4,A
+respondent173@example.com,20,Website,4,4,3,4,6,3,4,3,2,4,4,4,6,4,B
+respondent174@example.com,46,WhatsApp; Instagram; Website,6,5,4,5,4,5,6,5,5,3,4,3,4,5,B
+respondent175@example.com,47,WhatsApp,2,3,2,6,5,5,1,2,2,2,4,1,6,3,C
+respondent176@example.com,22,Instagram,2,3,2,2,3,3,4,3,3,4,4,4,6,2,A
+respondent177@example.com,23,Instagram; Website,5,6,4,4,2,2,5,4,4,5,3,4,5,6,C
+respondent178@example.com,25,WhatsApp; Instagram; Website,5,5,4,3,4,3,5,6,3,5,5,4,4,5,C
+respondent179@example.com,21,WhatsApp; Instagram,1,2,1,3,4,4,2,5,3,4,5,4,4,1,A
+respondent180@example.com,50,WhatsApp,2,5,3,2,5,3,3,4,5,3,2,2,4,4,A
+respondent181@example.com,21,WhatsApp,5,4,6,7,6,6,5,5,5,4,5,5,1,5,C
+respondent182@example.com,35,Website,4,4,4,4,5,3,3,2,2,2,2,3,4,4,A
+respondent183@example.com,38,WhatsApp; Website,4,3,5,3,4,3,5,6,4,4,7,5,3,4,A
+respondent184@example.com,18,WhatsApp,2,2,4,4,4,4,5,5,5,4,4,5,3,2,B
+respondent185@example.com,18,Website,4,4,4,4,5,5,4,4,2,3,5,5,5,4,A
+respondent186@example.com,23,WhatsApp,4,4,3,3,4,3,3,3,2,4,4,5,6,4,A
+respondent187@example.com,35,WhatsApp,4,4,4,5,4,5,6,6,7,5,4,5,2,4,C
+respondent188@example.com,37,WhatsApp,3,2,4,4,4,5,5,4,4,2,4,4,5,3,A
+respondent189@example.com,36,Instagram,3,5,4,4,4,3,4,4,4,3,5,4,4,4,A
+respondent190@example.com,46,WhatsApp; Website,3,2,2,4,3,4,2,3,4,4,4,4,5,1,A
+respondent191@example.com,25,Website,6,7,6,5,4,5,7,5,7,7,7,7,1,6,B
+respondent192@example.com,26,WhatsApp,5,6,4,5,4,6,5,5,6,6,6,7,4,5,B
+respondent193@example.com,40,WhatsApp; Instagram; Website,3,4,4,5,3,5,4,4,4,4,2,3,3,4,C
+respondent194@example.com,31,Website,1,2,1,3,3,4,4,1,4,3,2,1,6,1,C
+respondent195@example.com,22,Instagram; Website,4,4,4,7,6,7,5,5,4,5,4,3,2,4,A
+respondent196@example.com,46,WhatsApp; Website,4,5,4,5,5,5,3,4,4,5,5,6,4,5,A
+respondent197@example.com,27,Website,2,3,3,6,5,5,5,6,5,5,5,5,2,3,A
+respondent198@example.com,18,Instagram,4,4,4,5,5,4,4,3,4,4,4,3,5,3,B
+respondent199@example.com,50,WhatsApp; Website,4,4,4,4,1,4,4,3,5,4,5,3,4,4,B
+respondent200@example.com,26,Instagram,5,5,4,5,4,4,4,3,5,3,4,4,4,6,B
+respondent005@example.com,34,WhatsApp,7,7,6,5,4,6,5,5,5,3,5,4,3,7,B
+respondent018@example.com,44,Instagram,3,2,2,2,3,2,3,4,4,5,6,5,5,3,C

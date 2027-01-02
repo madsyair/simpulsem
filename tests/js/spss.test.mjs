@@ -45,3 +45,13 @@ test('FR-034: file tanpa catatan sambungan teks tetap terbaca benar', async () =
   const c = await read('tanpa-sambungan.sav'); // dari ReadStat (lisensi MIT), resources/sav_missing_continuations.sav
   assert.deepEqual([c.num1.values, c.num2.values], [[12, 213], [34, 12]]);
 });
+
+test('file SPSS dengan ukuran palsu ditolak cepat, tanpa menghabiskan memori', async () => {
+  const changed = (changes) => { const bytes = new Uint8Array(load('lebar.sav')); const view = new DataView(bytes.buffer); for (const [at, value] of changes) view.setInt32(at, value, true); return bytes; };
+  // Catatan variabel pertama mulai di byte 176: jenis, lebar, label, missing value.
+  const empty = load('lebar.sav').slice(0, 184);
+  new DataView(empty.buffer).setInt32(176, 999, true);
+  const start = performance.now();
+  for (const bytes of [changed([[180, 0x7fffffff]]), changed([[180, -9]]), changed([[188, 0x7fffffff]]), new Uint8Array([...empty, ...new Uint8Array(64)])]) await assert.rejects(readSpss(bytes), /cannot be read/);
+  assert.ok(performance.now() - start < 2000);
+});

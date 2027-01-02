@@ -125,12 +125,12 @@ export class Canvas {
     return svg('path', { d: `M${start.x} ${start.y}Q${bend.x} ${bend.y} ${end.x} ${end.y}`, class: 'component', 'marker-end': 'url(#arrow-thin)' });
   }
 
-  termResult([predictor, moderator, target]) {
-    return this.current.labels?.path(termName(this.current.model, [predictor, moderator]), target);
+  termResult(interaction) {
+    return this.current.labels?.path(termName(this.current.model, interaction), interaction[2]);
   }
 
-  /** Moderasi: panah ke tengah jalur. Quadratic effect: tanda kecil di jalurnya. */
-  drawInteraction({ interaction, start, at, quadratic }) {
+  /** Moderasi: panah ke tengah jalur. Quadratic effect dan interaksi tiga arah: tanda kecil di jalurnya. */
+  drawInteraction({ interaction, start, at, sign }) {
     const target = { type: 'interaction', name: interactionKey(interaction) };
     const result = this.termResult(interaction);
     const term = termName(this.current.model, interaction);
@@ -138,8 +138,8 @@ export class Canvas {
       class: this.className(target, result?.uncertain && 'uncertain'), 'data-type': 'interaction', 'data-name': target.name, 'data-from': term, 'data-to': interaction[2],
       role: 'button', tabindex: -1, 'aria-label': t(`Interaction ${term} on ${interaction[2]}`, `Interaksi ${term} terhadap ${interaction[2]}`) + (result?.text ? `, ${result.text}` : ''),
     });
-    if (quadratic) {
-      const text = `x²${result?.text ? ` ${result.text}` : ''}`;
+    if (sign) {
+      const text = `${sign === 'three' ? t('3-way', '3 arah') : sign}${result?.text ? ` ${result.text}` : ''}`;
       const width = 14 + text.length * 7;
       group.append(svg('rect', { x: at.x - width / 2, y: at.y - 11, width, height: 22, rx: 8 }), svg('text', { x: at.x, y: at.y, class: 'small' }, text));
     } else {
@@ -149,8 +149,8 @@ export class Canvas {
     return group;
   }
 
-  drawTermLabel({ interaction, label, quadratic }) {
-    const text = !quadratic && this.termResult(interaction)?.text;
+  drawTermLabel({ interaction, label, sign }) {
+    const text = !sign && this.termResult(interaction)?.text;
     return text && svg('text', { x: label.x, y: label.y, class: 'label' }, text);
   }
 
@@ -458,13 +458,19 @@ export class Canvas {
     const { clientWidth, clientHeight } = this.board;
     if (!box.width || !clientWidth) return 1;
     // Tombol di atas kanvas bisa menjadi dua baris di layar sempit.
-    const top = (this.board.parentElement.querySelector('.canvas-tools')?.offsetHeight ?? 0) + 25;
+    const top = this.toolsHeight() + 25;
     const bottom = 50;
     const zoom = Math.max(0.2, Math.min(1.25, (clientWidth - 60) / box.width, (clientHeight - top - bottom) / box.height));
     this.view = { zoom, x: clientWidth / 2 - (box.x + box.width / 2) * zoom, y: (top + clientHeight - bottom) / 2 - (box.y + box.height / 2) * zoom };
+    this.fitted = { view: this.view, tools: this.toolsHeight() };
     this.applyView();
     return zoom;
   }
+
+  toolsHeight() { return this.board.parentElement.querySelector('.canvas-tools')?.offsetHeight ?? 0; }
+
+  /** Menata ulang bila tinggi baris tombol berubah, kecuali pengguna sudah menggeser atau memperbesar sendiri. */
+  refit() { if (this.fitted?.view === this.view && this.toolsHeight() && this.toolsHeight() !== this.fitted.tools) this.fit(); }
 
   /** Gambar mandiri untuk laporan dan unduhan. Kanvas harus sedang terlihat. */
   toSvg() {

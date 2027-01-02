@@ -9,6 +9,7 @@ const lower = (codes) => Object.fromEntries(Object.entries(codes).map(([text, co
 /** Angka untuk jawaban teks: {"Setuju": 4}. Hanya kolom yang semua jawabannya punya angka yang diubah. */
 export const answers = {
   key: 'answers', effect: 'cells', enters: true,
+  valid: ({ codes }) => typeof codes === 'object' && codes !== null && Object.values(codes).every(Number.isFinite),
   uses: ({ columns }) => columns,
   only: (options, keep) => ({ ...options, columns: options.columns.filter(keep) }),
   covers(values, codes) { const known = lower(codes); return values.every((v) => v === null || Object.hasOwn(known, String(v).toLowerCase())); },

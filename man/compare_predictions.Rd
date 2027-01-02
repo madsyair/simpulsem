@@ -4,13 +4,24 @@
 \alias{compare_predictions}
 \title{Membandingkan daya prediksi dua model (CVPAT)}
 \usage{
-compare_predictions(first, second, folds = 10, repetitions = 10, seed = 123)
+compare_predictions(
+  first,
+  second,
+  folds = 10,
+  repetitions = 10,
+  seed = 123,
+  from = "exogenous"
+)
 }
 \arguments{
 \item{first, second}{Hasil \code{\link[=estimate_pls]{estimate_pls()}} dari data yang sama, dengan
 indikator endogen yang sama.}
 
 \item{folds, repetitions, seed}{Seperti pada \code{\link[=predict_pls]{predict_pls()}}.}
+
+\item{from}{\code{"exogenous"} memprediksi hanya dari indikator konstruk eksogen
+(earliest antecedents), seperti PLSpredict; \code{"direct"} dari skor prediktor
+langsung setiap konstruk (direct antecedents), seperti kode penulis CVPAT.}
 }
 \value{
 \code{data.frame}: galat kedua model, selisihnya, nilai t, dan nilai p per

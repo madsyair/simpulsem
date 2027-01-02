@@ -58,10 +58,8 @@ judge_effect_sizes <- function(fit) {
 # Galat ukur melemahkan koefisien PLS baku dan, bila prediktor berkorelasi,
 # memindahkan pengaruh satu prediktor ke prediktor lain.
 judge_attenuation <- function(fit) {
-  # PLSc tidak tersedia untuk model dua tahap, jadi tidak disarankan di sana.
-  two_stage <- !is.null(fit$model$lower) || !is.null(fit$model$interactions)
   correlated <- nrow(fit$reliability) && any(colSums(fit$model$structure) > 1)
-  if (!inherits(fit, "pls_fit") || is_corrected(fit) || two_stage || !correlated) return(list())
+  if (!inherits(fit, "pls_fit") || is_corrected(fit) || !correlated) return(list())
   list(finding("info", say("Compare with PLSc", "Bandingkan dengan PLSc"), say(
     paste("Standard PLS-SEM does not correct for measurement error. When predictors are correlated, a path that is really zero can look significant.",
           "If your constructs are reflective, also run consistent PLS (PLSc) and report any difference in the conclusions."),
@@ -74,7 +72,7 @@ judge_sample <- function(fit, level) {
   detectable <- detectable_path(fit$n, level)
   small <- sum(abs(fit$paths[fit$model$index$edges]) < detectable)
   list(finding("info", say("Sample size", "Ukuran sampel"), paste0(
-    say("As a rough guide, %d respondents have a %s chance (power) of detecting a coefficient of %s or more.",
+    say("As a rough guide, %d respondents give a power of %s for detecting a coefficient of %s or more.",
         "Sebagai perkiraan kasar, %d responden punya peluang %s (power) untuk menemukan koefisien sebesar %s atau lebih.",
         fit$n, percent_text(POWER), number_text(detectable)),
     if (small) say(" Paths in this model below that size, and so easy to miss: %d.",
@@ -102,9 +100,13 @@ structural_tables <- function() {
     ),
     r2 = list(
       title = "R-square",
-      note = say("Share of a construct's variance explained by its predictors. What counts as high depends on the field.",
-                 "Bagian varians konstruk yang dijelaskan prediktornya. Besar kecilnya bergantung pada bidang ilmu."),
-      columns = list(construct = construct, r2 = column("R\u00b2"), r2_adjusted = column("Adjusted R\u00b2"))
+      note = say(
+        paste("Share of a construct's variance explained by its predictors. What counts as high depends on the field.",
+              "BIC is only useful for comparing models with the same target."),
+        paste("Bagian varians konstruk yang dijelaskan prediktornya. Besar kecilnya bergantung pada bidang ilmu.",
+              "BIC hanya berguna untuk membandingkan model dengan tujuan yang sama.")
+      ),
+      columns = list(construct = construct, r2 = column("R\u00b2"), r2_adjusted = column("Adjusted R\u00b2"), bic = column("BIC"))
     ),
     total = list(
       title = "Total effects",
@@ -124,6 +126,12 @@ structural_tables <- function() {
   )
 }
 
+r2_table <- function(fit) {
+  table <- data.frame(construct = names(fit$r2), r2 = unname(fit$r2), r2_adjusted = unname(adjusted_r2(fit)))
+  if (!is_corrected(fit)) table$bic <- unname(bic_values(fit))
+  table
+}
+
 structural_data <- function(result) {
   fit <- result$fit
   model <- fit$model
@@ -132,15 +140,17 @@ structural_data <- function(result) {
   # bagian dari model korelasi antarindikator.
   linear <- structural_model(fit$correlation, model$inner)$paths
   implied <- implied_correlation(fit$correlation, linear, model)
+  # Komponen higher-order construct berupa skor; PLSc melemahkannya kembali agar sebanding dengan data.
+  loadings <- if (is_corrected(fit)) fit$loadings * sqrt(part_quality(model$item, fit$lower)) else fit$loadings
   list(
     paths = cbind(
       data.frame(from = model$nodes[edges[, 1]], to = model$nodes[edges[, 2]]),
       parameter_table(result, "paths")[-1], f2 = fit$f2[edges], vif = fit$vif[edges]
     ),
-    r2 = data.frame(construct = names(fit$r2), r2 = unname(fit$r2), r2_adjusted = unname(adjusted_r2(fit))),
+    r2 = r2_table(fit),
     total = parameter_table(result, "total"),
     fit = data.frame(measure = c("Saturated model", "Estimated model"), value = c(
-      srmr(fit$r, fit$loadings, fit$correlation, model), srmr(fit$r, fit$loadings, implied, model)
+      srmr(fit$r, loadings, fit$correlation, model), srmr(fit$r, loadings, implied, model)
     ))
   )
 }
