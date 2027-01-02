@@ -573,7 +573,7 @@ test('tiga kelompok: dipilih sebagian atau semua, diuji sekaligus, lalu per pasa
   const constructs = ['QUA', 'IMA', 'SAT', 'LOY'].map((name, k) => measured(name, k * 200, 0));
   const Kota = Array.from({ length: 200 }, (_, k) => ['Solo', 'Bogor', 'Palu', 'Ende'][k % 4]);
   await openProject({ ...raw, categories: { ...raw.categories, Kota }, comparison: { column: 'Kota', first: 'Solo', second: 'Bogor' }, rivals: [],
-    model: { constructs, paths: [['QUA', 'SAT'], ['IMA', 'SAT'], ['SAT', 'LOY']], interactions: [] }, settings: { ...raw.settings, bootstrap: 200 } });
+    model: { constructs, paths: [['QUA', 'SAT'], ['IMA', 'SAT'], ['SAT', 'LOY']], interactions: [] }, settings: { ...raw.settings, bootstrap: 500 } });
   const extra = () => page.locator('#group-more-list label').allTextContents();
   assert.deepEqual((await extra()).map((text) => text.trim()).sort(), ['Ende (50)', 'Palu (50)']);
   await page.check('#group-more-list input[value="Palu"]');
