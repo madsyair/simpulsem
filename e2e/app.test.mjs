@@ -25,6 +25,16 @@ before(async () => {
   page = await (await browser.newContext({ viewport: { width: 1366, height: 768 }, permissions: ['clipboard-read', 'clipboard-write'] })).newPage();
   page.on('pageerror', (error) => problems.push(error.message));
   page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
+  // Nama file dicatat setelah isinya terbaca dan lanjutan kodenya selesai, supaya uji tidak membaca halaman sebelum project diganti.
+  await page.addInitScript(() => {
+    globalThis.filesRead = [];
+    const read = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = async function arrayBuffer() {
+      const bytes = await read.call(this);
+      if (this instanceof File) setTimeout(() => { globalThis.filesRead.push(this.name); });
+      return bytes;
+    };
+  });
   await page.goto(url);
 });
 after(async () => { await browser.close(); server.kill(); });
@@ -236,7 +246,7 @@ test('klik lalu Delete menghapus; hitung ulang tidak tercampur setelah dibatalka
 test('PLSc berjalan walau ada sampel bootstrap yang dibuang', async () => {
   const project = await savedOld();
   const small = { ...project, raw: Object.fromEntries(Object.entries(project.raw).map(([name, values]) => [name, values.slice(0, 24)])), settings: { ...project.settings, consistent: true, bootstrap: 500 } };
-  await page.setInputFiles('#project-input', file('kecil.json', JSON.stringify(small)));
+  await openProject(small);
   await waitGuide(/Model ready/);
   await page.click('#guide-action');
   await waitGuide(/Calculation finished/);
@@ -244,7 +254,7 @@ test('PLSc berjalan walau ada sampel bootstrap yang dibuang', async () => {
   const text = await page.textContent('#view-results');
   assert.match(text, /bootstrap samples were dropped|intervals are not available|solution is inadmissible/);
   assert.match(text, /Consistent PLS/);
-  await page.setInputFiles('#project-input', file('semula.json', JSON.stringify(project)));
+  await openProject(project);
   await waitGuide(/Model ready/);
 });
 
@@ -321,9 +331,12 @@ test('tombol yang hilang memindahkan fokus, dan Esc membatalkan seretan indikato
 });
 
 const ellipse = (name) => page.locator(`#board .construct[data-name="${name}"] ellipse.outer`);
+let opened = 0;
 const openProject = async (project) => {
-  await page.setInputFiles('#project-input', file('p.json', JSON.stringify(project)));
-  await page.waitForFunction(() => document.querySelector('#view-model').hidden === false);
+  opened += 1;
+  const name = `p${opened}.json`;
+  await page.setInputFiles('#project-input', file(name, JSON.stringify(project)));
+  await page.waitForFunction((wanted) => globalThis.filesRead.some((read) => read.endsWith(wanted)) && !document.querySelector('#view-model').hidden, name);
 };
 const survey = () => {
   let seed = 42;
